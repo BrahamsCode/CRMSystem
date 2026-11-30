@@ -1,5 +1,36 @@
 # Regresión de punta a punta (S1, 2026-11-27)
 
+## Cuarta pasada: tras el endurecimiento (S3, 2026-11-30)
+
+**Dónde y cómo.** `:8081` (BD `crmsystem2`, `laravel13` f348617 con las Tareas A/B de S1–S5 y la revisión cruzada, `route:cache`), Playwright. Tres usuarios: **master**, **tencho_umeda** (店長, 梅田店, grupo 2) y **qa_partial** (QA部分権限, 梅田店, grupo 4: solo 閲覧 en casi todo, sin マイコレ). Para cada uno:
+
+1. Recorrido completo de menús con `Doc/qa/scripts/regresion.js` (cabecera, menú lateral y la lista de `config/menu`): 133 pantallas como master y como 店長, 131 como qa_partial. Primero sin `working` ni `r/` (S5 y S2 aún subían arreglos) y esos dos al final.
+2. Uso legítimo de lo que cerraron los informes `seguridad-*.md` y `revision-cruzada-promocion.md`, con registros de **su** tienda (梅田店): 予定配信 修正 (cd 114), 過去配信 詳細 y 配信先 (cd 77) con su CSV, クーポン 詳細/修正/利用数 (cd 16), ポイントルール 修正 (cd 8, 全店舗), テストメールアドレス, プッシュ 過去配信詳細 de una メルマガ (`data_type=mailmaga`) y フォロー通知一覧, スタンプルール 修正, スタンプ仕様, クーポンお知らせ, 求人 詳細, スタッフ詳細, インフォメーション, 日別シフト, ficha de cliente (`customer_detail.php?kaiin_cd=`), 店舗毎予約数 (`category9/yoyaku/view_shop.php`), 売上データ削除 y スタッフ別集計.
+3. Alta → edición → borrado como 店長 de 梅田店, con prefijo QA-S3: una クーポン (alta 302 → 修正 302 → el detalle muestra el título nuevo → 削除) y una テストメールアドレス (alta 302 → sale en la lista de 梅田店 → 削除). Borrado lógico como la pantalla (`disp_flg` 9 en los dos, comprobado en la BD); nada más se escribió.
+4. 勤怠 (`working/calendar`, `monthly`, `totals`, `report`, `entrance/working_calendar.php`) con los tres usuarios y la reserva web `/r/` sin sesión.
+
+**Resultado.** Ningún 500, SQLSTATE, página en blanco ni error de JS en ninguna pantalla de los tres usuarios. Las pantallas tocadas por los arreglos abren y guardan con normalidad para el dueño legítimo (店長 de su tienda) y siguen abriendo en solo lectura para qa_partial.
+
+**403 (todos coinciden con la matriz de permisos o con una condición de instalación):**
+
+| Usuario | 403 | Por qué es correcto |
+|---|---|---|
+| master | 4 de category0 (権限項目管理, システム管理, CRM端末管理, 店舗新規登録) | IP de desarrollo, igual que el legacy (`regresion.md` de S1) |
+| todos | `category1/customer/point_setting.php`, `csv_import.php` | modo ext-shop apagado y `nucleo.maintenance` (ya anotado por S2) |
+| todos | `operaciones/working/report` (帳票管理) | `CRM_WORKING_REPORT` apagado: el legacy solo lo enseñaba en un servidor concreto (`config/working.php`) |
+| 店長, qa_partial | category0 entero; `operaciones/staff-groups`, `kintai/password`, `kintai/config`, `shift-kinds` | solo master en el legacy (`permisos-operaciones.md`) |
+| qa_partial | 顧客新規登録 (1001-2), 売上データ作成/メニュー/割引/経費 (1033-2), 売上データ削除 (1033-4), マイコレ (1035 = 0000), 求人新規 (1023-2), 求人職種 (1023-4), スタッフ新規 (1024-2), カードリーダ設定 (1012-2) | su grupo tiene esos contenidos en 1000 (solo 閲覧) o en 0000 |
+
+**404 (conocidos, no son fallos nuevos):** `smatopi_message.php` y `smatopi_sent_history.php` (スマトピ, F8 espera a Antony; el enlace externo `smatopi.net` no se abre) y `category7/beacon/beacon_list.php` (ビーコン en pausa).
+
+**Fallos encontrados:**
+
+| # | Dónde | Qué pasa | Riesgo | Dueño |
+|---|---|---|---|---|
+| 1 | 配信先 CSV (`mail_mag/mail_sended_list?csvFlg=1`) y CSV de clics de 過去配信詳細 (`mail_mag/csv_shousai_download`) | (Comprobado en el navegador el de 配信先; el de clics usa el mismo `streamDownload`.) El cuerpo va en Shift_JIS (como el legacy) pero la cabecera dice `text/x-csv; charset=utf-8` (Laravel añade el charset de la respuesta). El archivo guardado es correcto; solo un cliente que se fíe de la cabecera lo leería mal. S2 ya corrigió lo mismo en sus CSV (`charset=Shift_JIS`) | bajo | **S3** (no arreglado en esta entrega, que es solo `Doc/`) |
+
+No se encontró ningún 403 o 404 nuevo donde el legacy dejaba entrar. Los scripts de esta pasada (`reg_*.js`, copia de `regresion.js` con el usuario y `working`/`r/` aparte) quedaron en `.playwright-mcp/` (ignorado por git).
+
 ## Tercera pasada: testeo real por módulo con datos (Antony, 2026-11-27)
 
 Web `http://localhost:8081` (BD `crmsystem2` recargada con `migrate:fresh` + `bd-legacy.sh` + `db:seed`). Cada sesión recorre con Playwright todas sus pantallas como master y como usuario limitado: listar, buscar, alta, edición, borrado, CSV, PDF y paginación. Compara el HTML y el comportamiento con development.crm-s.net, en **solo lectura**.
