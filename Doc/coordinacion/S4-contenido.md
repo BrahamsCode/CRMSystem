@@ -77,6 +77,8 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 
 ## Hecho
 
+- 2026-11-30 Revisión cruzada de operaciones e integraciones (S5), solo lectura, en lugar de S1: `Doc/qa/revision-cruzada-operaciones.md` (3 altos, 6 medios, 9 bajos) y `tests/Feature/Contenido/RevisionCruzada/OperacionesTest.php` (#1, #3, #6, #7 en skip, verificadas fallando).
+
 - 2026-11-30 CSV de S4 con su charset real (`text/x-csv; charset=Shift_JIS`): アンケート, 来店履歴 (user/store/day) y ペーパーサイネージ 集計; el de プッシュ集計 va como `application/octet-stream` (sin charset añadido). Pruebas de cabecera en `AnketoAnswerTest`, `VisitCsvTest` y `PaperCardStatsTest`.
 
 - 2026-11-30 Tarea de S2 por encargo de S0 (revisión cruzada de clientes #5): `throttle:reserva-publica-token` (60/min por IP) en `r/` y `reserve/index.php`; prueba de token válido, inválido y 429. Sin búsqueda directa del socio: el md5 no se invierte (solo con el índice de expresión propuesto).
