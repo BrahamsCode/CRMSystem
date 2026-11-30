@@ -25,6 +25,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - 売上管理 (作成, 削除, メニュー/割引/経費, 集計) exige por URL el permiso que pide el menú (`[1033]`); el legacy solo ocultaba el enlace — S2, `qa/seguridad-clientes.md`.
 - Un empleado no master ya no puede, cambiando el `cd` de la URL o del AJAX, borrar ventas, ver la スタッフ別集計 de personal ni los 予約数 de otra tienda, ni abrir, cambiar, mover o cancelar reservas (予約表 y 予約管理 simple) o categorías de otra tienda. El legacy solo limitaba la pantalla — S2, `qa/seguridad-clientes.md`.
 - `promocion:paid-member-point` ya no escribe en el log el nombre ni el 会員番号 del socio (solo el `cd`) — S2, `qa/seguridad-clientes.md`.
+- スタンプ仕様: guardar el 間隔 siendo no master ya no pone a 0 el máximo de sellos de la マイページ ni el bonus de registro, ni vuelve la visualización a 店舗別表示 (el legacy escribía esos campos aunque el formulario no los enviara). Los ajustes que solo ve el master (還元, caducidad, horas, aviso) solo los guarda el master, y las reglas y la クーポンお知らせ de otra tienda ya no se tocan por `cd`/`tb_shop_cd` — S2, `qa/revision-cruzada-promocion.md` #3–#6.
 
 ### Promoción (S3)
 - Detalle y ranking de cupones: `kaiseki_disp()` y `couponKubunDisp()` fallaban (`pg_query(['connect'], …)`) con usos o cupones de メルマガ — S3, `diseno/promocion.md`.

@@ -81,6 +81,8 @@ Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas púb
 
 ## Hecho
 
+- 2026-11-30 Revisión cruzada de S5 (F4/F5, encargo de S0): #3 reglas de スタンプ limitadas a su lista y su tienda, #4 ajustes de スタンプ仕様 solo del master salvo el 間隔 de su tienda, #5 el 間隔 del no master ya no pone a 0 máximo y bonus (fallo del legacy, en para-japon.md), #6 クーポンお知らせ solo de sus tiendas. Pruebas movidas a `tests/Feature/Promotions/StampSeguridadTest.php`.
+
 - 2026-11-30 Tarea A: `Doc/qa/seguridad-clientes.md` (21 filas). Arreglado con prueba (`tests/Feature/Customers/SeguridadClientesTest.php`): permisos de 売上管理 por URL (`HasMiddleware`, `ventas.create/delete/view`); acceso entre tiendas en 店舗毎予約数, 売上データ削除, スタッフ別集計, 予約カテゴリー, 予約管理 simple y 予約表 (trait `GuardsReservationShop`); log de `promocion:paid-member-point` sin nombre (hallazgo de S3). `model1Select` revisado: sin cambio de formato para `MailSender`. Heredados documentados: 設備, 予約項目, スタッフ施術, estado de franja, ▲▼. Grupo 322 en verde.
 
 - 2026-11-30 Tarea B (1.er punto): `database/seeders/Volumen/VolumenSeeder.php` (fuera de DemoSeeder; `db:seed --class='Database\Seeders\Volumen\VolumenSeeder'`): 4 tiendas con 4 empleados, 50.000 socios (`vol{n}@example.com`), ~497.000 visitas con su venta (1,7 M filas `tb_customer_sub`), ~298.000 ポイント, 20.000 reservas en 5.665 franjas propias. Lotes de ≤60.000 parámetros en una transacción: **51 s** en `crmsystem2_clientes`. Escala con `VolumenSeeder::$factor`; prueba `tests/Feature/Customers/VolumenSeederTest.php`.

@@ -76,6 +76,10 @@ class StampConfigController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $act = (string) $request->input('act', '');
+        // Quien no es master solo ve el 間隔 de su tienda (act=up); el resto de bloques es del master (revisión cruzada S5, #4)
+        if (! $this->staff->isMaster() && $act !== 'up') {
+            $act = '';
+        }
         $value = fn (string $key) => LegacyText::db($request->input($key, ''));
 
         if (isset(self::SIMPLE[$act])) {
@@ -123,17 +127,28 @@ class StampConfigController extends Controller
     /** スタンプ動作設定: 間隔 por tienda; máximo, bonus y formato de クーポン solo los envía el master */
     private function updateBehaviour(Request $request): void
     {
+        $allowed = $this->staff->shops()->pluck('cd')->map(fn ($cd) => (int) $cd)->all(); // no master: solo la suya
         foreach ((array) $request->input('kankaku', []) as $shopCd => $seconds) {
-            if (is_numeric($shopCd)) {
+            if (is_numeric($shopCd) && in_array((int) $shopCd, $allowed, true)) {
                 DB::table('tb_stamp_config')->where('tb_shop_cd', (int) $shopCd)
                     ->update(['limit_flg' => (string) (int) $seconds, 'update_date' => (string) time()]);
             }
         }
-        DB::table('tb_stamp_config')->where('tb_shop_cd', 1)->update([
-            'stamp_max' => (int) $request->input('stamp_max'),
-            'touroku_bonus' => (int) $request->input('touroku_bonus'),
-        ]);
-        $this->admin(['mypage_stamp_hyouji_flg' => LegacyText::db($request->input('mypage_stamp_hyouji_flg', ''))]);
+        // Máximo, bonus y visualización: solo el master y solo si llegan. El legacy los escribía siempre, y el 間隔 de
+        // quien no es master (sin esos campos) ponía a 0 el máximo de la マイページ y el bonus (revisión cruzada S5, #5)
+        if (! $this->staff->isMaster()) {
+            return;
+        }
+        $general = array_filter([
+            'stamp_max' => $request->has('stamp_max') ? (int) $request->input('stamp_max') : null,
+            'touroku_bonus' => $request->has('touroku_bonus') ? (int) $request->input('touroku_bonus') : null,
+        ], fn ($v) => $v !== null);
+        if ($general !== []) {
+            DB::table('tb_stamp_config')->where('tb_shop_cd', 1)->update($general);
+        }
+        if ($request->has('mypage_stamp_hyouji_flg')) {
+            $this->admin(['mypage_stamp_hyouji_flg' => LegacyText::db($request->input('mypage_stamp_hyouji_flg', ''))]);
+        }
     }
 
     /** Activar la caducidad ('1') renueva la de los clientes con sellos: hoy + (periodo + 1) días − 1 s */

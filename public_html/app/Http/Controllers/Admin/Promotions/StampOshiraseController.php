@@ -28,7 +28,7 @@ class StampOshiraseController extends Controller
     /** ajax_oshirase_coupon.php: sin stamp_count, la lista de lo configurado; con él, el formulario de ese número */
     public function ajax(Request $request): Response|View
     {
-        $shopCd = (int) $request->input('tb_shop_cd');
+        $shopCd = $this->allowedShop($request->input('tb_shop_cd'));
         if (! $shopCd) {
             return response('');
         }
@@ -63,7 +63,7 @@ class StampOshiraseController extends Controller
     /** oshirase_coupon_register.php: una fila por tienda y número de sellos (alta con hatuban o modificación) */
     public function store(Request $request): Response
     {
-        $shopCd = (int) $request->input('tb_shop_cd');
+        $shopCd = $this->allowedShop($request->input('tb_shop_cd'));
         $stampCount = (int) $request->input('stamp_count');
         // coupon_master llega como «cd,cd,…»: solo se guardan cd numéricos
         $coupons = implode(',', array_filter(array_map('trim', explode(',', (string) $request->input('coupon_master', ''))), 'ctype_digit'));
@@ -91,5 +91,16 @@ class StampOshiraseController extends Controller
         }
 
         return response('処理が完了しました。');
+    }
+
+    /**
+     * Tienda del POST solo si está en el selector (make_shop_options: quien no es master, solo la suya); si no, 0.
+     * Laravel aceptaba cualquier tb_shop_cd (revisión cruzada S5, #6).
+     */
+    private function allowedShop(mixed $shopCd): int
+    {
+        $shopCd = (int) $shopCd;
+
+        return $this->staff->shops()->contains(fn ($shop) => (int) $shop->cd === $shopCd) ? $shopCd : 0;
     }
 }
