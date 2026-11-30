@@ -88,7 +88,7 @@ var timeStrData = inverseObject( @json($timeStr) );
 @endif
 var shopWorkTime = [ "{{ sprintf('%02d', $hours['start'][0]) }}", "{{ sprintf('%02d', $hours['start'][1]) }}" ];
 </script>
-<script type="text/javascript" src="/system/category5/schedule/js/add.shift.js"></script>
+<script type="text/javascript" src="/system/category5/schedule/js/add.shift.js?v={{ filemtime(public_path('legacy/system/category5/schedule/js/add.shift.js')) }}"></script>{{-- versión: sin ella el navegador usaba la copia vieja en caché --}}
 <script src="/system/category5/schedule/js/html2canvas.js"></script>
 <script>
 function screenshot( selector) {

@@ -164,3 +164,17 @@ it('日別/月別シフト: la メモ llega al JS codificada para decodeURICompo
         expect(rawurldecode(array_values($data)[0]['komment']))->toBe($comment, $uri);
     }
 });
+
+it('日別/月別シフト cargan add.shift.js con versión (filemtime): un cambio del JS no se queda en la caché del navegador', function () {
+    // Regresión final de S3: sin versión, el navegador seguía con el add.shift.js viejo (decodeURI) y el primer 更新
+    // guardaba %26, %2F y %2B en la メモ
+    seedShiftBoard();
+    loginAs('master', 'secreto1');
+    $version = filemtime(public_path('legacy/system/category5/schedule/js/add.shift.js'));
+
+    foreach (['/admin/operaciones/shifts/day?shop_cd=2&d=20260305', '/admin/operaciones/shifts/month?shop_cd=2&staff_cd=20&d=20260301'] as $uri) {
+        $this->get($uri)->assertOk()
+            ->assertSee('src="/system/category5/schedule/js/add.shift.js?v='.$version.'"', false)
+            ->assertDontSee('src="/system/category5/schedule/js/add.shift.js"', false);
+    }
+});
