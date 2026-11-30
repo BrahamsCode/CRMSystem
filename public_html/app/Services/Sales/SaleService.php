@@ -248,13 +248,18 @@ class SaleService
         return new LengthAwarePaginator($query->forPage($page, $kensu)->get(), $total, $kensu, $page);
     }
 
-    /** karute_delete_register.php: todas las filas de la cuenta pasan a disp_flg 9 (update_date = epoch) */
-    public function delete(int $customerCd, string $group): int
+    /**
+     * karute_delete_register.php: todas las filas de la cuenta pasan a disp_flg 9 (update_date = epoch).
+     * `$onlyShop` (no master): solo si la cuenta es de esa tienda (`int_data`), la que muestra la lista; el legacy
+     * borraba por cd + group sin mirar la tienda (endurecimiento S2).
+     */
+    public function delete(int $customerCd, string $group, ?int $onlyShop = null): int
     {
         return DB::table('tb_customer_sub')
             ->where('tb_search_cate_cd', CustomerSub::SALE_CATEGORY)
             ->where('tb_customer_cd', $customerCd)
             ->where('category_inner_group', $group)
+            ->when($onlyShop !== null, fn ($q) => $q->where('int_data', $onlyShop))
             ->update(['disp_flg' => '9', 'update_date' => (string) time()]);
     }
 

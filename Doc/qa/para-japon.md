@@ -20,6 +20,9 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - Categoría de menú vacía = NULL (el legacy guardaba 0 y ocultaba los menús) — S2, `coordinacion/S2-clientes.md`.
 - Si falta `tb_felica_mode cd=2`, se crea al guardar (el legacy no guardaba, sin aviso) — S2, `coordinacion/S2-clientes.md`.
 - El filtro de メール desde informes lo arma el servidor (el legacy aceptaba SQL del navegador) — S2, `coordinacion/S2-clientes.md`.
+- 売上管理 (作成, 削除, メニュー/割引/経費, 集計) exige por URL el permiso que pide el menú (`[1033]`); el legacy solo ocultaba el enlace — S2, `qa/seguridad-clientes.md`.
+- Un empleado no master ya no puede, cambiando el `cd` de la URL o del AJAX, borrar ventas, ver la スタッフ別集計 de personal ni los 予約数 de otra tienda, ni abrir, cambiar, mover o cancelar reservas (予約表 y 予約管理 simple) o categorías de otra tienda. El legacy solo limitaba la pantalla — S2, `qa/seguridad-clientes.md`.
+- `promocion:paid-member-point` ya no escribe en el log el nombre ni el 会員番号 del socio (solo el `cd`) — S2, `qa/seguridad-clientes.md`.
 
 ### Promoción (S3)
 - Detalle y ranking de cupones: `kaiseki_disp()` y `couponKubunDisp()` fallaban (`pg_query(['connect'], …)`) con usos o cupones de メルマガ — S3, `diseno/promocion.md`.

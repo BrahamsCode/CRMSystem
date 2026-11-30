@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Reservations\SimpleReservationCategory;
 use App\Services\Nucleo\LegacyUi;
 use App\Support\LegacyText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -27,7 +28,7 @@ class SimpleCategoryController extends Controller
     {
         $isMaster = $this->isMasterUser();
         $sessionShop = $this->sessionShopCd();
-        $editing = is_numeric($request->query('cd')) ? SimpleReservationCategory::withDeleted()->find((int) $request->query('cd')) : null;
+        $editing = is_numeric($request->query('cd')) ? $this->ownCategories(SimpleReservationCategory::withDeleted())->find((int) $request->query('cd')) : null;
 
         $shops = $this->shopOptions()->when(! $isMaster, fn ($c) => $c->where('cd', $sessionShop)->values());
         $categories = SimpleReservationCategory::query()
@@ -69,7 +70,7 @@ class SimpleCategoryController extends Controller
                 if ($act === 'new') {
                     SimpleReservationCategory::query()->create($values);
                 } else {
-                    SimpleReservationCategory::withDeleted()->whereKey((int) $request->input('cd'))->first()?->fill($values)->save();
+                    $this->ownCategories(SimpleReservationCategory::withDeleted())->whereKey((int) $request->input('cd'))->first()?->fill($values)->save();
                 }
             });
         }
@@ -82,10 +83,19 @@ class SimpleCategoryController extends Controller
     {
         $cd = $request->route('category') ?? $request->input('cd');
         if ($request->filled('delete_flg') && is_numeric($cd)) {
-            SimpleReservationCategory::query()->whereKey((int) $cd)->first()?->delete();
+            $this->ownCategories(SimpleReservationCategory::query())->whereKey((int) $cd)->first()?->delete();
         }
 
         return $this->processing('予約カテゴリー削除 ', '予約カテゴリー削除', '削除中です。');
+    }
+
+    /**
+     * No master: solo las categorías de su tienda, las mismas que ve en la lista (endurecimiento S2: el legacy
+     * editaba y borraba por cd de cualquier tienda).
+     */
+    private function ownCategories(Builder $query): Builder
+    {
+        return $this->isMasterUser() ? $query : $query->where('tb_shop_cd', (int) $this->sessionShopCd());
     }
 
     private function processing(string $title, string $heading, string $message): View

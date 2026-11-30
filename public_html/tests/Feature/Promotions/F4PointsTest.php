@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 
 /*
@@ -178,7 +179,13 @@ it('promocion:paid-member-point da los puntos y el push el día configurado', fu
         public function buildUserId(mixed $customerId): string { return (string) $customerId; }
     });
 
+    $entries = new ArrayObject;
+    Log::listen(fn ($event) => $entries[] = (string) ($event->context['entry'] ?? ''));
     $this->artisan('promocion:paid-member-point')->assertSuccessful();
+
+    // Endurecimiento (punto 8): el registro lleva el cd, sin nombre ni 会員番号
+    expect(collect($entries->getArrayCopy())->first(fn ($e) => str_starts_with($e, '31 - 登録日: 2025-11-15')))->not->toBeNull()
+        ->and(collect($entries->getArrayCopy())->filter(fn ($e) => str_contains($e, '客31') || str_contains($e, '3001'))->all())->toBe([]);
 
     expect($refreshed->getArrayCopy())->toEqualCanonicalizing(['3001', '3002', '3003']);
     $log = DB::table('tb_point_log')->get();
