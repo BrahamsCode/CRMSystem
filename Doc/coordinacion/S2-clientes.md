@@ -7,12 +7,9 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Fase de endurecimiento (S0, 2026-11-30; plan en `Doc/planificacion/fase-endurecimiento.md`)
+## Próximo paso — Libre (S0, 2026-12-01)
 
-1. ~~`VolumenSeeder`~~ (hecho, ver Hecho).
-2. ~~**Tarea A**~~ (hecha, ver Hecho).
-3. ~~**Tarea B**~~ (hecha, ver Hecho).
-4. ~~#18 de `revision-cruzada-nucleo.md`~~ (hecho, ver Hecho).
+Fase de endurecimiento terminada e integrada (laravel13 5dfd158). Libre hasta que S3 termine la última pasada de regresión; S0 reenvía lo que salga de S2.
 
 ## Tarea anterior — Diseño (sin código, HECHO)
 
