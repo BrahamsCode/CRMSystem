@@ -329,3 +329,48 @@ Añadido a `Doc/qa/para-japon.md`:
 
 - **§2:** el JSON de `tool/api` se arma sin escapar, como el legacy. Unas comillas crudas lo rompen; desde las pantallas no pasa.
 - **Pendientes de Japón:** cómo cuentan 出勤日数 y 欠勤日数 en 集計. Solo cuenta «出勤» (no 遅刻 ni 早出), y 欠勤日数 puede salir negativo con 休日出勤.
+- **Para S2 (datos, no código):** los socios de los datos de demostración y aleatorios llevan el móvil con guiones (`090-0000-0058`). El legacy los guarda sin guiones (`replace_tel` al dar de alta) y el CTI busca el número exacto que manda la centralita, así que con esos datos `jGetCustomerData?tel=09000000058` da `NO_DATA` (con guiones sí los encuentra). Avisado a S0.
+
+## 6. Recorrido en navegador (:8081, tarea B.3)
+
+- **Dónde:** :8081 (`crmsystem2`, `laravel13` b7bd8f3), con los datos aleatorios que cargó S0 (`CRM_SEED=20261130`, encima de los de los cinco módulos). No se volvió a sembrar nada.
+- **Cómo:** Playwright (Chromium), comprobando en cada pantalla el estado HTTP, los errores de JS (`pageerror` y consola), `SQLSTATE` y el doble escape.
+- **Usuarios:** `tencho_umeda` (店長, 梅田店) y `qa_partial` (solo 閲覧). El master no se usó: su clave en :8081 es la del backup y no está documentada (S2 hizo lo mismo); sus pantallas las cubre la prueba Pest «cada pantalla».
+
+**Registros creados (todos QA-operaciones, no se borró nada ajeno):**
+
+- staff `QA-operaciones 試験 &<太郎>` (cd 1796078373000860386, 梅田店);
+- una jornada de 勤怠 del 28/11 (22:00 → 26:30, 備考 «QA-operaciones 夜勤 🌙»);
+- un turno el 28/11 (22:00 → 26:00, comentario «QA-operaciones 夜勤 <b>&</b>») y otro el 2/12 (18:00 → 25:00).
+
+Se quedan en :8081 como muestra. Para quitarlos: 削除 de la ficha (deja `disp_flg 9`) y, como master, 削除 de la jornada.
+
+| pantalla | qué se hizo | resultado |
+|---|---|---|
+| スタッフ検索・一覧 | この条件で抽出する; cambiar 表示件数 (JS) | 9 empleados de 梅田店, incluidos los aleatorios (齋藤 邊). Sin búsqueda la lista sale vacía, como el legacy. 表示件数 recarga con `kensu=20` |
+| スタッフ新規登録 | alta con 郵便番号 → 住所 (AJAX `zip.php`), confirmación y registro | dirección rellenada (大阪府 / 大阪市北区 梅田); 確認 y 完了 con el nombre escapado una sola vez; queda en su tienda |
+| 勤怠データ一覧 / 新規追加 | cambiar fecha con los desplegables; 勤怠データを追加する para el staff QA con salida a las 26:30 | 勤怠データを新規追加しました。 La lista del 28/11 la muestra con 22:00 / 26:30, y las noches aleatorias salen igual que en el legacy (`30:27`) |
+| CSV diario del terminal | enlace CSVとして出力する | `text/x-csv; charset=Shift_JIS`, `kintai20261128.csv`, columnas del legacy; el emoji sale como `?` (no existe en Shift_JIS). El nombre va tal como está en la BD, igual que `csv_out.php` |
+| 勤怠一覧 (calendario) | flechas de mes (<< 11月へ) y 表示 del día 28 | navega por GET y abre la lista del día de 梅田店 con 10 empleados |
+| 勤怠一覧 día / variante / NG | abrir; AJAX `change_syukkin.php` con jQuery de la página sobre el staff QA; abrir y cerrar el formulario 訂正内容を入力 de NG | AJAX 200 con CSRF. Sin タイムカード responde vacío y no escribe, como el legacy. El formulario de NG se pinta con sus 出勤状況/区分 y se cierra. No se guardó nada sobre staff que no fuera QA |
+| スタッフ一覧 mensual / 集計 | abrir con 100 por página | 200, sin doble escape |
+| 日別シフト | modal スケジュール設定 del staff QA: horas, 役職 y メモ; 設定 (JS) y 更新 | guardado y recargado; los nombres de シフト区分 salen bien |
+| 月別シフト | elegir el staff QA, botones de mes, modal del día 2 y 更新 | guardado (18:00 → 25:00) |
+| 帳票管理 | abrir | 403: el interruptor `CRM_WORKING_REPORT` está apagado en :8081, como por defecto (el legacy solo lo enseñaba en un servidor). La pantalla con datos la prueba Pest con el interruptor encendido |
+| インフォメーション, 営業日設定, スタッフ検索項目設定 | abrir | 200, sin errores |
+| qa_partial | las mismas pantallas | 403 en 新規, 修正, グループ, 各種設定 y シフト区分; el menú oculta スタッフ新規登録; el resto 200, sin errores de JS |
+| appview | memberId, qr_code, coupon, stamp, used_coupon_list, privacyPage, member_kiyaku, visit_history y photo_gallery de un socio aleatorio; member_login con clave errónea | todas 200. El login erróneo da «ログイン情報に間違いがあります». `privacyPage.php` sin parámetros da «不正なリクエストです», como el legacy. En `stamp.php` faltaban dos imágenes (ver abajo) |
+| CTI | customerDetailHtml, jGetCustomerData (con y sin guiones) y ctiWindow (sin socio y con socio) | ficha con sus 来店履歴; JSON en líneas `cd<>nombre<>…`; 302 a 顧客一覧・検索 y a 予約表 (`isCti=1`), y la redirección abre la lista con la sesión del staff |
+
+**Fallos encontrados y arreglados en este recorrido:**
+
+1. **シフト (día y mes), la メモ se estropeaba al volver a guardar.**
+   - **Qué pasaba:** el comentario llega al JS con `urlencode` y `add.shift.js` lo decodifica con `decodeURI`, que no deshace `+`, `%26` ni `%2F`. El campo oculto quedaba como `QA-operaciones+夜勤+<b>%26<%2Fb>` y el siguiente 更新 de ese día lo guardaba así, en todos los turnos del día con espacios, `&` o `/`.
+   - **En el legacy:** pasa lo mismo (`staff_shift.php:361` y `add.shift.js:237`).
+   - **Arreglo:** `rawurlencode` en las dos vistas y `decodeURIComponent` en `add.shift.js`. Ahora el valor vuelve exacto.
+   - **Prueba:** `StaffShiftTest` («la メモ llega al JS codificada…»), que falla con la codificación vieja.
+   - **Pendiente:** :8081 sirve la copia de S0, así que el arreglo se verá allí cuando lo integre.
+2. **appview `stamp.php` sin imágenes de sello.**
+   - **Qué pasaba:** pintaba los sellos conseguidos con `/hp/inc_m/img/stamp_get.gif`, un estático de `hp/` que no se había copiado (404).
+   - **Arreglo:** copiados byte a byte `public/hp/inc_m/img/stamp_get.gif` y `public/hp/user/img/spacer.gif` (los espaciadores de los cupones), con su prueba en `AppviewCouponTest`.
+   - **Otra imagen:** `/hp/uploads/c4/stamp/11.gif` (el diseño de sello de los datos de S3) también da 404. Es un dato de demostración sin archivo, no código.

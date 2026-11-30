@@ -58,6 +58,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - `mpa_setraiten` con socio válido registraba la visita y daba 500; aquí responde `ok` — S5, `coordinacion/S5-operaciones.md`.
 - `setRaitenDetail` JSONP de error roto por precedencia de operadores; se emite el formato correcto — S5, `coordinacion/S5-operaciones.md`.
 - `/api/<desconocido>` daba 500 sin cuerpo; ahora 404 JSON — S5, `coordinacion/S5-operaciones.md`.
+- 日別/月別シフト: la メモ con espacios, `&` o `/` se estropeaba al volver a guardar el día. Llegaba al JS con `urlencode` y se decodificaba con `decodeURI`, así que se guardaba como `+`, `%26` y `%2F`. Ahora vuelve exacta — S5, `qa/verificacion-operaciones.md` §6.
 - 日別/月別シフト: el master puede elegir otra tienda (el legacy volvía a la primera); 月別 pinta solo los días del mes (el legacy, siempre 31 filas) — S5, `coordinacion/S5-operaciones.md`.
 - スタッフ: el 所属部署 libre ya no se duplica ni se vacía; los teléfonos se guardan sin guiones (el legacy validaba una versión y guardaba otra); el ID y el correo se revalidan al recuperar — S5, `coordinacion/S5-operaciones.md`.
 - Baja de un empleado: libera su tarjeta (`tb_card`, `felica_no`) sin borrar su asistencia — S5, `diseno/operaciones-integraciones.md` §7.

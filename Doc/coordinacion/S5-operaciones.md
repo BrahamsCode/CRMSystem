@@ -18,7 +18,11 @@ Plan: `Doc/planificacion/fase-pruebas-aleatorias.md` (fila S5).
   - las integraciones con socios aleatorios.
   - **Arreglado:** el doble escape de nombres de staff y tienda en 勤怠一覧, 集計, 帳票, 勤怠データ, シフト e インフォメーション.
 - **Tarea C (informe):** hecha, en `Doc/qa/verificacion-operaciones.md`. Una sola (f): la guía `/ipad/`, avisada a S0.
-- **Ahora:** a la espera de que S0 cargue los datos en :8081 para el recorrido en navegador.
+- **Tarea B.3 (navegador en :8081):** hecha. Resultado en `Doc/qa/verificacion-operaciones.md` §6. Arreglados:
+  - la メモ de シフト que se estropeaba al volver a guardar;
+  - los estáticos de `hp/` que usa `appview/stamp.php`.
+  - Aviso a S0: los móviles con guiones en los datos de S2 no los encuentra el CTI.
+- **Ahora:** a la espera de lo que pida S0.
 - **Fase anterior (endurecimiento):** cerrada. Informes en `Doc/qa/seguridad-operaciones.md` y `rendimiento-operaciones.md`, y revisiones cruzadas en `Doc/qa/revision-cruzada-*.md`.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)

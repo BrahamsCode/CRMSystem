@@ -11,7 +11,7 @@
     $lastSlot = array_key_last($slots);
     $timeStr = array_map(fn ($s) => $s['h'].':'.$s['m'], $slots);
     $jsData = (object) array_map(fn ($s) => ['cd' => (string) $s['staff_cd'], 'start' => $s['start'], 'end' => $s['end'],
-        'kubun' => urlencode($s['kubun']), 'komment' => urlencode($s['komment'])], $shifts);
+        'kubun' => rawurlencode((string) $s['kubun']), 'komment' => rawurlencode((string) $s['komment'])], $shifts);
     $ym = $day->format('Y').'年'.$day->format('m').'月';
 @endphp
 

@@ -234,7 +234,7 @@ $1113(document).ready(function() {
 	// init
 	// Elementsの共通化しない
 	$1113.each(data, function(key, val) {
-		setCellElement( this.cd, this.start, this.end, this.kubun, decodeURI( this.komment ), key );
+		setCellElement( this.cd, this.start, this.end, this.kubun, decodeURIComponent( this.komment ), key ); // el legacy (urlencode + decodeURI) dejaba «+», %26 y %2F y los guardaba al volver a 更新
 	});
 	// ============================================================================================================
 	
