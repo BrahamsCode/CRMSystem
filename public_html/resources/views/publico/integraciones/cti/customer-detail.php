@@ -4,7 +4,10 @@
  * Vista PHP plana (no Blade) para que la salida sea byte a byte la del legacy (CRLF y saltos tras ?>).
  * Variables: $array (tb_customer, claves vacías si no existe), $getStaff(cd) y $getCustomer(cd) (filas o
  * claves vacías), $visits (últimas 5 visitas con kaishamei).
+ * $e(): escapa lo que el legacy pintaba tal cual (tb_customer también se escribe desde el alta pública de appview);
+ * sin doble escape, para que lo guardado con get_form salga igual (revision-cruzada-operaciones.md #6).
  */
+$e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
 ?>
 <html>
 <head>
@@ -67,31 +70,31 @@ body {
 
 	<tr>
 	<th>ID</th>
-	<td><?=$array['id']?></td>
+	<td><?=$e($array['id'])?></td>
 	<th>管理番号</th>
-	<td><?=$array['kanri_id']?></td>
+	<td><?=$e($array['kanri_id'])?></td>
 	</tr>
 
 	<tr>
 	<th>フリガナ</th>
-	<td colspan="3"><?=$array['name_kana']?></td>
+	<td colspan="3"><?=$e($array['name_kana'])?></td>
 	</tr>
 
 	<tr>
 	<th>名前</th>
-	<td colspan="3"><?=$array['name']?></td>
+	<td colspan="3"><?=$e($array['name'])?></td>
 	</tr>
 
 	<tr>
 	<th>性別</th>
-	<td><?=$array['kojin_sex']?></td>
+	<td><?=$e($array['kojin_sex'])?></td>
 	<th>生年月日</th>
-	<td><?=$array['kojin_birth']?></td>
+	<td><?=$e($array['kojin_birth'])?></td>
 	</tr>
 
 	<tr>
 	<th>住所</th>
-	<td colspan="3"><?=$array['pref']?>&emsp;<?=$array['add']?></td>
+	<td colspan="3"><?=$e($array['pref'])?>&emsp;<?=$e($array['add'])?></td>
 	</tr>
 
 	<tr>
@@ -100,7 +103,7 @@ body {
 <?php
 	if( $array['tb_staff_cd'] != "" ){
 		$shimeitantousha_arr = $getStaff( $array['tb_staff_cd'] );
-		echo $shimeitantousha_arr['name'];
+		echo $e($shimeitantousha_arr['name']);
 	}
 ?>
 	</td>
@@ -112,7 +115,7 @@ body {
 <?php
 	if( $array['shoukai_tb_customer_cd'] != "" ){
 		$shoukaisha_arr = $getCustomer( $array['shoukai_tb_customer_cd'] );
-		echo "【".$shoukaisha_arr['id']."】".$shoukaisha_arr['name'];
+		echo "【".$e($shoukaisha_arr['id'])."】".$e($shoukaisha_arr['name']);
 	}
 ?>
 	</td>
@@ -142,7 +145,7 @@ if ( count($visits) > 0 ) {
 	?>
 		<tr>
 			<td><?=(is_string($customer_raiten_array['raiten_time']) && !is_numeric($customer_raiten_array['raiten_time']) ? '' : date("Y/m/d", $customer_raiten_array['raiten_time'] ?? 0)).' ('.($youbi[(is_string($customer_raiten_array['raiten_time']) && !is_numeric($customer_raiten_array['raiten_time']) ? '' : date('w', $customer_raiten_array['raiten_time'] ?? 0))] ?? '').')<br/>'.(is_string($customer_raiten_array['raiten_time']) && !is_numeric($customer_raiten_array['raiten_time']) ? '' : date("H:i", $customer_raiten_array['raiten_time'] ?? 0))?></td>
-			<td><?=$customer_raiten_array['kaishamei']?></td>
+			<td><?=$e($customer_raiten_array['kaishamei'])?></td>
 		</tr>
 	<?php
 	} // end while

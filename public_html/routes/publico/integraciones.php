@@ -17,16 +17,17 @@ use Illuminate\Support\Facades\Route;
 Route::name('publico.integraciones.')
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->group(function () {
+        // Límites (throttle:integraciones-*): IntegracionesServiceProvider; revision-cruzada-operaciones.md #5, #9, #14, #15
         // API JWT de la tienda móvil (api/.htaccess → api/index.php). Los GET llevan cuerpo JSON.
         Route::prefix('api')->name('api.')->group(function () {
-            Route::any('auth', [MobileShopController::class, 'auth'])->name('auth');
+            Route::any('auth', [MobileShopController::class, 'auth'])->middleware('throttle:integraciones-auth')->name('auth');
             Route::any('shop', [MobileShopController::class, 'shop'])->name('shop');
             Route::any('customer', [MobileShopController::class, 'customer'])->name('customer');
             Route::any('point', [MobileShopController::class, 'point'])->name('point');
 
             Route::prefix('mobile_shop')->name('ms.')->group(function () {
                 Route::any('customer/{parameter?}', [MobileShopController::class, 'mobileShopCustomer'])->name('customer');
-                Route::any('passcode', [MobileShopController::class, 'passcode'])->name('passcode');
+                Route::any('passcode', [MobileShopController::class, 'passcode'])->middleware('throttle:integraciones-passcode')->name('passcode');
                 Route::any('point', [MobileShopController::class, 'mobileShopPoint'])->name('point');
                 Route::any('sales_items/{parameter?}', [MobileShopController::class, 'salesItems'])->name('sales-items');
                 Route::any('fetch_paid_member', [MobileShopController::class, 'fetchPaidMember'])->name('fetch-paid-member');
@@ -39,7 +40,7 @@ Route::name('publico.integraciones.')
             Route::any('mpa_corresponding.php', [MpaController::class, 'corresponding'])->name('mpa.corresponding');
             Route::any('mpa_getTopBanner.php', [MpaController::class, 'topBanner'])->name('mpa.top-banner');
             Route::any('mpa_getCoverFlow.php', [MpaController::class, 'coverFlow'])->name('mpa.cover-flow');
-            Route::any('mpa_setraiten.php', [MpaController::class, 'setRaiten'])->name('mpa.set-raiten');
+            Route::any('mpa_setraiten.php', [MpaController::class, 'setRaiten'])->middleware('throttle:integraciones-publico')->name('mpa.set-raiten');
             Route::any('mpa_albumUpdate.php', [MpaController::class, 'albumUpdate'])->name('mpa.album-update');
 
             // Cualquier otra ruta /api/* (salvo los mpa_*.php): 404 JSON (debe quedar al final del grupo api)
@@ -62,7 +63,7 @@ Route::name('publico.integraciones.')
 
         // Utilitarios (§1.10): versión, enlaces de seguimiento y cliente Adobe AIR (los .xml de /air son estáticos en public/air)
         Route::any('version/crm_version.php', [UtilityController::class, 'crmVersion'])->name('version.crm');
-        Route::any('ptag/{id?}', [UtilityController::class, 'ptag'])->where('id', '.*')->name('ptag');
+        Route::any('ptag/{id?}', [UtilityController::class, 'ptag'])->where('id', '.*')->middleware('throttle:integraciones-publico')->name('ptag');
         Route::any('air/air_info_out.php', [UtilityController::class, 'airInfo'])->name('air.info');
 
         // WebView de la app del socio (appview/*.php, §1.8): sin autenticación, como el legacy; estáticos en public/appview
@@ -71,13 +72,13 @@ Route::name('publico.integraciones.')
             Route::any('qr_code.php', [Appview\MemberController::class, 'qrCode'])->name('qr-code');
             Route::any('member_init.php', [Appview\MemberController::class, 'init'])->name('member-init');
             Route::any('member_comp.php', [Appview\MemberController::class, 'link'])->name('member-comp');
-            Route::any('member_login.php', [Appview\MemberController::class, 'login'])->name('member-login');
+            Route::any('member_login.php', [Appview\MemberController::class, 'login'])->middleware('throttle:integraciones-member-login')->name('member-login');
             Route::any('photo_gallery.php', [Appview\MemberController::class, 'photoGallery'])->name('photo-gallery');
             Route::any('visit_history.php', [Appview\MemberController::class, 'visitHistory'])->name('visit-history');
             Route::any('member_kiyaku.php', [Appview\MemberRegistrationController::class, 'terms'])->name('member-kiyaku');
             Route::any('member_comfirm.php', [Appview\MemberRegistrationController::class, 'confirm'])->name('member-comfirm');
-            Route::any('member_complete.php', [Appview\MemberRegistrationController::class, 'store'])->name('member-complete');
-            Route::any('member_regist.php', [Appview\MemberRegistrationController::class, 'form'])->name('member-regist');
+            Route::any('member_complete.php', [Appview\MemberRegistrationController::class, 'store'])->middleware('throttle:integraciones-publico')->name('member-complete');
+            Route::any('member_regist.php', [Appview\MemberRegistrationController::class, 'form'])->middleware('throttle:integraciones-publico')->name('member-regist');
             Route::any('customerUpdate.php', [Appview\MemberController::class, 'updateProfile'])->name('customer-update');
             Route::any('privacyPage.php', [Appview\PageController::class, 'privacy'])->name('privacy');
             Route::any('coupon.php', [Appview\CouponController::class, 'index'])->name('coupon');

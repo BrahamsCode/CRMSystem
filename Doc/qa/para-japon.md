@@ -81,6 +81,20 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
   - **#1, スタッフ検索:** ya no acepta `login_pass` ni `rank_pass` como condición. Con «LIKE '%trozo%'», cualquier empleado con sesión reconstruía la contraseña de otro (en claro en `tb_staff`), incluida la del master. El legacy lo permitía (`search_set2.php` metía cualquier campo en el WHERE). Ahora solo buscan los campos marcados en スタッフ検索項目設定.
   - **#2, 日別/月別シフト:** un comentario de turno con `'` rompía el campo oculto y permitía inyectar HTML. El JS del legacy concatenaba el comentario en `value='…'`; ahora se crea con jQuery. Se ve igual.
   - **#3, API de la tienda móvil:** `/api/auth` comparaba con `==`, así que un JSON `{"user_id":true,"password":true}` recibía un JWT de 30 días. Ahora solo acepta texto o entero y compara como texto exacto. Para la app no cambia nada.
+- Revisión cruzada de S4, medios y bajos (`qa/revision-cruzada-operaciones.md` #5-#16). Las URL, parámetros y respuestas de la app no cambian para un cliente normal:
+  - El passcode de la tienda móvil ya no acepta booleanos; `04321` sigue valiendo por `4321`.
+  - `coupon_control.php` solo usa cupones del socio que lo pide (el legacy usaba cualquier `my_coupon_cd`).
+  - La ficha CTI y dos pantallas de appview escapan lo que el legacy pintaba tal cual. Con datos normales la salida es idéntica.
+  - `/api/customer` ya no filtra por `login_pass` (oráculo de la clave).
+  - **Límites de peticiones** (429 por encima). Por clave + IP, no por IP sola, porque los móviles comparten IP:
+    - login de appview: 10/min por socio;
+    - passcode: 10/min por tienda;
+    - `/api/auth`: 20/min;
+    - `ptag` y las altas o visitas públicas (`mpa_setraiten`, `member_regist`, `member_complete`): 60/min.
+  - En スタッフ管理:
+    - no se puede borrar la cuenta master ni a uno mismo;
+    - quien no es master solo edita a empleados de su tienda (antes, al guardar, se los llevaba a la suya y les podía cambiar la clave);
+    - 表示件数 tiene un tope de 200.
 
 
 ## 2. Riesgos de seguridad que se mantienen por contrato (con propuesta)
@@ -99,6 +113,8 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - Login y cabeceras del panel, como el legacy: mensajes distintos para usuario inexistente y clave incorrecta (enumeración de usuarios, mitigada con el throttle), `logout.php` por GET (una página ajena puede cerrar la sesión) y sin `X-Frame-Options` — S1, `qa/seguridad-nucleo.md` #6, #7 y #10 · **Propuesta:** un único mensaje de error y `X-Frame-Options: SAMEORIGIN` si nadie enmarca el CRM desde otro dominio.
 - **Grupo de staff desactivado = todos los permisos**: si la matriz de `tb_kengen` sale vacía (staff sin grupo, grupo con `disp_flg <> '1'` o contenidos ocultos), `cKengen` da todo, y Laravel igual. Desactivar un grupo para quitar acceso hace justo lo contrario — S1, `qa/revision-cruzada-nucleo.md` #3 · **Propuesta:** dar todo solo al staff sin grupo asignado y nada si el grupo está desactivado. **Decide Japón**: cambiarlo puede dejar sin acceso a usuarios reales.
 - Las claves de soporte (`extsupport` y `Relation`) viajan por **HTTP** a g-api (`http://b.g-api.net/api/support/…`), como en el legacy — S1, `qa/revision-cruzada-nucleo.md` #8 · **Propuesta:** `https` si el servidor de soporte lo admite.
+- `mpa_*` y las URL de imágenes de appview se arman con la cabecera `Host` de la petición: con una caché o CDN delante, alguien podría guardar URL a otro dominio — S5/S1, `qa/revision-cruzada-operaciones.md` #17 · **Propuesta:** `TrustHosts` con los dominios del cliente (S1, `revision-cruzada-nucleo.md` #4).
+- `air/air_info_out.php` (cliente Adobe AIR) devuelve la última インフォメーション sin autenticación, y con `login_id=master` todas — S5, `qa/revision-cruzada-operaciones.md` #18 · **Propuesta:** retirarlo si Japón confirma que el cliente AIR ya no se usa (ya estaba en «Pendientes de Japón» con `air/`).
 - `signage/view` (reproductor) es público — S4, `diseno/contenido-terminales.md` · **Propuesta:** limitar por terminal registrado.
 - `digitalsignage/ajax_kaiin_mycoupon_print_crawl.php` (sondeo público del reproductor) **consume** los cupones que el socio mandó imprimir desde マイページ (los marca como usados), igual que el legacy. Desde el endurecimiento exige el `display_cd` de un display que imprime マイページ, pero quien lo conozca aún puede vaciar la cola — S4, `qa/seguridad-contenido.md` #14 · **Propuesta:** token del reproductor por display (el mismo que para `signage/view`).
 - Al borrar un display de 電子看板 sus materiales quedan huérfanos (como el legacy) — S4/S0, `coordinacion/S4-contenido.md`.

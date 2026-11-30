@@ -67,4 +67,18 @@ Informe: `Doc/qa/revision-cruzada-operaciones.md` (S4, 2026-11-30): 3 altos, 6 m
 | 2 | alto | **Arreglado.** `add.shift.js` crea el hidden con jQuery y `.val()` (sin concatenar el comentario) | `Operaciones/SeguridadTest` (comprueba el JS; el XSS se da en el navegador) |
 | 3 | alto | **Arreglado.** `MobileShopJwt::validCredentials`: solo texto o entero, con `hash_equals`. Contrato igual (`MobileShopContractTest` en verde) | `Integraciones/SeguridadIntegracionesTest` |
 | 4 | medio | **Cerrado en 9fef4d1.** finfo antes de Imagick y formato forzado con `setFormat`: un SVG o MVG no llega a ImageMagick. La `policy.xml` la revisa S1 | `Integraciones/MpaTest` (incluido el SVG con `text:` del informe) |
+| 5 | medio | **Arreglado.** `passcodeMatches`: solo texto o entero; entre cifras, sin ceros a la izquierda (contrato `ms_passcode_leading_zero` igual). `throttle:integraciones-passcode` (10/min por `shop_cd` + IP) | `Integraciones/SeguridadIntegracionesTest` |
+| 6 | medio | **Arreglado.** Ficha CTI y `coupon-use.php`: escapadas sin doble escape (lo guardado con get_form sale igual; contrato CTI en verde) | `Integraciones/SeguridadIntegracionesTest` |
+| 7 | medio | **Arreglado.** `coupon_control.php`: solo un cupón del `customer_cd` de la petición; uno ajeno responde como uno que no existe | `Integraciones/SeguridadIntegracionesTest` |
+| 8 | medio | **Arreglado.** `customerUpdate.php`: `$h($id)` en las dos salidas (con un id numérico, idéntica) | `Integraciones/SeguridadIntegracionesTest` |
+| 9 | medio | **Arreglado.** `throttle:integraciones-member-login`: 10/min por `login_id` + IP (no por IP sola: CGNAT de los móviles) | `Integraciones/SeguridadIntegracionesTest` |
+| 10 | bajo | **Arreglado.** No se borra la cuenta master (aunque no sea cd 1) ni a uno mismo (403) | `Operaciones/SeguridadTest` |
+| 11 | bajo | **Arreglado.** Quien no es master solo edita (y ve el 完了 con la clave) a empleados de su tienda que no sean la cuenta master; si no, 404 | `Operaciones/SeguridadTest` |
+| 12 | bajo | **Arreglado.** `kensu` con tope de 200 (el selector llega a 50) | `Operaciones/SeguridadTest` |
+| 13 | bajo | **Arreglado.** La foto temporal pide 1024/2 o 1024/3, como la subida | `Operaciones/SeguridadTest` |
+| 14 | bajo | **Arreglado.** `throttle:integraciones-publico` en `ptag` (60/min por ruta + IP) | `Integraciones/SeguridadIntegracionesTest` |
+| 15 | bajo | **Arreglado.** El mismo límite en `mpa_setraiten`, `member_regist` y `member_complete`. No en todo `appview`: las pantallas de lectura las abren muchos móviles desde la misma IP | — (mismo limitador que #14) |
+| 16 | bajo | **Arreglado.** `/api/customer` no acepta `login_pass` ni `registration_id` ni `paid_member_*` como filtro (responde `Error.`, como una columna que no existe) | `Integraciones/SeguridadIntegracionesTest` |
+| 17 | bajo | **Documentado** (`para-japon.md` §2). La cabecera `Host` se refleja en las URL de `mpa_*`; la solución común es `TrustHosts` (S1, `revision-cruzada-nucleo.md` #4) | — |
+| 18 | bajo | **Documentado** (`para-japon.md` §2). `air/air_info_out.php` da la インフォメーション sin autenticación (contrato del cliente AIR); retirarlo si Japón confirma que nadie lo usa | — |
 

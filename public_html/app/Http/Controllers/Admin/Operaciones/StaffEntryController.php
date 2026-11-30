@@ -59,7 +59,7 @@ class StaffEntryController extends Controller
     /** スタッフ登録情報 修正 (staff_entry.php?cd=) */
     public function edit(int $cd): View
     {
-        $staff = Staff::where('cd', $cd)->firstOrFail();
+        $staff = $this->editableStaff($cd);
 
         return $this->form($this->fromStaff($staff) + ['pic_name' => ''], 'up', $staff);
     }
@@ -111,6 +111,10 @@ class StaffEntryController extends Controller
     {
         Gate::authorize('kengen', [[1024, 2], [1024, 3]]);
         $staff = Staff::withDeleted()->where('cd', $cd)->firstOrFail();
+        // Muestra la clave: quien no es master, solo de los empleados que puede editar (#11)
+        if (! auth('admin')->user()->isMaster()) {
+            $this->editableStaff($cd);
+        }
         $data = $this->fromStaff($staff);
 
         return view('admin.operaciones.staff.complete', $this->shared($data, 'up', $staff) + [
@@ -134,6 +138,8 @@ class StaffEntryController extends Controller
     /** Foto temporal (uploads/temp/<token>.jpg del legacy) */
     public function tempPhoto(string $token): StreamedResponse
     {
+        // Como la subida: solo quien puede dar de alta o editar (revision-cruzada-operaciones.md #13)
+        Gate::authorize('kengen', [[1024, 2], [1024, 3]]);
         abort_unless($this->photos->tempExists($token), 404);
 
         return Storage::disk('local')->response($this->photos->tempPath($token), null, ['Content-Type' => 'image/jpeg']);
@@ -145,7 +151,7 @@ class StaffEntryController extends Controller
     private function input(Request $request): array
     {
         $act = $request->input('act') === 'up' ? 'up' : 'new';
-        $staff = $act === 'up' ? Staff::where('cd', (int) $request->input('cd'))->firstOrFail() : null;
+        $staff = $act === 'up' ? $this->editableStaff((int) $request->input('cd')) : null;
         Gate::authorize($act === 'up' ? 'kengen.1024.3' : 'kengen.1024.2');
 
         $data = [];
@@ -308,6 +314,23 @@ class StaffEntryController extends Controller
         $count = DB::table('tb_staff')->count() + 1;
 
         return $shopCd.'1'.($count > 99999 ? $count : sprintf('%05d', $count));
+    }
+
+    /**
+     * Empleado activo que se puede modificar: el master, cualquiera; el resto, solo los de su tienda y nunca la
+     * cuenta de administrador. Antes, al guardar, el de otra tienda pasaba a la suya y se le podía cambiar la clave
+     * (revision-cruzada-operaciones.md #11). Si no, 404, como un cd que no existe.
+     */
+    private function editableStaff(int $cd): Staff
+    {
+        $user = auth('admin')->user();
+        $staff = Staff::where('cd', $cd)->firstOrFail();
+        if (! $user->isMaster()) {
+            $shopCd = (int) request()->session()->get('shop_cd', $user->shop_cd);
+            abort_if((int) $staff->shop_cd !== $shopCd || $this->isAdminAccount($staff), 404);
+        }
+
+        return $staff;
     }
 
     private function isAdminAccount(?Staff $staff): bool
