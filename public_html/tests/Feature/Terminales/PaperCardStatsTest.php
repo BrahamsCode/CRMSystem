@@ -48,6 +48,7 @@ it('muestra el resumen, el gráfico por hora y los clientes con más accesos', f
 it('exporta el CSV en Shift_JIS de una tarjeta o de todas', function () {
     $response = $this->get(route('admin.terminales.paper-cards.csv', ['cd' => 1]))
         ->assertOk()
+        ->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS')
         ->assertHeader('Content-Disposition', 'attachment; filename=shukei.csv');
 
     $csv = $response->streamedContent();
