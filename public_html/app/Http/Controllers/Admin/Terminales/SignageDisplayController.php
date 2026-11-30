@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Terminales;
 
+use App\Http\Controllers\Admin\Terminales\Concerns\RejectsForeignShop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Terminales\SignageDisplayRequest;
 use App\Models\Terminales\SignageDisplay;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 /** ディスプレイ (category7/digital_signage/display_*.php) */
 class SignageDisplayController extends Controller
 {
+    use RejectsForeignShop;
+
     public function __construct(private SignageDisplayService $displays) {}
 
     /** display_list.php (GET y POST: el selector de 件数 y «<<一覧へ戻る» envían por POST) */
@@ -63,14 +66,14 @@ class SignageDisplayController extends Controller
     public function edit(int $cd): View
     {
         return view('admin.terminales.signage-displays.form', [
-            'display' => $this->displays->findOwned($cd) ?? abort(404),
+            'display' => $this->displays->findOwned($cd) ?? $this->rejectForeignShop($this->displays->find($cd)),
             'programs' => $this->displays->programs(),
         ]);
     }
 
     public function update(SignageDisplayRequest $request, int $cd): View
     {
-        $display = $this->displays->findOwned($cd) ?? abort(404);
+        $display = $this->displays->findOwned($cd) ?? $this->rejectForeignShop($this->displays->find($cd));
         $this->displays->save($display, $request->validated());
 
         return $this->processing('update', $display);

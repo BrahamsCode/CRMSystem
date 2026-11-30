@@ -76,6 +76,10 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 - Config de マイコレ y ガチャリン en `contents_master` (modelo de S1) vía servicios de S4; `mypage_config` sigue con `serialize()` (lo leen `mpa_*`).
 
 ## Hecho
+- 2026-11-30 — Repaso en navegador con los datos aleatorios de S0 (:8081, CRM_SEED=20261130):
+  - 139 pantallas de マイページ, 236 de category7, 68 de reproductores y 22 de signage/, con 3 perfiles;
+  - arreglado: editar 素材/プログラム/ディスプレイ de otra tienda vuelve a la portada como *_update.php (antes 404), con `RejectsForeignShop` y SignageOtraTiendaTest;
+  - grupo 192 en verde.
 - 2026-11-30 — Fase de pruebas aleatorias (S0):
   - `database/seeders/Aleatorio/ContenidoAleatorioSeeder.php`, con la semilla de `AleatorioSeeder::ensureSeed()`;
   - `tests/Feature/Recorrido/ContenidoRecorridoTest.php` (6 pruebas: GET de S4 con 3 perfiles, POST principales y reproductores; en verde con 4 semillas);
