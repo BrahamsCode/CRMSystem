@@ -93,6 +93,12 @@ it('responde los errores de fecha y sin movimientos no pone `point`', function (
 
     $json = $this->post(route('admin.promocion.points.aggregate.ajax'), [])->json();
     expect($json['data']['result'][1])->toBe(['cd' => '1', 'name' => '本店']);
+
+    // 集計期間 vacío (el formulario manda ''): '' en el JSON como el legacy, para que el JS pinte 「未設定」 y no «null ～ null»
+    $json = $this->post(route('admin.promocion.points.aggregate.ajax'), ['startDate' => '', 'endDate' => ''])->json();
+    expect($json['data']['startDate'])->toBe('')->and($json['data']['endDate'])->toBe('');
+    $json = $this->post(route('admin.promocion.points.aggregate.ajax'), ['startDate' => '2026/11/01', 'endDate' => ''])->json();
+    expect($json['data']['startDate'])->toBe('2026/11/01')->and($json['data']['endDate'])->toBe('');
 });
 
 it('descarga la ひな形 en SJIS y redirige la URL del legacy', function () {

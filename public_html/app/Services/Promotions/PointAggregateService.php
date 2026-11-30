@@ -48,7 +48,8 @@ class PointAggregateService
             }
         }
 
-        return ['status' => 'ok', 'data' => ['startDate' => $startDate, 'endDate' => $endDate, 'result' => $result]];
+        // Siempre texto, como el JSON del legacy: '' (ConvertEmptyStringsToNull lo trae como null) pinta 「未設定」 en el JS, no «null»
+        return ['status' => 'ok', 'data' => ['startDate' => (string) $startDate, 'endDate' => (string) $endDate, 'result' => $result]];
     }
 
     /** Tiendas visibles (todas para master, la propia si no) precedidas de 管理画面 (-1); null si no hay */
