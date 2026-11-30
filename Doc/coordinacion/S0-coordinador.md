@@ -212,6 +212,7 @@
   - S1, además: 権限管理 solo por POST, el login de soporte con el dominio de `app.url` y los bajos baratos.
   - El grupo desactivado con todos los permisos (#3) NO se cambia: puede dejar sin acceso a usuarios reales. Se documenta y se pregunta a Antony.
   - El throttle de `r/` pasa de S2 a S4, que está libre. El XSS de `form_type` va a S2.
+- 2026-11-30 19:00: suite en serie con 1213 en verde y 5 en skip, y sexta regresión (S3) sin 500. Solo falta el versionado de `add.shift.js` (S5) para cerrar la fase. Teléfonos de :8081 limpiados por SQL (copia previa con `pg_dump`). FUNCIONALIDADES con el resultado.
 - 2026-11-30 17:15: integrados en b7bd8f3 los recorridos en navegador de S1–S4, los arreglos que salieron de ellos y las tareas A–C de S5. Los datos de operaciones, cargados en :8081. Una prueba de `r/` falla según la semilla: devuelta a S2. Se integró igual porque la prueba ya estaba en laravel13 y esta tanda no la toca.
 - 2026-11-30 16:30: integrados S2, S1, S3 y S4 de la fase aleatoria. Las pruebas de integración se pasan en `CRMSystem/` (merge local, grupo, push): en el worktree de S2 fallaban porque S2 pasaba pruebas a la vez sobre la misma BD. La carga en `crmsystem2` (semilla 20261130) falló en el seeder de S2 (65535 parámetros): devuelto, y la BD restaurada desde un `pg_dump` previo. Falta S5. Los (f) de S1 y S4 van a la tabla 5.1 de FUNCIONALIDADES al cerrar.
 - 2026-11-30: integrado el `AleatorioSeeder` de S1 (85e0bb6) y repartido a S2–S5 (`ensureSeed()` y `seedNucleoAleatorio()`).
