@@ -5,10 +5,9 @@
 
 ## Próximo paso
 
-1. Fase de pruebas con datos aleatorios en curso (`Doc/planificacion/fase-pruebas-aleatorias.md`, repartida el 2026-11-30 a las 16:00). Despliegue aplazado (Antony).
-2. Hecho: los cinco seeders cargados en `crmsystem2` (`CRM_SEED=20261130`; copias `pg_dump` previas en el scratchpad de S0). Faltan el recorrido en navegador de S5 y la prueba intermitente de `r/` (S2). Después: suite completa en serie y regresión final (S3).
-3. Al cerrar: suite completa en serie, regresión final (S3) y `Doc/FUNCIONALIDADES-LEGACY.md` con la columna de verificación y los descartados (f) que haya que preguntar a Antony.
-4. Siguen esperando a Antony: スマトピ, tabla 5.1 de `FUNCIONALIDADES-LEGACY.md`, grupo desactivado (#3) Los 5 archivos de Pint de `CRMSystem-promocion` están en `stash@{0}` de ese worktree desde el 2026-11-30: no se descartaron. Hacer `git stash drop` solo si Antony lo confirma.
+1. Fase de pruebas con datos aleatorios CERRADA (2026-11-30, 19:20). S1–S5, libres. `crmsystem2` (:8081) queda con los datos aleatorios (`CRM_SEED=20261130`).
+2. Esperar a Antony: スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3), la fase siguiente (responsive y rediseño) y si se hace `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
+3. Con su respuesta: escribir el plan en `Doc/planificacion/` y repartirlo con el protocolo.
 
 ## Protocolo de orquestación
 
@@ -212,6 +211,7 @@
   - S1, además: 権限管理 solo por POST, el login de soporte con el dominio de `app.url` y los bajos baratos.
   - El grupo desactivado con todos los permisos (#3) NO se cambia: puede dejar sin acceso a usuarios reales. Se documenta y se pregunta a Antony.
   - El throttle de `r/` pasa de S2 a S4, que está libre. El XSS de `form_type` va a S2.
+- 2026-11-30 19:20: **fase aleatoria cerrada** con el `add.shift.js` versionado de S5 (5bbfe51).
 - 2026-11-30 19:00: suite en serie con 1213 en verde y 5 en skip, y sexta regresión (S3) sin 500. Solo falta el versionado de `add.shift.js` (S5) para cerrar la fase. Teléfonos de :8081 limpiados por SQL (copia previa con `pg_dump`). FUNCIONALIDADES con el resultado.
 - 2026-11-30 17:15: integrados en b7bd8f3 los recorridos en navegador de S1–S4, los arreglos que salieron de ellos y las tareas A–C de S5. Los datos de operaciones, cargados en :8081. Una prueba de `r/` falla según la semilla: devuelta a S2. Se integró igual porque la prueba ya estaba en laravel13 y esta tanda no la toca.
 - 2026-11-30 16:30: integrados S2, S1, S3 y S4 de la fase aleatoria. Las pruebas de integración se pasan en `CRMSystem/` (merge local, grupo, push): en el worktree de S2 fallaban porque S2 pasaba pruebas a la vez sobre la misma BD. La carga en `crmsystem2` (semilla 20261130) falló en el seeder de S2 (65535 parámetros): devuelto, y la BD restaurada desde un `pg_dump` previo. Falta S5. Los (f) de S1 y S4 van a la tabla 5.1 de FUNCIONALIDADES al cerrar.

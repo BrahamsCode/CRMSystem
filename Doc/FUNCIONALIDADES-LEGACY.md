@@ -16,7 +16,7 @@
 | Migradas a Laravel | **475** | Sección 3 |
 | Pendientes | **7** | Sección 4: スマトピ (2), ビーコン (4) y `get_shukei_data` (1) |
 | Descartadas con motivo | 142 | Sección 5. La mayoría son copias, código roto o cosas que solo usaba algo fuera de alcance. **10 son decisiones técnicas** que conviene que confirmes (5.1) |
-| Verificadas con datos aleatorios | **todas las migradas** | Sección 3b. Salieron 11 fallos, en 25 pantallas, y están todos arreglados con su prueba. Solo 2 tareas programadas de rango no se pudieron probar con estos datos; tienen su prueba Pest |
+| Verificadas con datos aleatorios | **todas las migradas** | Sección 3b. Salieron 12 fallos, en 27 pantallas, y están todos arreglados con su prueba. Solo 2 tareas programadas de rango no se pudieron probar con estos datos; tienen su prueba Pest |
 
 **Comprobación cruzada (S0, 2026-11-30).** Se recorrieron los 2441 archivos `.php` del legacy.
 
@@ -28,7 +28,7 @@
 - Suite Pest completa en serie (2026-11-30, `laravel13` 23bf740): **1213 en verde y 5 omitidas**, sin fallos. Antes de esta fase eran 1159; las 54 nuevas son los recorridos con datos aleatorios y las pruebas de los arreglos. De las 5 omitidas, 2 esperan una decisión: el grupo desactivado y el token de `r/` (contrato con la app). Las otras 3 comprueban la política de ImageMagick (`docker/policy.xml`), que no está montada en el contenedor de :8081; con la política montada pasan, y la imagen de producción ya la copia (DESPLIEGUE, punto 4).
 - Revisión de seguridad hecha por cada sesión y repetida por otra sesión, en los cinco grupos.
 - Rendimiento medido con 50.000 socios.
-- Seis pasadas de regresión en navegador sobre :8081. La sexta, con los datos aleatorios, no dio errores 500 ni de JS. Solo encontró un fallo medio, que está en arreglo: la caché del navegador de `add.shift.js` (S5).
+- Seis pasadas de regresión en navegador sobre :8081. La sexta, con los datos aleatorios, no dio errores 500 ni de JS. Solo encontró un fallo medio, ya arreglado: la caché del navegador de `add.shift.js` (S5).
 - Detalle en [MIGRACION-LARAVEL13.md](MIGRACION-LARAVEL13.md) §7b.
 
 ## 2. Fuera de alcance (lo que dijiste no trabajar)
@@ -145,6 +145,7 @@ Cada línea agrupa las pantallas de un área del menú. El detalle por archivo (
 9. 勤怠 y シフト (12 pantallas): los nombres de staff y tienda salían escapados dos veces, por ejemplo `&amp;` (S5).
 10. メモ de シフト: se estropeaba al guardar dos veces (S5).
 11. appview: dos imágenes del legacy daban 404 (S5).
+12. シフト: el navegador seguía usando la copia vieja de `add.shift.js` y el primer 更新 guardaba `%26` y `%2F` en la メモ; ahora el script lleva versión (S5, en la regresión final).
 
 También se corrigieron los generadores de datos de prueba, que guardaban los teléfonos con guiones. El legacy, y Laravel, los guardan sin guiones, y así es como los busca el CTI de la centralita.
 

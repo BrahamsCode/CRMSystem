@@ -1,6 +1,6 @@
 # Fase de pruebas con datos aleatorios y verificación de paridad
 
-**Asignada por S0 el 2026-11-30.** Antony: «sí, y haz tú las pruebas poniendo datos random, no hago despliegue por ahora, y dime si tiene todas las funcionalidades del legacy excepto las que te dije no trabajar».
+**Asignada por S0 el 2026-11-30. CERRADA el 2026-11-30:** los cinco generadores y los cinco recorridos están hechos, las pantallas se vieron en navegador con los datos de los 5 módulos, salieron 11 fallos y están arreglados, la suite en serie dio 1213 en verde y 5 en skip, y la sexta regresión (S3) quedó arreglada con el versionado de `add.shift.js` (S5). Resultado para Antony en `Doc/FUNCIONALIDADES-LEGACY.md` §3b. Antony: «sí, y haz tú las pruebas poniendo datos random, no hago despliegue por ahora, y dime si tiene todas las funcionalidades del legacy excepto las que te dije no trabajar».
 
 No hay volcado de producción: las sesiones generan datos aleatorios y prueban con ellos **cada función migrada**. El despliegue queda aplazado (`DESPLIEGUE.md` no se toca). Al final, S0 escribe el inventario completo para Antony en [`Doc/FUNCIONALIDADES-LEGACY.md`](../FUNCIONALIDADES-LEGACY.md).
 
