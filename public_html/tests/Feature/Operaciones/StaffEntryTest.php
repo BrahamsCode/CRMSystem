@@ -188,3 +188,25 @@ it('quien no es master registra solo en su tienda', function () {
 
     expect(DB::table('tb_staff')->where('name', '新人')->value('shop_cd'))->toBe(1);
 });
+
+it('alta y 修正: los cuatro teléfonos se guardan sin guiones como replace_tel de staff_entry_confirm.php', function () {
+    // El CTI y las búsquedas comparan el número exacto: el legacy quita «-», «ー», «*» y «/» en tel, fax, mtel1 y mtel2
+    seedOperaciones();
+    DB::table('hatuban')->insert(['koumoku' => 'tb_staff', 'kazu' => 7]);
+    loginAs('master', 'secreto1');
+    $phones = ['tel' => '06-1234-5678', 'fax' => '06ー1234ー5679', 'mtel1' => '090-1111-2222', 'mtel2' => '080/3333*4444'];
+    $clean = ['tel' => '0612345678', 'fax' => '0612345679', 'mtel1' => '09011112222', 'mtel2' => '08033334444'];
+
+    // La confirmación ya los enseña limpios
+    $this->post('/admin/operaciones/staff/confirm', staffEntryInput($phones))->assertOk()->assertSee('<td>09011112222</td>', false);
+    $this->post('/admin/operaciones/staff/store', staffEntryInput($phones))->assertRedirect();
+    $staff = DB::table('tb_staff')->where('name', '山田 太郎')->first();
+    expect(collect((array) $staff)->only(array_keys($clean))->all())->toBe($clean);
+
+    // 修正 con otros números con guiones
+    $this->post('/admin/operaciones/staff/store', staffEntryInput(['act' => 'up', 'cd' => (string) $staff->cd, 'id' => $staff->id,
+        'tel' => '075-111-2222', 'fax' => '', 'mtel1' => '070-9999-8888', 'mtel2' => '']))->assertRedirect();
+    $edited = DB::table('tb_staff')->where('cd', $staff->cd)->first();
+    expect($edited->tel)->toBe('0751112222')->and($edited->mtel1)->toBe('07099998888')
+        ->and((string) $edited->fax)->toBe('')->and((string) $edited->mtel2)->toBe('');
+});

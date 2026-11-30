@@ -70,6 +70,8 @@ it('siembra staff, grupos, 勤怠 con noches, salidas sin fichar y festivos, y s
     expect($new)->toHaveCount(OperacionesAleatorioSeeder::STAFF_COUNT, $msg)
         ->and($new->where('disp_flg', '9')->count())->toBeGreaterThan(0, $msg)
         ->and($new->max(fn ($s) => mb_strlen((string) $s->name)))->toBe(255, $msg)
+        // Teléfonos como los deja replace_tel (el CTI compara el número exacto)
+        ->and($new->filter(fn ($s) => preg_match('/[-ー*\/]/u', $s->tel.$s->fax.$s->mtel1.$s->mtel2))->count())->toBe(0, $msg)
         ->and(DB::table('tb_staff_group')->where('disp_flg', '9')->exists())->toBeTrue($msg)
         ->and(DB::table('tb_staff_shift_kind')->where('disp_flg', '9')->exists())->toBeTrue($msg)
         ->and(DB::table('tb_information')->where('comment', 'like', 'QA-operaciones%')->count())->toBeGreaterThan(5, $msg);
