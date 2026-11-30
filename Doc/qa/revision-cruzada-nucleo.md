@@ -63,7 +63,7 @@ Lo más serio es que el sandbox de `/hp/uploads` se decide **por la extensión**
 | 15 | `ContactController` + `Mail/Base/ContactMail` | Inyección de cabeceras / XSS | — | **Falso positivo.** El destinatario sale de `config('crm.notify.contact')`. El asunto (con `kaishamei`) lo arma Symfony Mailer, que no deja meter saltos de línea en cabeceras. `type` va contra lista blanca y el mensaje de éxito se pinta con `e()`. Duplicados cortados con el `verify` de sesión. |
 | 16 | `PicUploadController::upload` (sin `up`: `<img src="…/<f>">`) y `show` | XSS / path traversal | — | **Falso positivo.** `f` se limpia a `[A-Za-z0-9_.-]` y va con `e()`. `show` exige `TempUploads::FILE_PATTERN`. |
 | 17 | `routes/legacy/base.php` (category0 entero `can:nucleo.master`; 権限項目, CRM端末 y システム管理 además `nucleo.maintenance`) | Permisos | — | **Correcto.** El asistente (`system/config.php`) va sin `nucleo.master` a propósito y está cerrado por `setupOpen()` (salvo el #7). |
-| 18 | `resources/views/admin/clientes/custom-fields/_options.blade.php:11,15` (`onClick="addForms(…,'{!! $val('form_type') !!}')"`) + `app/Services/Customers/CustomFieldService.php:144` — **S2** (fuera del núcleo, sale de la regla del #12) | XSS almacenado | bajo | `form_type` se guarda con `LegacyText::input()` sin comprobarlo contra `CustomFieldService::FORM_TYPES`, y se pinta con `{!! !!}` dentro de una cadena JS entre comillas simples. `input()` no escapa `'`, así que un `form_type` manipulado en el POST (por ejemplo `');alert(1);//`) se ejecuta al abrir el formulario del campo. Hace falta acceso a 顧客項目管理 (personal). **Propuesta (S2):** `form_type` contra `FORM_TYPES` al guardar, y `@js()` o `{{ }}` en el `onClick`. Sin prueba aquí (es de S2). |
+| 18 | `resources/views/admin/clientes/custom-fields/_options.blade.php:11,15` (`onClick="addForms(…,'{!! $val('form_type') !!}')"`) + `app/Services/Customers/CustomFieldService.php:144` — **S2** (fuera del núcleo, sale de la regla del #12) | XSS almacenado | bajo | `form_type` se guarda con `LegacyText::input()` sin comprobarlo contra `CustomFieldService::FORM_TYPES`, y se pinta con `{!! !!}` dentro de una cadena JS entre comillas simples. `input()` no escapa `'`, así que un `form_type` manipulado en el POST (por ejemplo `');alert(1);//`) se ejecuta al abrir el formulario del campo. Hace falta acceso a 顧客項目管理 (personal). **Propuesta (S2):** `form_type` contra `FORM_TYPES` al guardar, y `@js()` o `{{ }}` en el `onClick`. Sin prueba aquí (es de S2).<br>**Arreglado por S2 (2026-11-30, b457436):** lista blanca `FORM_TYPES` al guardar (Form Request y servicio) y `@js()` en `_options.blade.php`. Prueba en `CustomFieldSettingsTest`; fila 22 de `seguridad-clientes.md`. |
 
 ## Para S0
 
@@ -72,6 +72,6 @@ Lo más serio es que el sandbox de `/hp/uploads` se decide **por la extensión**
   - #2 y #4 (medio);
   - #3 (medio, decide Japón);
   - #5–#9 (bajo; #5, #8 y #9 se documentan por paridad o contrato).
-- **S2:** #18 (bajo), en 顧客項目管理.
-- **S5:** en el #1, el original sin recodificar de `mpa_albumUpdate.php` es lo que lo hace explotable sin sesión.
+- **S2:** #18 (bajo), en 顧客項目管理. **Hecho** (b457436).
+- **S5:** en el #1, el original sin recodificar de `mpa_albumUpdate.php` es lo que lo hace explotable sin sesión. **Hecho** (9fef4d1): tipo real con finfo, recodificado sin metadatos y extensión según el tipo detectado.
 - **Para `para-japon.md` §2** (lo añade S1 o S0): el #3 (grupo desactivado = todos los permisos), el #4 (login de soporte ligado a la cabecera Host) y el #8 (g-api por HTTP).
