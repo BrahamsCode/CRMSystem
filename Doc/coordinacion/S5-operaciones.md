@@ -14,7 +14,8 @@ Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5)
 - **Tarea B (rendimiento):** hecha (`Doc/qa/rendimiento-operaciones.md`). Sin consultas de más de 1 s, sin N+1 y con CSV acotados. `mobile_shop/customer` sin paginar queda como contrato, en `para-japon.md` §5.
 - **Revisión cruzada de promoción (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-promocion.md`). Las pruebas que demuestran cada hallazgo están en `tests/Feature/Operaciones/RevisionCruzada/` (saltadas).
 - **Revisión cruzada de contenido (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-contenido.md`; pruebas en `RevisionCruzada/ContenidoTest.php`, saltadas).
-- **Propuesta pendiente de S0:** pasar a POST con CSRF los ▲▼ de スタッフグループ y シフト区分 (`staff-groups.sort` y `shift-kinds.sort` son GET, como en el legacy).
+- **▲▼ por GET (スタッフグループ, シフト区分):** se quedan por paridad, riesgo bajo y documentado (decisión de S0, 2026-11-30).
+- **Revisión cruzada de clientes (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-clientes.md`; pruebas en `RevisionCruzada/ClientesTest.php`, saltadas).
 - **Ahora:** a la espera de lo que pida S0.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
@@ -150,4 +151,10 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - Medio: el sondeo público `ajax_kaiin_mycoupon_print_crawl.php` consume cupones sin sesión (contrato; la fila 14 de S4 decía que solo leía).
   - Bajos: ▲▼ por GET sin CSRF (S4 y dos mías) y オススメ de 全店舗 que pasa a la tienda de quien la edita (paridad).
   - 2 pruebas en `ContenidoTest.php`, verificadas en rojo y saltadas.
+- 2026-11-30 — Revisión cruzada de seguridad de clientes/reservas/ventas/勤怠一覧 (`Doc/qa/revision-cruzada-clientes.md`, 13 filas): 1 alto (contrato), 3 medios, 1 bajo y 8 sin riesgo.
+  - Alto (contrato, solo documentar): el token md5 de `r/` se deduce del `cd` del socio.
+  - Medios (S2): 勤怠一覧 del día, su CSV (sin `shop_cd`, todas las tiendas) y la edición de horas aceptan otra tienda.
+  - Bajo: md5 de todos los socios por cada `r/index.php` sin `throttle`.
+  - 4 pruebas en `ClientesTest.php`, verificadas en rojo y saltadas.
+  - La decisión de S0 sobre los ▲▼ GET está anotada arriba.
 
