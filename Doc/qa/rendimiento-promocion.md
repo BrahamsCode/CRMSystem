@@ -42,3 +42,27 @@ Comprobado con las pruebas (1.200 socios, `EnvioMasivoTest`): un correo a cada u
 - Configuración: `QUEUE_CONNECTION=database` (las tablas `jobs`/`failed_jobs` ya existen), `DB_QUEUE_RETRY_AFTER=3900` (mayor que el `$timeout` de 3600 del job: si no, la cola daría el job por perdido a los 90 s y otro worker lo empezaría; el candado lo evita, pero se perdería el reintento) y el worker del entrypoint de S1 con `CRM_QUEUE_WORKER_ENABLED=true` (`php artisan queue:work --timeout=3600`). `CACHE_STORE=file` vale con un solo contenedor (candados y puntos de control); con varias instancias, `database` o `redis`.
 - Los `ShouldQueue` del núcleo (`ContactMail`, `ShopCreatedMail`, `ContactReceivedMail`) pasarían también al worker: es la decisión de convención que DESPLIEGUE §4 deja a S0.
 - Si se decide seguir con `sync`: funciona para listas de unos pocos miles; para las grandes, programar el envío (aunque sea para el minuto siguiente) en lugar de «今すぐ配信», o reanudar con `php artisan promocion:send-mail <cd>`.
+
+## 3. Tarea B: pantallas con volumen
+
+**Cómo se midió.** `storage/app/s3-pantallas.php` (fuera de git) sobre `crmsystem2_promocion` con el VolumenSeeder (50.000 socios, ~300.000 movimientos de puntos). Como el seeder casi no llena las tablas de promoción, el script añade, dentro de una transacción que se deshace: 3.000 envíos ya enviados (4 tiendas; texto, デコ y クーポン), 50.000 配信先 de un envío, 120.000 clics (30.000 de ese envío) y 200.000 cupones entregados con 50.000 usos. Cada pantalla se llama por el kernel HTTP como master (y la lista una vez como personal de tienda): tiempo, consultas y memoria pico de la petición. El primer acceso incluye compilar las vistas (~0,5–0,7 s).
+
+| Pantalla | Antes | Después |
+|---|---|---|
+| 過去配信 lista (3.000 envíos), página 1 / página 100 / tienda | 41 ms (p. 100), 38 q | igual |
+| 過去配信 詳細 con clicks (30.000) | 61 ms, 36 q | igual |
+| 配信先 (50.000) página 1 / página 500 | 96 / 129 ms, 33 q | igual |
+| 配信先 CSV (50.000 filas, 2,8 MB) | `get()` + una cadena con todo | 157 ms, 3 q, fila a fila con `cursor()` |
+| CSV de clics de un envío (30.000) | `get()` | 77 ms, 3 q, `cursor()` |
+| クリックカウンタ y su CSV (120.000 clics, 6,3 MB) | 85 ms / 378 ms (ya con `cursor()`) | igual |
+| 予定配信 lista | 52 ms, 36 q | igual |
+| クーポン一覧, 詳細+解析, ランキング, 利用数確認 y su detalle (200.000 entregados, 50.000 usos) | 33–55 ms, 30–39 q | igual |
+| **過去クーポン配信** lista | 42 ms, **57 q** (título del cupón consultado por fila desde la vista) | 51 ms, **38 q** (una consulta para la página) |
+| 例外顧客 buscador (50.000 socios, apellido) | 26–38 ms, 1 q | igual |
+| ポイント仕様管理 y preaviso de caducidad (46.000 saldos) | 39 ms / 35 ms | igual |
+| ポイント発行ルール lista | 54 ms, 31 q | igual |
+| 発行条件選択 / 確認: conteo por tipo de dirección + muestra (49.002) | 71 ms, 2 q | igual |
+
+- Ninguna consulta pasa de 1 s ni hace falta un índice nuevo con este volumen.
+- Las ~30 consultas fijas por pantalla son del layout y del menú (permisos, módulos activos) de S1, no de cada lista; anotado para S1 por si quiere memorizarlas por petición.
+- Prueba del N+1: `RendimientoPantallasTest`.

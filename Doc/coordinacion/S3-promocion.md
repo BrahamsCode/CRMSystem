@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
 
-`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B del resto de pantallas.
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Queda solo la medición «después» de 50.000: **esperar a que S0 dé el hueco** (no lanzarla antes).
 
 ### Antes: esperar a S0
 
@@ -76,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — Tarea B: 21 pantallas/CSV medidas con volumen (3.000 envíos, 50.000 配信先, 120.000 clics, 200.000 cupones sobre el VolumenSeeder; script `storage/app/s3-pantallas.php` fuera de git); todas < 0,4 s. Arreglado el N+1 de 過去クーポン配信 (57 → 38 consultas). `RendimientoPantallasTest`; `tests/Feature/Promotions` 285 en verde. Revisión cruzada de S5: nada de S3.
 
 - 2026-11-30 — §13.10: medido el envío a 50.000 (antes: 365 s, 585 MB, 3 lecturas de admin_master por correo, corte = resto perdido). Arreglado: destinatarios por lotes de 500, sin N+1 (`SystemDomain` memorizado), candado por cd, reanudación con punto de control cada 10 correos (envíos únicos) y latido de 5 min, `SendMailmagJob` con timeout 3600/tries 3 y `dispatchForSend()` (sync → afterResponse; cola real → worker). CSV de 配信先 y de clics con `cursor()`. Recomendación: cola `database` con worker y `DB_QUEUE_RETRY_AFTER=3900`. `EnvioMasivoTest` (5). Decisión: la reanudación no aplica a フォロー/自動/リマインダ (se recalculan cada día).
 

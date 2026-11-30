@@ -62,6 +62,8 @@ class MailPastController extends Controller
             'isMaster' => $this->staff->isMaster(),
             'canDelete' => $this->can($mailType === 'deco' ? 1006 : 1005, 4),
             'shopNames' => $this->shopNames(),
+            // Títulos de los cupones adjuntos de la página en una consulta (antes, una por fila desde la vista)
+            'couponTitles' => DB::table('tb_mycoupon_master')->whereIn('cd', $mails->pluck('type_data_cd')->filter()->unique()->values()->all())->pluck('title', 'cd')->all(),
             'clicks' => $cds === [] ? [] : DB::table('tb_mailmag_analyze')->whereIn('mailmag_master_cd', $cds)->groupBy('mailmag_master_cd')->selectRaw('mailmag_master_cd, count(*) AS n')->pluck('n', 'mailmag_master_cd')->all(),
             'appEnabled' => (int) AdminMaster::current()->application_use_flg === 1,
             'pushStats' => $cds === [] ? [] : DB::table('push_notifications')->where('type', 'mailmaga')->whereIn('type_master_cd', $cds)
