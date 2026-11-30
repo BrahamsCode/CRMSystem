@@ -145,3 +145,22 @@ it('日別シフト管理: calendarios del mes actual y los dos siguientes y la 
         ->assertDontSee('2026年10月')
         ->assertSee('<div id="dateDisp"><a href="'.e(route('admin.operaciones.shifts.day', ['d' => '20260305', 'shop_cd' => 2])).'">03/05<span>', false);
 });
+
+it('日別/月別シフト: la メモ llega al JS codificada para decodeURIComponent y vuelve igual al guardar otra vez', function () {
+    // El legacy codificaba con urlencode y add.shift.js decodificaba con decodeURI: «+», %26 y %2F quedaban en el
+    // campo oculto y el siguiente 更新 los guardaba (recorrido en navegador de la fase de datos aleatorios)
+    seedShiftBoard();
+    loginAs('master', 'secreto1');
+    $comment = 'QA 夜勤 <b>&</b> 50% a/b+c';
+    $start = CarbonImmutable::create(2026, 3, 5, 23, 0, 0, 'Asia/Tokyo')->getTimestamp();
+    $this->post('/admin/operaciones/shifts/day', ['mode' => 'update', 'shop_cd' => '2', 'd' => '20260305',
+        'sch' => ["20_{$start}_".($start + 3600)."_3_{$comment}"]])->assertRedirect();
+
+    foreach (['/admin/operaciones/shifts/day?shop_cd=2&d=20260305', '/admin/operaciones/shifts/month?shop_cd=2&staff_cd=20&d=20260301'] as $uri) {
+        $html = $this->get($uri)->assertOk()->getContent();
+        preg_match('/var data = (\{.*?\});/s', $html, $m);
+        $data = json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+        // decodeURIComponent() de JS = rawurldecode()
+        expect(rawurldecode(array_values($data)[0]['komment']))->toBe($comment, $uri);
+    }
+});

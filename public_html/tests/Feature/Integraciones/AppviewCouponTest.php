@@ -53,3 +53,11 @@ it('el listado borra los cupones caducados (hasta las 05:00 del día siguiente) 
 
     expect(DB::table('tb_mycoupon')->whereIn('cd', [102, 103, 104])->pluck('cd')->all())->toBe([104]);
 });
+
+it('los estáticos de hp/ que pintan stamp.php y los cupones están en public/hp, iguales que en el legacy', function () {
+    // Recorrido en navegador (fase de datos aleatorios): stamp.php pedía /hp/inc_m/img/stamp_get.gif y daba 404
+    foreach (['hp/inc_m/img/stamp_get.gif', 'hp/user/img/spacer.gif'] as $file) {
+        expect(public_path($file))->toBeFile()
+            ->and(getimagesize(public_path($file))['mime'])->toBe('image/gif');
+    }
+});
