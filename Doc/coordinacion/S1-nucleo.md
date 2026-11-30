@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso
 
-Fase de endurecimiento (`Doc/planificacion/fase-endurecimiento.md`): (1) `--parallel`, (2) §13.12 y (3) Tarea A **hechos** (ver "Hecho"). Sigue la **Tarea B** (rendimiento con volumen): cargar `VolumenSeeder` en `crmsystem2_nucleo` (`bash scripts/en-docker.sh php -d memory_limit=1G artisan db:seed --class='Database\Seeders\Volumen\VolumenSeeder'`), medir las pantallas pesadas del núcleo (portadas con contador de socios de category1/3, システム選択, 店舗情報管理, 権限管理) y escribir `Doc/qa/rendimiento-nucleo.md` con antes/después.
+Fase de endurecimiento completa para S1 (`--parallel`, §13.12, Tareas A y B; ver "Hecho"). Esperando la siguiente tarea de S0. Siguen esperando a Antony u otras sesiones: puntos 8 y 11 de §13 y la Cola 4-5.
 
 **A) Base legacy** (corto; subir apenas esté): traits `app/Models/Concerns/` `HasHatuban` (numeración por `koumoku`), `LegacySoftDeletes` (scope `disp_flg <> '9'`, `delete()` pone `'9'`), `LegacyTimestamps` (`touroku_date`/`update_date` epoch en texto); modelo base `LegacyModel` (`cd`, no incremental, sin timestamps, `$guarded=[]`); servicio `Hatuban`; modelos `Shop` (`tb_shop`), `Staff` (`tb_staff`), `Terminal` (`tb_terminal`), `AdminMaster`, `ContentsMaster`, con pruebas sobre el esquema legacy; registrar `<Modulo>ServiceProvider` existentes en `bootstrap/providers.php`. Terminado: pruebas en verde, commit, push, aviso.
 
