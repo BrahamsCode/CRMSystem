@@ -137,3 +137,20 @@ it('個別来店履歴: todas las tiendas por hora, día y mes', function () {
         ->assertSee(e(route('admin.promocion.visit.day', ['shop_cd' => 1, 'kikan' => 1, 'date' => VisitStatsService::at(2026, 10, 1)])), false)
         ->assertSee('<th>6</th>', false);
 });
+
+it('rendimiento: countRanges por width_bucket cuenta igual con franjas seguidas, con huecos y solapadas', function () {
+    $stats = app(VisitStatsService::class);
+    $at = fn (int $h, int $i = 0) => VisitStatsService::at(2026, 11, 27, $h, $i);
+
+    // Seguidas (por hora, como 日別): 9 h → 2, 13 h → 1
+    $hours = array_map(fn ($h) => [$at($h), $at($h) + 3599], range(5, 16));
+    expect($stats->countRanges(1, $hours))->toBe([0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0]);
+
+    // Con hueco (10:00-12:59 no se cuenta) y solapadas (vuelve a la forma de columnas)
+    expect($stats->countRanges(1, [[$at(9), $at(9, 30) - 1], [$at(13), $at(13) + 59]]))->toBe([1, 1])
+        ->and($stats->countRanges(1, [[$at(5), $at(23)], [$at(9), $at(9) + 3599]]))->toBe([3, 2]);
+
+    // Por tienda: 本店 2 a las 9 h, 支店 1 a las 10 h
+    expect($stats->countRangesByShop([[$at(9), $at(9) + 3599], [$at(10), $at(10) + 3599]]))
+        ->toBe([1 => [2, 0], 2 => [0, 1]]);
+});

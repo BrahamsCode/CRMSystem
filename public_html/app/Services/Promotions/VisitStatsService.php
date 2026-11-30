@@ -93,6 +93,10 @@ class VisitStatsService
     /**
      * Conteo por franjas en una sola consulta.
      *
+     * Rendimiento (Tarea B): con franjas ordenadas y sin solaparse (horas o días seguidos) se agrupa por
+     * `width_bucket()` en una pasada; con 365 franjas, una columna SUM(CASE …) por franja tardaba 6,5 s
+     * con 500.000 visitas. Si se solapan, se usa la forma de columnas.
+     *
      * @param  list<array{0:int,1:int}>  $ranges  [inicio, fin] incluidos
      * @return list<int> un conteo por franja
      */
@@ -100,6 +104,10 @@ class VisitStatsService
     {
         if ($ranges === []) {
             return [];
+        }
+        $byBucket = $this->countBuckets($shopCd, $ranges, false);
+        if ($byBucket !== null) {
+            return $byBucket[0] ?? array_fill(0, count($ranges), 0);
         }
         [$select, $bindings] = self::rangeColumns($ranges);
         $row = $this->visits($shopCd, min(array_column($ranges, 0)), max(array_column($ranges, 1)))
@@ -115,6 +123,13 @@ class VisitStatsService
      */
     public function countRangesByShop(array $ranges): array
     {
+        if ($ranges === []) {
+            return [];
+        }
+        $byBucket = $this->countBuckets(null, $ranges, true);
+        if ($byBucket !== null) {
+            return $byBucket;
+        }
         [$select, $bindings] = self::rangeColumns($ranges);
         $rows = $this->visits(null, min(array_column($ranges, 0)), max(array_column($ranges, 1)))
             ->toBase()->selectRaw('tb_raiten_rireki.shop_cd, '.$select, $bindings)
@@ -123,6 +138,47 @@ class VisitStatsService
         $result = [];
         foreach ($rows as $row) {
             $result[(int) $row->shop_cd] = array_map(fn ($i) => (int) ($row->{'c'.$i} ?? 0), array_keys($ranges));
+        }
+
+        return $result;
+    }
+
+    /**
+     * Conteos con width_bucket(): [shop_cd (o 0 sin $byShop) => conteos], o null si las franjas no están
+     * ordenadas o se solapan. Los límites son el inicio de cada franja y fin + 1; un hueco entre franjas
+     * es un cubo propio que no se cuenta.
+     *
+     * @param  list<array{0:int,1:int}>  $ranges
+     * @return array<int, list<int>>|null
+     */
+    private function countBuckets(?int $shopCd, array $ranges, bool $byShop): ?array
+    {
+        $ranges = array_values($ranges);
+        $bounds = [];
+        $bucketOf = [];
+        foreach ($ranges as $i => [$begin, $end]) {
+            if ($end < $begin || ($bounds !== [] && $begin < end($bounds))) {
+                return null;
+            }
+            if ($bounds === [] || end($bounds) !== $begin) {
+                $bounds[] = $begin;
+            }
+            $bucketOf[count($bounds)] = $i; // width_bucket: 1 = [bounds[0], bounds[1])
+            $bounds[] = $end + 1;
+        }
+
+        $select = 'width_bucket('.self::TIME_SQL.', ?::bigint[]) AS bucket, count(*) AS n';
+        $query = $this->visits($shopCd, $ranges[0][0], end($ranges)[1])->toBase()
+            ->selectRaw(($byShop ? 'tb_raiten_rireki.shop_cd, ' : '').$select, ['{'.implode(',', $bounds).'}'])
+            ->groupByRaw(($byShop ? 'tb_raiten_rireki.shop_cd, ' : '').'bucket');
+
+        $result = [];
+        foreach ($query->get() as $row) {
+            $key = $byShop ? (int) $row->shop_cd : 0;
+            $result[$key] ??= array_fill(0, count($ranges), 0);
+            if (isset($bucketOf[(int) $row->bucket])) {
+                $result[$key][$bucketOf[(int) $row->bucket]] += (int) $row->n;
+            }
         }
 
         return $result;
