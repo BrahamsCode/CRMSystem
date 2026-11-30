@@ -77,6 +77,8 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 
 ## Hecho
 
+- 2026-11-30 Revisión cruzada de S5 (`Doc/qa/revision-cruzada-promocion.md`): #1 (alto) reglas de push solo master en `status`, `save` con `cd` y el formulario de 修正; #2 `push_past_shousai?data_type=mailmaga` con `canSeeMail()`. Pruebas movidas a `Promotions/PushReportsTest`; #7 y #8 conformes por paridad.
+
 - 2026-11-30 Endurecimiento, Tarea B (`Doc/qa/rendimiento-contenido.md`) con el VolumenSeeder: 来店履歴 日別 6,7 s → 0,32 s, CSV diario 6,6 s → 0,17 s, 個別 1,15 s → 0,52 s (`countRanges` con `width_bucket`); sin N+1; CSV en flujo; PDF de DM 88 MB con 50.000 socios (cabe en 512M). Script de medición: `storage/app/medir-s4.php` (fuera de git).
 
 - 2026-11-30 Endurecimiento, Tarea A (`Doc/qa/seguridad-contenido.md`, 19 filas): 172 rutas del panel sin sesión → login (`Contenido/SeguridadRutasTest`); permisos en servidor de アンケート (1011) y 来店履歴 (1012); IDOR de 求人; 4 XSS (nombres de `signage/`, URL de ペーパーサイネージ, bloques de imagen de push); subidas a 64 MB y MIME real en `signage/upload`. Borrado entre tiendas de 電子看板 documentado para Japón.

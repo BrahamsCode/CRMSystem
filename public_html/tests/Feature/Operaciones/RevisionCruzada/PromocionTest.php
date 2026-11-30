@@ -24,48 +24,8 @@ function revisionDosTiendas(): void
 }
 
 // ── プッシュ通知 (S4) ────────────────────────────────────────────────────────────
-
-it('#1 プッシュ: quien no es master no para, arranca ni anula una regla de push (停止/起動/修正 son solo del master)', function () {
-    revisionDosTiendas();
-    pushSeed();
-    pushFollow(['cd' => 61, 'type_flg' => 'follow', 'tb_shop_cd' => -1]);
-    loginAs('tienda1', 'secreto2');
-
-    $this->post(route('legacy.promocion.push.ajax-status'), ['cd' => '61', 'st' => '解除']);
-
-    expect(DB::table('push_follow_master')->where('cd', 61)->value('disp_flg'))->toBe('1');
-})->skip(REVISION_CRUZADA_PENDIENTE, 'Hallazgo #1 abierto (S4): PushAjaxController::status sin comprobar master');
-
-it('#1 プッシュ: quien no es master no reescribe el texto ni los puntos de una regla de push del master', function () {
-    revisionDosTiendas();
-    pushSeed();
-    Storage::fake('public');
-    Http::fake();
-    pushFollow(['cd' => 60, 'type_flg' => 'auto', 'tb_shop_cd' => -1, 'send_parameter' => '2<>1,3', 'send_time' => '08:00']);
-    loginAs('tienda1', 'secreto2');
-
-    $this->post(route('legacy.promocion.push.ajax-save'), [
-        'act' => 'sendPush', 'type_flg' => 'auto', 'cd' => '60', 'sendParameter' => '2<>1,3', 'send_hour' => '09', 'send_min' => '00',
-        'post_type' => '2', 'post_point' => '500', 'title' => '改ざん', 'contents' => ['偽のお知らせ'], 'registeredFlg' => ['0'], 'send_push' => 'send',
-    ]);
-
-    expect(DB::table('push_follow_master')->where('cd', 60)->value('title'))->toBe('定期のお知らせ');
-})->skip(REVISION_CRUZADA_PENDIENTE, 'Hallazgo #1 abierto (S4): PushRegistrar::save edita cualquier push_follow_master');
-
-it('#2 プッシュ配信履歴: data_type=mailmaga no abre el detalle (ni los socios) de un envío de otra tienda', function () {
-    revisionDosTiendas();
-    pushSeed();
-    DB::table('mailmag_master')->insert(['cd' => 21, '店id' => '2', '登録者' => '2', 'タイトル' => '支店だけの話', 'pc内容' => '本文',
-        '配信日時' => '2026/12/01 09:30:00', '配信日' => '2026/12/01', '配信時間' => '09:30:00', '配信状況' => '2', 'type_flg' => '',
-        '受付メールアドレス' => 'なし', '振分配信' => '', '振分条件' => '', 'search_display' => '全員', '配信総数' => 1, '画像有無' => '0',
-        '画像名大' => '', '投稿日時' => '2026/11/30 10:00:00', 'disp_flg' => '']);
-    loginAs('tienda1', 'secreto2');
-
-    $response = $this->get(route('admin.promocion.push.show', ['pushcd' => 21, 'data_type' => 'mailmaga']));
-
-    expect($response->getStatusCode())->toBeIn([403, 404])
-        ->and($response->getContent())->not->toContain('支店だけの話');
-})->skip(REVISION_CRUZADA_PENDIENTE, 'Hallazgo #2 abierto (S4): PushPastController::show sin StaffContext::canSeeMail');
+// #1 y #2: arreglados por S4 (2026-11-30); sus pruebas están en tests/Feature/Promotions/PushReportsTest.php
+// («revisión cruzada #1/#2»).
 
 // ── スタンプ (S2): #3–#6 arreglados; sus pruebas están en tests/Feature/Promotions/StampSeguridadTest.php
 

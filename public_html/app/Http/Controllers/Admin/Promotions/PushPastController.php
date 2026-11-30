@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Promotions\LegacyTime;
 use App\Services\Promotions\PushImageStore;
 use App\Services\Promotions\PushReport;
+use App\Services\Promotions\StaffContext;
 use App\Services\Promotions\PushSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,7 @@ use Illuminate\View\View;
  */
 class PushPastController extends Controller
 {
-    public function __construct(private readonly PushReport $report) {}
+    public function __construct(private readonly PushReport $report, private readonly StaffContext $staff) {}
 
     public function index(Request $request): View
     {
@@ -88,6 +89,8 @@ class PushPastController extends Controller
         $type = $request->query('data_type') === 'mailmaga' ? 'mailmaga' : 'push';
         $push = $type === 'push' ? $this->push($cd) : $this->mail($cd);
         abort_if($push === null, 404);
+        // Un envío de メール solo si lo puede ver en 過去配信 (StaffContext::canSeeMail; revisión cruzada #2)
+        abort_if($type === 'mailmaga' && ! $this->staff->canSeeMail((object) $push), 404);
 
         $detail = $this->report->detail($cd, $type);
 

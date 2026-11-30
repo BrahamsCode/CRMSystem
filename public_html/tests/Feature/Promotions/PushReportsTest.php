@@ -147,3 +147,55 @@ it('プッシュ集計 y su detalle: contadores, 会員件数 del wherestr y CSV
         ->toContain("顧客名,電話番号,登録店舗,年齢,性別,職業,会員登録日\n")
         ->toContain('山田太郎,0311112222,本店,36,男性,会社員,2025年04月01日');
 });
+
+/** Empleado de la tienda 1 que no es master (sin tb_kengen: todos los permisos) y una tienda 2, con su sesión */
+function pushTiendaStaff(): void
+{
+    DB::table('tb_shop')->insertOrIgnore(['cd' => 2, 'master_cd' => 1, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    DB::table('tb_staff')->insert(['cd' => 2, 'office_cd' => 1, 'shop_cd' => 1, 'login_id' => 'tienda1', 'login_pass' => 'secreto2', 'name' => '店長', 'disp_flg' => '1']);
+    test()->get('/system/logout.php');
+    loginAs('tienda1', 'secreto2');
+}
+
+// Revisión cruzada de S5 (Doc/qa/revision-cruzada-promocion.md), hallazgos #1 y #2: movidas aquí desde
+// tests/Feature/Operaciones/RevisionCruzada/PromocionTest.php al arreglarlas.
+
+it('revisión cruzada #1: quien no es master no para, arranca ni anula una regla de push (停止/起動/解除 son solo del master)', function () {
+    pushFollow(['cd' => 61, 'type_flg' => 'follow', 'tb_shop_cd' => -1]);
+    pushTiendaStaff();
+
+    foreach (['停止', '起動', '解除'] as $st) {
+        $this->post(route('legacy.promocion.push.ajax-status'), ['cd' => '61', 'st' => $st])->assertForbidden();
+    }
+
+    expect(DB::table('push_follow_master')->where('cd', 61)->value('disp_flg'))->toBe('1');
+});
+
+it('revisión cruzada #1: quien no es master no abre ni reescribe el texto o los puntos de una regla de push', function () {
+    \Illuminate\Support\Facades\Http::fake();
+    pushFollow(['cd' => 60, 'type_flg' => 'auto', 'tb_shop_cd' => -1, 'send_parameter' => '2<>1,3', 'send_time' => '08:00']);
+    pushTiendaStaff();
+
+    $this->get(route('admin.promocion.push.create', ['type_flg' => 'auto', 'cd' => 60]))
+        ->assertRedirect(route('admin.promocion.push.follow-list', ['type_flg' => 'auto']));
+    $this->post(route('legacy.promocion.push.ajax-save'), [
+        'act' => 'sendPush', 'type_flg' => 'auto', 'cd' => '60', 'sendParameter' => '2<>1,3', 'send_hour' => '09', 'send_min' => '00',
+        'post_type' => '2', 'post_point' => '500', 'title' => '改ざん', 'contents' => ['偽のお知らせ'], 'registeredFlg' => ['0'], 'send_push' => 'send',
+    ])->assertForbidden();
+
+    expect(DB::table('push_follow_master')->where('cd', 60)->value('title'))->toBe('定期のお知らせ');
+});
+
+it('revisión cruzada #2: push_past_shousai con data_type=mailmaga no abre un envío de メール de otra tienda; sí el de la suya', function () {
+    $mail = fn (int $cd, string $shop, string $title) => ['cd' => $cd, '店id' => $shop, '登録者' => $shop, 'タイトル' => $title, 'pc内容' => '本文',
+        '配信日時' => '2026/12/01 09:30:00', '配信日' => '2026/12/01', '配信時間' => '09:30:00', '配信状況' => '2', 'type_flg' => '',
+        '受付メールアドレス' => 'なし', '振分配信' => '', '振分条件' => '', 'search_display' => '全員', '配信総数' => 1, '画像有無' => '0',
+        '画像名大' => '', '投稿日時' => '2026/11/30 10:00:00', 'disp_flg' => ''];
+    DB::table('mailmag_master')->insert([$mail(21, '2', '支店だけの話'), $mail(22, '1', '本店の話')]);
+    pushTiendaStaff();
+
+    $this->get(route('admin.promocion.push.show', ['pushcd' => 21, 'data_type' => 'mailmaga']))
+        ->assertNotFound()->assertDontSee('支店だけの話');
+    $this->get(route('admin.promocion.push.show', ['pushcd' => 22, 'data_type' => 'mailmaga']))
+        ->assertOk()->assertSee('本店の話');
+});
