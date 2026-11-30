@@ -62,7 +62,7 @@ class CustomerCsvExporter
             echo $this->sjis(implode(',', $title).self::CRLF);
 
             $customFieldCds = array_map(fn ($f) => (int) $f->cd, $customFields);
-            foreach ((clone $query)->select('tb_customer.*')->orderBy('tb_customer.name_kana')->orderBy('tb_customer.cd')->lazy(self::CHUNK)->chunk(self::CHUNK) as $rows) {
+            foreach (ServerCursor::rows((clone $query)->select('tb_customer.*')->orderBy('tb_customer.name_kana')->orderBy('tb_customer.cd'), self::CHUNK)->chunk(self::CHUNK) as $rows) {
                 $cds = $rows->pluck('cd')->map(fn ($cd) => (int) $cd)->all();
                 $points = DB::table('tb_customer_point')->whereIn('tb_customer_cd', $cds)->pluck('service_point', 'tb_customer_cd')->all();
                 $customData = $this->customData($cds, $customFields);
@@ -99,7 +99,7 @@ class CustomerCsvExporter
 
         return response()->streamDownload(function () use ($query): void {
             $columns = ['tb_customer.cd', 'tb_customer.name', 'tb_customer.zip', 'tb_customer.pref', 'tb_customer.add', 'tb_customer.add_number', 'tb_customer.add_build'];
-            foreach ($query->select($columns)->orderBy('tb_customer.name_kana')->orderBy('tb_customer.cd')->lazy(self::CHUNK)->chunk(self::CHUNK) as $rows) {
+            foreach (ServerCursor::rows($query->select($columns)->orderBy('tb_customer.name_kana')->orderBy('tb_customer.cd'), self::CHUNK)->chunk(self::CHUNK) as $rows) {
                 $buffer = '';
                 foreach ($rows as $r) {
                     $line = [
@@ -145,7 +145,7 @@ class CustomerCsvExporter
 
         return response()->streamDownload(function () use ($table): void {
             $first = true;
-            foreach (DB::table($table)->orderBy('cd')->lazy(self::CHUNK)->chunk(self::CHUNK) as $rows) {
+            foreach (ServerCursor::rows(DB::table($table)->orderBy('cd'), self::CHUNK)->chunk(self::CHUNK) as $rows) {
                 $buffer = '';
                 foreach ($rows as $row) {
                     $row = (array) $row;

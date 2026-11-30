@@ -138,7 +138,7 @@ class PointHistoryService
 
         return response()->streamDownload(function () use ($query, $byGrant) {
             $first = true;
-            foreach ($query->lazy(500) as $row) {
+            foreach (ServerCursor::rows($query, 500) as $row) {
                 if ($first) {
                     echo mb_convert_encoding($byGrant
                         ? 'ポイント付与日,ID,名前,電話番号,登録店舗,付与ポイント数,合計ポイント数,ポイント利用種別,利用ポイント数'

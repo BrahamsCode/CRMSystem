@@ -114,29 +114,33 @@ class CustomerListService
      */
     public function page(Builder $query, Staff $staff, int $page, int $kensu, bool $withRaitenCount): array
     {
-        $query = (clone $query)->select(['tb_customer.cd', 'tb_customer.id', 'tb_customer.kanri_id', 'tb_customer.name', 'tb_customer.felica_no']);
-        if ($withRaitenCount) {
-            $query->selectSub(function (Builder $sub) use ($staff): void {
-                $sub->from('tb_raiten_rireki as r')->selectRaw('count(*)')
-                    ->whereColumn('r.user_cd', 'tb_customer.cd')
-                    ->whereRaw("coalesce(r.disp_flg, '') <> '9'");
-                if (! $staff->isMaster()) {
-                    $sub->where('r.shop_cd', '=', (int) $staff->shop_cd);
-                }
-            }, 'raiten_count');
+        $rows = (clone $query)->select(['tb_customer.cd', 'tb_customer.id', 'tb_customer.kanri_id', 'tb_customer.name', 'tb_customer.felica_no'])
+            ->orderByDesc('tb_customer.cd')
+            ->offset(max(0, ($page - 1) * $kensu))->limit($kensu)
+            ->get();
+
+        // 来店回数 solo de los socios de la página, en una consulta (como customer_list.php, que contaba fila a fila).
+        // Como subconsulta del SELECT, PostgreSQL la evaluaba también en las filas que salta el OFFSET (rendimiento S2).
+        $counts = [];
+        if ($withRaitenCount && $rows->isNotEmpty()) {
+            $counts = DB::table('tb_raiten_rireki')
+                ->whereIn('user_cd', $rows->pluck('cd')->all())
+                ->whereRaw("coalesce(disp_flg, '') <> '9'")
+                ->when(! $staff->isMaster(), fn ($q) => $q->where('shop_cd', '=', (int) $staff->shop_cd))
+                ->groupBy('user_cd')
+                ->selectRaw('user_cd, count(*) AS n')
+                ->pluck('n', 'user_cd')
+                ->all();
         }
 
-        return $query->orderByDesc('tb_customer.cd')
-            ->offset(max(0, ($page - 1) * $kensu))->limit($kensu)
-            ->get()
-            ->map(fn ($r) => [
-                'cd' => (int) $r->cd,
-                'id' => $r->id,
-                'kanri_id' => $r->kanri_id,
-                'name' => $r->name,
-                'felica_no' => $r->felica_no,
-                'raiten_count' => (int) ($r->raiten_count ?? 0),
-            ])->all();
+        return $rows->map(fn ($r) => [
+            'cd' => (int) $r->cd,
+            'id' => $r->id,
+            'kanri_id' => $r->kanri_id,
+            'name' => $r->name,
+            'felica_no' => $r->felica_no,
+            'raiten_count' => (int) ($counts[$r->cd] ?? 0),
+        ])->all();
     }
 
     /** スマトピ: id del dominio (Smatopi::getDomainSmatopiId) si admin_master.smatopi_flg = 1 */

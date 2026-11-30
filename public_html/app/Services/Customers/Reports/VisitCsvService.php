@@ -4,6 +4,7 @@ namespace App\Services\Customers\Reports;
 
 use App\Models\Staff;
 use App\Services\Customers\CustomerSearch;
+use App\Services\Customers\ServerCursor;
 use App\Support\LegacyCsv;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class VisitCsvService
 {
+    /** Visitas por bloque del CSV */
+    private const BLOCK = 1000;
+
     /** Opciones de 件づつ (el primero es el valor por defecto) */
     public const LIMITS = [100, 250, 500, 1000, 2500, 5000];
 
@@ -151,9 +155,15 @@ class VisitCsvService
         $lookups = $this->lookups();
         $columns = $meta['columns'];
 
+        // Por bloques: los 追加情報 de cada bloque en dos consultas (el legacy hacía dos por visita) y la consulta
+        // principal con un cursor de servidor (rendimiento S2)
         $rows = function () use ($query, $meta, $lookups, $columns) {
-            foreach ($query->cursor() as $visit) {
-                yield $this->line($this->record((array) $visit, $meta['customForms'], $lookups), $columns, $lookups);
+            foreach (ServerCursor::rows($query, self::BLOCK)->chunk(self::BLOCK) as $block) {
+                $visits = $block->map(fn ($v) => (array) $v)->values()->all();
+                [$subs, $details] = $this->prefetch($visits, $meta['customForms']);
+                foreach ($visits as $visit) {
+                    yield $this->line($this->record($visit, $meta['customForms'], $lookups, $subs, $details), $columns, $lookups);
+                }
             }
         };
 
@@ -175,7 +185,41 @@ class VisitCsvService
     }
 
     /** Fila de datos (clave => valor) con los 追加情報 del cliente y de la visita */
-    private function record(array $visit, array $customForms, array $lookups): array
+    /**
+     * 追加情報 de un bloque de visitas: [cliente => filas de registro único], [cliente|grupo => filas de la visita],
+     * cada lista en el orden de `cd` como las consultas por fila del legacy.
+     */
+    private function prefetch(array $visits, array $customForms): array
+    {
+        $subs = [];
+        $customers = array_values(array_unique(array_filter(array_map(fn ($v) => $v['kaiin_cd'], $visits), fn ($cd) => $cd !== null)));
+        if ($customForms && $customers) {
+            foreach (DB::table('tb_customer_sub')->whereIn('tb_customer_cd', $customers)
+                ->whereIn('tb_search_form_cd', array_keys($customForms))
+                ->whereRaw("COALESCE(disp_flg, '') <> '9'")->orderBy('cd')
+                ->get(['tb_customer_cd', 'tb_search_form_cd', 'text_data', 'float_data']) as $sub) {
+                $subs[(string) $sub->tb_customer_cd][] = $sub;
+            }
+        }
+
+        $details = [];
+        $users = array_values(array_unique(array_filter(array_map(fn ($v) => $v['user_cd'], $visits), fn ($cd) => $cd !== null)));
+        $groups = array_values(array_unique(array_map(fn ($v) => (string) $v['tb_customer_sub_inner_group'], $visits)));
+        if ($users) {
+            foreach (DB::table('tb_customer_sub as detail')
+                ->leftJoin('tb_search_form as detail_plus', 'detail_plus.cd', '=', 'detail.tb_search_form_cd')
+                ->whereIn('detail.tb_customer_cd', $users)
+                ->whereIn('detail.category_inner_group', $groups)
+                ->orderBy('detail.cd')
+                ->get(['detail.tb_customer_cd', 'detail.category_inner_group', 'detail_plus.rank', 'detail_plus.form_type', 'detail.text_data', 'detail.float_data']) as $detail) {
+                $details[$detail->tb_customer_cd . '|' . $detail->category_inner_group][] = $detail;
+            }
+        }
+
+        return [$subs, $details];
+    }
+
+    private function record(array $visit, array $customForms, array $lookups, array $subsByCustomer, array $detailsByVisit): array
     {
         $time = $visit['raiten_time'] ?? null;
         $isEpoch = is_numeric($time);
@@ -187,11 +231,7 @@ class VisitCsvService
 
         // 追加情報 de registro único (la última fila gana, como el legacy)
         if ($customForms && $visit['kaiin_cd'] !== null) {
-            $subs = DB::table('tb_customer_sub')->where('tb_customer_cd', $visit['kaiin_cd'])
-                ->whereIn('tb_search_form_cd', array_keys($customForms))
-                ->whereRaw("COALESCE(disp_flg, '') <> '9'")->orderBy('cd')
-                ->get(['tb_search_form_cd', 'text_data', 'float_data']);
-            foreach ($subs as $sub) {
+            foreach ($subsByCustomer[(string) $visit['kaiin_cd']] ?? [] as $sub) {
                 $visit['custom' . $sub->tb_search_form_cd] = match ($customForms[(int) $sub->tb_search_form_cd]) {
                     '数値テキスト' => $this->number($sub->float_data),
                     'チェックボックス', 'テーブル' => str_replace('<>', "\n", (string) $sub->text_data),
@@ -201,13 +241,7 @@ class VisitCsvService
         }
 
         // 追加情報 de varios registros enlazados a la visita
-        $details = DB::table('tb_customer_sub as detail')
-            ->leftJoin('tb_search_form as detail_plus', 'detail_plus.cd', '=', 'detail.tb_search_form_cd')
-            ->where('detail.tb_customer_cd', $visit['user_cd'])
-            ->where('detail.category_inner_group', (string) $visit['tb_customer_sub_inner_group'])
-            ->orderBy('detail.cd')
-            ->get(['detail_plus.rank', 'detail_plus.form_type', 'detail.text_data', 'detail.float_data']);
-        foreach ($details as $detail) {
+        foreach ($detailsByVisit[$visit['user_cd'] . '|' . (string) $visit['tb_customer_sub_inner_group']] ?? [] as $detail) {
             $value = match ($detail->form_type) {
                 'メニュー項目' => implode(',', array_map(fn ($cd) => $lookups['menu'][$cd] ?? '', explode('<>', (string) $detail->text_data))),
                 '数値テキスト' => $this->number($detail->float_data),
