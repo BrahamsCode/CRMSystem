@@ -11,8 +11,10 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 **Fase de pruebas aleatorias** (`Doc/planificacion/fase-pruebas-aleatorias.md`, S0 2026-11-30):
 1. ~~`AleatorioSeeder` + `Aleatorio/NucleoAleatorioSeeder`~~ hecho (2026-11-30). Prueba en `Nucleo/AleatorioSeederTest`; la base común de los recorridos está en `tests/Feature/Recorrido/helpers.php` (`seedLegacyBase()` = backup mínimo con los catálogos de `tests/Fixtures/legacy/catalogo-nucleo.sql`; `seedNucleoAleatorio()`). Semilla: `bash scripts/en-docker.sh env CRM_SEED=<n> …`. Los seeders de módulo llaman a `AleatorioSeeder::ensureSeed()`. お問い合わせ no tiene tabla (solo envía un correo): se prueba en el recorrido.
-2. Tarea B: `tests/Feature/Recorrido/NucleoRecorridoTest.php` y recorrido de `Doc/diseno/nucleo-base.md` con 3 semillas, más el menú global, la cabecera, la portada, los accesos directos y login, cambio de tienda y logout con cada tipo de staff.
-3. Tarea C: `Doc/qa/verificacion-nucleo.md` (avisar a S0 de los (f)).
+2. ~~Tarea B~~ hecho (2026-11-30): `Recorrido/NucleoRecorridoTest` (rutas GET con 5 tipos de staff, menú/cabecera/portada/atajos, login/cambio de tienda/logout, POST de 基本情報管理) en verde con las semillas 11, 22 y 33; `tests/Rendimiento/recorrer-nucleo.php` sobre la BD del worktree con volumen y 3 semillas: sin problemas.
+3. ~~Tarea C~~ hecho: `Doc/qa/verificacion-nucleo.md`. Sin fallos nuevos; 4 descartados (f) avisados a S0: データベース管理, 初期化, エクスポート (同期) y アップロードファイル初期化, todos solo para desarrollo y soporte.
+
+Siguiente: el recorrido en navegador sobre :8081 cuando S0 avise de que los datos aleatorios están cargados.
 
 Siguen esperando a Antony: puntos 8 y 11 de §13 y la Cola 4-5 (el despliegue queda aplazado).
 
