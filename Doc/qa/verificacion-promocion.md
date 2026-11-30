@@ -34,7 +34,7 @@ S3, 2026-11-30, sobre `laravel13` 8f6d5e9. Fase de pruebas con datos aleatorios 
   - La semilla 20261130 hizo fallar una vez la prueba de altas: el título aleatorio llevaba `'`, y el alta lo guarda como `’`, igual que `get_form()` del legacy. Era un fallo de la prueba, que ahora compara con `LegacyText::form()`.
 - **Diferencia documentada:** la regla 「毎月○○日指定」 con una fecha que no es hoy. El legacy usaba `date("j")` (hoy) y Laravel usa el día de la visita. Está en `para-japon.md` §1 Promoción. La prueba 5 viaja a cada momento para que «hoy» sea esa fecha, como en el legacy.
 - **Sin (f):** ningún descartado quita una función visible.
-- **En navegador sobre :8081:** pendiente de que S0 cargue los datos aleatorios (punto 3 de la Tarea B). Prioridad: TinyMCE de デコメール, ▲▼ de ítems de encuesta, gráficos de 回答解析 y 来店履歴 (`circle.js`), ajax de クーポンお知らせ y de ポイント集計, y la subida de imágenes.
+- **En navegador sobre :8081:** hecho (sección 3b): un fallo mío arreglado y uno de S2 avisado a S0.
 
 ## 1. Tabla de verificación (filas «hecho» de `diseno/promocion.md`)
 
@@ -255,6 +255,25 @@ La prueba «lleva cada entrada del menú…» abre la portada de 販売促進管
 - 予約管理 de category3 (de S2): 予約・来店一覧, 新規, カテゴリ y 項目設定.
 
 Los menús de 店長 y `qa_partial` salen de los mismos Gates; sus pantallas las recorre la prueba de GET con los 3 perfiles.
+
+## 3b. Recorrido en navegador sobre :8081 (Tarea B.3)
+
+Datos: `crmsystem2` con `DemoSeeder` y `AleatorioSeeder` con `CRM_SEED=20261130`, cargados por S0. Playwright, como master.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Todas las pantallas de promoción | Rastreador que sigue todos los enlaces de las listas a los detalles y las ediciones, sin enviar formularios: 157 pantallas | Sin 500, sin errores de JS y sin textos de error. Lo único fuera de 200 es lo esperado: スマトピ 404 (oculta hasta F8), detalles sin `cd` 404 y las imágenes de スタンプデザイン, que no existen en este entorno (`/hp/uploads/c4/stamp/<n>.gif`; el legacy tampoco las sube) |
+| 発行条件選択 (デコメール) | Búsqueda sin condiciones → 「この条件で配信する」 | «671件見つかりました» y paso a お知らせ内容設定 con el `search_uniqid` |
+| Editor de デコメール | TinyMCE: 2 editores con barra; título y cuerpo HTML (color, negrita, emoji, kana de medio ancho) → 「お知らせ配信確認へ」 | 確認 enseña el HTML con su formato y los botones テストメール, 書き直す y 配信する. No se registró nada |
+| ▲▼ de ítems de encuesta | Encuesta `QA-promocion ▲▼確認` con 2 ítems: ▼ y ▲ | El orden cambia y vuelve (POST `anketo_form_move`). Después, 削除 de los ítems (borrado físico) y de la encuesta (`disp_flg = 9`, como el legacy) |
+| Gráficas de 解析 | 回答解析 de アンケート y お客様アンケート; 来店履歴 (`circle.js`); 過去配信詳細; クリックカウンタ | 来店履歴, 過去配信詳細 y クリックカウンタ: 3 de 3 `canvas` pintados en cada una. 回答解析: una tarta o barra por ítem con opciones, en su `iframe` (`graph_pie.php`/`graph_bar.php`), como el legacy; los ítems de texto o fecha no tienen gráfica (por eso お客様アンケート 13 sale sin ninguna) |
+| ポイント集計 (AJAX) | 検索する sin periodo y con 2026/01/01–2026/11/30 | Tablas 付与 / 利用 por tienda; los totales siguen la fórmula comprobada en la prueba 6 |
+| Textos con `<b>&"'` | Título de encuesta y respuestas con HTML | Escapados en `<title>` y en el cuerpo, sin elementos inyectados |
+
+Fallos:
+
+- **Mío, arreglado:** el diálogo 例外顧客 (顧客選択 en お知らせ内容設定) pedía `/legacy/system/imgbtn_next_off.gif` (404). `asset('legacy/system/img/')` quita la `/` final y el nombre del archivo quedaba pegado. Arreglado en `inc/ajax/reigai_kaiin.blade.php` (戻る y 次へ). Prueba: Recorrido «pinta los botones 戻る/次へ del diálogo de 例外顧客…».
+- **De S2 (F4), avisado a S0:** en ポイント集計 sin fechas, la cabecera dice «集計期間： null ～ null». El legacy devuelve `''` y el JS pinta «未設定»; Laravel convierte el `''` en `null` (`ConvertEmptyStringsToNull`), y el JS compara con `== ''`.
 
 ## 4. Estado en el diseño
 

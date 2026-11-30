@@ -20,7 +20,7 @@
 </div>
 <ul class="btnBox2">
 @if ($page != 1 && 15 < $total)
-<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page - 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/') }}btn_back_off.gif" width="92" height="32" alt="戻る" /></a></li>
+<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page - 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
 @endif
 @if ($maxPage > 1)
 @for ($l = max(1, $page - 5); $l <= min($maxPage, $page + 5); $l++)
@@ -32,7 +32,7 @@
 @endfor
 @endif
 @if ($page < $maxPage)
-<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page + 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/') }}btn_next_off.gif" width="92" height="32" alt="次へ" /></a></li>
+<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page + 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
 @endif
 </ul>
 <div style="text-align:center;">

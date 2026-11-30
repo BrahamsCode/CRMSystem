@@ -225,6 +225,15 @@ it('lleva cada entrada del menú de 販売促進管理 a una pantalla que funcio
     }
 });
 
+it('pinta los botones 戻る/次へ del diálogo de 例外顧客 con la ruta de imagen del legacy (B.3: imgbtn_next_off.gif daba 404)', function () {
+    $rows = collect(range(16, 30))->map(fn ($cd) => (object) ['cd' => $cd, 'id' => "A{$cd}", 'name' => "会員{$cd}", 'email1' => "a{$cd}@example.com"]);
+    $html = view('admin.promocion.inc.ajax.reigai_kaiin', ['rows' => $rows, 'page' => 2, 'maxPage' => 3, 'total' => 40, 'excluded' => []])->render();
+
+    expect($html)->toContain('/legacy/system/img/btn_back_off.gif')
+        ->and($html)->toContain('/legacy/system/img/btn_next_off.gif')
+        ->and($html)->not->toContain('imgbtn_');
+});
+
 it('da de alta, modifica y borra cupones y reglas con datos aleatorios válidos e inválidos', function () {
     $seed = promoRecorridoSeed();
     $logErrors = promoRecorridoLogErrors();

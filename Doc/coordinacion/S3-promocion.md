@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de pruebas con datos aleatorios (S0, 2026-11-30)
 
-`Doc/planificacion/fase-pruebas-aleatorias.md`, fila S3: Tarea A (`database/seeders/Aleatorio/PromocionAleatorioSeeder.php`) → **hecha**; Tarea B (`tests/Feature/Recorrido/PromocionRecorridoTest.php`, 3 semillas en la BD del worktree) → **hecha** salvo el recorrido en navegador sobre :8081, que espera a que S0 cargue los datos; Tarea C (`Doc/qa/verificacion-promocion.md`) → **hecha**, sin (f). Al final de la fase: regresión final en :8081. Esperar a S0.
+`Doc/planificacion/fase-pruebas-aleatorias.md`, fila S3: Tarea A (`database/seeders/Aleatorio/PromocionAleatorioSeeder.php`) → **hecha**; Tarea B (`tests/Feature/Recorrido/PromocionRecorridoTest.php`, 3 semillas en la BD del worktree) → **hecha**, también el recorrido en navegador sobre :8081 (B.3); Tarea C (`Doc/qa/verificacion-promocion.md`) → **hecha**, sin (f). Al final de la fase: regresión final en :8081. Esperar a S0.
 
 ### Antes: fase de endurecimiento (S0, 2026-11-30)
 
@@ -80,6 +80,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — Tarea B.3 en :8081 (CRM_SEED=20261130): 157 pantallas rastreadas sin 500 ni errores de JS; 発行条件選択 → TinyMCE → 確認 (sin registrar), ▲▼ de encuesta con datos QA-promocion (borrados), gráficas de 解析/来店履歴/過去配信 y ポイント集計. Arreglado el 404 `imgbtn_next_off.gif` del diálogo 例外顧客; avisado a S0 el «null ～ null» de ポイント集計 (S2).
 
 - 2026-11-30 — Fase de pruebas aleatorias, tareas A–C: `PromocionAleatorioSeeder` (lote repetible: 30 cupones, 70 envíos de las 10 familias, 34 push y reglas, 6 encuestas con respuestas, 24 reglas de puntos/sellos, rangos y listas; textos al máximo, kana 半角/全角, emoji, 29/02, fin de mes y de año), `PromocionRecorridoTest` (6 pruebas: >150 GET + 60 detalles con 3 perfiles, menú, altas/ediciones/borrados, envío a Mail::fake, puntos/sellos y ポイント集計 contra la fórmula del legacy) en verde con varias semillas, e informe `Doc/qa/verificacion-promocion.md`. Sin fallos en el código de S3; una diferencia del legacy («毎月○○日» con `date("j")`) anotada en `para-japon.md`.
 
