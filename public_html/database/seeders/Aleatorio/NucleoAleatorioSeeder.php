@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Nunca borra ni modifica filas ajenas (salvo los dos ajustes globales de arriba). Nada hacia fuera: correos
  *
- * @example.com y teléfonos 090-0000-xxxx.
+ * @example.com y teléfonos 0900000xxxx (sin guiones, como replace_tel).
  */
 class NucleoAleatorioSeeder extends Seeder
 {
@@ -260,7 +260,7 @@ class NucleoAleatorioSeeder extends Seeder
                 'entranceday' => $optional ? self::date(2000, 2027) : '',
                 'employmentsystem' => self::pick(self::EMPLOYMENT),
                 'email1' => $optional ? 'r'.$n.'@example.com' : '',
-                'mtel1' => $optional ? sprintf('090-0000-%04d', 5000 + $n % 5000) : '',
+                'mtel1' => $optional ? sprintf('0900000%04d', 5000 + $n % 5000) : '', // sin guiones (replace_tel)
                 'reserve_flg' => (string) mt_rand(0, 1),
                 'tb_staff_group_cd' => $fixed[$i] ?? self::pick($allGroups),
                 'pos_rank' => 10,

@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * Staff de demo: contraseña común DEMO_PASSWORD; `tencho_<tienda>` (店長, todos los permisos) y
  * `<tienda>01/02` (スタッフ, sin borrar ni CSV y solo ver スタッフ管理); `qa_partial` (QA部分権限, LIMITED_PASSWORD:
  * solo 閲覧 y nada en un contenido por módulo) y `taishoku01` (退職). Nombres fijos (no Faker) para que kanji y
- * kana coincidan; correos @example.com y teléfonos 090-0000-xxxx. 歩合 (kingaku_buai) según BUAI.
+ * kana coincidan; correos @example.com y teléfonos 0900000xxxx (sin guiones, como replace_tel). 歩合 (kingaku_buai) según BUAI.
  *
  * Casos límite: 心斎橋店 de baja (disp_flg 9), una tienda con nombre de 255 caracteres y 天王寺店 sin campos
  * opcionales (sin área ni grupo).
@@ -365,7 +365,7 @@ class NucleoDemoSeeder extends Seeder
                 'entranceday' => $entrance,
                 'employmentsystem' => $employment,
                 'email1' => $loginId . '@example.com',
-                'mtel1' => sprintf('090-0000-%04d', 2001 + $i),
+                'mtel1' => sprintf('0900000%04d', 2001 + $i), // sin guiones: replace_tel de staff_entry_confirm
                 'reserve_flg' => '1',
                 'tb_staff_group_cd' => $groups[$group],
                 'pos_rank' => 10,
