@@ -8,92 +8,41 @@
     stealth NMTOKEN #IMPLIED value CDATA #IMPLIED>
 ]>
 <!--
-  Configure ImageMagick policies.
+  Política de ImageMagick 7 del CRM (desarrollo: docker-compose la monta; producción: el Dockerfile la copia a
+  /etc/ImageMagick-7/policy.xml). Endurecimiento, revisión cruzada de operaciones de S4, #4 (S1, 2026-11-30).
 
-  Domains include system, delegate, coder, filter, path, or resource.
-
-  Rights include none, read, write, execute and all.  Use | to combine them,
-  for example: "read | write" to permit read from, or write to, a path.
-
-  Use a glob expression as a pattern.
-
-  Suppose we do not want users to process MPEG video images:
-
-    <policy domain="delegate" rights="none" pattern="mpeg:decode" />
-
-  Here we do not want users reading images from HTTP:
-
-    <policy domain="coder" rights="none" pattern="HTTP" />
-
-  The /repository file system is restricted to read only.  We use a glob
-  expression to match all paths that start with /repository:
-
-    <policy domain="path" rights="read" pattern="/repository/*" />
-
-  Lets prevent users from executing any image filters:
-
-    <policy domain="filter" rights="none" pattern="*" />
-
-  Any large image is cached to disk rather than memory:
-
-    <policy domain="resource" name="area" value="1GP"/>
-
-  Use the default system font unless overwridden by the application:
-
-    <policy domain="system" name="font" value="/usr/share/fonts/favorite.ttf"/>
-
-  Define arguments for the memory, map, area, width, height and disk resources
-  with SI prefixes (.e.g 100MB).  In addition, resource policies are maximums
-  for each instance of ImageMagick (e.g. policy memory limit 1GB, -limit 2GB
-  exceeds policy maximum so memory limit is 1GB).
-
-  Rules are processed in order.  Here we want to restrict ImageMagick to only
-  read or write a small subset of proven web-safe image types:
-
-    <policy domain="delegate" rights="none" pattern="*" />
-    <policy domain="filter" rights="none" pattern="*" />
-    <policy domain="coder" rights="none" pattern="*" />
-    <policy domain="coder" rights="read|write" pattern="{GIF,JPEG,PNG,WEBP}" />
+  Quién usa Imagick: solo PhotoAlbumUploader (mpa_albumUpdate.php, público): lee la foto subida y escribe JPEG.
+  El resto de subidas van con GD y los PDF con mPDF (no pasan por ImageMagick). Por eso:
+  - todo coder, delegado, filtro y módulo prohibido por defecto;
+  - leer: JPEG, PNG, GIF, WEBP, HEIC/HEIF/AVIF (iPhone), TIFF y BMP; escribir: solo JPEG, PNG, GIF y WEBP;
+  - prohibidos expresamente (también por el comodín): MVG, MSL, EPHEMERAL, URL/HTTP/HTTPS/FTP, TEXT/TXT, SVG/MSVG,
+    PS/EPS/PDF/XPS (Ghostscript), LABEL/CAPTION y los "@archivo";
+  - límites de memoria, disco, ancho, alto, área, fotogramas y tiempo (una foto de móvil de 50 MP pasa; una bomba no).
+  Las reglas se aplican en orden: primero se prohíbe todo y después se abre la lista.
 -->
 <policymap>
-  <!-- <policy domain="resource" name="temporary-path" value="/tmp"/> -->
+  <!-- Recursos por proceso de ImageMagick -->
   <policy domain="resource" name="memory" value="256MiB"/>
   <policy domain="resource" name="map" value="512MiB"/>
-  <policy domain="resource" name="width" value="16KP"/>
-  <policy domain="resource" name="height" value="16KP"/>
-  <!-- <policy domain="resource" name="list-length" value="128"/> -->
-  <policy domain="resource" name="area" value="128MP"/>
   <policy domain="resource" name="disk" value="1GiB"/>
-  <!-- <policy domain="resource" name="file" value="768"/> -->
-  <!-- <policy domain="resource" name="thread" value="4"/> -->
-  <!-- <policy domain="resource" name="throttle" value="0"/> -->
-  <!-- <policy domain="resource" name="time" value="3600"/> -->
-  <!-- <policy domain="coder" rights="none" pattern="MVG" /> -->
-  <!-- <policy domain="module" rights="none" pattern="{PS,PDF,XPS}" /> -->
-  <!-- <policy domain="path" rights="none" pattern="@*" /> -->
-  <!-- <policy domain="cache" name="memory-map" value="anonymous"/> -->
-  <!-- <policy domain="cache" name="synchronize" value="True"/> -->
-  <!-- <policy domain="cache" name="shared-secret" value="passphrase" stealth="true"/>-->
-  <!-- <policy domain="system" name="max-memory-request" value="256MiB"/> -->
-  <!-- <policy domain="system" name="shred" value="2"/> -->
-  <!-- <policy domain="system" name="precision" value="6"/> -->
-  <!-- <policy domain="system" name="font" value="/path/to/font.ttf"/> -->
-  <!-- <policy domain="system" name="pixel-cache-memory" value="anonymous"/> -->
-  <!-- <policy domain="system" name="shred" value="2"/> -->
-  <!-- <policy domain="system" name="precision" value="6"/> -->
-  <!-- not needed due to the need to use explicitly by mvg: -->
-  <!-- <policy domain="delegate" rights="none" pattern="MVG" /> -->
-  <!-- use curl -->
-  <policy domain="delegate" rights="none" pattern="URL" />
-  <policy domain="delegate" rights="none" pattern="HTTPS" />
-  <policy domain="delegate" rights="none" pattern="HTTP" />
-  <!-- in order to avoid to get image with password text -->
+  <policy domain="resource" name="width" value="12KP"/>
+  <policy domain="resource" name="height" value="12KP"/>
+  <policy domain="resource" name="area" value="100MP"/>
+  <policy domain="resource" name="list-length" value="64"/>
+  <policy domain="resource" name="time" value="60"/>
+  <policy domain="system" name="max-memory-request" value="256MiB"/>
+
+  <!-- Nada de leer archivos indicados con @ ni ejecutar delegados externos (curl, ghostscript, inkscape…) -->
   <policy domain="path" rights="none" pattern="@*"/>
-  <!-- disable ghostscript format types -->
-  <policy domain="coder" rights="none" pattern="PS" />
-  <policy domain="coder" rights="none" pattern="PS2" />
-  <policy domain="coder" rights="none" pattern="PS3" />
-  <policy domain="coder" rights="none" pattern="EPS" />
-  <policy domain="coder" rights="read|write" pattern="PDF" />
-  <policy domain="coder" rights="none" pattern="XPS" />
+  <policy domain="delegate" rights="none" pattern="*"/>
+  <policy domain="filter" rights="none" pattern="*"/>
+
+  <!-- Prohibido todo… -->
+  <policy domain="module" rights="none" pattern="{MVG,MSL,EPHEMERAL,URL,TEXT,TXT,SVG,MSVG,PS,PS2,PS3,EPS,PDF,XPS,LABEL,CAPTION}"/>
+  <policy domain="coder" rights="none" pattern="*"/>
+  <policy domain="coder" rights="none" pattern="{MVG,MSL,EPHEMERAL,URL,HTTP,HTTPS,FTP,TEXT,TXT,SVG,MSVG,PS,PS2,PS3,EPS,EPI,EPSF,EPSI,PDF,PDFA,XPS,LABEL,CAPTION}"/>
+
+  <!-- …salvo los formatos de imagen que se suben -->
+  <policy domain="coder" rights="read|write" pattern="{JPEG,JPG,PNG,GIF,WEBP}"/>
+  <policy domain="coder" rights="read" pattern="{HEIC,HEIF,AVIF,TIFF,TIF,BMP,BMP2,BMP3}"/>
 </policymap>

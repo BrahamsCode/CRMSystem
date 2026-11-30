@@ -82,3 +82,25 @@ Ninguna ruta de otro grupo queda fuera del guard ni del CSRF (prueba global en v
 - Las pruebas de S4 (`tests/Feature/Contenido/RevisionCruzada/NucleoTest.php`) pasan a `Nucleo/LayoutTest` y `Base/AuthorityTest`.
 
 Además, a pedido de S0, `LegacyCsv::download` declara por defecto `text/x-csv; charset=Shift_JIS` (antes Symfony añadía `charset=utf-8` aunque el cuerpo iba en Shift_JIS). A un `content_type` `text/*` sin charset se le añade el mismo.
+
+## Política de ImageMagick (revisión cruzada de operaciones de S4, #4; 2026-11-30)
+
+`docker/policy.xml` la usan dos sitios: desarrollo (`docker-compose` la monta) y producción (el `Dockerfile` la copia a `/etc/ImageMagick-7/policy.xml`). Solo `PhotoAlbumUploader` (`mpa_albumUpdate.php`, público) pasa las subidas por Imagick: lee la foto y escribe JPEG. El resto va con GD, y los PDF con mPDF, sin ImageMagick.
+
+- **Antes:**
+  - se prohibían PS/EPS/XPS y los delegados de URL;
+  - se permitía PDF (no lo usa nadie);
+  - SVG, MVG, MSL, `text:` y `ephemeral:` quedaban abiertos.
+- **Ahora:**
+  - todos los coders, módulos, delegados y filtros están prohibidos, y también los `@archivo`;
+  - se pueden leer JPEG, PNG, GIF, WEBP, HEIC/HEIF/AVIF (fotos de iPhone), TIFF y BMP;
+  - solo se escriben JPEG, PNG, GIF y WEBP;
+  - además se prohíben expresamente MVG, MSL, EPHEMERAL, URL/HTTP/HTTPS/FTP, TEXT, SVG, PS/EPS, PDF, XPS, LABEL y CAPTION;
+  - límites: memoria 256MiB, map 512MiB, disco 1GiB, ancho y alto 12KP, área 100MP, 64 fotogramas y 60 s.
+- **Prueba:** `tests/Feature/Nucleo/ImagickPolicyTest.php` solo corre con esta política montada (con `en-docker.sh` se salta). Comprueba tres cosas:
+  - lee JPEG, PNG, GIF, WEBP y BMP y escribe JPEG;
+  - rechaza SVG, MVG, MSL, PostScript, `text:`, `ephemeral:`, `msl:`, `@archivo` y URL;
+  - rechaza una cabecera PNG de 20.000 × 20.000.
+
+  Con la política anterior, la segunda falla.
+- **Verificado en el contenedor con la política montada:** las 26 pruebas de subida de imágenes de todos los módulos y la nueva dan 227 en verde.
