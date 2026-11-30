@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
 
-`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Queda solo la medición «después» de 50.000: **esperar a que S0 dé el hueco** (no lanzarla antes).
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada: esperar a S0.**
 
 ### Antes: esperar a S0
 
@@ -76,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — §13.10, medición «después» con 50.000 (hueco de S0): 365 s → 165 s, 585 MB → 76 MB, 151.514 → 6.634 consultas; corte a 20.000 + reanudación = 50.000 únicos.
 
 - 2026-11-30 — Tarea B: 21 pantallas/CSV medidas con volumen (3.000 envíos, 50.000 配信先, 120.000 clics, 200.000 cupones sobre el VolumenSeeder; script `storage/app/s3-pantallas.php` fuera de git); todas < 0,4 s. Arreglado el N+1 de 過去クーポン配信 (57 → 38 consultas). `RendimientoPantallasTest`; `tests/Feature/Promotions` 285 en verde. Revisión cruzada de S5: nada de S3.
 
