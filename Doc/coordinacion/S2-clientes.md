@@ -12,7 +12,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 1. ~~`VolumenSeeder`~~ (hecho, ver Hecho).
 2. ~~**Tarea A**~~ (hecha, ver Hecho).
 3. ~~**Tarea B**~~ (hecha, ver Hecho).
-4. #18 de `Doc/qa/revision-cruzada-nucleo.md`: XSS de `form_type` en 顧客項目管理 (lista blanca al guardar, escapar al pintar, con prueba).
+4. ~~#18 de `revision-cruzada-nucleo.md`~~ (hecho, ver Hecho).
 
 ## Tarea anterior — Diseño (sin código, HECHO)
 
@@ -81,6 +81,8 @@ Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas púb
 - 2026-11-27 (C5/C6/R5/ventas): 売上データ作成 lista el personal de la tienda elegida (el legacy fijaba `shop_cd = 1`). El 会員検索 del formulario de venta sigue con `SaleCustomerSearch` (port de `karute_menu/ajax_search_kaiin.php`, búsqueda en línea por palabras), no con el popup `admin.clientes.lookup` (otra pantalla del legacy, `karute_customer_search.php`): misma UI que el legacy. model1 → メール: el servidor arma el filtro (`MailAudience::storeRaw` de S3), no SQL del navegador. stamp1 sin `sashihiki_kaikei` (columna inexistente).
 
 ## Hecho
+
+- 2026-12-01 #18 de `revision-cruzada-nucleo.md` (XSS de `form_type` en 顧客追加情報): lista blanca `FORM_TYPES` en `CustomFieldRequest` y en el servicio, `@js()` en `_options.blade.php`; fila 22 de `seguridad-clientes.md`; prueba en `CustomFieldSettingsTest`.
 
 - 2026-12-01 Tarea B: `Doc/qa/rendimiento-clientes.md` y medidor `tests/Rendimiento/medir-clientes.php`. Arreglado: 来店回数 del 顧客検索 en una consulta agrupada de la página (p.2000: colgado → 193 ms); `ServerCursor` (cursor de servidor) en los CSV de clientes, DM, csv_export y ポイント履歴 (7,2 s → 1,2 s; 110 s → 2,3 s); 来店 CSV por bloques sin N+1 (bloque de 1000: 53,6 s → 0,48 s; todo: ≈7 h → 71 s). Propuestos a S0, sin crear, 3 índices (`tb_customer_sub`, `tb_raiten_rireki.user_cd`, token md5). El throttle de `r/` es de S4.
 
