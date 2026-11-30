@@ -43,6 +43,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
   - Los nombres de contenido, terminal y paquete de `signage/` y la URL de ペーパーサイネージ ya no ejecutan HTML.
   - Un texto de プッシュ通知 que acaba en `.jpg` ya no se trata como imagen (solo nombres de archivo `[A-Za-z0-9_.-]`).
   - Las subidas de S4 se cortan a 64 MB (el límite del servidor legacy); `signage/upload` comprueba que el contenido sea imagen o vídeo.
+  - プッシュ通知: 停止/起動/解除 y 修正 de las reglas programadas/フォロー/自動 son solo del master también en el servidor (el legacy solo ocultaba los botones); el detalle de un envío de メール desde プッシュ配信履歴 pide lo mismo que 過去配信 (revisión cruzada de S5, #1 y #2).
 
 ### Operaciones e integraciones (S5)
 - Calendarios que saltaban a **enero de 1970** (営業日設定, 勤怠): no se reproduce — S5, `qa/diferencias-operaciones.md`.

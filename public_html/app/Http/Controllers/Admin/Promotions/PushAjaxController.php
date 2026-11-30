@@ -22,6 +22,8 @@ class PushAjaxController extends Controller
     /** ajaxSavePush.php: {"status":"ok"} o {"status":"error","errorMsg":…,"isFatal":…} */
     public function save(PushSaveRequest $request, PushRegistrar $registrar, StaffContext $staff): JsonResponse
     {
+        // Editar una regla existente (cd) es solo del master: 修正 solo se le muestra a él (revisión cruzada #1)
+        abort_if(filled($request->input('cd')) && ! $staff->isMaster(), 403);
         if ($error = $request->legacyError()) {
             return response()->json(['status' => 'error'] + $error);
         }
@@ -38,8 +40,10 @@ class PushAjaxController extends Controller
     }
 
     /** ajaxChangeStatus.php: st = 停止 / 起動 / 解除 */
-    public function status(Request $request, PushStatusChanger $changer): JsonResponse
+    public function status(Request $request, PushStatusChanger $changer, StaffContext $staff): JsonResponse
     {
+        // 停止 / 起動 / 解除 solo los ve el master en push_follow_list (revisión cruzada #1)
+        abort_unless($staff->isMaster(), 403);
         $error = $changer->change($request->input('cd'), $request->input('st'));
 
         return response()->json($error === null ? ['status' => 'ok'] : ['status' => 'error', 'errorMsg' => $error]);

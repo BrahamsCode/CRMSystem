@@ -47,7 +47,8 @@ class PushController extends Controller
         $cd = is_string($in['cd'] ?? null) ? $in['cd'] : '';
 
         if ($typeFlg !== '' && $cd !== '') {
-            $follow = preg_match('/^[1-9][0-9]*$/', $cd)
+            // 修正 de una regla: solo master, como el botón de push_follow_list (revisión cruzada #1)
+            $follow = preg_match('/^[1-9][0-9]*$/', $cd) && $this->staff->isMaster()
                 ? PushFollowMaster::query()->whereKey((int) $cd)->whereIn('disp_flg', ['1', PushFollowMaster::PAUSED_FLAG])->first()
                 : null;
             if (! $follow) {
