@@ -20,7 +20,7 @@
 | Scheduler y bindings | `app/Providers/PromocionServiceProvider.php` |
 | Pruebas | `tests/Feature/Promotions/`, `tests/Unit/Promotions/` |
 
-Estado: el código de promociones de CRMSystem se borró en `laravel13`; **todas las filas están `pendiente`** o `descartado`.
+Estado (2026-11-30): 141 filas `hecho` (verificadas con datos aleatorios salvo las 9 de 予約管理, que son de S2: ver [`qa/verificacion-promocion.md`](../qa/verificacion-promocion.md)), 2 `pendiente` (スマトピ, espera a Antony) y 40 `descartado`.
 
 ---
 

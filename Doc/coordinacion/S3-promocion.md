@@ -7,7 +7,11 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
+## Próximo paso — fase de pruebas con datos aleatorios (S0, 2026-11-30)
+
+`Doc/planificacion/fase-pruebas-aleatorias.md`, fila S3: Tarea A (`database/seeders/Aleatorio/PromocionAleatorioSeeder.php`) → **hecha**; Tarea B (`tests/Feature/Recorrido/PromocionRecorridoTest.php`, 3 semillas en la BD del worktree) → **hecha** salvo el recorrido en navegador sobre :8081, que espera a que S0 cargue los datos; Tarea C (`Doc/qa/verificacion-promocion.md`) → **hecha**, sin (f). Al final de la fase: regresión final en :8081. Esperar a S0.
+
+### Antes: fase de endurecimiento (S0, 2026-11-30)
 
 `Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada.** Después, regresión de la fase en :8081 (pedido S0) → hecha, `Doc/qa/regresion.md` «Cuarta pasada». Charset de los CSV arreglado (53db88e). Última pasada de regresión hecha (`Doc/qa/regresion.md` «Quinta pasada»). Esperar a S0.
 
@@ -76,6 +80,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — Fase de pruebas aleatorias, tareas A–C: `PromocionAleatorioSeeder` (lote repetible: 30 cupones, 70 envíos de las 10 familias, 34 push y reglas, 6 encuestas con respuestas, 24 reglas de puntos/sellos, rangos y listas; textos al máximo, kana 半角/全角, emoji, 29/02, fin de mes y de año), `PromocionRecorridoTest` (6 pruebas: >150 GET + 60 detalles con 3 perfiles, menú, altas/ediciones/borrados, envío a Mail::fake, puntos/sellos y ポイント集計 contra la fórmula del legacy) en verde con varias semillas, e informe `Doc/qa/verificacion-promocion.md`. Sin fallos en el código de S3; una diferencia del legacy («毎月○○日» con `date("j")`) anotada en `para-japon.md`.
 
 - 2026-12-01 — Quinta pasada de regresión (:8081, laravel13 5dfd158): login, 権限管理 guardado y revertido (POST; GET 405), スタッフ alta/edición por 店長, 日別シフト con comentario, fotos por ajax_picupload y mypage vistas en /hp/uploads, CSV de cada módulo en SJIS, r/ con token válido e inválido, 予約一覧; qa_partial según su matriz. Sin fallos. Datos QA-S3 borrados desde la app.
 
