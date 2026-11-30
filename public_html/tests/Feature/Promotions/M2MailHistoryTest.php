@@ -115,7 +115,7 @@ it('muestra el detalle con la クリックカウンタ y descarga sus clics en C
         ->assertSee('["会社員",1,"#1829CE"]', false)
         ->assertSee('同じ内容で新規にメール配信する');
 
-    $csv = $this->post(route('admin.promocion.mail.clicks-csv'), ['mailmagcd' => 11])->assertOk()->streamedContent();
+    $csv = $this->post(route('admin.promocion.mail.clicks-csv'), ['mailmagcd' => 11])->assertOk()->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS')->streamedContent();
     $text = mb_convert_encoding($csv, 'UTF-8', 'SJIS-win');
     expect($text)->toContain('"普通メールマガ"')->toContain('"メールCD: 11"')->toContain("\"\t1\",\"\t".date('Y/m/d H:i', 1764000000)."\",\"\t35\",\"\t男性\",\"\t会社員\"");
 });
@@ -130,7 +130,7 @@ it('lista los destinatarios con su apertura y los exporta en CSV', function () {
     $this->get(route('admin.promocion.mail.recipients', ['mailmagcd' => 11]))->assertOk()
         ->assertSeeInOrder(['b@example.com', '○', 'a@example.com'])->assertSee('1件～2件目/2件中');
 
-    $csv = mb_convert_encoding($this->post(route('admin.promocion.mail.recipients'), ['mailmagcd' => 11, 'csvFlg' => '1'])->streamedContent(), 'UTF-8', 'SJIS-win');
+    $csv = mb_convert_encoding($this->post(route('admin.promocion.mail.recipients'), ['mailmagcd' => 11, 'csvFlg' => '1'])->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS')->streamedContent(), 'UTF-8', 'SJIS-win');
     expect($csv)->toContain("2026/11/01 09:00:00配信メール　(ID: 11)\r\n顧客ID,管理番号,顧客名,配信先メールアドレス,生年月日,開封\r\nA002,\t,佐藤,b@example.com,\t,○\r\nA001,\tK1,山田,a@example.com,\t1990/01/02,\r\n");
 
     $this->get(route('admin.promocion.mail.recipients', ['mailmagcd' => 999]))->assertSee('不正アクセス！！！');
