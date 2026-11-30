@@ -15,7 +15,8 @@ Route::name('publico.reservas.')->group(function () {
         Route::prefix($carpeta)->name($nombre.'.')->group(function () use ($carpeta) {
             $c = PublicReservationController::class;
             Route::redirect('/', '/'.$carpeta.'/index.php')->name('home');
-            Route::match(['get', 'post'], 'index.php', [$c, 'index'])->name('index');
+            // index.php con ?token= de マイコレ busca el socio con md5() sobre toda tb_customer: límite por IP (S2, revisión cruzada #5)
+            Route::match(['get', 'post'], 'index.php', [$c, 'index'])->middleware('throttle:'.\App\Providers\ClientesServiceProvider::RESERVA_TOKEN_LIMITER)->name('index');
             Route::match(['get', 'post'], 'check.php', [$c, 'check'])->name('check');
             Route::match(['get', 'post'], 'ajax_getScheduleData.php', [$c, 'schedule'])->name('schedule');
             Route::match(['get', 'post'], 'ajax_getChoiceData.php', [$c, 'choices'])->name('choices');

@@ -226,3 +226,22 @@ it('getReservationWaitTime.php devuelve la espera hasta el primer hueco o 予約
     expect($this->get('/r/getReservationWaitTime.php?shop_cd=1')->getContent())
         ->toBe('{ "status" : "ok", "waitTime" : 25, "minReservationDatetime" : "2026-12-01 10:30", "minReservationUT" : '.$ut.' }');
 });
+
+it('r/ y reserve/index.php con token: válido entra, inválido no, y a partir de 60 por minuto por IP responde 429', function () {
+    $customer = Customer::factory()->create(['name' => '佐藤 一郎', 'touroku_kubun' => '2', 'disp_flg' => '1', 'touroku_date' => '1700000000']);
+    $valid = md5($customer->cd.':1700000000');
+
+    // Inválido primero (la sesión de prueba se conserva entre peticiones)
+    $this->withCookie(config('session.cookie'), $this->sess)->get('/reserve/index.php?token='.md5('0:0'))
+        ->assertOk()->assertDontSee('佐藤 一郎');
+    $this->withCookie(config('session.cookie'), $this->sess)->get('/r/index.php?token='.$valid)
+        ->assertOk()->assertSee('佐藤 一郎　様');
+
+    // Uso normal (dos peticiones arriba) muy por debajo; un barrido de tokens desde una IP se corta en la 61.ª
+    for ($i = 3; $i <= 60; $i++) {
+        $this->get('/r/index.php?token='.md5("{$i}:0"))->assertOk();
+    }
+    $this->get('/reserve/index.php?token='.md5('61:0'))->assertStatus(429);
+    // Otra IP sigue entrando
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])->get('/r/index.php?token='.$valid)->assertOk();
+});
