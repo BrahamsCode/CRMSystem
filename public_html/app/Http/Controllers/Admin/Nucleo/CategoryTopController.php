@@ -44,24 +44,39 @@ class CategoryTopController extends Controller
     /**
      * inc/entry_counter.php: socios (touroku_kubun = 2) en total, del mes y del día; los que no son master solo
      * cuentan su tienda. `del1` = 退会済 (disp_flg 0), `del2` = 不達 (mailmaga_flg 9).
+     * Los 9 números salen de una sola pasada por tb_customer (count FILTER), no de 9 count(*) (endurecimiento, tarea B).
      */
     private function entryCounter(?Staff $staff): array
     {
         $shopCd = $staff && ! $staff->isMaster() ? (int) session('shop_cd', $staff->shop_cd) : null;
-        $members = fn () => DB::table('tb_customer')->where('touroku_kubun', '2')
-            ->when($shopCd !== null, fn ($q) => $q->where('tb_shop_cd', $shopCd));
-        $since = fn (string $column, int $from) => fn ($q) => $q->whereRaw("(CASE WHEN {$column} ~ '^[0-9]+$' THEN {$column}::bigint END) >= ?", [$from]);
+        // fechas epoch en texto: las no numéricas o vacías no entran en el mes ni en el día
+        $epoch = fn (string $column) => "(CASE WHEN {$column} ~ '^[0-9]+$' THEN {$column}::bigint END)";
 
         $now = Carbon::now();
         $periods = ['all' => null, 'month' => $now->copy()->startOfMonth(), 'day' => $now->copy()->startOfDay()];
+        $select = [];
+        $bindings = [];
+        foreach ($periods as $key => $from) {
+            $since = fn (string $column) => $from === null ? '' : ' AND ' . $epoch($column) . ' >= ?';
+            $select[] = "count(*) FILTER (WHERE disp_flg = '1'" . $since('touroku_date') . ") AS {$key}_add";
+            $select[] = "count(*) FILTER (WHERE disp_flg = '0'" . $since('update_date') . ") AS {$key}_del1";
+            $select[] = "count(*) FILTER (WHERE disp_flg = '1' AND mailmaga_flg = '9'" . $since('update_date') . ") AS {$key}_del2";
+            if ($from !== null) {
+                array_push($bindings, $from->timestamp, $from->timestamp, $from->timestamp);
+            }
+        }
+        $row = (array) DB::table('tb_customer')->selectRaw(implode(', ', $select), $bindings)
+            ->where('touroku_kubun', '2')
+            ->when($shopCd !== null, fn ($q) => $q->where('tb_shop_cd', $shopCd))
+            ->first();
+
         $counts = [];
         foreach ($periods as $key => $from) {
-            $ts = $from?->timestamp;
             $counts[$key] = [
                 'from' => $from?->format('Y/m/d'),
-                'add' => $members()->where('disp_flg', '1')->when($ts, $since('touroku_date', (int) $ts))->count(),
-                'del1' => $members()->where('disp_flg', '0')->when($ts, $since('update_date', (int) $ts))->count(),
-                'del2' => $members()->where('disp_flg', '1')->where('mailmaga_flg', '9')->when($ts, $since('update_date', (int) $ts))->count(),
+                'add' => (int) $row["{$key}_add"],
+                'del1' => (int) $row["{$key}_del1"],
+                'del2' => (int) $row["{$key}_del2"],
             ];
         }
 
