@@ -141,6 +141,7 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 
 | Cuándo | `laravel13` | Qué | Pruebas |
 |---|---|---|---|
+| 2026-11-30 | 306ac5c (S5) | **Seguridad de operaciones e integraciones (Tarea A):** 完了 ya no muestra contraseñas (permisos 1024/2\|3; detalle 1024/1), IDOR en インフォメーション, staff de otra tienda en 日別シフト, XSS en シフト区分 y límite de píxeles de las imágenes. Lo que es contrato, en `para-japon.md`. Informe `Doc/qa/seguridad-operaciones.md` | Operaciones 87/87, Integraciones + Nucleo 115/115 en `CRMSystem/` |
 | 2026-11-30 | 0578ec1 (S2) | `VolumenSeeder` (solo a mano, fuera de `DemoSeeder`): 4 tiendas, 50.000 socios, ≈497.000 visitas con venta (1,7 M filas de `tb_customer_sub`), ≈298.000 puntos y 20.000 reservas en 51 s; idempotente. Base de la Tarea B | `VolumenSeederTest` 1/1 (solo se añaden seeder y prueba) |
 | 2026-11-30 | 275bd53 | **Fase de endurecimiento** asignada a S1–S5 (`Doc/planificacion/fase-endurecimiento.md`): A) auditoría de seguridad por grupo (permisos, acceso entre tiendas, SQL, XSS, asignación masiva, archivos, CSRF y redirecciones), B) rendimiento con volumen (`VolumenSeeder` de S2). Además S1: `--parallel` sin fallos de signage y `DEPLOY_RENDER.md` (§13.12); S3: §13.10 (`promocion:send-mail` con 50.000 destinatarios) | — |
 | 2026-11-27 22:50 | 45106e6 (S2) | `DemoSociosSeederTest` ya no depende del orden: tomaba una カルテ con `first()` sin `ORDER BY` | Customers 177/177 (S2: 3 corridas con `--order-by=random`) |
