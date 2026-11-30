@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Terminales;
 
+use App\Http\Controllers\Admin\Terminales\Concerns\RejectsForeignShop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Terminales\SignageMaterialRequest;
 use App\Models\Terminales\SignageMaterial;
@@ -17,6 +18,8 @@ use Illuminate\View\View;
  */
 class SignageMaterialController extends Controller
 {
+    use RejectsForeignShop;
+
     public function __construct(private SignageMaterialService $materials) {}
 
     /** screen_saver_list.php (GET y POST: el buscador y el selector de 件数 envían por POST) */
@@ -69,14 +72,14 @@ class SignageMaterialController extends Controller
     public function edit(int $cd): View
     {
         return view('admin.terminales.signage-materials.form', [
-            'material' => $this->materials->findOwned($cd) ?? abort(404),
+            'material' => $this->materials->findOwned($cd) ?? $this->rejectForeignShop($this->materials->find($cd)),
             'categories' => $this->materials->categories(),
         ]);
     }
 
     public function update(SignageMaterialRequest $request, int $cd): View
     {
-        $material = $this->materials->findOwned($cd) ?? abort(404);
+        $material = $this->materials->findOwned($cd) ?? $this->rejectForeignShop($this->materials->find($cd));
         [$material, $errors] = $this->materials->save($material, $request->validated(), $this->photos($request));
 
         return $this->processing('update', $material, $errors, $request);

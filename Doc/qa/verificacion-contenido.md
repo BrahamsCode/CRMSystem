@@ -5,7 +5,7 @@
 ## Resumen
 
 - **Tabla de paridad** (`Doc/diseno/contenido-terminales.md`): 70 filas «hecho», todas verificadas, y 46 descartadas, todas clasificadas. Quedan 4 pendientes de ビーコン, que esperan a Japón y no se tocan. Las 35 filas «falta verlo con el layout real en navegador» se vieron en :8081 y se quitó la nota.
-- **Fallos encontrados:** ninguno en el código de S4. No hizo falta ningún arreglo.
+- **Fallos encontrados:** ninguno en la primera pasada. En el repaso con los datos de S0 salió uno de paridad: editar un 素材, プログラム o ディスプレイ de otra tienda daba 404, y el legacy vuelve a la portada. Está arreglado (ver la última sección).
 - **Diferencias:** las que salieron son del legacy (paridad) y se anotan abajo. Ninguna nueva para `para-japon.md`.
 - **(f) para S0 / Antony:** 2 (Flash). Ver «Descartados».
 - **Fallos ajenos:** ninguno.
@@ -252,3 +252,61 @@ Están dentro de filas «hecho». No son filas descartadas, pero quitan una part
 - El enlace 不動産管理: lleva a otro sistema.
 
 **Pendientes, no descartadas:** las 4 de ビーコン (espera a Japón).
+
+## Repaso en navegador con los datos aleatorios de S0 (:8081, `CRM_SEED=20261130`)
+
+S0 cargó en `crmsystem2`, encima de DemoSeeder, los datos aleatorios de núcleo, clientes, promoción y contenido:
+- 59 オススメ y 68 求人;
+- 51 素材, 29 プログラム y 29 ディスプレイ;
+- 38 tarjetas con 1189 accesos;
+- 49 ICカード, 22 端末, 75 tiradas y 9 tiendas.
+
+No se volvió a sembrar. Solo se creó la ディスプレイ QA-contenido 30, borrada después desde la pantalla.
+
+### Master
+
+**マイページ: 139 pantallas sin fallos.** Sin errores de JS, recursos 4xx ni imágenes rotas.
+- Portada; las 5 secciones de マイコレ; ガチャリン; 職種 (2 páginas); alta de 求人.
+- オススメ, páginas 1 a 7.
+- 求人: páginas 1 a 8, `kensu` 50 y 100, y detalle y edición de los 56 求人 vigentes.
+
+**category7: 236 pantallas.**
+- Pantallas recorridas:
+  - portada; ICカード 端末 y カード (con varias páginas); ペーパーサイネージ (listado, páginas y alta);
+  - 放映素材 de los 11 displays, más alta y borrados;
+  - プログラム y ディスプレイ (3 páginas y alta);
+  - detalle y edición de los 39 素材, 26 プログラム y 20 ディスプレイ vigentes;
+  - 集計 de las 34 tarjetas.
+- **Fallo de paridad encontrado y arreglado:** 61 respuestas eran 404, todas en la edición de un 素材, プログラム o ディスプレイ de otra tienda.
+  - El legacy tampoco deja editarlos, ni al master: `*_update.php` hace `header("Location: ../index.php")` si `tb_shop_cd` no es el de la sesión.
+  - Pero el detalle enseña 「編集する」 y el legacy lleva a la portada de 端末管理, no a una página de error.
+  - **Arreglado:** trait `Terminales\Concerns\RejectsForeignShop` en los tres controladores. Si el registro es de otra tienda, redirige a `system/category7/index.php`; si no existe, sigue el 404. Prueba: `Terminales/SignageOtraTiendaTest.php`. :8081 lo tendrá cuando S0 integre la rama.
+- El resto sin fallos.
+
+**Reproductores: 68 comprobaciones.**
+- `digitalsignage/index2.php` de los 20 displays vigentes, en su tienda: 200, sin errores de JS ni imágenes rotas.
+- XML de las 26 プログラム: 200. El 22 es システム内蔵 y sale vacío, igual que `xml_up.php` sin datos.
+- `floormap.xml`, los sondeos `ajax_xml_check*`, `ajax_display_config_check*` y `ajax_network_check`, ルーレット y スロット.
+- `signage/view/index.php` y `ajax.php` de los 14 terminales.
+- No se lanzaron los crawl de impresión de cupones: marcan cupones como impresos y esos datos no son QA. Están cubiertos por CouponPrintTest y por el recorrido.
+
+**Flujo con JS:** ディスプレイ QA con la プログラム aleatoria 21, que tiene 7 素材: dos sin imagen, uno de baja y cuatro con imagen.
+- El reproductor rota entre las imágenes (50 → 35 en 12 s) y se salta las que no tienen imagen y la de baja.
+- Sin errores. Borrada después.
+
+**signage/: 22 pantallas en 200.** Inicio, 端末, paquetes, vista previa, ciclos de 6 paquetes, contenidos de 4 tallas de imagen y 4 de vídeo, ファイル y お問い合わせ.
+
+**CSV de ペーパーサイネージ:** todos los accesos (47 KB) y los de una tarjeta, con `text/x-csv; charset=Shift_JIS`.
+
+### Perfiles
+
+**`tencho_umeda` (店長 de 梅田店):**
+- Entra a マイページ y 端末管理, y edita los registros de su tienda (プログラム 3 y ディスプレイ 3).
+- signage/: 403.
+- Editar el 求人 de otra tienda: 404. Es el cierre del IDOR de la fase de endurecimiento (`seguridad-contenido.md`).
+
+**`qa_partial`:**
+- 403 en editar 求人, 職種 y signage/.
+- Entra a オススメ, 一覧 de 求人 y 端末管理.
+
+Los dos perfiles cuadran con el recorrido automático.

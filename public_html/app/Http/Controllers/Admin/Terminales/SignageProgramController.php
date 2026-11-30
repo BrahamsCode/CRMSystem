@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Terminales;
 
+use App\Http\Controllers\Admin\Terminales\Concerns\RejectsForeignShop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Terminales\SignageProgramRequest;
 use App\Models\Terminales\SignageProgram;
@@ -12,6 +13,8 @@ use Illuminate\View\View;
 /** 放映プログラム (category7/digital_signage/movie_program_*.php) */
 class SignageProgramController extends Controller
 {
+    use RejectsForeignShop;
+
     public function __construct(private SignageProgramService $programs) {}
 
     /** movie_program_list.php (GET y POST: el selector de 件数 y «<<一覧へ戻る» envían por POST) */
@@ -45,12 +48,12 @@ class SignageProgramController extends Controller
     /** movie_program_update.php (GET y POST: 編集する y el buscador envían por POST) */
     public function edit(Request $request, int $cd): View
     {
-        return $this->form($this->programs->findOwned($cd) ?? abort(404), $request);
+        return $this->form($this->programs->findOwned($cd) ?? $this->rejectForeignShop($this->programs->find($cd)), $request);
     }
 
     public function update(SignageProgramRequest $request, int $cd): View
     {
-        $program = $this->programs->findOwned($cd) ?? abort(404);
+        $program = $this->programs->findOwned($cd) ?? $this->rejectForeignShop($this->programs->find($cd));
         $this->programs->save($program, $request->validated());
 
         return $this->processing('update', $program);
