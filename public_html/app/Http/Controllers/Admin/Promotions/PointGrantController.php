@@ -54,7 +54,7 @@ class PointGrantController extends Controller
     private function template(): Response
     {
         return response(mb_convert_encoding(PointCsvGrantService::TEMPLATE, 'SJIS', 'UTF-8'), 200, [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=Shift_JIS', // el contenido va en SJIS-win (sin charset, Symfony declara UTF-8)
             'Content-Disposition' => 'attachment; filename=base.csv',
         ]);
     }

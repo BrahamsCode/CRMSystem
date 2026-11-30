@@ -97,7 +97,8 @@ it('responde los errores de fecha y sin movimientos no pone `point`', function (
 
 it('descarga la ひな形 en SJIS y redirige la URL del legacy', function () {
     $res = $this->get(route('admin.promocion.points.grant-csv', ['mode' => 'base_csv']))->assertOk()
-        ->assertHeader('Content-Disposition', 'attachment; filename=base.csv');
+        ->assertHeader('Content-Disposition', 'attachment; filename=base.csv')
+        ->assertHeader('Content-Type', 'text/csv; charset=Shift_JIS');
     expect(mb_convert_encoding($res->getContent(), 'UTF-8', 'SJIS'))->toBe("顧客番号,付与ポイント\n");
 
     $this->get('/system/category3/point/csv_grant_points.php?mode=base_csv')

@@ -195,7 +195,7 @@ it('CSV 勤怠: Shift_JIS, cabecera con la tienda y horas de cálculo del día',
 
     $response = $this->post('/system/category5/working/csv_download.php', ['dd' => '2026/2/10', 'shop_cd' => '1', 'exp' => 'ＣＳＶダウンロード'])
         ->assertOk();
-    expect($response->headers->get('Content-Type'))->toStartWith('text/x-csv')
+    expect($response->headers->get('Content-Type'))->toBe('text/x-csv; charset=Shift_JIS') // el charset real (SJIS-win)
         ->and($response->headers->get('Content-Disposition'))->toContain('staff_kintai.csv');
 
     $csv = mb_convert_encoding($response->streamedContent(), 'UTF-8', 'SJIS-win');

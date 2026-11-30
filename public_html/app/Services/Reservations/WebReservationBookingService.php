@@ -2,6 +2,7 @@
 
 namespace App\Services\Reservations;
 
+use App\Models\Customers\Customer;
 use App\Models\Reservations\Reservation;
 use App\Services\Nucleo\Hatuban;
 use Illuminate\Support\Carbon;
@@ -223,7 +224,7 @@ class WebReservationBookingService
 
         $token = is_scalar($in['token'] ?? null) ? (string) $in['token'] : '';
         if ($token !== '') {
-            return $base()->whereRaw("md5(cd || ':' || touroku_date) = ?", [$token])->first();
+            return $base()->whereRaw(Customer::TOKEN_EXPRESSION.' = ?', [$token])->first();
         }
 
         return null;

@@ -82,6 +82,8 @@ Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas púb
 
 ## Hecho
 
+- 2026-12-01 Índices aprobados por S0: `tb_raiten_rireki (user_cd)` y `tb_customer (md5(cd || ':' || touroku_date))` (migración `2026_12_01_000000_clientes_indices`, `database/sql/indices-produccion.sql`, línea en `DESPLIEGUE.md` §9); token de `r/` con `Customer::TOKEN_EXPRESSION`. CSV: ひな形 de 一括付与 y 勤怠 declaran `Shift_JIS`. Prueba `IndicesTest`. El #1 (`tb_customer_sub`) queda aplazado.
+
 - 2026-12-01 #18 de `revision-cruzada-nucleo.md` (XSS de `form_type` en 顧客追加情報): lista blanca `FORM_TYPES` en `CustomFieldRequest` y en el servicio, `@js()` en `_options.blade.php`; fila 22 de `seguridad-clientes.md`; prueba en `CustomFieldSettingsTest`.
 
 - 2026-12-01 Tarea B: `Doc/qa/rendimiento-clientes.md` y medidor `tests/Rendimiento/medir-clientes.php`. Arreglado: 来店回数 del 顧客検索 en una consulta agrupada de la página (p.2000: colgado → 193 ms); `ServerCursor` (cursor de servidor) en los CSV de clientes, DM, csv_export y ポイント履歴 (7,2 s → 1,2 s; 110 s → 2,3 s); 来店 CSV por bloques sin N+1 (bloque de 1000: 53,6 s → 0,48 s; todo: ≈7 h → 71 s). Propuestos a S0, sin crear, 3 índices (`tb_customer_sub`, `tb_raiten_rireki.user_cd`, token md5). El throttle de `r/` es de S4.
