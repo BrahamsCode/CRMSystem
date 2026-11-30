@@ -1,5 +1,28 @@
 # Regresión de punta a punta (S1, 2026-11-27)
 
+## Quinta pasada: última, con todos los arreglos (S3, 2026-12-01)
+
+**Dónde.** `:8081` con `laravel13` 5dfd158, `route:cache` y la migración de índices. Playwright, master, **tencho_umeda** (店長, 梅田店) y **qa_partial**. Foco en uso legítimo de lo que entró al final (S1: /hp/uploads, 権限管理 solo por POST, límite de login, LegacyCsv; S5: スタッフ, turnos; S4/S2: throttle y token de r/, CSV).
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Login | 店長 con clave errónea (una sola vez, para no disparar el límite por usuario) y master correcto | «※パスワードが正しくありません。» y vuelta al login; master entra en `select.php` |
+| 権限管理 | master, grupo QA部分権限: marcar 新規 de フォトギャラリー (1036) → 登録する; comprobar en la BD; desmarcar → 登録する | Guarda por POST (`ajax_group_authority_register.php`) y el GET al mismo endpoint da **405**. La BD pasó a `1`/`''` y volvió a `1` sin el 新規. Como el legacy (`ajax_group_authority_register.php`), los no marcados se guardan como `''`: las filas del grupo 4 que tenían `'0'` quedan en `''`, con el mismo significado (`Kengen` solo mira `'1'`). No se tocó la BD a mano |
+| スタッフ検索 y alta/edición | 店長: lista (sin `login_pass` en el HTML), 新規登録 QA-S3 (confirmar → 登録), 修正 del 備考, detalle | Alta en **su tienda** (shop 2, grupo スタッフ); el 完了 enseña la contraseña al que la acaba de crear (como el legacy); 修正 guardado (BD) y detalle 200 |
+| 日別シフト con comentario | 店長, 梅田店: modal del empleado QA-S3, 10:00–18:00, comentario `QA-S3 <b>コメント</b> & "テスト"` → 設定 → 更新 | Guardado y recargado; el comentario va escapado en `data-komment` y **no** entra como HTML en el cuadro (arreglo de XSS de S5) |
+| Foto con `ajax_picupload` | 店長: マイアルバム de un cliente de 梅田店 (`category1/inc/ajax_picupload.php` → `photos`) | Temporal y miniatura 200; álbum 26 creado; `/hp/uploads/c1/photoalbum/26/0_moto|0_l|0_ss.jpg` 200 `image/jpeg` con `nosniff`, y visibles en la pestaña 7 |
+| Foto en mypage | master: 求人情報新規登録 con imagen (AjaxUpload) | Temporal en `/hp/uploads/c6/recruit/temp/…` 200; 求人 17 creado con `/hp/uploads/c6/recruit/17/1.jpg` visible |
+| CSV, uno por módulo (decodificado en Shift_JIS, sin caracteres inválidos) | clientes 顧客CSV, ポイント利用一覧; reservas 予約一覧出力 (`yoyaku.csv`, día con 2 reservas); operaciones 勤怠; promoción 配信先 y クリックカウンタ | Todos 200 y legibles en SJIS (0 `U+FFFD`), con cabecera japonesa correcta. `text/x-csv; charset=Shift_JIS` en todos salvo ポイント利用一覧 (`application/octet-stream`, como el legacy) |
+| `r/` | Sin sesión, contexto limpio: `r/index.php?shop=1&token=<md5(cd:touroku_date)>` de un socio 本登録; luego token inválido en otro contexto limpio | Token válido: identifica al socio y muestra «登録済み予約があります»; inválido: formulario anónimo. Sin errores de JS |
+| 予約一覧 | `category9/yoyaku/yoyaku_list_calendar.php` y 予約一覧出力 | 200 y con datos |
+| qa_partial (las mismas pantallas) | 権限管理, スタッフ一覧 y 新規, 日別シフト, ficha pestaña 7, 予約一覧, 求人一覧, 過去配信, CSV de clientes | 403 en 権限管理 (solo master), スタッフ新規 (1024 = 1000) y CSV de clientes (1002 = 0): su matriz. El resto 200, sin errores |
+
+**Fallos:** ninguno. Sin 500, páginas en blanco ni errores de JS.
+
+**Para Antony, sin cambio de código:** guardar 権限管理 convierte los `'0'` de los datos de ejemplo en `''`, igual que el legacy. No cambia ningún permiso.
+
+**Datos QA-S3:** borrados desde la aplicación con el mismo borrado lógico que la pantalla (`disp_flg` 9 en el personal, el álbum 26 y el 求人 17; el turno, quitado con × y 更新). 権限管理 revertido desde la pantalla.
+
 ## Cuarta pasada: tras el endurecimiento (S3, 2026-11-30)
 
 **Dónde y cómo.** `:8081` (BD `crmsystem2`, `laravel13` f348617 con las Tareas A/B de S1–S5 y la revisión cruzada, `route:cache`), Playwright. Tres usuarios: **master**, **tencho_umeda** (店長, 梅田店, grupo 2) y **qa_partial** (QA部分権限, 梅田店, grupo 4: solo 閲覧 en casi todo, sin マイコレ). Para cada uno:

@@ -5,10 +5,9 @@
 
 ## Próximo paso
 
-1. Arranque (ver protocolo). Confirmar a S1 la Fase 1 (Laravel 13) y a S2–S5 el diseño de su grupo (`Doc/diseno/<grupo>.md`).
-   - Primero: asegurar que `CRMSystem/` tenga Laravel 12 funcionando en el Docker nuevo (`bash scripts/en-docker.sh php artisan migrate --seed`; la BD de PostgreSQL 18 empieza vacía).
-2. Cuando S1 termine la Fase 1 con pruebas en verde: commit en `l13/nucleo`, merge a integración, actualizar las demás ramas, y asignar a S1 el núcleo (paso 2 del plan).
-3. Cuando llegue cada diseño: revisarlo contra el análisis y `CONVENCIONES.md`, aprobarlo o devolverlo con cambios concretos.
+1. Fase de endurecimiento CERRADA (2026-11-30, f6dc87b): S1–S5 libres, sin tareas que no dependan de Antony.
+2. Esperar a Antony: fase siguiente (responsive y rediseño, o datos reales), «Decide Antony» de `DESPLIEGUE.md` (incluida la cola), grupo desactivado (#3 de `revision-cruzada-nucleo.md`) y los 5 archivos de Pint en `CRMSystem-promocion`.
+3. Con su respuesta: escribir el plan de la fase en `Doc/planificacion/` y repartirlo con el protocolo.
 
 ## Protocolo de orquestación
 
@@ -212,6 +211,7 @@
   - S1, además: 権限管理 solo por POST, el login de soporte con el dominio de `app.url` y los bajos baratos.
   - El grupo desactivado con todos los permisos (#3) NO se cambia: puede dejar sin acceso a usuarios reales. Se documenta y se pregunta a Antony.
   - El throttle de `r/` pasa de S2 a S4, que está libre. El XSS de `form_type` va a S2.
+- 2026-11-30 14:15: **fase de endurecimiento cerrada** (f6dc87b): suite en serie con 1159 en verde y 5 en skip, y quinta pasada de regresión sin fallos. Decisiones de S0 en la fase: índices #2 y #3 aprobados, #1 aplazado; ▲▼ por GET por paridad; grupo desactivado sin cambiar (a Antony); `mpa_albumUpdate` acepta también webp, heic, tiff y bmp, recodificados a jpg.
 
 ## Hecho
 
