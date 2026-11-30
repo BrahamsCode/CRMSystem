@@ -7,18 +7,19 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Fase de endurecimiento (S0, 2026-11-30)
+## Próximo paso — Fase de pruebas con datos aleatorios (S0, 2026-11-30)
 
-Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5).
-- **Tarea A (seguridad):** hecha. Informe en `Doc/qa/seguridad-operaciones.md`; los arreglos del panel tienen prueba (`SeguridadTest`); lo que es contrato queda documentado en `Doc/qa/para-japon.md`.
-- **Tarea B (rendimiento):** hecha (`Doc/qa/rendimiento-operaciones.md`). Sin consultas de más de 1 s, sin N+1 y con CSV acotados. `mobile_shop/customer` sin paginar queda como contrato, en `para-japon.md` §5.
-- **Revisión cruzada de promoción (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-promocion.md`). Las pruebas que demuestran cada hallazgo están en `tests/Feature/Operaciones/RevisionCruzada/` (saltadas).
-- **Revisión cruzada de contenido (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-contenido.md`; pruebas en `RevisionCruzada/ContenidoTest.php`, saltadas).
-- **▲▼ por GET (スタッフグループ, シフト区分):** se quedan por paridad, riesgo bajo y documentado (decisión de S0, 2026-11-30).
-- **Revisión cruzada de clientes (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-clientes.md`; pruebas en `RevisionCruzada/ClientesTest.php`, saltadas).
-- **mpa_albumUpdate endurecido (S0, 2026-11-30):** hecho, ver «Hecho».
-- **Revisión cruzada de S4 sobre S5 (S0, 2026-11-30, prioridad):** hecha en dos entregas (altos; medios y bajos). Estado por fila en `Doc/qa/seguridad-operaciones.md`.
-- **Ahora:** a la espera de lo que pida S0.
+Plan: `Doc/planificacion/fase-pruebas-aleatorias.md` (fila S5).
+- **Tarea A (datos):** hecha. `database/seeders/Aleatorio/OperacionesAleatorioSeeder.php`, que llama a `AleatorioSeeder::ensureSeed()` de S1.
+- **Tarea B (recorrido):** hecha. `tests/Feature/Recorrido/OperacionesRecorridoTest.php` cubre:
+  - las rutas GET con 3 roles;
+  - las pantallas con los datos y los POST principales;
+  - 勤怠 contra la fórmula del legacy y el escape de nombres;
+  - las integraciones con socios aleatorios.
+  - **Arreglado:** el doble escape de nombres de staff y tienda en 勤怠一覧, 集計, 帳票, 勤怠データ, シフト e インフォメーション.
+- **Tarea C (informe):** hecha, en `Doc/qa/verificacion-operaciones.md`. Una sola (f): la guía `/ipad/`, avisada a S0.
+- **Ahora:** a la espera de que S0 cargue los datos en :8081 para el recorrido en navegador.
+- **Fase anterior (endurecimiento):** cerrada. Informes en `Doc/qa/seguridad-operaciones.md` y `rendimiento-operaciones.md`, y revisiones cruzadas en `Doc/qa/revision-cruzada-*.md`.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 

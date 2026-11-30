@@ -65,11 +65,11 @@ $(document).ready(function() {
 				<select id="shop_cd" class="form-control" name="shop_cd">
 					<option value="">未選択</option>
 @foreach ($shops as $s)
-<option value="{{ $s->cd }}" @selected($s->cd === $shop?->cd) >{{ $s->kaishamei }}</option>
+<option value="{{ $s->cd }}" @selected($s->cd === $shop?->cd) >{!! e($s->kaishamei, false) !!}</option>
 @endforeach
 				</select>
 @else
-				{{ $shop?->kaishamei }}
+				{!! e($shop?->kaishamei, false) !!}
 				<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shop?->cd }}" />
 @endcan
 
@@ -84,7 +84,7 @@ $(document).ready(function() {
 			<select id="staff_cd" class="form-control" name="staff_cd">
 				<option value="">未選択</option>
 @foreach ($staff as $member)
-						<option value="{{ $member->cd }}" @selected($member->cd === $staffCd)>{{ $member->name }}</option>
+						<option value="{{ $member->cd }}" @selected($member->cd === $staffCd)>{!! e($member->name, false) !!}</option>
 @endforeach
 			</select>
 		</div>

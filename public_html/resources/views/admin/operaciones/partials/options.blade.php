@@ -5,5 +5,5 @@
 <option value="">{{ $placeholder }}</option>
 @foreach ($options as $value => $label)
 @php($value = array_is_list(is_array($options) ? $options : $options->all()) ? $label : $value)
-<option value="{{ $value }}" @selected((string) $value === (string) ($selected ?? ''))>{{ $label }}</option>
+<option value="{!! e($value, false) !!}" @selected((string) $value === (string) ($selected ?? ''))>{!! e($label, false) !!}</option>
 @endforeach

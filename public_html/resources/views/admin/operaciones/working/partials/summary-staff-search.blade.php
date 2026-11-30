@@ -30,11 +30,11 @@
 		<small>{{ $name }}</small><br />
 		<select size="1" name="{{ $key }}">
 @if ($word($key) !== '' && ($saved = $shops->firstWhere('cd', (int) $word($key))))
-		<option value="{{ $saved->cd }}">{{ $saved->kaishamei }}</option>
+		<option value="{{ $saved->cd }}">{!! e($saved->kaishamei, false) !!}</option>
 @endif
 		<option value=""></option>
 @foreach ($shops as $shop)
-		<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>
+		<option value="{{ $shop->cd }}">{!! e($shop->kaishamei, false) !!}</option>
 @endforeach
 		</select>
 @endif

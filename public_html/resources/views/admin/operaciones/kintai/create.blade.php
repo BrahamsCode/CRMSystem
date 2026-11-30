@@ -88,7 +88,7 @@ function undisabled(){
 
 <tr>
 <th>登録店舗</th>
-<td>{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" /></td>
+<td>{!! e($shopName, false) !!}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" /></td>
 </tr>
 
 
@@ -109,7 +109,7 @@ function undisabled(){
 <select id="user" name="user">
 <option value="">選択してください</option>
 @foreach ($staff as $member)
-<option value="{{ $member->cd }}"@if ($old('user') === (string) $member->cd) selected="selected"@endif>{{ $member->name }}</option>
+<option value="{{ $member->cd }}"@if ($old('user') === (string) $member->cd) selected="selected"@endif>{!! e($member->name, false) !!}</option>
 @endforeach
 </select>
 

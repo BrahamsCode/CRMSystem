@@ -62,7 +62,7 @@ $(document).ready(function() {
 @if (($i === 0 && $j < $firstWeekday) || $day > $daysInMonth)
 <td>&nbsp;</td>
 @else
-<td{!! $days[$day]['open'] ? '' : ' class="holidaySet"' !!}><span class="{{ $days[$day]['class'] }}">{{ $day }}</span><form action="{{ route('admin.operaciones.working.day') }}" method="get">@if ($shops->count() > 1)<select name="shop_cd" style="width: 100%;">@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>@endforeach</select>@else<input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />@endif<br /><input type="hidden" name="dd" class="inputDay" value="{{ $month->start->year }}/{{ $month->start->month }}/{{ $day }}" ><input type="submit" class="inputDay" value="表　示"></form></td>
+<td{!! $days[$day]['open'] ? '' : ' class="holidaySet"' !!}><span class="{{ $days[$day]['class'] }}">{{ $day }}</span><form action="{{ route('admin.operaciones.working.day') }}" method="get">@if ($shops->count() > 1)<select name="shop_cd" style="width: 100%;">@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{!! e($shop->kaishamei, false) !!}</option>@endforeach</select>@else<input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />@endif<br /><input type="hidden" name="dd" class="inputDay" value="{{ $month->start->year }}/{{ $month->start->month }}/{{ $day }}" ><input type="submit" class="inputDay" value="表　示"></form></td>
 @endif
 @endfor
 </tr>

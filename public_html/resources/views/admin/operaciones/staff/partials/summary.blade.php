@@ -18,7 +18,7 @@
 	</tr>
 	<tr>
 		<th><label for="shop_cd">店舗</label></th>
-		<td colspan="3">{{ $shopNames[(int) $v('shop_cd')] ?? '' }}</td>
+		<td colspan="3">{!! e($shopNames[(int) $v('shop_cd')] ?? '', false) !!}</td>
 		<td rowspan="9" class="textCenter" valign="top">
 		<div id="gazou">@if ($imageUrl)<img src="{{ $imageUrl }}" alt="スタッフ写真" class="mB10" />@else<img src="/system/img/no_photo.gif" alt="No Photo" class="mB10" />@endif</div>
 		</td>

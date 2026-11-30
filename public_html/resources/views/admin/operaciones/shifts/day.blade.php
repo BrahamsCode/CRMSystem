@@ -136,11 +136,11 @@ function printShift(){
 @can('nucleo.master')
 		店舗選択 : <select name="shop_cd">
 @foreach ($shops as $cd => $name)
-		<option value="{{ $cd }}" @selected($cd === $shopCd) >{{ $name }}</option>
+		<option value="{{ $cd }}" @selected($cd === $shopCd) >{!! e($name, false) !!}</option>
 @endforeach
 		</select>
 @else
-		{{ $shops->first() }}
+		{!! e($shops->first(), false) !!}
 		<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
 @endcan
 	<button type="button" onclick="document.form1.submit()" class="btn btn-primary">店舗選択</button>

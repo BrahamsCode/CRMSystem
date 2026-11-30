@@ -11,6 +11,7 @@
 ## 1. Tabla de paridad
 
 Estados: `pendiente`, `pendiente ⏸` (espera a Antony, ver arriba), `hecho`, `descartado: motivo`, `diferido: motivo` (fuera de alcance por ahora).
+Verificación con datos aleatorios (2026-11-30): resultado por fila, clase de cada descartado y menú en `Doc/qa/verificacion-operaciones.md`.
 Tablas: **L** = lee, **E** = escribe. Todas son las del legacy, sin tablas nuevas (§2).
 Pantallas: grupo `admin` (`routes/modulos/operaciones.php`, nombre `admin.operaciones.*`), controladores en `App\Http\Controllers\Admin\Operaciones\`, vistas Blade con el HTML del legacy (§2b) sobre `layouts.legacy`. Las URL literales que llaman los JS del legacy (`/system/category5/…/change_syukkin.php`, `ajax_session_update.php`, formularios con `action` relativo) van en `routes/legacy/operaciones.php`, nombre `legacy.operaciones.*`, con el guard del personal.
 Integraciones: `routes/publico/integraciones.php`, que S1 carga fuera del grupo `admin`, sin `auth:admin`, sin CSRF y sin prefijo, con la URL legacy literal (incluido `.php`) y nombre `publico.integraciones.*`. Controladores en `App\Http\Controllers\Publico\Integraciones\` (CONVENCIONES §2).

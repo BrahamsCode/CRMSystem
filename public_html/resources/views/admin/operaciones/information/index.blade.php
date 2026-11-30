@@ -76,7 +76,7 @@ $(document).ready(function() {
 	</select><br />
 	※店舗を選択しない場合は、全店舗に配信されます。
 @else
-	{{ $currentShop?->kaishamei }}
+	{!! e($currentShop?->kaishamei, false) !!}
 	<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $currentShop?->cd }}">
 @endif
 </td>
@@ -165,7 +165,7 @@ $(document).ready(function() {
     <td>{{ $row->cd }}</td>
     <td>{!! $row->comment !!}</td>
     <td>
-{{ $shopName === '' ? '全店舗' : $shopName }}
+{!! $shopName === '' ? '全店舗' : e($shopName, false) !!}
 	@if ($row->belongpost && $row->shop_cd)/ @endif{!! $row->belongpost !!}
 	@if ($row->employmentsystem && $row->belongpost)/ @endif{!! $row->employmentsystem !!}
 	@if ($row->officialposition && $row->employmentsystem)/ @endif{!! $row->officialposition !!}
