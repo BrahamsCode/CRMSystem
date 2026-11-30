@@ -55,6 +55,12 @@ Además, las pruebas del grupo (`tests/Feature/Customers`, `Sales` y `Reservatio
 
 - **Borrar o editar un producto con un `cd` que no cabe en `integer` daba 500.** Pasaba en `ajax_list_delete.php`, `admin.ventas.products.delete` y `edit.php?cd=`: PostgreSQL respondía «value out of range for type integer», porque `sales_items.cd` es `integer` y el resto de `cd` del CRM son `bigint`. Ahora responde como un `cd` que no existe: `{"status":"error"}` o 404. Va con `SalesItem::findByCd` y su prueba en `ProductTest`.
 - **`reserve_new_register.php` con un correo mal formado intentaba enviar y dejaba un error en el log.** Pasaba al llamar al registro final del 予約管理 simple sin pasar por el 確認. Ahora no se envía, como el `mb_send_mail` del legacy, que fallaba en silencio. La reserva se guarda igual. La dirección se comprueba con la misma regla que Symfony Mailer (`SimpleReservationMailer`), y hay prueba en `SimpleReservationTest`.
+- **Prueba «r/ y reserve/» intermitente (S0, en CRMSystem/; semilla 100303551).** El fallo estaba en el seeder, no en `r/`.
+  - Una tienda aleatoria de S1 sin personal propio recibía al master como personal (respaldo de `staffByShop`).
+  - El seeder le abría franjas y le daba los 施術 de los menús de esa tienda.
+  - `r/` ignora, con razón, los 施術 de menús de otra tienda (`tb_shop_cd IN (tienda, -1)`, como `getStaffMenu` del legacy), así que no salía ningún hueco.
+  - Arreglo: en el seeder, las franjas y los 施術 son solo para el personal de la propia tienda. En la prueba, el 施術 se elige con la misma condición que `r/` y con `mt_rand` (antes `random()` de PostgreSQL, que `CRM_SEED` no repetía), en un día fuera del rango sembrado, y los asserts llevan el contexto.
+  - Prueba de regresión con la semilla fija.
 - **`model1_select.php` sin `f` tardaba 30 s en las pruebas.** No es un fallo de la aplicación: con `APP_DEBUG` encendido, Laravel tarda en pintar la página de error de un 400 de depuración. Sin depuración, como en producción, responde en 0,2 s. El recorrido POST corre con `app.debug = false`.
 
 
