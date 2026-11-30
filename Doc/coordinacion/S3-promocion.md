@@ -7,7 +7,11 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — esperar a S0
+## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
+
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 de DESPLIEGUE: `SendMailmagJob`/`promocion:send-mail` con 50.000 destinatarios (VolumenSeeder en `crmsystem2_promocion`, MAIL_MAILER=log, CRM_GAPI_ENABLED=false) → `Doc/qa/rendimiento-promocion.md`; (3) Tarea B del resto de pantallas.
+
+### Antes: esperar a S0
 
 Orden asignado terminado (reparto S0 2026-11-27: M1–M4, M6, F1, F1b, F2, F3). F4/F5 son de S2; M5/M7/F6/F7/M8 de S4; M10 descartado; M9 hecho (Antony: paridad); F8 espera a Antony.
 
@@ -72,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — Endurecimiento, Tarea A (b/ commit «Tarea A de promoción»): `Doc/qa/seguridad-promocion.md` (21 filas). Arreglado: IDOR entre tiendas en envíos (予定/過去配信, CSV, 予定解除, borrado, 起動/停止, «このメールを使う»), cupones, reglas de puntos y direcciones de prueba (`StaffContext::canSeeMail/canUseShop`); 予定解除 con permiso n-4 en el servidor; XSS de la hora de フォロー en «登録»; `JSON_HEX_TAG`; `UploadGuard` (imagen real/SWF, 10 MB). `SeguridadPromocionTest` (5); `tests/Feature/Promotions` 277 en verde. Para S0: dos puntos de S2 (log con nombre en paid-member-point, `model1Select`).
 
 - 2026-11-28 — Pedido S0 (hallazgo S1): `promocion:stamp-shikkou` estaba programado dos veces. Queda solo el de `PromocionFidelizacionServiceProvider` (hora de admin_master y condición, como el crontab de cSendSchedule); `TASKS` sin las entradas de puntos/sellos (StampShikkou cada minuto sin condición, y RegisterPoint/PaidMemberPoint/PointShikkou, que no existían). `ScheduleSinDuplicadosTest`. Ampliado: tabla de las tareas de cron del legacy en `Doc/qa/cron-legacy.md` (ninguna de promoción en «falta») y caducidad de puntos implementada (`PointExpiryMailer`; `promocion:point-shikkou`, `promocion:point-shikkou-alert` [--cd | --due] para el aviso de admin_master y los de point_shikkou_alert, con push a g-api), programada en `PromocionFidelizacionServiceProvider`. Pruebas `PointExpiryTest` (6). Decisión: los avisos múltiples, que en el legacy eran una línea de crontab por fila, son una sola tarea `--due` cada minuto.
 - 2026-11-28 — Pedido S0 (route:cache): `tests/Feature/Promotions` 264 en verde con y sin `route:cache`; `route:list` con y sin caché da la misma acción por método+URI (sin duplicadas de promoción). Sin cambios de código.
