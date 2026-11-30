@@ -42,7 +42,7 @@ class ProductController extends Controller
     /** 編集 (?cd= del legacy) */
     public function edit(Request $request, int $cd): View
     {
-        return $this->form($request, SalesItem::query()->findOrFail($cd));
+        return $this->form($request, SalesItem::findByCd($cd) ?? abort(404));
     }
 
     /** edit.php act=add: vuelve a edit.php?cd= del nuevo producto */
@@ -54,7 +54,7 @@ class ProductController extends Controller
     /** edit.php act=register */
     public function update(StoreProductRequest $request, int $cd): RedirectResponse
     {
-        return $this->save($request, SalesItem::query()->findOrFail($cd));
+        return $this->save($request, SalesItem::findByCd($cd) ?? abort(404));
     }
 
     /** ajax_edit.php: {"status":"success"} o {"status":"error","errorMsg":{campo:[mensajes]}} */
@@ -70,7 +70,7 @@ class ProductController extends Controller
     /** ajax_list_delete.php: disp_flg = 0 y {"status":"success"} */
     public function destroy(Request $request): JsonResponse
     {
-        $item = SalesItem::query()->find((int) $request->input('cd'));
+        $item = SalesItem::findByCd($request->input('cd'));
 
         return response()->json(['status' => $item && $this->products->delete($item) ? 'success' : 'error']);
     }

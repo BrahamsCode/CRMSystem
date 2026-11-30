@@ -7,9 +7,22 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Libre (S0, 2026-12-01)
+## Próximo paso — Recorrido en navegador sobre :8081 (cuando S0 avise)
 
-Fase de endurecimiento terminada e integrada (laravel13 5dfd158). Libre hasta que S3 termine la última pasada de regresión; S0 reenvía lo que salga de S2.
+**Fase de pruebas con datos aleatorios (S0, 2026-11-30): tareas A, B y C HECHAS.**
+
+- A: `database/seeders/Aleatorio/ClientesAleatorioSeeder.php`.
+- B: `tests/Feature/Recorrido/ClientesRecorridoTest.php`, 13 pruebas en verde con más de 40 semillas.
+- C: `Doc/qa/verificacion-clientes.md`.
+
+Arreglado en esta fase:
+
+- El seeder troceaba mal los lotes (falló en :8081).
+- 500 al borrar o editar un producto con un `cd` fuera de `integer` (`SalesItem::findByCd`).
+- El registro final del 予約管理 simple con un correo mal formado intentaba enviar y dejaba un error en el log.
+- `ReservasDemoSeeder` sin 店舗キャパ: `r/` no ofrecía huecos.
+
+No hay ninguna (f) nueva: solo `customer_export.php`, ya en el inventario. Queda la parte 3 de la tarea B, en navegador sobre :8081, cuando S0 cargue los datos aleatorios.
 
 ## Tarea anterior — Diseño (sin código, HECHO)
 
@@ -42,6 +55,8 @@ Implementar submódulo por submódulo en el orden del diseño: migraciones, mode
 Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas públicas `r/`, `shops.card_reader_mode`, `taxes`, paquetes, `PosGateway`; S3: `LoyaltyService` por `visit_id`, `tb_reserve`; S4: `customer_cards`; S5: `shop_work_days`, `MobileShopClient`).
 
 ## Decisiones
+
+- 2026-11-30 (fase aleatoria): el recorrido GET acepta 403 o redirección donde falta el permiso (nunca la pantalla con 200). Los permisos que el controlador comprueba dentro se listan en `recorridoPermitidaPorControlador`. El recorrido POST corre con `app.debug = false`: la página de depuración de un 400 tarda hasta 30 s.
 
 - 2026-11-26: `<modulo>` = `clientes`, `ventas`, `reservas`; lo existente (`admin.customers.*`, `views/admin/customers`, `lang/ja/customers.php`) se muda a esos nombres en la tarea C0.
 - 2026-11-26: `r/` es la versión CRM y `reserve/` la versión POS (lee `tb_c2_*` del servidor POS): se migra el contrato de `r/` y `reserve/*` es alias; la rama POS queda tras `PosGateway` sin implementar.

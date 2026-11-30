@@ -99,7 +99,14 @@ class SimpleReservationMailer
     private function deliver(string $to, string $subject, string $body, string $fromName, string $recipientType): void
     {
         $to = trim(mb_convert_kana($to, 'KV'));
+        // Sin dirección o mal formada (el registro final no revalida lo del 確認): no se envía, como el mb_send_mail del
+        // legacy que fallaba en silencio; antes quedaba un error en el log (recorrido con datos aleatorios, S2)
         if ($to === '') {
+            return;
+        }
+        try {
+            new \Symfony\Component\Mime\Address($to); // la misma comprobación que hará Symfony Mailer al enviar
+        } catch (\Symfony\Component\Mime\Exception\RfcComplianceException) {
             return;
         }
 

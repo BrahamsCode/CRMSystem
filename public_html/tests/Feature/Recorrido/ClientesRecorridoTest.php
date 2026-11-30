@@ -595,6 +595,8 @@ it('menú: cada entrada de 顧客管理, 販売管理 y 予約管理 (también l
 it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: ningún 500 ni error en el log', function () {
     $seed = recorridoSembrar(30, 30);
     loginAs('master', 'secreto1');
+    // Como en producción: con APP_DEBUG la página de error de un 400 tarda hasta 30 s en pintarse (solo en pruebas)
+    config(['app.debug' => false]);
     $v = recorridoValores();
     $f = fake('ja_JP');
     $errors = [];
@@ -624,6 +626,9 @@ it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: 
         $uri = recorridoUri($route, $v);
         foreach ([[], $random()] as $data) {
             $errors = [];
+            // Savepoint por petición: un error SQL aborta la transacción de la prueba y arrastraría a las siguientes
+            DB::beginTransaction();
+            $started = microtime(true);
             $response = $this->{$method}($uri, $data);
             if ($response->baseResponse instanceof StreamedResponse) {
                 try {
@@ -631,6 +636,10 @@ it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: 
                 } catch (Throwable $e) {
                     $failures[] = "{$method} {$uri}: streaming " . $e->getMessage();
                 }
+            }
+            DB::rollBack();
+            if (microtime(true) - $started > 10) {
+                $failures[] = "{$method} {$uri}: tarda " . round(microtime(true) - $started) . ' s';
             }
             if ($response->getStatusCode() >= 500) {
                 $failures[] = "{$method} {$uri} " . ($data ? 'aleatorio' : 'vacío') . ': ' . $response->getStatusCode() . ' '
@@ -641,7 +650,7 @@ it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: 
         }
     }
     expect($failures)->toBe([], "semilla {$seed}");
-})->skip('S2: en curso (transacción abortada por un POST; se termina en el siguiente commit)');
+});
 
 it('siembra con el volumen por defecto encima de DemoSeeder (lotes troceados por parámetros, como en :8081)', function () {
     $seed = seedNucleoAleatorio();

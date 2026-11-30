@@ -123,6 +123,18 @@ it('reserve_new → confirm → register → complete: alta de 非会員 con cor
         ->assertSee('続けて新規登録する', false);
 });
 
+it('reserve_new_register con un correo mal formado (sin pasar por el 確認): guarda la reserva y no intenta enviar', function () {
+    $errors = [];
+    Illuminate\Support\Facades\Event::listen(Illuminate\Log\Events\MessageLogged::class, function ($e) use (&$errors) {
+        $errors[] = $e->message;
+    });
+
+    $this->post(route('admin.reservas.simple.store'), simpleValidInput(['email' => 'mal']))->assertOk();
+
+    expect(DB::table('tb_reserve')->where('user_mail', 'mal')->exists())->toBeTrue()->and($errors)->toBe([]);
+    Mail::assertNotSent(ReservationMail::class, fn ($m) => $m->hasTo('mal'));
+});
+
 it('reserve_new: socio (nombre, móvil y correo del socio) y modificación act=up', function () {
     Customer::factory()->create(['cd' => 700, 'id' => 'M700', 'name' => '会員 太郎', 'kojin_mobile' => '08012345678', 'email1' => 'taro@example.jp']);
 

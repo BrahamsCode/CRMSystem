@@ -101,4 +101,9 @@ it('borra con disp_flg = 0 (ajax_list_delete.php)', function () {
     expect(DB::table('sales_items')->where('cd', $item->cd)->value('disp_flg'))->toBe(0)
         ->and(SalesItem::query()->count())->toBe(0);
     $this->postJson('/system/category2/item/ajax_list_delete.php', ['cd' => 999])->assertExactJson(['status' => 'error']);
+    // cd que no cabe en sales_items.cd (integer) o que no es un número: no existe (antes, error 500 de PostgreSQL)
+    foreach (['1765591881006278687', '-1', 'abc', ''] as $cd) {
+        $this->postJson('/system/category2/item/ajax_list_delete.php', ['cd' => $cd])->assertExactJson(['status' => 'error']);
+    }
+    $this->get('/system/category2/item/edit.php?cd=1765591881006278687')->assertNotFound();
 });
