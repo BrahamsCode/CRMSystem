@@ -3,12 +3,16 @@
 namespace Database\Seeders\Aleatorio;
 
 use App\Models\Customers\CustomerSub;
+use App\Models\Customers\ServiceCategory;
 use App\Models\Reservations\Facility;
 use App\Models\Reservations\Reservation;
+use App\Models\Reservations\ReservationConfig;
 use App\Models\Reservations\ReservationMenu;
 use App\Models\Reservations\ReservationSlot;
 use App\Models\Reservations\SimpleReservation;
+use App\Models\Reservations\StaffWork;
 use App\Models\Sales\SalesItem;
+use App\Models\Sales\ServiceMenu;
 use App\Services\Customers\CustomerPhotoImageStore;
 use App\Services\Reservations\ReservationFlowService;
 use App\Services\Sales\ExpenseService;
@@ -183,7 +187,11 @@ class ClientesAleatorioSeeder extends Seeder
         if ($rows) {
             $columns = array_keys(array_merge(...array_map(fn ($r) => array_fill_keys(array_keys($r), true), $rows)));
             $rows = array_map(fn ($r) => array_merge(array_fill_keys($columns, null), $r), $rows);
-            DB::table($table)->insert($rows);
+            // Trozos por parámetros con las columnas de la unión (PostgreSQL admite 65.535 por sentencia): las filas de
+            // una misma tabla no traen todas las mismas columnas (ventas y 追加情報 en tb_customer_sub)
+            foreach (array_chunk($rows, max(1, intdiv(self::MAX_PARAMS, count($columns)))) as $chunk) {
+                DB::table($table)->insert($chunk);
+            }
             $this->inserted[$table] = ($this->inserted[$table] ?? 0) + count($rows);
         }
         $this->buffers[$table] = [];
@@ -235,6 +243,12 @@ class ClientesAleatorioSeeder extends Seeder
             ->whereRaw("coalesce(c.record_type, '') = ''")
             ->whereIn('f.form_type', ['テキスト', 'テキストエリア', 'セレクト', 'ラジオボタン'])
             ->get(['f.cd', 'f.tb_search_cate_cd', 'f.name', 'f.form_type', 'f.data', 'c.name as category'])->all();
+        // 施術カテゴリー (las カルテ y su detalle los necesitan): si no hay ninguno, los de todas las tiendas
+        if (! $cds('tb_sejutsu_cate')) {
+            foreach (['カット', 'カラー', 'パーマ'] as $name) {
+                ServiceCategory::create(['name' => $name, 'tb_shop_cd' => null, 'disp_flg' => '1']);
+            }
+        }
         $sejutsu = $cds('tb_sejutsu_cate');
 
         return [
@@ -581,13 +595,20 @@ class ClientesAleatorioSeeder extends Seeder
         return $total;
     }
 
+    /** メニュー管理 de cada tienda; si una no tiene, se crean los de MENUS (uno de 0 円) para que 売上データ作成 los ofrezca */
     private function menusByShop(array $shops): array
     {
         $result = [];
         foreach ($shops as $shop) {
-            $rows = DB::table('tb_karute_menu')->where('tb_shop_cd', $shop)->where('disp_flg', '1')->orderBy('cd')->get(['cd', 'name', 'kingaku', 'type'])
+            $query = fn () => DB::table('tb_karute_menu')->where('tb_shop_cd', $shop)->where('disp_flg', '1')->orderBy('cd');
+            if (! $query()->exists()) {
+                foreach ([...self::MENUS, [null, 'サービス', 0, '1']] as $i => [, $name, $price, $type]) {
+                    ServiceMenu::create(['tb_shop_cd' => $shop, 'name' => $name, 'kingaku' => $price, 'type' => $type, 'rank' => $i + 1,
+                        'disp_flg' => '1', 'hyouji_flg' => '1']);
+                }
+            }
+            $result[$shop] = $query()->get(['cd', 'name', 'kingaku', 'type'])
                 ->map(fn ($m) => [(int) $m->cd, (string) $m->name, (int) $m->kingaku, (string) $m->type])->all();
-            $result[$shop] = $rows ?: self::MENUS;
         }
 
         return $result;
@@ -691,6 +712,7 @@ class ClientesAleatorioSeeder extends Seeder
             if (! $slots || ! $menus['base']) {
                 continue;
             }
+            $this->ensureConfigAndWorks($shop, $slots, array_merge($menus['base'], $menus['option']));
             $occupied = [];
             $doubleBooked = false;
             for ($made = 0, $try = 0; $made < $perShop && $try < $perShop * 6; $try++) {
@@ -741,6 +763,30 @@ class ClientesAleatorioSeeder extends Seeder
                     $occupied[$slot['cd']][] = [$start, $start + $duration];
                 }
                 $made++;
+            }
+        }
+    }
+
+    /**
+     * 各店舗設定 (10:00–20:00) si la tienda no tiene y, a los empleados de las franjas sin ningún 施術, los menús de
+     * la tienda (como ReservasDemoSeeder): sin ellos r/ y reserve/ no ofrecen al empleado.
+     */
+    private function ensureConfigAndWorks(int $shop, array $slots, array $menus): void
+    {
+        if (! ReservationConfig::query()->where('tb_shop_cd', $shop)->exists()) {
+            ReservationConfig::create(['tb_shop_cd' => $shop, 'start_time' => '10:00', 'end_time' => '20:00', 'shimekiri' => '0',
+                'shimekiri_time' => '1', 'automail' => '', 'automail_time' => ':', 'uketuke_type' => '', 'timeline_sort_type' => '1',
+                // 店舗キャパ: vacío = 0 y r/ no ofrece ningún hueco (Timetable.php del legacy)
+                'setsubi_capacity' => mt_rand(1, 5)]);
+        }
+        $staffCds = array_unique(array_map(fn ($s) => (int) DB::table('tb_yoyaku_uketsuke_day')->where('cd', $s['cd'])->value('tb_staff_cd'), $slots));
+        foreach ($staffCds as $staffCd) {
+            if (DB::table('tb_staff_works')->where('tb_staff_cd', $staffCd)->where('disp_flg', '1')->exists()) {
+                continue;
+            }
+            foreach ($menus as $menu) {
+                StaffWork::create(['tb_staff_cd' => $staffCd, 'tb_yoyaku_koumoku_master_cd' => $menu->cd, 'shoyou_time' => $menu->shoyou_time,
+                    'hyouji_flg' => '1', 'disp_flg' => '1', 'mypage_flg' => '']);
             }
         }
     }
