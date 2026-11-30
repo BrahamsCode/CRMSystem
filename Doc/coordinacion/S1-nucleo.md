@@ -73,6 +73,7 @@ Recibidos de S0 el 2026-11-26 (para la Cola, después de la Fase 1; S0 los asign
 
 ## Hecho
 
+- **policy.xml de ImageMagick (2026-11-30):** solo formatos de foto (leer JPEG/PNG/GIF/WEBP/HEIC/AVIF/TIFF/BMP, escribir JPEG/PNG/GIF/WEBP), todo lo demás prohibido (SVG, MVG, MSL, text, ephemeral, URL, PS, PDF, XPS, @archivo, delegados) y límites de recursos; `ImagickPolicyTest` (solo con la política montada); 26 pruebas de subida en verde en el contenedor con la política.
 - **Revisión cruzada de S4 y layout (2026-11-30):** consultas fijas del layout una vez por petición (`RequestMemo`, se vacía con escrituras y ROLLBACK) y árbol de エリア en una consulta (category3: 31 → 7). Arreglados #1, #2, #4, #6 y #7 de `revision-cruzada-nucleo.md`; #3, #5, #8 y #9 documentados. `LegacyCsv` con `charset=Shift_JIS`. La revisión cruzada de operaciones pasó a S4 (S0).
 - **Endurecimiento, Tarea A + previos (2026-11-30):**
   - `artisan test --parallel`: la conexión `signage` sigue a `<bd>_test_<n>` (`NucleoServiceProvider::followParallelDatabase`); 0 fallos.
