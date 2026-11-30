@@ -33,6 +33,7 @@ El hosting todavía no está elegido. La duda es Render o un servidor en Japón 
    DB_CONNECTION=pgsql
    DB_HOST=... DB_PORT=5432 DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
    SESSION_DRIVER=file
+   SESSION_SECURE_COOKIE=true
    CACHE_STORE=file
    QUEUE_CONNECTION=sync
    TRUSTED_PROXIES=*         # detrás del balanceador de Render

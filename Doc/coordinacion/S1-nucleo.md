@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso
 
-§13 de DESPLIEGUE.md (puntos 1-7 y 9), tabla de rutas e imagen de producción verificada (ver "Hecho"). Esperando la siguiente tarea de S0. Los puntos 8, 10, 11 y 12 de §13 esperan a Antony o a otras sesiones.
+Fase de endurecimiento (`Doc/planificacion/fase-endurecimiento.md`): (1) `--parallel`, (2) §13.12 y (3) Tarea A **hechos** (ver "Hecho"). Sigue la **Tarea B** (rendimiento con volumen): cargar `VolumenSeeder` en `crmsystem2_nucleo` (`bash scripts/en-docker.sh php -d memory_limit=1G artisan db:seed --class='Database\Seeders\Volumen\VolumenSeeder'`), medir las pantallas pesadas del núcleo (portadas con contador de socios de category1/3, システム選択, 店舗情報管理, 権限管理) y escribir `Doc/qa/rendimiento-nucleo.md` con antes/después.
 
 **A) Base legacy** (corto; subir apenas esté): traits `app/Models/Concerns/` `HasHatuban` (numeración por `koumoku`), `LegacySoftDeletes` (scope `disp_flg <> '9'`, `delete()` pone `'9'`), `LegacyTimestamps` (`touroku_date`/`update_date` epoch en texto); modelo base `LegacyModel` (`cd`, no incremental, sin timestamps, `$guarded=[]`); servicio `Hatuban`; modelos `Shop` (`tb_shop`), `Staff` (`tb_staff`), `Terminal` (`tb_terminal`), `AdminMaster`, `ContentsMaster`, con pruebas sobre el esquema legacy; registrar `<Modulo>ServiceProvider` existentes en `bootstrap/providers.php`. Terminado: pruebas en verde, commit, push, aviso.
 
@@ -73,6 +73,12 @@ Recibidos de S0 el 2026-11-26 (para la Cola, después de la Fase 1; S0 los asign
 
 ## Hecho
 
+- **Endurecimiento, Tarea A + previos (2026-11-30):**
+  - `artisan test --parallel`: la conexión `signage` sigue a `<bd>_test_<n>` (`NucleoServiceProvider::followParallelDatabase`); 0 fallos.
+  - `DEPLOY_RENDER.md` al día y remite a `DESPLIEGUE.md` (§13.12 hecho).
+  - `StaffGuardRoutesTest`: guard del personal en todo `admin/*`/`system/*` (exentas `login`, `login.attempt`, `logout`, `publico.*`), el núcleo sin sesión → login, sin rutas del panel fuera de CSRF. No hay rutas de otros grupos sin guard.
+  - Arreglos: asistente de primer acceso cerrado tras registrar la empresa (cualquier staff podía cambiar la clave del master, como en el legacy); `/hp/uploads` con `nosniff` y `CSP sandbox` en html/svg; tope de 40 MP en `ajax_picupload`.
+  - Informe `Doc/qa/seguridad-nucleo.md`; entradas en `para-japon.md` §1 y §2.
 - **Imagen de producción (2026-11-27):** §13 de DESPLIEGUE.md, puntos 1-7 y 9:
   - `.dockerignore`; `docker/produccion/{000-default.conf,php.ini}`; `policy.xml`;
   - IPAex con los paquetes de Debian;

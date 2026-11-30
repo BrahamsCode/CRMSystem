@@ -22,9 +22,19 @@ it('no deja entrar en category0 a quien no es master', function () {
     }
     $this->post('/system/category0/config/ajax_group_authority_register.php', [])->assertForbidden();
 
-    // los endpoints comunes del núcleo y el asistente de primer acceso siguen abiertos
+    // los endpoints comunes del núcleo siguen abiertos; el asistente de primer acceso, ya hecho, manda a システム選択
     $this->get('/system/inc/zip.php?zip=1000001')->assertOk();
-    $this->get('/system/config.php')->assertOk();
+    $this->get('/system/config.php')->assertRedirect('/system/select.php');
+});
+
+it('con la empresa ya registrada, un staff no puede usar el asistente de primer acceso para cambiar la clave de master', function () {
+    loginAs('tantou', 'secreto2');
+
+    $this->post('/system/config_confirm.php', ['kaishamei' => '乗っ取り'])->assertForbidden();
+    $this->post('/system/config_register.php', ['act' => 'up', 'kaishamei' => '乗っ取り', 'pass' => 'robada1'])->assertForbidden();
+
+    expect(DB::table('tb_staff')->where('cd', 1)->value('login_pass'))->toBe('secreto1')
+        ->and(DB::table('tb_office')->where('cd', 1)->value('kaishamei'))->toBe('テスト株式会社');
 });
 
 it('master entra en category0', function () {

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin\Base;
 
 use App\Http\Controllers\Controller;
+use App\Models\Office;
 use App\Models\Staff;
 use App\Services\Base\OfficeService;
 use App\Services\Nucleo\LegacyUi;
 use App\Services\Nucleo\StaffLogin;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -21,8 +23,11 @@ class OfficeController extends Controller
     public function __construct(private OfficeService $office, private LegacyUi $legacyUi) {}
 
     /** config.php; al volver con 書き直す llegan los datos por POST (el legacy los perdía y releía la BD) */
-    public function form(Request $request, bool $setup = false): View
+    public function form(Request $request, bool $setup = false): View|RedirectResponse
     {
+        if ($setup && ! self::setupOpen()) {
+            return redirect('/system/select.php');
+        }
         $data = $this->office->current();
         if ($request->isMethod('post') && $request->has('kaishamei')) {
             $data = array_merge($data, $request->only(OfficeService::FIELDS));
@@ -34,6 +39,7 @@ class OfficeController extends Controller
     /** config_confirm.php */
     public function confirm(Request $request, bool $setup = false): View
     {
+        abort_if($setup && ! self::setupOpen(), 403);
         $data = $this->office->normalize($request->all());
         $check = $this->office->check($data);
 
@@ -47,6 +53,7 @@ class OfficeController extends Controller
     /** config_register.php: guarda y muestra 登録中です */
     public function register(Request $request, bool $setup = false): View
     {
+        abort_if($setup && ! self::setupOpen(), 403);
         abort_unless($request->input('act') === 'up', 400);
         $this->office->save($request->all(), $setup);
 
@@ -69,5 +76,15 @@ class OfficeController extends Controller
             'menu' => $setup ? '' : 'base',
             'ac' => 'ac1',
         ]);
+    }
+
+    /**
+     * El asistente de primer acceso (sin Gate de master, lo ve quien entre primero) solo sirve mientras
+     * tb_office.kaishamei está vacío. El legacy lo dejaba abierto siempre: cualquier staff con sesión podía
+     * cambiar la clave del master con system/config_register.php (endurecimiento, Doc/qa/seguridad-nucleo.md).
+     */
+    private static function setupOpen(): bool
+    {
+        return (string) Office::current()->kaishamei === '';
     }
 }
