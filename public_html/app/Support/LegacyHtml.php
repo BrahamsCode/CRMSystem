@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -95,20 +94,6 @@ class LegacyHtml
     /** Opciones del árbol de áreas activas (raíz: pid NULL o < 1), con └ y sangría por nivel */
     public static function areaOptions(mixed $selected = null, int $pid = 0, int $level = 0): HtmlString
     {
-        $level++;
-        $areas = DB::table('tb_area')->where('disp_flg', '<>', '9')->where('flg', '1')
-            ->when($pid, fn ($q) => $q->where('pid', $pid), fn ($q) => $q->where(fn ($w) => $w->whereNull('pid')->orWhere('pid', '<', 1)))
-            ->orderBy('row_lis')->get();
-
-        $html = '';
-        foreach ($areas as $area) {
-            $sel = (string) $selected !== '' && (string) $selected === (string) $area->cd ? ' selected' : '';
-            $html .= '<option value="' . $area->cd . '"' . $sel . '>' . str_repeat('&emsp;', $level - 1) . ($level > 1 ? '└ ' : '') . e($area->name) . '</option>';
-            if (DB::table('tb_area')->where('pid', $area->cd)->exists()) {
-                $html .= self::areaOptions($selected, (int) $area->cd, $level);
-            }
-        }
-
-        return new HtmlString($html);
+        return app(\App\Services\Nucleo\AreaTree::class)->options($selected, $pid, $level);
     }
 }

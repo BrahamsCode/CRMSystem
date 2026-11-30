@@ -6,6 +6,7 @@ use App\Auth\LegacyStaffUserProvider;
 use App\Models\Staff;
 use App\Services\Nucleo\Kengen;
 use App\Services\Nucleo\LegacyUi;
+use App\Services\Nucleo\RequestMemo;
 use App\Services\Nucleo\StaffLogin;
 use App\Services\Nucleo\TempUploads;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +31,7 @@ class NucleoServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Kengen::class);
         $this->app->scoped(LegacyUi::class);
+        $this->app->scoped(RequestMemo::class);
     }
 
     public function boot(): void
@@ -43,6 +45,9 @@ class NucleoServiceProvider extends ServiceProvider
         });
 
         self::trustProxies((string) config('crm.trusted_proxies', ''));
+
+        // admin_master / contents_master una vez por petición; cualquier escritura o ROLLBACK vacía el memo
+        RequestMemo::listen();
 
         // `artisan test --parallel`: cada proceso usa <bd>_test_<n>; la conexión `signage` sin DB_SIGNAGE_*
         // debe seguirla (si no, todos los procesos recrean el esquema signage en la misma BD a la vez)

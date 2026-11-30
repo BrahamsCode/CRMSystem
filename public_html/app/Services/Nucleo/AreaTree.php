@@ -17,28 +17,51 @@ class AreaTree
 {
     private int $depthMax = 0;
 
+    /** Todas las filas de tb_area (una consulta por árbol pintado, en vez de dos por área) */
+    private ?Collection $areas = null;
+
     /**
      * Llamadas `d.add(cd, pid, 'nombre', 'url', …)` del árbol dTree de エリア管理 (areaTree / areaTree_noLink
      * de inc/function.php). $url = página base de los enlaces ('area.php'); null = sin enlace.
      */
     public function dtreeJs(?string $url, string $areaCd = '', int $pid = 0): HtmlString
     {
-        $areas = DB::table('tb_area')->where('disp_flg', '<>', '9')->where('flg', '1')
-            ->when($pid, fn ($q) => $q->where('pid', $pid), fn ($q) => $q->where(fn ($w) => $w->whereNull('pid')->orWhere('pid', '<', 1)))
-            ->orderBy('row_lis')->get();
+        if ($pid === 0) {
+            $this->areas = null;
+        }
 
         $js = '';
-        foreach ($areas as $area) {
+        foreach ($this->visibleChildren($pid) as $area) {
             $name = json_encode((string) $area->name, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
             $js .= $url === null
                 ? "d.add({$area->cd}, {$pid},{$name},'javascript: void(0);');"
                 : "d.add({$area->cd}, {$pid},{$name},'{$url}?pid={$area->cd}&category_cd=&area_cd=" . e($areaCd) . "','javascript: void(0);');";
-            if (DB::table('tb_area')->where('pid', $area->cd)->exists()) {
+            if ($this->hasChildren((int) $area->cd)) {
                 $js .= $this->dtreeJs($url, $areaCd, (int) $area->cd);
             }
         }
 
         return new HtmlString($js);
+    }
+
+    /** `LegacyHtml::areaOptions()`: <option> del árbol de áreas activas, con └ y sangría por nivel */
+    public function options(mixed $selected = null, int $pid = 0, int $level = 0): HtmlString
+    {
+        if ($level === 0) {
+            $this->areas = null;
+        }
+        $level++;
+
+        $html = '';
+        foreach ($this->visibleChildren($pid) as $area) {
+            $sel = (string) $selected !== '' && (string) $selected === (string) $area->cd ? ' selected' : '';
+            $html .= '<option value="' . $area->cd . '"' . $sel . '>' . str_repeat('&emsp;', $level - 1) . ($level > 1 ? '└ ' : '') . e($area->name) . '</option>';
+            if ($this->hasChildren((int) $area->cd)) {
+                $html .= $this->options($selected, (int) $area->cd, $level);
+            }
+        }
+
+        return new HtmlString($html);
     }
 
     /**
@@ -50,6 +73,7 @@ class AreaTree
     public function checkUi(iterable $shops, array $selected = [], string $inputName = 'tb_shop_cds[]', array $attributes = [], int $createNumber = 0, bool $coverflow = false): HtmlString
     {
         $this->depthMax = 0;
+        $this->areas = null;
         $shops = collect($shops)->map(fn ($s) => (array) $s)->values();
         $selected = array_map('strval', $selected);
 
@@ -62,9 +86,7 @@ class AreaTree
         $level++;
         $this->depthMax = max($this->depthMax, $level);
 
-        $areas = DB::table('tb_area')->where('disp_flg', '<>', '9')->where('flg', '1')
-            ->when($pid, fn ($q) => $q->where('pid', $pid), fn ($q) => $q->where(fn ($w) => $w->whereNull('pid')->orWhere('pid', '<', 1)))
-            ->orderBy('row_lis')->get();
+        $areas = $this->visibleChildren($pid);
 
         $attributeString = '';
         foreach ($attributes as $k => $v) {
@@ -89,7 +111,7 @@ class AreaTree
                     . '</label></div>';
             }
 
-            $subStr = DB::table('tb_area')->where('pid', $area->cd)->exists()
+            $subStr = $this->hasChildren((int) $area->cd)
                 ? $this->level((int) $area->cd, $level, $selected, $shops, $inputName, $attributes, $createNumber, $coverflow)
                 : '';
 
@@ -110,8 +132,10 @@ class AreaTree
     /** Tiendas sin área válida (area_cd 0/NULL, área borrada u oculta, o área inexistente) */
     private function shopsWithoutArea(array $selected, Collection $shops, string $inputName, int $createNumber): string
     {
-        $fallArea = DB::table('tb_area')->where(fn ($q) => $q->where('disp_flg', '9')->orWhereRaw("coalesce(flg, '') <> '1'"))
-            ->pluck('cd')->map(fn ($v) => (string) $v)->all();
+        // `disp_flg = '9' OR coalesce(flg, '') <> '1'` (un disp_flg NULL no cumple la primera, como en SQL)
+        $fallArea = $this->allAreas()
+            ->filter(fn ($a) => (string) $a->disp_flg === '9' && $a->disp_flg !== null || (string) ($a->flg ?? '') !== '1')
+            ->map(fn ($a) => (string) $a->cd)->values()->all();
         $fallShops = DB::table('tb_shop as sp')->leftJoin('tb_area as ar', 'ar.cd', '=', 'sp.area_cd')->whereNull('ar.cd')
             ->pluck('sp.cd')->map(fn ($v) => (string) $v)->all();
 
@@ -129,6 +153,32 @@ class AreaTree
         }
 
         return $res;
+    }
+
+    private function allAreas(): Collection
+    {
+        return $this->areas ??= DB::table('tb_area')->orderBy('row_lis')->orderBy('cd')->get();
+    }
+
+    /**
+     * Hijas visibles de $pid en orden de row_lis, con la semántica del SQL de antes:
+     * `disp_flg <> '9'` (NULL queda fuera), `flg = '1'` y, para la raíz, `pid IS NULL OR pid < 1`.
+     */
+    private function visibleChildren(int $pid): Collection
+    {
+        return $this->allAreas()->filter(function ($a) use ($pid) {
+            if ($a->disp_flg === null || (string) $a->disp_flg === '9' || (string) $a->flg !== '1') {
+                return false;
+            }
+
+            return $pid ? $a->pid !== null && (int) $a->pid === $pid : $a->pid === null || (int) $a->pid < 1;
+        })->values();
+    }
+
+    /** `exists(tb_area where pid = cd)`: cualquier fila, también borradas u ocultas (como el legacy) */
+    private function hasChildren(int $cd): bool
+    {
+        return $this->allAreas()->contains(fn ($a) => $a->pid !== null && (int) $a->pid === $cd);
     }
 
     private function assets(): string
