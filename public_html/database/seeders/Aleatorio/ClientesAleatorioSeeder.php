@@ -708,7 +708,10 @@ class ClientesAleatorioSeeder extends Seeder
         foreach ($shops as $shop) {
             $this->ensureFacilities($shop);
             $menus = $this->reservationMenus($shop);
-            $slots = $this->slots($shop, $staff[$shop]['active']);
+            // Solo el personal de la tienda: si no tiene (tiendas aleatorias de S1), staffByShop pone al master de otra tienda,
+            // que no puede tener franjas ni 施術 de los menús de esta (r/ no lo ofrecería; semilla 100303551)
+            $own = array_values(array_filter($staff[$shop]['active'], fn ($s) => (int) $s->shop_cd === $shop));
+            $slots = $own ? $this->slots($shop, $own) : [];
             if (! $slots || ! $menus['base']) {
                 continue;
             }

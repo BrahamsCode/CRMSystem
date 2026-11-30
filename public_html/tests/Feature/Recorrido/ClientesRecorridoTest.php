@@ -399,10 +399,13 @@ it('r/ y reserve/ con los datos aleatorios: mismo contrato JSON, alta válida e 
     $work = DB::table('tb_staff_works as w')->join('tb_staff as s', 's.cd', '=', 'w.tb_staff_cd')
         ->join('tb_yoyaku_koumoku_master as m', 'm.cd', '=', 'w.tb_yoyaku_koumoku_master_cd')
         ->where('w.disp_flg', '1')->where('m.type_flg', '1')->where('s.disp_flg', '1')->where('s.reserve_flg', '1')
-        ->inRandomOrder()->first(['s.cd as staff', 's.shop_cd', 'm.cd as menu']);
-    expect($work)->not->toBeNull($msg);
-    $day = now('Asia/Tokyo')->startOfDay()->addDays(20);
-    App\Models\Reservations\ReservationSlot::query()->where('tb_staff_cd', $work->staff)->where('moushikomi_date', $day->format('Y/m/d'))->delete();
+        ->whereRaw('m.tb_shop_cd IN (s.shop_cd, -1)') // como getStaffMenu de r/
+        ->orderBy('s.cd')->orderBy('m.cd')->get(['s.cd as staff', 's.shop_cd', 'm.cd as menu'])->all();
+    expect($work)->not->toBe([], $msg);
+    $work = $work[mt_rand(0, count($work) - 1)]; // con la semilla, no con random() de PostgreSQL: CRM_SEED repite el caso
+    // Día fuera del rango que siembra el seeder (-90 a +60): sin franjas ni reservas previas que ocupen el aforo de la tienda
+    // o del empleado (r/ cuenta también las reservas de franjas borradas, como el legacy)
+    $day = now('Asia/Tokyo')->startOfDay()->addDays(75);
     App\Models\Reservations\ReservationSlot::create(['tb_staff_cd' => $work->staff, 'moushikomi_date' => $day->format('Y/m/d'), 'start_time' => 9 * 3600,
         'end_time' => 20 * 3600, 'people' => 1, 'start_break_time' => '', 'end_break_time' => '', 'hyouji_flg' => '1', 'disp_flg' => '1']);
 
@@ -412,7 +415,7 @@ it('r/ y reserve/ con los datos aleatorios: mismo contrato JSON, alta válida e 
         $this->withCookie(config('session.cookie'), $sess)->get("/{$dir}/index.php?shop_cd={$work->shop_cd}")->assertOk();
 
         $choice = json_decode($post('ajax_getChoiceData.php', ['shop_cd' => (string) $work->shop_cd, 'start_date' => $day->format('Y-m-d'), 'end_date' => $day->format('Y-m-d')])->getContent(), true);
-        expect($choice['status'] ?? null)->toBe('ok', $msg)
+        expect($choice['status'] ?? null)->toBe('ok', $msg . ' ' . json_encode([$work, $choice], JSON_UNESCAPED_UNICODE))
             ->and(array_keys($choice['data']))->toBe(['staff', 'menu', 'settings'])
             ->and(collect($choice['data']['staff'])->pluck('cd')->all())->toContain((string) $work->staff);
 
@@ -420,21 +423,28 @@ it('r/ y reserve/ con los datos aleatorios: mismo contrato JSON, alta válida e 
             'start_date' => $day->format('Y-m-d'), 'end_date' => $day->format('Y-m-d'), 'menu_cd' => [(string) $work->menu]])->getContent(), true);
         expect($schedule['status'] ?? null)->toBe('ok', $msg)->and(array_keys($schedule['data']))->toBe(['schedule', 'requiredTime', 'untilReserveDate']);
         $free = collect($schedule['data']['schedule'][$day->format('Y-m-d')]['timetable'] ?? [])->filter(fn ($t) => ($t['available'] ?? false) === true)->keys()->all();
-        expect($free)->not->toBe([], $msg);
+        // Contexto del caso en el mensaje: si falla con otra semilla, se ve sin repetirla
+        $ctx = $msg . ' ' . json_encode(['dir' => $dir, 'work' => $work, 'config' => DB::table('tb_yoyaku_config')->where('tb_shop_cd', $work->shop_cd)->first(),
+            'admin' => DB::table('admin_master')->where('cd', 1)->first(['yoyaku_time_interval', 'yoyaku_setsubi_flg', 'shop_category_flg']),
+            'menu' => DB::table('tb_yoyaku_koumoku_master')->where('cd', $work->menu)->first(['shoyou_time', 'tb_setsubi_cd', 'tb_shop_cd', 'hyouji_flg']),
+            'day' => $schedule['data']['schedule'][$day->format('Y-m-d')] ?? null, 'requiredTime' => $schedule['data']['requiredTime'] ?? null], JSON_UNESCAPED_UNICODE);
+        expect($free)->not->toBe([], $ctx);
 
         $mail = $dir . mt_rand() . '@example.com';
         $form = ['shop_cd' => (string) $work->shop_cd, 'staff_cd' => (string) $work->staff, 'menu_cd' => [(string) $work->menu],
             'selectedDate' => $day->format('Y-m-d'), 'selectedTime' => $free[array_rand($free)], 'name' => fake('ja_JP')->name(),
             'name_kana' => 'ﾀﾅｶ ﾊﾅｺ', 'tel' => '0612345678', 'mail' => $mail, 'customer_cd' => '', 'token' => ''];
-        expect($post('ajax_reserveRegister.php', ['name' => '', 'mail' => 'mal@'] + $form)->getContent())->toContain('"status" : "error"');
-        expect($post('ajax_reserveRegister.php', $form)->getContent())->toBe('{ "status" : "ok", "refreshSchedule" : true }', $msg);
-        expect(DB::table('tb_yoyaku')->where('mail', $mail)->value('entry_type'))->toBe('100');
+        expect(str_contains((string) $post('ajax_reserveRegister.php', ['name' => '', 'mail' => 'mal@'] + $form)->getContent(), '"status" : "error"'))->toBeTrue($ctx);
+        expect($post('ajax_reserveRegister.php', $form)->getContent())->toBe('{ "status" : "ok", "refreshSchedule" : true }', $ctx . ' ' . json_encode($form, JSON_UNESCAPED_UNICODE));
+        expect(DB::table('tb_yoyaku')->where('mail', $mail)->value('entry_type'))->toBe('100', $ctx);
     }
 
     // Socio por token (md5 de cd:touroku_date, Customer::TOKEN_EXPRESSION): r/ le saluda por su nombre
     $member = DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')->where('touroku_kubun', '2')->inRandomOrder()->first();
     // Con 店舗グループ (機能設定 aleatorio de S1) r/ exige shop_cd, como el legacy
-    $this->get('/r/index.php?shop_cd=' . $member->tb_shop_cd . '&token=' . md5($member->cd . ':' . $member->touroku_date))->assertOk()->assertSee(e($member->name) . '　様', false);
+    $page = $this->get('/r/index.php?shop_cd=' . $member->tb_shop_cd . '&token=' . md5($member->cd . ':' . $member->touroku_date))->assertOk()->getContent();
+    expect(str_contains($page, e($member->name) . '　様'))->toBeTrue($msg . ' socio ' . json_encode(['cd' => $member->cd, 'name' => $member->name,
+        'shop' => $member->tb_shop_cd, 'touroku_date' => $member->touroku_date], JSON_UNESCAPED_UNICODE) . ' saludo: ' . mb_substr(strip_tags((string) strstr($page, '様', true)), -120));
     $this->get('/r/check.php?shop_cd=' . $work->shop_cd)->assertOk();
 });
 
@@ -650,6 +660,18 @@ it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: 
         }
     }
     expect($failures)->toBe([], "semilla {$seed}");
+});
+
+it('regresión semilla 100303551: el personal solo tiene franjas y 施術 de su propia tienda (las tiendas sin personal no reciben al master)', function () {
+    $seed = seedNucleoAleatorio(100303551);
+    ClientesAleatorioSeeder::$customers = 40;
+    ClientesAleatorioSeeder::$reservations = 40;
+    $this->seed(ClientesAleatorioSeeder::class);
+
+    $ajenos = DB::table('tb_staff_works as w')->join('tb_staff as s', 's.cd', '=', 'w.tb_staff_cd')
+        ->join('tb_yoyaku_koumoku_master as m', 'm.cd', '=', 'w.tb_yoyaku_koumoku_master_cd')
+        ->whereRaw('m.tb_shop_cd NOT IN (s.shop_cd, -1)')->count();
+    expect($ajenos)->toBe(0, "semilla {$seed}");
 });
 
 it('siembra con el volumen por defecto encima de DemoSeeder (lotes troceados por parámetros, como en :8081)', function () {
