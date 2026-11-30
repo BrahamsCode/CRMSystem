@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\Sales;
 
 use App\Http\Controllers\Admin\Reservations\Concerns\SelectsLegacyShop;
 use App\Http\Controllers\Controller;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use App\Models\Customers\Customer;
 use App\Models\Sales\Discount;
 use App\Models\Sales\ServiceMenu;
@@ -18,8 +20,20 @@ use Illuminate\View\View;
  * 売上データ作成 y 売上データ削除 (legacy: system/category1/karute_menu/karute_new.php, karute_new_frm.php,
  * karute_new_register.php, karute_delete_list.php, karute_delete_register.php).
  */
-class SaleController extends Controller
+class SaleController extends Controller implements HasMiddleware
 {
+    /**
+     * Permisos del menú 売上管理 (left_navi1: [1033][1] 集計, [2] 作成/メニュー/割引/経費, [4] 削除) también en la URL
+     * directa (endurecimiento S2: el legacy solo ocultaba el enlace). Cubre las rutas admin.* y las URL legacy.
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:ventas.create', only: ['create', 'form']),
+            new Middleware('can:ventas.delete', only: ['index']),
+        ];
+    }
+
     use SelectsLegacyShop;
 
     /** karute_delete_list.php fija kensu = 10 si no viene */
@@ -129,7 +143,7 @@ class SaleController extends Controller
         $shopCd = $this->screenShopCd($request->input('shop'));
 
         if ($customerCd && $group !== '' && $request->input('act') === 'del') {
-            $this->sales->delete($customerCd, $group);
+            $this->sales->delete($customerCd, $group, $this->isMasterUser() ? null : (int) $this->sessionShopCd());
         }
 
         return redirect()->route('admin.ventas.sales.index', [

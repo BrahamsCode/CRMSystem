@@ -95,7 +95,8 @@ class GrantPaidMemberPointsCommand extends Command
 
         $actionFlg = 'paidMemberPoint:'.$now->format('Y-m');
         foreach ($customers as $customer) {
-            $logData = $customer->cd.'【'.$customer->id.'】'.$customer->name.' - 登録日: '
+            // Sin nombre ni 会員番号 (endurecimiento S2, punto 8: nada de datos personales en el log; el legacy los escribía)
+            $logData = $customer->cd.' - 登録日: '
                 .Carbon::createFromTimestamp((int) $customer->paid_member_service_start_date, LegacyTime::ZONE)->format('Y-m-d').' - '.$grant.'ポイント';
             $result = $points->setPoint($grant, PointService::ADD, -1, 1, (int) $customer->cd, $actionFlg, self::TERMINAL_CD);
             Log::info('paidMemberPoint', ['entry' => $logData.($result['status'] === 'ok' ? ' OK' : ' ERROR')]);

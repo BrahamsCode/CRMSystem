@@ -46,8 +46,11 @@ class ReservationListController extends Controller
             'prevMonth' => $month->copy()->subDay()->format('Ymd'),
             'nextMonth' => $month->copy()->addMonth()->format('Ymd'),
             'days' => $this->lists->monthDays($month),
-            'shops' => $this->lists->activeShops(),
-            'counts' => $this->lists->countsByShop($month),
+            // No master: solo su tienda, como view_shop.php (l.183-184 y 289)
+            'shops' => $this->isMasterUser() ? $this->lists->activeShops()
+                : $this->lists->activeShops()->only([$this->sessionShopCd()]),
+            'counts' => $this->isMasterUser() ? $this->lists->countsByShop($month)
+                : array_intersect_key($this->lists->countsByShop($month), [(int) $this->sessionShopCd() => true]),
             'versionFlg' => $legacyUi->versionFlg(),
             'siteName' => $legacyUi->siteName(),
             'isIos' => (bool) preg_match('/iPhone|iPad|iPod/', $userAgent),

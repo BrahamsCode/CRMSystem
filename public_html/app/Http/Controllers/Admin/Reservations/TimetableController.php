@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Reservations;
 
+use App\Http\Controllers\Admin\Reservations\Concerns\GuardsReservationShop;
 use App\Http\Controllers\Admin\Reservations\Concerns\SelectsLegacyShop;
 use App\Http\Controllers\Controller;
 use App\Models\AdminMaster;
@@ -24,7 +25,7 @@ use Illuminate\View\View;
  */
 class TimetableController extends Controller
 {
-    use SelectsLegacyShop;
+    use GuardsReservationShop, SelectsLegacyShop;
 
     /** Cookie del panel lateral (la escribe también el JS con setCookie(), sin cifrar) */
     public const PANEL_COOKIE = 'c9_yoyaku_control_panel';
@@ -165,7 +166,7 @@ class TimetableController extends Controller
     /** ajax_time_table.php (POST cd): formulario de edición de la reserva; 'ERROR:01' si no existe */
     public function data(Request $request): View|Response
     {
-        $row = $this->timetable->reservationWithSlot((int) $request->input('cd'));
+        $row = $this->reservationOutsideShop((int) $request->input('cd')) ? null : $this->timetable->reservationWithSlot((int) $request->input('cd'));
         if ($row === null) {
             return response('ERROR:01');
         }
@@ -181,6 +182,7 @@ class TimetableController extends Controller
     /** ajax_getYoyakuDatetimeForm.php (?cd): selector de la nueva fecha y hora de inicio */
     public function datetimeForm(Request $request): View
     {
+        abort_if($this->reservationOutsideShop((int) $request->input('cd')), 404);
         $row = $this->timetable->reservationWithSlot((int) $request->input('cd'));
 
         return view('admin.reservas.timetable.datetime_form', $this->timetable->datetimeFormData($row) + [

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\Sales;
 
 use App\Http\Controllers\Admin\Reservations\Concerns\SelectsLegacyShop;
 use App\Http\Controllers\Controller;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use App\Models\Sales\Discount;
 use App\Models\Sales\ServiceMenu;
 use App\Services\Sales\KaruteMasterService;
@@ -15,8 +17,17 @@ use Illuminate\View\View;
  * Base de メニュー管理 y 割引管理 (legacy: karute_menu.php / karute_waribiki.php, sus *_register.php y la lista
  * AJAX ajax_karute_*_list.php). Las dos pantallas son la misma con otras columnas.
  */
-abstract class KaruteMasterController extends Controller
+abstract class KaruteMasterController extends Controller implements HasMiddleware
 {
+    /**
+     * Permisos del menú 売上管理 (left_navi1: [1033][1] 集計, [2] 作成/メニュー/割引/経費, [4] 削除) también en la URL
+     * directa (endurecimiento S2: el legacy solo ocultaba el enlace). Cubre las rutas admin.* y las URL legacy.
+     */
+    public static function middleware(): array
+    {
+        return [new Middleware('can:ventas.create', only: ['index', 'list'])];
+    }
+
     use SelectsLegacyShop;
 
     public function __construct(protected KaruteMasterService $service) {}

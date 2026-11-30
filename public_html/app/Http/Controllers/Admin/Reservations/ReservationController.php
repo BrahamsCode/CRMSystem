@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Reservations;
 
+use App\Http\Controllers\Admin\Reservations\Concerns\GuardsReservationShop;
 use App\Http\Controllers\Admin\Reservations\Concerns\SelectsLegacyShop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reservations\StoreReservationRequest;
@@ -27,7 +28,7 @@ use Illuminate\View\View;
  */
 class ReservationController extends Controller
 {
-    use SelectsLegacyShop;
+    use GuardsReservationShop, SelectsLegacyShop;
 
     /** Clave de sesión del anti doble envío (`$_SESSION['register_verify']`) */
     private const VERIFY_KEY = 'reservas.register_verify';
@@ -206,6 +207,10 @@ class ReservationController extends Controller
      */
     public function update(Request $request, int $reservation): Response
     {
+        if ($this->reservationOutsideShop($reservation)
+            || (ctype_digit((string) $request->input('tb_staff_cd')) && $this->staffOutsideShop((int) $request->input('tb_staff_cd')))) {
+            return response('不正アクセス！！');
+        }
         return $this->textResponse(fn () => $this->reservations->update($reservation, ReservationFlowService::clean($request->all())));
     }
 
@@ -217,6 +222,9 @@ class ReservationController extends Controller
         }
 
         $cd = (int) $request->input('cd');
+        if ($this->reservationOutsideShop($cd)) {
+            return response('不正アクセス！！');
+        }
         if ($request->input('act') === 'del') {
             return $this->textResponse(fn () => $this->reservations->cancel($cd, $request->input('sendMailFlg') == '1'));
         }
@@ -228,6 +236,10 @@ class ReservationController extends Controller
     public function move(Request $request): Response
     {
         $input = ReservationFlowService::clean($request->only(['reserveDate', 'startTime', 'sendMailFlg', 'newStaff', 'objs']));
+        if ($this->reservationOutsideShop((int) $request->input('cd'))
+            || (filled($input['newStaff'] ?? null) && $this->staffOutsideShop((int) $input['newStaff']))) {
+            return response('不正アクセス！！');
+        }
 
         return $this->textResponse(fn () => $this->reservations->move((int) $request->input('cd'), $input));
     }
@@ -235,7 +247,7 @@ class ReservationController extends Controller
     /** related_customer.php: buscar el socio al que se liga una reserva de no socio */
     public function relatedCustomer(Request $request): View|Response
     {
-        if (blank($request->input('yoyaku_cd'))) {
+        if (blank($request->input('yoyaku_cd')) || $this->reservationOutsideShop((int) $request->input('yoyaku_cd'))) {
             return response('');
         }
 
@@ -255,6 +267,9 @@ class ReservationController extends Controller
     public function storeRelatedCustomer(Request $request): Response
     {
         if (blank($request->input('yoyaku_cd')) && blank($request->input('customer_cd'))) {
+            return response('');
+        }
+        if ($this->reservationOutsideShop((int) $request->input('yoyaku_cd'))) {
             return response('');
         }
         $this->reservations->relateCustomer((int) $request->input('yoyaku_cd'), (int) $request->input('customer_cd'));

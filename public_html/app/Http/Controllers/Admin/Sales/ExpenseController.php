@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\Sales;
 
 use App\Http\Controllers\Admin\Reservations\Concerns\SelectsLegacyShop;
 use App\Http\Controllers\Controller;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use App\Services\Sales\ExpenseService;
 use App\Support\LegacyText;
 use Illuminate\Http\RedirectResponse;
@@ -13,8 +15,17 @@ use Illuminate\View\View;
 /**
  * 経費管理 (legacy: system/category1/karute_menu/keihi.php, keihi_register.php, keihi_delete.php).
  */
-class ExpenseController extends Controller
+class ExpenseController extends Controller implements HasMiddleware
 {
+    /**
+     * Permisos del menú 売上管理 (left_navi1: [1033][1] 集計, [2] 作成/メニュー/割引/経費, [4] 削除) también en la URL
+     * directa (endurecimiento S2: el legacy solo ocultaba el enlace). Cubre las rutas admin.* y las URL legacy.
+     */
+    public static function middleware(): array
+    {
+        return [new Middleware('can:ventas.create', only: ['index'])];
+    }
+
     use SelectsLegacyShop;
 
     /** page_control.php: kensu por defecto 20 */

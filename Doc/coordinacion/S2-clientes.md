@@ -10,7 +10,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 ## Próximo paso — Fase de endurecimiento (S0, 2026-11-30; plan en `Doc/planificacion/fase-endurecimiento.md`)
 
 1. ~~`VolumenSeeder`~~ (hecho, ver Hecho).
-2. **Tarea A** sobre clientes, reservas, ventas y `working`: `Doc/qa/seguridad-clientes.md` (rutas sin sesión, acceso entre tiendas con prueba de dos tiendas, SQL, XSS, asignación masiva, archivos, redirecciones/CSRF, registros).
+2. ~~**Tarea A**~~ (hecha, ver Hecho).
 3. **Tarea B** de mis pantallas: `Doc/qa/rendimiento-clientes.md` (tiempo, consultas y memoria con el volumen de `crmsystem2_clientes`; antes y después).
 
 ## Tarea anterior — Diseño (sin código, HECHO)
@@ -76,9 +76,12 @@ Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas púb
 
 - 2026-11-27 (C2/R3): búsqueda guardada solo en `customer_search.<uniqid>` (quitada la copia a `promocion.audience.*`, acuerdo con S0/S3). Grupo y 来店動機 numeran con `createHatsuban` como el legacy; 顧客レベル con `hatuban`. El reparto de rangos suma `tb_point_log` + `tb_stamp_log` como el script legacy; S3 tenía previsto `promocion:customer-rank` para lo mismo: decidir uno (pedido a S0). El alta de reserva comprueba el aforo de la franja (`people`) con `lockForUpdate`; mover/cambiar desde el 予約表 no, como el legacy. Correo de reserva sin `md5(login_pass)`: enlace firmado a `publico.mypage.login` solo si S4 publica esa ruta.
 
+- 2026-11-30 (endurecimiento): agujeros entre tiendas que el legacy también tenía: se cierran los que exponen datos personales o borran datos; los de configuración (設備, menús de reserva, スタッフ施術, estado de franja, orden ▲▼) quedan documentados como heredados. Respuesta denegada = la misma que el legacy daba en error (「不正アクセス！！」, `ERROR:01`, vacío) o 404.
 - 2026-11-27 (C5/C6/R5/ventas): 売上データ作成 lista el personal de la tienda elegida (el legacy fijaba `shop_cd = 1`). El 会員検索 del formulario de venta sigue con `SaleCustomerSearch` (port de `karute_menu/ajax_search_kaiin.php`, búsqueda en línea por palabras), no con el popup `admin.clientes.lookup` (otra pantalla del legacy, `karute_customer_search.php`): misma UI que el legacy. model1 → メール: el servidor arma el filtro (`MailAudience::storeRaw` de S3), no SQL del navegador. stamp1 sin `sashihiki_kaikei` (columna inexistente).
 
 ## Hecho
+
+- 2026-11-30 Tarea A: `Doc/qa/seguridad-clientes.md` (21 filas). Arreglado con prueba (`tests/Feature/Customers/SeguridadClientesTest.php`): permisos de 売上管理 por URL (`HasMiddleware`, `ventas.create/delete/view`); acceso entre tiendas en 店舗毎予約数, 売上データ削除, スタッフ別集計, 予約カテゴリー, 予約管理 simple y 予約表 (trait `GuardsReservationShop`); log de `promocion:paid-member-point` sin nombre (hallazgo de S3). `model1Select` revisado: sin cambio de formato para `MailSender`. Heredados documentados: 設備, 予約項目, スタッフ施術, estado de franja, ▲▼. Grupo 322 en verde.
 
 - 2026-11-30 Tarea B (1.er punto): `database/seeders/Volumen/VolumenSeeder.php` (fuera de DemoSeeder; `db:seed --class='Database\Seeders\Volumen\VolumenSeeder'`): 4 tiendas con 4 empleados, 50.000 socios (`vol{n}@example.com`), ~497.000 visitas con su venta (1,7 M filas `tb_customer_sub`), ~298.000 ポイント, 20.000 reservas en 5.665 franjas propias. Lotes de ≤60.000 parámetros en una transacción: **51 s** en `crmsystem2_clientes`. Escala con `VolumenSeeder::$factor`; prueba `tests/Feature/Customers/VolumenSeederTest.php`.
 

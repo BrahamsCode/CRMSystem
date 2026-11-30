@@ -86,6 +86,7 @@ class SimpleReservationController extends Controller
             $data['act'] = 'new'; // isset($_REQUEST['act']) ? … : "new"
         }
         $this->authorizeAct($data['act']);
+        $this->authorizeOwnReservation($data);
         $customer = $this->service->customer($data['kaiin_cd']);
         // 携帯電話番号: al empezar un alta se propone el móvil del socio
         if ($data['act'] === 'new' && ! $request->has('modoru')) {
@@ -100,6 +101,7 @@ class SimpleReservationController extends Controller
     {
         $data = $this->service->formData($request->all(), true);
         $this->authorizeAct($data['act']);
+        $this->authorizeOwnReservation($data);
         $customer = $this->service->customer($data['kaiin_cd']);
         $errors = $this->service->validate($data);
         $view = $this->formView($data, $customer, $errors, true);
@@ -128,6 +130,7 @@ class SimpleReservationController extends Controller
             return view('admin.reservas.simple.register_error', ['siteName' => $siteName, 'hidden' => $this->hiddenFields($data)]);
         }
         $this->authorizeAct($data['act']);
+        $this->authorizeOwnReservation($data);
         if (! $this->isMasterUser()) {
             $data['tb_shop_cd'] = (string) $this->sessionShopCd();
         }
@@ -360,7 +363,25 @@ class SimpleReservationController extends Controller
         $cd = $request->route('reservation') ?? $request->input('reserve_cd');
         abort_unless(is_numeric($cd), 404);
 
-        return SimpleReservation::query()->findOrFail((int) $cd);
+        return $this->ownReservations()->findOrFail((int) $cd);
+    }
+
+    /**
+     * No master: solo las reservas de su tienda (las que ve en reserve_list.php). El legacy abría, cambiaba de
+     * estado y modificaba cualquier reserva por reserve_cd (endurecimiento S2).
+     */
+    private function ownReservations(): \Illuminate\Database\Eloquent\Builder
+    {
+        return SimpleReservation::query()
+            ->when(! $this->isMasterUser(), fn ($q) => $q->where('shop_cd', (string) $this->sessionShopCd()));
+    }
+
+    /** act=up: la reserva que se modifica tiene que ser de la tienda del no master */
+    private function authorizeOwnReservation(array $data): void
+    {
+        if ($data['act'] === 'up') {
+            abort_unless(is_numeric($data['reserve_cd']) && $this->ownReservations()->whereKey((int) $data['reserve_cd'])->exists(), 404);
+        }
     }
 
     /** Parámetros de la lista que el detalle reenvía (el legacy reenviaba todo $_REQUEST) */
