@@ -12,7 +12,8 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5).
 - **Tarea A (seguridad):** hecha. Informe en `Doc/qa/seguridad-operaciones.md`; los arreglos del panel tienen prueba (`SeguridadTest`); lo que es contrato queda documentado en `Doc/qa/para-japon.md`.
 - **Tarea B (rendimiento):** hecha (`Doc/qa/rendimiento-operaciones.md`). Sin consultas de más de 1 s, sin N+1 y con CSV acotados. `mobile_shop/customer` sin paginar queda como contrato, en `para-japon.md` §5.
-- **Ahora:** libre, a la espera de lo que pida S0.
+- **Revisión cruzada de promoción (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-promocion.md`). Las pruebas que demuestran cada hallazgo están en `tests/Feature/Operaciones/RevisionCruzada/` (saltadas).
+- **Ahora:** a la espera de lo que pida S0; luego, la misma revisión de contenido (S4), cuando S0 la integre.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -140,4 +141,7 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - Script de medición: `tests/Rendimiento/medir-operaciones.php`.
   - 34 pantallas y endpoints medidos con el `VolumenSeeder` de S2: ninguna consulta pasa de 120 ms, de 2 a 11 consultas por petición y sin N+1. Nada que arreglar.
   - Deuda de contrato anotada: `mobile_shop/customer` devuelve todos los socios (92 MB con 50.000).
+- 2026-11-30 — Revisión cruzada de seguridad de 販売促進管理 (`Doc/qa/revision-cruzada-promocion.md`, 17 filas): 1 alto, 4 medios, 3 bajos y 9 falsos positivos.
+  - Casi todo está en lo prestado a S4 (プッシュ: para/edita reglas del master; detalle de mailmaga de otra tienda) y a S2 (スタンプ: IDOR en reglas, ajustes de master y お知らせ; guardar el 間隔 pone a 0 el máximo y el bonus).
+  - 7 pruebas en `RevisionCruzada/PromocionTest.php`, verificadas en rojo y marcadas `skip`.
 
