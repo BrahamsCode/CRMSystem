@@ -101,7 +101,7 @@ class WorkingController extends Controller
     public function update(Request $request): View
     {
         $day = $this->service->parseDate($request->input('dd'));
-        if ($day && $request->filled('scd')) {
+        if ($day && $request->filled('scd') && $this->canEditStaff($request, (int) $request->input('scd'))) {
             $this->service->saveDay(
                 (int) $request->input('scd'), $day,
                 [$request->input('sh'), $request->input('sm')],
@@ -112,7 +112,7 @@ class WorkingController extends Controller
 
         return view('admin.operaciones.working.update', [
             'back' => route('admin.operaciones.working.day', [
-                'page' => $request->input('page'), 'shop_cd' => $request->input('shop_cd'),
+                'page' => $request->input('page'), 'shop_cd' => $this->visibleShopCd($request),
                 'dd' => $request->input('dd'), 'kensu' => $request->input('kensu'),
             ]),
         ]);
@@ -125,11 +125,14 @@ class WorkingController extends Controller
         abort_if($day === null, 422);
 
         $time = fn (string $h, string $m) => $request->has($h) || $request->has($m) ? [$request->input($h), $request->input($m)] : null;
-        $row = $this->service->saveDay(
-            (int) $request->input('staff_cd'), $day,
-            $time('syukkin_hour', 'syukkin_min'), $time('taikin_hour', 'taikin_min'),
-            $request->input('syukkin_flg'), $request->input('syukkin_kubun'),
-        );
+        // Empleado de otra tienda (quien no es master): no se guarda y responde vacío, como sin fila
+        $row = $this->canEditStaff($request, (int) $request->input('staff_cd'))
+            ? $this->service->saveDay(
+                (int) $request->input('staff_cd'), $day,
+                $time('syukkin_hour', 'syukkin_min'), $time('taikin_hour', 'taikin_min'),
+                $request->input('syukkin_flg'), $request->input('syukkin_kubun'),
+            )
+            : null;
 
         return response()->json([
             'shukkin_flg' => (string) $row?->getDayValue('syukkin_flg', $day->day),
@@ -145,7 +148,7 @@ class WorkingController extends Controller
 
     private function dayList(Request $request, string $variant): View
     {
-        $shopCd = (string) $request->input('shop_cd', '');
+        $shopCd = $this->visibleShopCd($request);
         $shop = $shopCd !== ''
             ? Shop::query()->find((int) $shopCd)
             : Shop::query()->orderBy('cd')->first();
@@ -225,6 +228,28 @@ class WorkingController extends Controller
         } catch (InvalidArgumentException) {
             return LegacyMonth::current();
         }
+    }
+
+    /**
+     * Tienda de las pantallas del día: la pedida (master) o siempre la de la sesión. El legacy solo limitaba el
+     * calendario y aceptaba cualquier shop_cd en work_list*.php (revisión cruzada de S5, Doc/qa/revision-cruzada-clientes.md #2).
+     */
+    private function visibleShopCd(Request $request): string
+    {
+        if (auth('admin')->user()->isMaster()) {
+            $shopCd = $request->input('shop_cd', '');
+
+            return is_scalar($shopCd) ? (string) $shopCd : '';
+        }
+
+        return (string) $this->sessionShopCd($request);
+    }
+
+    /** ¿Puede tocar el 勤怠 de este empleado? El master, de cualquiera; el resto, solo de su tienda (#4) */
+    private function canEditStaff(Request $request, int $staffCd): bool
+    {
+        return auth('admin')->user()->isMaster()
+            || Staff::withDeleted()->where('cd', $staffCd)->where('shop_cd', $this->sessionShopCd($request))->exists();
     }
 
     private function sessionShopCd(Request $request): int

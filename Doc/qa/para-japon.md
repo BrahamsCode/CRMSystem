@@ -68,6 +68,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
   - 日別シフト solo guarda empleados de la tienda.
   - El nombre de シフト区分 ya no ejecuta HTML en el tablero de turnos.
   - Las imágenes enormes (en píxeles) se rechazan antes de agotar la memoria.
+- 勤怠一覧 (lista del día, su CSV y la edición de horas): quien no es master solo ve, descarga y edita el personal de su tienda. El legacy solo limitaba el selector del calendario y aceptaba cualquier `shop_cd`; el CSV sin tienda exportaba todas — S5 (código de S2), `qa/revision-cruzada-clientes.md` #2-#4.
 
 ## 2. Riesgos de seguridad que se mantienen por contrato (con propuesta)
 
@@ -76,6 +77,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - CTI (`ctiWindow`, `customerDetailHtml`, `jGetCustomerData`) sin autenticación — S5, `diseno/operaciones-integraciones.md` §7 · **Propuesta:** token firmado por terminal y throttle.
 - `mpa_*` y `appview/*` sin autenticación: **IDOR por `customer_cd`** (cupones, sellos, QR, ID de socio, edición de datos) — S5, `diseno/operaciones-integraciones.md` §7 · **Propuesta:** token firmado emitido en el login de la app y throttle.
 - `md5(login_pass)` en URL (`mpa_getTopBanner`) y en la cookie `UID` de `ptag`; token de reserva `md5(cd:touroku_date)` — S5/S2, `diseno/operaciones-integraciones.md` §7 · **Propuesta:** enlaces firmados con caducidad.
+- **El token de マイコレ para la reserva web (`r/`, `reserve/`) se calcula a partir del `cd` del socio.** Es `md5(cd:touroku_date)`, y `touroku_date` coincide con los 10 primeros dígitos del `cd` (`time()` + tienda + 6 cifras aleatorias, del mismo alta). El `cd` viaja en claro en appview (`?customer_cd=`), `mpa_albumUpdate` y el QR. Con el token: nombre, correo y teléfono del socio, sus reservas activas y su anulación; no caduca ni se puede revocar — S2/S5, `qa/revision-cruzada-clientes.md` #1 · **Propuesta:** token firmado (HMAC con clave del servidor) y con caducidad, emitido en el login de la app; mientras tanto, límite de peticiones en `r/index.php` (S2).
 - `member_complete.php` acepta el alta sin token si no hay sesión (`null == null`) — S5, `tests/Fixtures/integraciones/README.md` · **Propuesta:** exigir el token siempre.
 - El QR de socio solo está ofuscado (`LegacyPassword`, clave fija «わたしのかぎ»), no cifrado — S5, `app/Services/Integraciones/Appview/LegacyPassword.php` · **Propuesta:** firma HMAC si se cambian los lectores.
 - `tool/api` autentica con una clave fija (`CRM_API_KEY`) por parámetro — S5, `diseno/operaciones-integraciones.md` §6.4 · **Propuesta:** rotarla y pasarla por cabecera.
