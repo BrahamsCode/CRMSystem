@@ -7,20 +7,15 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Diseño (sin código)
+## Próximo paso — Fase de endurecimiento (S0, 2026-11-30)
 
-> **Ahora (2026-11-27, S0):** pasos 1-4, 6 (勤怠管理 `kintai`) y 8-12 hechos; QA de category5 e informe `Doc/qa/para-japon.md` (§3 y §5 al día con las respuestas de Antony). `working` (勤怠一覧/集計) lo hace S2 con mis modelos: atender lo que pida. Pendiente ⏸: shukei y air.
-
-> **2026-11-26, cambio de base (Antony):** misma BD y misma UI que el legacy (`CONVENCIONES.md`, sección 0). Si ya escribiste tu diseño con tablas nuevas, rehaz la parte de esquema y UI. — **rehecho sobre la BD legacy el 2026-11-27, esperando revisión de S0**
-
-Escribir `Doc/diseno/operaciones-integraciones.md`:
-1. **Tabla de paridad:** una fila por cada vista del análisis (en `05-operaciones-terminales-reservas.md` solo la sección de category5 (業務支援管理); `07-pos-api-y-externos.md` (todo salvo `category11`, `category12`, `r/` y `reserve/`)): archivo legacy, título (ja), ruta Laravel (`admin.<modulo>.*`), controlador@método, tablas nuevas, estado (`pendiente` / `descartado: motivo`).
-2. **Modelos sobre la BD del legacy** (`CONVENCIONES.md`, sección 0): qué `tb_*` usa cada vista, un modelo Eloquent por tabla (`$table`, `$primaryKey = 'cd'`, columnas tal cual, `disp_flg = 9`, `hatuban`) y sus relaciones. Sin tablas nuevas salvo que sea imprescindible (y compatible con el legacy).
-2b. **UI:** cada pantalla reproduce el HTML y los CSS del legacy (mismas clases, mismos textos); anota qué JS del legacy necesita.
-3. **Servicios viejos → Laravel 13:** cada uno con su reemplazo (Mail + cola, Scheduler, StreamedResponse, Storage, Policies…).
-4. **Orden de implementación** por submódulo, con dependencias de otros grupos y estimación en puntos (1 punto ≈ media jornada).
-5. **Pedidos** a S1 (núcleo) y a otros grupos.
-Criterio de terminado: todas las vistas del análisis tienen fila; avisar a S0 y esperar su revisión. Mientras esperas, puedes preparar factories y seeders de tu grupo (en tus carpetas).
+Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5).
+- **Tarea A (seguridad):** hecha. Informe en `Doc/qa/seguridad-operaciones.md`; los arreglos del panel tienen prueba (`SeguridadTest`); lo que es contrato queda documentado en `Doc/qa/para-japon.md`.
+- **Tarea B (rendimiento):** ahora. Pasos:
+  1. Cargar el `VolumenSeeder` de S2 en `crmsystem2_operaciones`: `bash scripts/en-docker.sh php -d memory_limit=1G artisan db:seed --class='Database\Seeders\Volumen\VolumenSeeder'` (51 s).
+  2. Medir las pantallas pesadas de S5: スタッフ一覧 y CSV, 勤怠 (lista y CSV diario/mensual), turnos, `tool/api` (búsqueda de socios, visitas), CTI, API JWT (customer, point) y appview (cupones, historial). Para cada una: tiempo, número de consultas y memoria.
+  3. Arreglar los N+1, las consultas de más de 1 s y los CSV que cargan todo en memoria.
+  4. Resultado, con antes y después, en `Doc/qa/rendimiento-operaciones.md`.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -48,6 +43,8 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
 - **Antony (2026-11-27):** 勤怠 se migra (la gestión, sin quiosco): `kintai` S5 (hecho), `working` S2 sobre `WorkTime`/`ShopWork`/`KintaiHiduke`/`KintaiRecord`.
 
 ## Decisiones
+
+- **Endurecimiento (2026-11-30):** del panel se arregla lo que el legacy dejaba abierto aunque cambie lo que llega en un uso no normal (403, 404 o formulario vacío). Por ejemplo: 完了 con la contraseña, IDOR de インフォメーション, staff ajeno en 日別シフト. El permiso del 完了 va en el controlador (`Gate::authorize('kengen', [[1024, 2], [1024, 3]])`), porque el middleware `can:` parte sus parámetros por comas. Los nombres de シフト区分 se guardan como el legacy (sin escapar) y se escapan al pasarlos al JS.
 
 - **BD y UI del legacy (2026-11-27):** sin tablas nuevas; modelos sobre `tb_*` con `cd`, `hatuban` y `disp_flg='9'`; HTML y CSS de cada pantalla copiados. El diseño con tablas nuevas quedó en git (84f6590) y su código en el stash `b050e409` «obsoleto: tablas nuevas (S5 operaciones)».
 - **Columnas por día** (`tb_work_time`, `tb_staff_shift`, `tb_shop_work`): lista blanca de días 1..31, nunca el nombre de columna armado con la entrada (evita la inyección de `change_syukkin2`).
@@ -132,3 +129,13 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
 - 2026-11-27 — Tercera pasada, fase B (primera vuelta en :8081). 2 fallos corregidos con prueba: ログインID vacía en スタッフ登録 (`管理者用ID@else` no compilaba) y error de JS en 勤怠一覧 day2 (comillas sin escapar). Detalle en `Doc/qa/regresion.md`. Pendiente: claves de API en el `.env` de :8081 (S0) y segunda vuelta tras la recarga.
 - 2026-11-27 — Tercera pasada, segunda vuelta (:8081 en 738907f). Corregido: turnos con «undefined» al guardar シフト fuera del horario del tablero (21b8635). Además, g-api de appview pasa por el interruptor común `App\Support\GApi` (3528d74) y la API JWT y tool/api funcionan con las claves locales. Resumen en `Doc/qa/regresion.md`.
 - 2026-11-28 — Pedido de S0: ruta duplicada `POST admin/operaciones/kintai` (index y store) corregida; `RouteUniquenessTest`. KintaiTest en verde con y sin `route:cache`.
+- 2026-11-30 — Fase de endurecimiento, tarea A (`Doc/qa/seguridad-operaciones.md`, 18 filas). Arreglado con prueba (`SeguridadTest`, 9 pruebas):
+  - el 完了 de スタッフ登録 mostraba la contraseña de cualquier empleado sin permiso: ahora pide 1024/2 o 1024/3;
+  - スタッフ登録情報 pide 1024/1 y la foto, 1024/2 o 1024/3;
+  - IDOR de インフォメーション entre tiendas;
+  - 日別シフト guardaba turnos de empleados ajenos;
+  - XSS del nombre de シフト区分 en `add.shift.js`;
+  - tope de 40 Mpx antes de decodificar con GD.
+
+  Lo que es contrato (`mpa_albumUpdate` sin autenticación, log `paid_member`) queda en `para-japon.md` §2.
+

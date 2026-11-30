@@ -47,6 +47,13 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - Baja de un empleado: libera su tarjeta (`tb_card`, `felica_no`) sin borrar su asistencia — S5, `diseno/operaciones-integraciones.md` §7.
 - Sin inyección SQL en `change_syukkin2.php` (columnas por día con lista blanca) — S5, `coordinacion/S5-operaciones.md`.
 - XSS: los valores del formulario de registro y el `domain` de appview salen escapados — S5, `coordinacion/S5-operaciones.md`.
+- Endurecimiento (2026-11-30), `qa/seguridad-operaciones.md` — S5:
+  - El 完了 de スタッフ登録 mostraba la **ログインパスワード** de cualquier empleado a cualquier staff con sesión, solo cambiando el `cd`: ahora pide 新規 o 修正 de スタッフ管理.
+  - スタッフ登録情報 pide 閲覧, como el botón 詳細 del legacy.
+  - インフォメーション: quien no es master ya no edita ni borra las de otra tienda o de 全店舗 cambiando el `cd`.
+  - 日別シフト solo guarda empleados de la tienda.
+  - El nombre de シフト区分 ya no ejecuta HTML en el tablero de turnos.
+  - Las imágenes enormes (en píxeles) se rechazan antes de agotar la memoria.
 
 ## 2. Riesgos de seguridad que se mantienen por contrato (con propuesta)
 
@@ -59,6 +66,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - El QR de socio solo está ofuscado (`LegacyPassword`, clave fija «わたしのかぎ»), no cifrado — S5, `app/Services/Integraciones/Appview/LegacyPassword.php` · **Propuesta:** firma HMAC si se cambian los lectores.
 - `tool/api` autentica con una clave fija (`CRM_API_KEY`) por parámetro — S5, `diseno/operaciones-integraciones.md` §6.4 · **Propuesta:** rotarla y pasarla por cabecera.
 - La API extlink de la tienda móvil (有料会員) se llama sin verificar el certificado TLS (`withoutVerifying()`, como `CURLOPT_SSL_VERIFYPEER false` del legacy). Fuera de producción no sale ninguna petición (interruptor `MOBILESHOP_EXTLINK_ENABLED`) — S5, `app/Services/Integraciones/MobileShop/HttpMobileShopClient.php` · **Propuesta:** verificar el certificado en cuanto se confirme que el servidor de extlink tiene uno válido.
+- `mpa_albumUpdate.php` sube fotos al álbum de cualquier socio solo con su `id`, sin autenticación. La extensión va en lista blanca de imágenes, pero el contenido no se comprueba. `mpa_*` registra además `paid_member` (user_id y estado de 有料会員) en el log, como el legacy — S5, `qa/seguridad-operaciones.md` · **Propuesta:** el token firmado de la app (como el resto de `mpa_*`), comprobar que el archivo es una imagen y quitar el log cuando nadie lo use.
 - `signage/view` (reproductor) es público — S4, `diseno/contenido-terminales.md` · **Propuesta:** limitar por terminal registrado.
 - Al borrar un display de 電子看板 sus materiales quedan huérfanos (como el legacy) — S4/S0, `coordinacion/S4-contenido.md`.
 

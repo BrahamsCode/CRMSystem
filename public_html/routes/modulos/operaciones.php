@@ -41,6 +41,7 @@ Route::prefix('operaciones')->name('operaciones.')->group(function () {
     Route::post('staff/confirm', [StaffEntryController::class, 'confirm'])->name('staff.confirm');
     Route::post('staff/rewrite', [StaffEntryController::class, 'rewrite'])->name('staff.rewrite');
     Route::post('staff/store', [StaffEntryController::class, 'store'])->name('staff.store');
+    // 完了 muestra la ログインパスワード: pide 1024/2 o 1024/3 en el controlador (el legacy no pedía nada)
     Route::get('staff/{cd}/complete', [StaffEntryController::class, 'complete'])->whereNumber('cd')->name('staff.complete');
     Route::post('staff/photo', [StaffEntryController::class, 'uploadPhoto'])->name('staff.photo.upload');
     Route::get('staff/photo/{token}', [StaffEntryController::class, 'tempPhoto'])->whereNumber('token')->name('staff.photo.temp');
@@ -49,7 +50,8 @@ Route::prefix('operaciones')->name('operaciones.')->group(function () {
     Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
     Route::post('staff/search', [StaffController::class, 'search'])->name('staff.search');
     Route::post('staff/csv', [StaffController::class, 'csv'])->middleware('can:nucleo.master')->name('staff.csv');
-    Route::get('staff/{cd}', [StaffController::class, 'show'])->whereNumber('cd')->name('staff.show');
+    // 詳細: el legacy solo daba el botón con 閲覧 (1024/1) o al master
+    Route::get('staff/{cd}', [StaffController::class, 'show'])->whereNumber('cd')->middleware('can:kengen.1024.1')->name('staff.show');
     // 削除する / 削除を取り消す (staff_delete_register.php, staff_recover_confirm.php): permiso 削除 de スタッフ管理
     Route::middleware('can:kengen.1024.4')->group(function () {
         Route::delete('staff/{cd}', [StaffController::class, 'destroy'])->whereNumber('cd')->name('staff.destroy');

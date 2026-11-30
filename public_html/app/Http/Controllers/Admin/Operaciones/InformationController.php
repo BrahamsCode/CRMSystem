@@ -8,7 +8,9 @@ use App\Models\Operaciones\EmploymentSystem;
 use App\Models\Operaciones\Information;
 use App\Models\Operaciones\OfficialPosition;
 use App\Models\Shop;
+use App\Models\Staff;
 use App\Support\LegacyText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,7 +37,7 @@ class InformationController extends Controller
         $shops = Shop::query()->where('disp_flg', '<>', '9')->orderBy('cd')->pluck('kaishamei', 'cd');
 
         return view('admin.operaciones.information.index', [
-            'information' => $request->filled('cd') ? Information::find((int) $request->query('cd')) : null,
+            'information' => $request->filled('cd') ? $this->editable($staff)->find((int) $request->query('cd')) : null,
             'informations' => $list->get(),
             'shopNames' => $shops,
             'shopOptions' => $isMaster ? $shops : $shops->only([$staff->shop_cd]),
@@ -56,17 +58,26 @@ class InformationController extends Controller
 
     public function update(Request $request, int $cd): RedirectResponse
     {
-        Information::findOrFail($cd)->update($this->attributes($request));
+        $this->editable($request->user('admin'))->findOrFail($cd)->update($this->attributes($request));
 
         return to_route('admin.operaciones.information.index');
     }
 
     /** information_delete_register.php: disp_flg = '9' */
-    public function destroy(int $cd): RedirectResponse
+    public function destroy(Request $request, int $cd): RedirectResponse
     {
-        Information::find($cd)?->delete();
+        $this->editable($request->user('admin'))->find($cd)?->delete();
 
         return to_route('admin.operaciones.information.index');
+    }
+
+    /**
+     * Lo que puede modificar: el master, todo; el resto, solo los de su tienda (el legacy solo les daba 修正/削除
+     * en esas filas: los de 全店舗 «修正・削除は管理者のみ», y los de otra tienda ni se listan).
+     */
+    private function editable(Staff $staff): Builder
+    {
+        return Information::query()->when(! $staff->isMaster(), fn (Builder $q) => $q->where('shop_cd', $staff->shop_cd));
     }
 
     /** Columnas como information_register.php; cargos separados por espacio, shop_cd vacío = NULL (全店舗) */
@@ -77,7 +88,8 @@ class InformationController extends Controller
         $positions = is_array($positions)
             ? implode(' ', array_map(fn ($p) => LegacyText::input($p), $positions))
             : '';
-        $shopCd = $request->input('shop_cd');
+        // El legacy solo daba el selector al master; al resto, un hidden con su tienda (session shop_cd)
+        $shopCd = $request->user('admin')->isMaster() ? $request->input('shop_cd') : $request->user('admin')->shop_cd;
 
         return [
             'shop_cd' => is_scalar($shopCd) && $shopCd !== '' ? (int) $shopCd : null,
