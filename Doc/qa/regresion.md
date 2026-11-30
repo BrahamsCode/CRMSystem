@@ -27,7 +27,7 @@
 
 | # | Dónde | Qué pasa | Riesgo | Dueño |
 |---|---|---|---|---|
-| 1 | 配信先 CSV (`mail_mag/mail_sended_list?csvFlg=1`) y CSV de clics de 過去配信詳細 (`mail_mag/csv_shousai_download`) | (Comprobado en el navegador el de 配信先; el de clics usa el mismo `streamDownload`.) El cuerpo va en Shift_JIS (como el legacy) pero la cabecera dice `text/x-csv; charset=utf-8` (Laravel añade el charset de la respuesta). El archivo guardado es correcto; solo un cliente que se fíe de la cabecera lo leería mal. S2 ya corrigió lo mismo en sus CSV (`charset=Shift_JIS`) | bajo | **S3** (no arreglado en esta entrega, que es solo `Doc/`) |
+| 1 | 配信先 CSV (`mail_mag/mail_sended_list?csvFlg=1`) y CSV de clics de 過去配信詳細 (`mail_mag/csv_shousai_download`) | (Comprobado en el navegador el de 配信先; el de clics usa el mismo `streamDownload`.) El cuerpo va en Shift_JIS (como el legacy) pero la cabecera dice `text/x-csv; charset=utf-8` (Laravel añade el charset de la respuesta). El archivo guardado es correcto; solo un cliente que se fíe de la cabecera lo leería mal. S2 ya corrigió lo mismo en sus CSV (`charset=Shift_JIS`) | bajo | **S3**: arreglado en 53db88e (`text/x-csv; charset=Shift_JIS` en 配信先, clics y クリックカウンタ; pruebas en `M2MailHistoryTest` y `M4ClickCounterTest`). El mismo `charset=utf-8` sale en los CSV hechos con `LegacyCsv::download` sin `content_type` (por defecto `text/x-csv`; dueño S1) y en `AnketoAnswerController` (S4) |
 
 No se encontró ningún 403 o 404 nuevo donde el legacy dejaba entrar. Los scripts de esta pasada (`reg_*.js`, copia de `regresion.js` con el usuario y `working`/`r/` aparte) quedaron en `.playwright-mcp/` (ignorado por git).
 
