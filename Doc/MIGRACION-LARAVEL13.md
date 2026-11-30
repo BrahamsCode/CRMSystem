@@ -141,6 +141,9 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 
 | Cuándo | `laravel13` | Qué | Pruebas |
 |---|---|---|---|
+| 2026-11-30 | e327c30 (S3) | **Rendimiento de promoción (Tarea B):** 21 pantallas y CSV con volumen, todas por debajo de 0,4 s; N+1 de 過去クーポン配信 arreglado (de 57 a 38 consultas). Unas 30 consultas fijas por pantalla vienen del layout y del menú (S1). Informe `Doc/qa/rendimiento-promocion.md` §3 | Promotions 292/292 en `CRMSystem/` |
+| 2026-11-30 | 490d92c (S5) | **Revisión cruzada de contenido** (solo lectura): 0 altos, 1 medio y 2 bajos. Medio, de S4 y de contrato: el sondeo público `ajax_kaiin_mycoupon_print_crawl.php` consume sin sesión los cupones en cola de los socios (la fila 14 de `seguridad-contenido.md` decía que solo lee). Bajos: ▲▼ por GET sin CSRF (3 de S4 y 2 de S5) y una オススメ de 全店舗 que pasa a la tienda de quien la edita (paridad). Informe `Doc/qa/revision-cruzada-contenido.md` | 2 pruebas en skip |
+| 2026-11-30 | 619b05a (S4) + 62d4173 (S2) | **Revisión cruzada de promoción arreglada:** las reglas de push del master solo las toca el master (403), `push_past_shousai` de correo pasa por `canSeeMail`; スタンプ y お知らせ limitadas a su tienda, ajustes de スタンプ仕様 solo del master, y el 間隔 de un no master ya no pone a 0 el máximo y el bonus (fallo del legacy, en `para-japon.md` §1). #7 y #8, por paridad | Promotions, RevisionCruzada y Contenido 297/297 + 2 skip |
 | 2026-11-30 | 27921e7 (S4) | **Rendimiento de contenido (Tarea B):** 来店履歴 con `width_bucket`: 日別 de 6,7 a 0,32 s, CSV diario de 6,6 a 0,17 s y 個別 de 1,15 a 0,52 s. Sin N+1 ni índices nuevos. アンケート y ペーパーサイネージ, a medir con datos reales. Informe `Doc/qa/rendimiento-contenido.md` | Grupo 462 (S4) |
 | 2026-11-30 | 8e85dc2 (S3) | **§13.10, envío masivo:** antes 50.000 correos tardaban 365 s, con 585 MB y 3 lecturas de `admin_master` por correo, y un corte perdía el resto. Ahora: lotes de 500, sin N+1, candado por `cd` y reanudación tras un corte; CSV con cursor. Recomendación: cola `database` con worker y `DB_QUEUE_RETRY_AFTER=3900` (con `sync`, `max_execution_time=60` corta el envío inmediato). Falta repetir la medición «después» (la máquina se quedó sin memoria). Informe `Doc/qa/rendimiento-promocion.md` | `EnvioMasivoTest` |
 | 2026-11-30 | 67264d3 (S1) | **Seguridad del núcleo (Tarea A):** agujero alto heredado cerrado (cualquier staff cambiaba la clave del master por el asistente `system/config_register.php`); `/hp/uploads` con `nosniff` y CSP sandbox; tope de píxeles en `ajax_picupload`; `StaffGuardRoutesTest` global, sin rutas ajenas sin guard ni fuera de CSRF. Además, `--parallel` sin los fallos de signage y `DEPLOY_RENDER.md` al día (§13.12). Informe `Doc/qa/seguridad-nucleo.md` | 1082 en serie y en `--parallel` (S1) |
@@ -160,7 +163,7 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 | 2026-11-27 22:05 | 241bf13 | S2 reverifica en :8081 los permisos de reservas y el CSV de 予約一覧出力: sin fallos. S1 escribe `DESPLIEGUE.md` | — |
 | 2026-11-27 22:00 | 85a2f10 | Suite completa en serie con las sesiones paradas: 1041 en verde y 5 fallos (4 del entorno y 1 real, el de kintai) | 1041/1046 |
 
-Hallazgos abiertos: los 8 de la revisión cruzada de promoción (S4: push; S2: スタンプ, お知らせ y ajustes de master), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
+Hallazgos abiertos: los de la revisión cruzada de contenido (S4: sondeo público de cupones, ▲▼ por GET; S5: sus 2 ▲▼), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
 
 ## 8. Siguiente paso
 
