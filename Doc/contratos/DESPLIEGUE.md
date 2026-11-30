@@ -270,6 +270,7 @@ Los puntos 1-7 y 9 están **hechos** (S1, 2026-11-27) y verificados con la image
    - Render no tiene región en Japón (la más cercana es Singapur); `render.yaml` usa Oregón.
    - Para clientes en Japón y BD externas en el servidor del legacy, la latencia pesa.
 2. **Sesión, caché y archivos** según el hosting: `file` con disco persistente (convención actual) o `database` para sesión y caché + S3 para archivos (permite varias instancias).
+   - **Cola (S3, 2026-11-30, `Doc/qa/rendimiento-promocion.md`):** se recomienda `QUEUE_CONNECTION=database` con worker (`CRM_QUEUE_WORKER_ENABLED=true`) y `DB_QUEUE_RETRY_AFTER=3900`. Con `sync`, el `max_execution_time=60` corta el envío inmediato de una メルマガ grande.
 3. **Dominio y DNS.**
    - ¿Una instalación por cliente (como el legacy, `*.crm-s.net` con su BD) o varias en un mismo servidor?
    - ¿Se mantiene el mismo dominio? Las tablets, la app y los reproductores tienen la URL grabada.
