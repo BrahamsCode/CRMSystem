@@ -33,6 +33,13 @@ class StaffSearch
 
     private const NUMERIC_TYPES = ['int8', 'int4', 'int2', 'float4', 'float8'];
 
+    /**
+     * Columnas que nunca son condición, aunque estén en tb_koumoku: con LIKE '%trozo%' la contraseña (en claro en
+     * tb_staff) se reconstruía carácter a carácter, incluida la del master. El legacy lo permitía
+     * (revisión cruzada de S4, Doc/qa/revision-cruzada-operaciones.md #1).
+     */
+    public const SECRET_COLUMNS = ['login_pass', 'rank_pass'];
+
     /** @var array<string, string>|null columna => tipo de PostgreSQL */
     private ?array $columns = null;
 
@@ -57,13 +64,15 @@ class StaffSearch
     {
         $conditions = [];
         $words = [];
+        // Solo los campos del formulario (検索 marcado en スタッフ検索項目設定) y 登録区分
+        $searchable = $this->fields()->pluck('tb_koumoku')->push('disp_flg')->diff(self::SECRET_COLUMNS)->flip();
 
         foreach ($input as $key => $value) {
             if (! is_string($key) || ! preg_match('/^[A-Za-z0-9_]+$/', $key) || ! is_scalar($value)) {
                 continue;
             }
             $type = $input[$key.'_type'] ?? null;
-            if (! is_string($type) || $type === '' || ! $this->isColumn($key)) {
+            if (! is_string($type) || $type === '' || ! isset($searchable[$key]) || ! $this->isColumn($key)) {
                 continue;
             }
             $value = (string) $value;
@@ -92,6 +101,10 @@ class StaffSearch
         $query = Staff::withDeleted();
 
         foreach ($conditions as $c) {
+            // Condiciones guardadas en la sesión antes del arreglo
+            if (in_array($c['column'] ?? null, self::SECRET_COLUMNS, true)) {
+                continue;
+            }
             match ($c['type']) {
                 'between' => $query->whereBetween($c['column'], $c['value']),
                 'gte' => $query->where($c['column'], '>=', $c['value']),

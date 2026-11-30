@@ -17,7 +17,7 @@ Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5)
 - **▲▼ por GET (スタッフグループ, シフト区分):** se quedan por paridad, riesgo bajo y documentado (decisión de S0, 2026-11-30).
 - **Revisión cruzada de clientes (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-clientes.md`; pruebas en `RevisionCruzada/ClientesTest.php`, saltadas).
 - **mpa_albumUpdate endurecido (S0, 2026-11-30):** hecho, ver «Hecho».
-- **Ahora:** a la espera de lo que pida S0.
+- **Revisión cruzada de S4 sobre S5 (S0, 2026-11-30, prioridad):** altos hechos (entrega 1). Ahora: medios y bajos (#5-#18).
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -172,4 +172,11 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - si no es imagen, el mismo `err2`.
 
   Revisadas las demás subidas públicas de S5 (appview, mobile_shop, tool/api, CTI): no reciben archivos. `MpaTest` +2; Integraciones 40/40.
+- 2026-11-30 — Revisión cruzada de S4, entrega 1 (altos):
+  - #1: スタッフ検索 sin `login_pass`/`rank_pass` y solo con los campos de 検索項目設定.
+  - #2: `add.shift.js` sin concatenar el comentario en el hidden.
+  - #3: `/api/auth` estricto (solo texto o entero, con `hash_equals`).
+  - #4: ya cerrado en 9fef4d1, con el SVG del informe añadido a `MpaTest`.
+
+  Pruebas: `SeguridadTest` +2 y `SeguridadIntegracionesTest` (nueva). Operaciones + Integraciones: 135 en verde.
 
