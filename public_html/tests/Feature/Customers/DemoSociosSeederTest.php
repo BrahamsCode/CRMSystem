@@ -58,7 +58,7 @@ it('siembra 300 socios (+ casos límite) con visitas, puntos, sellos y datos de 
 
     // Formatos del legacy y coherencia de los resúmenes
     $customer = Customer::query()->where('email1', 'demo1@example.com')->firstOrFail();
-    expect($customer->kojin_mobile)->toBe('090-0000-0001')
+    expect($customer->kojin_mobile)->toBe('09000000001') // sin guiones, como replace_tel
         ->and($customer->touroku_kubun)->toBe('2')
         ->and($customer->kojin_birth)->toMatch('#^\d{4}/\d{2}/\d{2}$#')
         ->and($customer->login_id)->toBe($customer->id);
@@ -104,7 +104,7 @@ it('llena la lista y las pestañas de la ficha con los socios demo', function ()
 
     $tab = fn (string $tab, array $extra = []) => $this->get(route('admin.clientes.show', [$customer->cd, 'tab' => $tab] + $extra))->assertOk();
 
-    $tab('')->assertSee($customer->name)->assertSee('090-0000-');
+    $tab('')->assertSee($customer->name)->assertSee('0900000');
     $lastVisit = DB::table('tb_raiten_rireki')->where('user_cd', $cd)->orderByDesc('raiten_time')->value('raiten_time');
     $tab('4')->assertSee(Carbon::createFromTimestamp((int) $lastVisit, 'Asia/Tokyo')->format('Y/m/d H:i'))->assertSee('本店');
     $tab('8')->assertSee(number_format((int) DB::table('tb_point_log')->where('tb_customer_cd', $cd)->orderByDesc('touroku_date')->orderByDesc('cd')->value('kaikei')));

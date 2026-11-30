@@ -176,7 +176,9 @@ it('edita el cliente y actualiza su campo personalizado sin duplicarlo', functio
         ->assertSee('value="釣り"', false)
         ->assertSee('value="1980"', false);
 
-    $post = clientesAltaPost(['act' => 'up', 'customer_cd' => '900', 'kaiin_cd' => '900', 'name' => '鈴木 次郎', 'form60' => '登山', 'email1' => 'jiro@example.com']);
+    $post = clientesAltaPost(['act' => 'up', 'customer_cd' => '900', 'kaiin_cd' => '900', 'name' => '鈴木 次郎', 'form60' => '登山', 'email1' => 'jiro@example.com',
+        // replace_tel también en la edición (customer_new_confirm.php): sin -, ー, * ni / (el CTI busca el número tal cual)
+        'kojin_mobile' => '080-2222ー3333', 'tel' => '06*1234/5678', 'fax' => '06-1234-0000']);
     $this->post(route('admin.clientes.confirm'), $post)
         ->assertOk()->assertSee('■顧客登録情報 修正 確認', false)->assertSee(route('admin.clientes.update', 900), false);
 
@@ -188,7 +190,10 @@ it('edita el cliente y actualiza su campo personalizado sin duplicarlo', functio
         ->and($customer->touroku_date)->toBe('1000')
         ->and($customer->update_date)->not->toBeEmpty()
         ->and(DB::table('tb_customer_sub')->where('tb_customer_cd', 900)->count())->toBe(1)
-        ->and(DB::table('tb_customer_sub')->where('tb_customer_cd', 900)->value('text_data'))->toBe('登山');
+        ->and(DB::table('tb_customer_sub')->where('tb_customer_cd', 900)->value('text_data'))->toBe('登山')
+        ->and($customer->kojin_mobile)->toBe('08022223333')
+        ->and($customer->tel)->toBe('0612345678')
+        ->and($customer->fax)->toBe('0612340000');
 });
 
 it('ajax_search_kaiin devuelve la tabla del legacy para 紹介者', function () {

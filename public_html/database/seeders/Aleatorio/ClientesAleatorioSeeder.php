@@ -297,7 +297,8 @@ class ClientesAleatorioSeeder extends Seeder
                 : ($this->chance(60) ? $this->pick($active) : null);
             $cd = $this->legacyCd($registered->getTimestamp(), $shop, 'tb_customer');
             $id = $shop . '1' . sprintf('%05d', $baseCount + $n);
-            $mobile = sprintf('090-%04d-%04d', mt_rand(1000, 9999), mt_rand(0, 9999));
+            // Teléfonos del socio sin guiones, como los deja replace_tel en el alta del legacy (el CTI busca el número exacto)
+            $mobile = sprintf('090%04d%04d', mt_rand(1000, 9999), mt_rand(0, 9999));
             $job = $this->pick(['会社員', '公務員', '自営業', '学生', '主婦', 'パート・アルバイト', 'その他']);
             $paid = $case === 'paid' || $this->chance(4);
 
@@ -308,7 +309,7 @@ class ClientesAleatorioSeeder extends Seeder
                 'add_kana' => '', 'add_number' => mt_rand(1, 5) . '-' . mt_rand(1, 30) . '-' . mt_rand(1, 20),
                 'add_build' => $this->chance(30) ? 'メゾン' . $this->pick(['桜', '緑', '青葉']) . ' ' . mt_rand(101, 905) : '',
                 'email1' => "rnd{$n}.{$this->run}@example.com", 'email2' => $this->chance(10) ? "rnd{$n}b.{$this->run}@example.com" : '',
-                'tel' => $this->chance(30) ? sprintf('06-%04d-%04d', mt_rand(1000, 9999), mt_rand(0, 9999)) : '',
+                'tel' => $this->chance(30) ? sprintf('06%04d%04d', mt_rand(1000, 9999), mt_rand(0, 9999)) : '',
                 'kojin_mobile' => $mobile, 'kojin_birth' => $birth->format('Y/m/d'), 'kojin_birth_date' => $birth->getTimestamp(),
                 'kojin_sex' => $sex, 'kojin_bloodtype' => $this->pick(['A', 'O', 'B', 'AB', '']), 'job' => $job,
                 'mailmaga_flg' => $this->chance(80) ? '1' : '0', 'mailmaga_email_type' => $this->pick(['パソコン', 'DoCoMo', 'AU', 'Softbank', 'その他']),
@@ -343,11 +344,11 @@ class ClientesAleatorioSeeder extends Seeder
                 $row = array_merge($row, [
                     'type' => '法人', 'name' => $company, 'name_kana' => $kana, 'kojin_birth' => '', 'kojin_birth_date' => null,
                     'kojin_sex' => '', 'kojin_bloodtype' => '', 'kojin_mobile' => '', 'job' => '',
-                    'tel' => sprintf('06-%04d-%04d', mt_rand(1000, 9999), mt_rand(0, 9999)), 'fax' => '06-0000-0000',
+                    'tel' => sprintf('06%04d%04d', mt_rand(1000, 9999), mt_rand(0, 9999)), 'fax' => '0600000000',
                     'houjin_setsuritsu' => $this->now->subYears(mt_rand(1, 40))->format('Y/m/d'), 'houjin_shihon' => (string) (mt_rand(1, 500) * 100) . '万円',
                     'daihyousha_name' => '代表 太郎', 'daihyousha_name_kana' => 'ダイヒョウ タロウ', 'daihyousha_birth' => '1970/02/28',
                     'daihyousha_sex' => '男性', 'houjin_gyoushu' => $this->pick(['美容', '小売', 'サービス']), 'houjin_busho' => '総務部',
-                    'tantou_name' => '担当 花子', 'tantou_name_kana' => 'タントウ ハナコ', 'tantou_tel' => '06-1111-2222', 'tantou_fax' => '',
+                    'tantou_name' => '担当 花子', 'tantou_name_kana' => 'タントウ ハナコ', 'tantou_tel' => '0611112222', 'tantou_fax' => '',
                     'tantou_mail' => "tantou{$n}.{$this->run}@example.com",
                 ]);
                 break;

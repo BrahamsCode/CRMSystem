@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * Siembra, con los formatos del legacy (mismos que Demo/Clientes):
  * - 4 tiendas activas (usa las que haya y crea 「ボリューム店舗N」 hasta 4) con al menos 4 empleados cada una
  *   (crea `vol<tienda>_<n>` si faltan).
- * - 50.000 socios (`tb_customer`, email1 = vol{n}@example.com, móvil 090-1xxx-xxxx), altas en los últimos 5 años.
+ * - 50.000 socios (`tb_customer`, email1 = vol{n}@example.com, móvil 0901xxxxxxx sin guiones, como replace_tel), altas en los últimos 5 años.
  * - 500.000 visitas (`tb_raiten_rireki`, 0–20 por socio en los últimos 3 años) con su venta (`tb_customer_sub`
  *   -1: スタッフ, メニュー, 手動割引 y 合計, como SaleService::store) y ~300.000 ポイント (`tb_point_log`, el 60 %
  *   de las visitas) con el saldo en `tb_customer_point`; resúmenes del socio (last_raiten_date, shuki_heikin).
@@ -126,7 +126,7 @@ class VolumenSeeder extends Seeder
             $shop = Shop::create([
                 'master_cd' => 1, 'kaishamei' => "ボリューム店舗{$n}", 'kaishamei_kana' => "ボリュームテンポ{$n}",
                 'zip' => '', 'pref' => '', 'add' => '', 'add_kana' => '', 'add_number' => '', 'add_build' => '', 'add_build_kana' => '',
-                'tel' => sprintf('06-0000-%04d', $n), 'fax' => '', 'email' => "vol-shop{$n}@example.com", 'shop_url' => '',
+                'tel' => sprintf('060000%04d', $n), 'fax' => '', 'email' => "vol-shop{$n}@example.com", 'shop_url' => '',
                 'kyuyo_marume' => '15', 'start_work_time' => '10<>00', 'break_time' => '60',
                 'is_closed' => 0, 'is_new_store' => 0, 'beacon_visiting_area' => 0, 'beacon_accounting_area' => 0, 'disp_flg' => '1',
             ]);
@@ -155,7 +155,7 @@ class VolumenSeeder extends Seeder
                     'office_cd' => 1, 'shop_cd' => $shop, 'id' => $shop . '9' . sprintf('%05d', $i),
                     'login_id' => "vol{$shop}_{$i}", 'login_pass' => bin2hex(random_bytes(8)), 'rank_pass' => '',
                     'name' => "{$last} {$first}", 'name_kana' => '', 'sex' => $sex, 'email1' => "vol{$shop}_{$i}@example.com",
-                    'mtel1' => sprintf('090-0001-%04d', $shop * 10 + $i), 'reserve_flg' => '1', 'tb_staff_group_cd' => $group,
+                    'mtel1' => sprintf('0900001%04d', $shop * 10 + $i), 'reserve_flg' => '1', 'tb_staff_group_cd' => $group,
                     'pos_rank' => 10, 'kingaku_buai' => 10, 'synchronize_flg' => '', 'touroku_date' => $now, 'update_date' => $now,
                     'disp_flg' => '1',
                 ]);
@@ -196,7 +196,7 @@ class VolumenSeeder extends Seeder
             $birth = CarbonImmutable::create($this->now->year - mt_rand(18, 75), mt_rand(1, 12), mt_rand(1, 28), 0, 0, 0, 'Asia/Tokyo');
             $cd = (int) ($registered->getTimestamp() . sprintf('%03d', $shop % 1000) . sprintf('%06d', $n));
             $id = $shop . '1' . sprintf('%05d', $baseCount + $n);
-            $mobile = sprintf('090-1%03d-%04d', intdiv($n, 10000), $n % 10000);
+            $mobile = sprintf('0901%03d%04d', intdiv($n, 10000), $n % 10000); // sin guiones (replace_tel)
             $staffCd = mt_rand(0, 99) < 60 ? $staff[$shop][mt_rand(0, count($staff[$shop]) - 1)]->cd : null;
             $memberCds[] = $cd;
 
