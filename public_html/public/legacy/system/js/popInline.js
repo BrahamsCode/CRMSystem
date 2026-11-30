@@ -174,7 +174,7 @@ function popUpWinReloadClose(e, clearCtiMode){
 			}
 		}
 
-		var link = location.protocol + "//" + location.hostname + location.pathname + '?' + qs;
+		var link = location.protocol + "//" + location.host + location.pathname + '?' + qs;
 		location.href = link;
 
 	} else {
