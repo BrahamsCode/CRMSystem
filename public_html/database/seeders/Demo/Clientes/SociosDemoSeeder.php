@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Datos de demostración (S2, parte D1): socios de un salón de belleza con su historial.
  *
- * - 300 socios en `tb_customer` (`email1` = demo{n}@example.com, móvil 090-0000-xxxx), repartidos entre las
+ * - 300 socios en `tb_customer` (`email1` = demo{n}@example.com, móvil 0900000xxxx sin guiones, como replace_tel del alta), repartidos entre las
  *   tiendas activas, con 指名担当者, グループ, 来店動機, レベル, ランク (金額 y 来店), 紹介者 y algunos 有料会員.
  * - Visitas (`tb_raiten_rireki`, 0–20 por socio en los últimos 12 meses) con su ポイント (`tb_point_log` con
  *   会計, como kanren_record_register.php) y su スタンプ (`tb_stamp_log`, como PromocionVisitLoyalty), los saldos
@@ -312,7 +312,7 @@ class SociosDemoSeeder extends Seeder
 
             $address = $addresses[($n - 1) % count($addresses)];
             $id = $shop . '1' . sprintf('%05s', $baseCount + $n);
-            $mobile = sprintf('090-0000-%04d', $n);
+            $mobile = sprintf('0900000%04d', $n); // sin guiones: replace_tel del legacy (el CTI busca el número exacto)
             $paid = $f->numberBetween(1, 100) <= 5;
             $last = $f->randomElement(self::LAST_NAMES);
             $first = $f->randomElement($female ? self::FEMALE_NAMES : self::MALE_NAMES);

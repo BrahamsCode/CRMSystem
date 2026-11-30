@@ -61,6 +61,11 @@ Además, las pruebas del grupo (`tests/Feature/Customers`, `Sales` y `Reservatio
   - `r/` ignora, con razón, los 施術 de menús de otra tienda (`tb_shop_cd IN (tienda, -1)`, como `getStaffMenu` del legacy), así que no salía ningún hueco.
   - Arreglo: en el seeder, las franjas y los 施術 son solo para el personal de la propia tienda. En la prueba, el 施術 se elige con la misma condición que `r/` y con `mt_rand` (antes `random()` de PostgreSQL, que `CRM_SEED` no repetía), en un día fuera del rango sembrado, y los asserts llevan el contexto.
   - Prueba de regresión con la semilla fija.
+- **Teléfonos del socio con guiones en los seeders (aviso de S5: el CTI daba NO_DATA).**
+  - El alta y la edición de Laravel ya quitaban `-`, `ー`, `*` y `/` como `replace_tel` del legacy (`CustomerFormService`). Ahora la prueba de edición también lo comprueba.
+  - La CSVインポート vacía, como el legacy, un teléfono que no sea solo cifras.
+  - Lo que estaba mal eran `SociosDemoSeeder`, `ClientesAleatorioSeeder` y `VolumenSeeder`: guardaban `090-0000-xxxx`. Ahora guardan sin guiones, y la prueba del seeder lo comprueba.
+  - Los teléfonos de las reservas (`tb_yoyaku`, `tb_reserve`) siguen como se escriben, igual que el legacy.
 - **`model1_select.php` sin `f` tardaba 30 s en las pruebas.** No es un fallo de la aplicación: con `APP_DEBUG` encendido, Laravel tarda en pintar la página de error de un 400 de depuración. Sin depuración, como en producción, responde en 0,2 s. El recorrido POST corre con `app.debug = false`.
 
 

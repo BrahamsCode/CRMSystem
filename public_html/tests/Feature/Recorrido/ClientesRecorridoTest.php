@@ -203,7 +203,9 @@ it('el seeder aleatorio siembra todos los casos y se puede repetir sin choques',
         ->and($customers->contains(fn ($c) => str_contains((string) $c->name, '𠮷') || str_contains((string) $c->name, '髙') || str_contains((string) $c->name, '﨑')
             || str_contains((string) $c->name, '邉') || str_contains((string) $c->name, '齋') || str_contains((string) $c->name, '濵')))->toBeTrue()
         ->and($customers->contains(fn ($c) => str_ends_with((string) $c->kojin_birth, '/02/29')))->toBeTrue()
-        ->and($customers->contains(fn ($c) => $c->paid_member_flg == 2))->toBeTrue();
+        ->and($customers->contains(fn ($c) => $c->paid_member_flg == 2))->toBeTrue()
+        // Teléfonos del socio sin -, ー, * ni / (replace_tel del alta del legacy; el CTI busca el número exacto)
+        ->and($customers->filter(fn ($c) => preg_match('/[-ー*\/]/u', $c->tel . $c->kojin_mobile . $c->fax . $c->tantou_tel . $c->tantou_fax))->count())->toBe(0);
 
     expect(DB::table('tb_raiten_rireki')->where('raiten_hiduke', '2024/02/29')->exists())->toBeTrue()
         ->and(DB::table('tb_raiten_rireki')->whereIn('raiten_hiduke', ['2024/12/31', '2025/12/31'])->exists())->toBeTrue()
