@@ -188,7 +188,7 @@ class ReservasDemoSeeder extends Seeder
                 'automail_time' => ':',
                 'uketuke_type' => '',
                 'timeline_sort_type' => '1',
-                'setsubi_capacity' => null,
+                'setsubi_capacity' => 5, // 店舗キャパ: vacío = 0 y r/ no ofrece ningún hueco (Timetable.php del legacy)
             ]);
     }
 
