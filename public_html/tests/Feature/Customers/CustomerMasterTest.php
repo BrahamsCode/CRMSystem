@@ -93,7 +93,12 @@ it('borra con disp_flg = 9 y ▲ intercambia y renumera', function () {
     $this->get(route('admin.clientes.groups'))
         ->assertSee('2件の該当結果を表示しています。')
         ->assertSeeInOrder(['>A<', '>C<'], false)
-        ->assertDontSee('>B<', false);
+        ->assertDontSee('>B<', false)
+        // ▲ y ▼ en cada fila, como el legacy (recorrido en navegador: faltaba ▼)
+        ->assertSee('kind=down', false);
+
+    $this->post(route('admin.clientes.groups.sort', ['cd' => $a->cd, 'kind' => 'down']))->assertRedirect(route('admin.clientes.groups'));
+    $this->get(route('admin.clientes.groups'))->assertSeeInOrder(['>C<', '>A<'], false);
 });
 
 it('初回来店動機: carga desde el menú, alta y borrado', function () {
