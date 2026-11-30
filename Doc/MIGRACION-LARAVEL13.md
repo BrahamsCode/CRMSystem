@@ -141,6 +141,8 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 
 | Cuándo | `laravel13` | Qué | Pruebas |
 |---|---|---|---|
+| 2026-11-30 | 3cc1c1d (S4) | **Revisión cruzada del núcleo** (solo lectura): 1 alto, 3 medios y 6 bajos. Sesión, CSRF y logout, correctos. **Alto:** `/hp/uploads` decide el sandbox por la extensión pero sirve el tipo por el contenido, así que un `.jpg` con HTML sale como `text/html`; `mpa_albumUpdate` (público) guarda el original tal cual: XSS almacenado sin sesión. **Medios:** 権限管理 escribe por GET; un grupo desactivado recibe todos los permisos (como el legacy); el login de soporte valida con el dominio de la cabecera `Host`. **Bajo de S2:** XSS en 顧客項目管理 (`form_type`). Informe `Doc/qa/revision-cruzada-nucleo.md` | 3 pruebas en skip |
+| 2026-11-30 | bdb79fd (S5) | **勤怠一覧 limitado a la tienda** para quien no es master (lista del día, CSV aunque no llegue `shop_cd`, edición de horas y `change_syukkin`); el master, igual. En `para-japon.md` §1, y el token de `r/` en §2 | Operaciones + Customers 277 + 2 skip en `CRMSystem/` |
 | 2026-11-30 | a817070 (S3) | **Envío masivo, medición «después» con 50.000:** de 365 a 165 s, de 585 a 76 MB y de 151.514 a 6.634 consultas. Un corte a los 20.000 seguido de la reanudación da 50.000 destinatarios únicos, sin repetidos. Informe `Doc/qa/rendimiento-promocion.md` | Solo documentación |
 | 2026-11-30 | 73ec3eb (S4) | **Revisión de contenido arreglada:** el sondeo público de マイクーポン solo gasta la cola si llega el `display_cd` de un display cuyo programa imprime cupones de マイページ (es lo que ya manda el reproductor: el contrato no cambia). ▲▼ por GET y オススメ de 全店舗, documentados por paridad. En `para-japon.md` §2 | Contenido, Senalizacion, Terminales y RevisionCruzada 141 + 5 skip |
 | 2026-11-30 | 5492ef3 (S5) | **Revisión cruzada de clientes** (solo lectura): 1 alto, de contrato (el token md5 de `r/` se calcula a partir del `cd` del socio, porque `touroku_date` son los 10 primeros dígitos del `cd`: solo se documenta), 3 medios (勤怠一覧 acepta `shop_cd` y staff de otra tienda en la lista del día, en su CSV, que sin `shop_cd` exporta todas las tiendas, y en la edición de horas) y 1 bajo (`r/index.php` calcula el md5 de todos los socios en cada petición, sin límite de peticiones). Los CSV de socios, reservas y ventas, bien protegidos. Informe `Doc/qa/revision-cruzada-clientes.md` | 4 pruebas en skip |
@@ -167,7 +169,7 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 | 2026-11-27 22:05 | 241bf13 | S2 reverifica en :8081 los permisos de reservas y el CSV de 予約一覧出力: sin fallos. S1 escribe `DESPLIEGUE.md` | — |
 | 2026-11-27 22:00 | 85a2f10 | Suite completa en serie con las sesiones paradas: 1041 en verde y 5 fallos (4 del entorno y 1 real, el de kintai) | 1041/1046 |
 
-Hallazgos abiertos: los de la revisión cruzada de clientes (勤怠一覧 entre tiendas, a S5; límite de peticiones en `r/`, a S2), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
+Hallazgos abiertos: revisión del núcleo (alto de `/hp/uploads` + `mpa_albumUpdate`, a S1 y S5; medios y bajos, a S1; `form_type`, a S2) y límite de peticiones en `r/` (S4), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
 
 ## 8. Siguiente paso
 
