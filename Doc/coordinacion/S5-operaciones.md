@@ -11,11 +11,8 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5).
 - **Tarea A (seguridad):** hecha. Informe en `Doc/qa/seguridad-operaciones.md`; los arreglos del panel tienen prueba (`SeguridadTest`); lo que es contrato queda documentado en `Doc/qa/para-japon.md`.
-- **Tarea B (rendimiento):** ahora. Pasos:
-  1. Cargar el `VolumenSeeder` de S2 en `crmsystem2_operaciones`: `bash scripts/en-docker.sh php -d memory_limit=1G artisan db:seed --class='Database\Seeders\Volumen\VolumenSeeder'` (51 s).
-  2. Medir las pantallas pesadas de S5: スタッフ一覧 y CSV, 勤怠 (lista y CSV diario/mensual), turnos, `tool/api` (búsqueda de socios, visitas), CTI, API JWT (customer, point) y appview (cupones, historial). Para cada una: tiempo, número de consultas y memoria.
-  3. Arreglar los N+1, las consultas de más de 1 s y los CSV que cargan todo en memoria.
-  4. Resultado, con antes y después, en `Doc/qa/rendimiento-operaciones.md`.
+- **Tarea B (rendimiento):** hecha (`Doc/qa/rendimiento-operaciones.md`). Sin consultas de más de 1 s, sin N+1 y con CSV acotados. `mobile_shop/customer` sin paginar queda como contrato, en `para-japon.md` §5.
+- **Ahora:** libre, a la espera de lo que pida S0.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -138,4 +135,9 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - tope de 40 Mpx antes de decodificar con GD.
 
   Lo que es contrato (`mpa_albumUpdate` sin autenticación, log `paid_member`) queda en `para-japon.md` §2.
+- 2026-11-30 — Fase de endurecimiento, tarea B (`Doc/qa/rendimiento-operaciones.md`):
+  - `OperacionesVolumenSeeder`: 3 años de 勤怠, タイムカード y turnos (≈ 70.000 jornadas y 233.000 marcas, en 10 s), con `OperacionesVolumenSeederTest`.
+  - Script de medición: `tests/Rendimiento/medir-operaciones.php`.
+  - 34 pantallas y endpoints medidos con el `VolumenSeeder` de S2: ninguna consulta pasa de 120 ms, de 2 a 11 consultas por petición y sin N+1. Nada que arreglar.
+  - Deuda de contrato anotada: `mobile_shop/customer` devuelve todos los socios (92 MB con 50.000).
 
