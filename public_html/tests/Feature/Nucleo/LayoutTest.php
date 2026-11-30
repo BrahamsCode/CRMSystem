@@ -3,6 +3,7 @@
 use App\Models\Staff;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -242,3 +243,16 @@ it('権限: un staff de un grupo desactivado no recibe todos los permisos (revis
     // Hoy (como cKengen del legacy): grupo desactivado → matriz vacía → todos los permisos
     expect(Gate::forUser(Staff::find(2))->allows('kengen.1001.4'))->toBeFalse();
 })->skip('Revisión cruzada de S4, #3: paridad con cKengen; lo decide Japón (Doc/qa/para-japon.md §2). Cambiarlo puede dejar sin acceso a usuarios reales.');
+
+it('los JS comunes del legacy no arman URL con location.hostname: perderían el puerto (S2: popUpWinReloadClose en :8081)', function () {
+    // JS comunes del layout (S1); recorrer todo public/legacy en el volumen montado tarda >10 s
+    $files = collect(Symfony\Component\Finder\Finder::create()->files()->name('*.js')
+        ->in([public_path('legacy/system/js'), public_path('legacy/common/js')]));
+
+    // "//" + location.hostname → protocolo + host sin puerto; location.host lo incluye (en producción, puerto 80, da lo mismo)
+    $offending = $files->filter(fn ($f) => preg_match('#["\']//["\']\s*\+\s*location\.hostname#', $f->getContents()))
+        ->map(fn ($f) => $f->getRelativePathname())->values()->all();
+
+    expect($offending)->toBe([])
+        ->and(File::get(public_path('legacy/system/js/popInline.js')))->toContain('location.protocol + "//" + location.host + location.pathname');
+});
