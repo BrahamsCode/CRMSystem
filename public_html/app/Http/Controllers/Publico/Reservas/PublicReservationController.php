@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Publico\Reservas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customers\Customer;
 use App\Services\Reservations\ReservationFlowService;
 use App\Services\Reservations\WebReservationBookingService;
 use App\Services\Reservations\WebReservationService;
@@ -316,7 +317,7 @@ class PublicReservationController extends Controller
             return;
         }
         $row = DB::table('tb_customer')
-            ->whereRaw("md5(cd || ':' || touroku_date) = ?", [(string) $token])
+            ->whereRaw(Customer::TOKEN_EXPRESSION.' = ?', [(string) $token])
             ->where('disp_flg', '1')
             ->where('touroku_kubun', '2')
             ->first(['cd', 'id', 'name', 'email1', 'tel']);

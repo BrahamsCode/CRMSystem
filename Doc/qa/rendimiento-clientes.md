@@ -71,15 +71,28 @@ No había N+1 en estas pantallas. Las 30–48 consultas del 顧客検索 y del c
 | 日報・週報・月報, 1 año de 全店舗 | 1,2 s | Agregación de un año de ventas de las 4 tiendas (≈125.000 cuentas). Una vez por consulta, aceptable. Los índices de la propuesta 1 la **empeoran** (230 → 367 ms, cambia el plan), así que no se propone ninguno para ella. |
 | 顧客 CSV, 50.000 socios | 1,2 s | Es la descarga de 5,7 MB, en streaming. Correcto. |
 
-## Índices propuestos (para que S0 decida; no creados)
+## Índices (decisión de S0, 2026-12-01)
 
-Medidos con `EXPLAIN`/`\timing` en `crmsystem2_clientes`, dentro de una transacción con `ROLLBACK`.
+Medidos con `	iming` en `crmsystem2_clientes`, primero dentro de una transacción con `ROLLBACK` y después con los índices ya creados.
 
-| # | Índice | Consulta | Sin → con | Crear | Nota |
+| # | Índice | Consulta | Sin → con | Crear | Decisión |
 |---|---|---|---|---|---|
-| 1 | `tb_customer_sub (tb_customer_cd, category_inner_group)` y `tb_customer_sub (tb_search_form_cd, int_data)` | 売上データ削除 (lista y `count`) | 610 ms → 155 ms | 480 ms + 440 ms | El primero también sirve a los 追加情報 del csv出力 y a la ficha del socio. Empeora el 日報 de un año (ver arriba): medir con el volcado real antes de decidir. |
-| 2 | `tb_raiten_rireki (user_cd)` | 来店回数 del 顧客検索 (10 socios) y todas las consultas de visitas de un socio | 25 ms → 10 ms | 87 ms | Ganancia pequeña con 500.000 visitas; mayor si la BD real es más grande. |
-| 3 | `tb_customer (md5(cd \|\| ':' \|\| touroku_date))` | Token de マイコレ en `r/index.php?token=` y `ajax_reserveRegister.php` (revisión cruzada S5, #5) | 27 ms → 0,15 ms | 44 ms | Evita leer todos los socios en cada petición anónima. Si Japón cambia el token (`para-japon.md` §2), sobra. |
+| 1 | `tb_customer_sub (tb_customer_cd, category_inner_group)` y `tb_customer_sub (tb_search_form_cd, int_data)` | 売上データ削除 (lista y `count`) | 610 ms → 155 ms | 480 ms + 440 ms | **Aplazado:** empeora el 日報 de un año (230 → 367 ms, cambia el plan). Se vuelve a medir con el volcado real. |
+| 2 | `tb_raiten_rireki_user_cd_idx` = `tb_raiten_rireki (user_cd)` | 来店回数 de una página del 顧客検索 / visitas de un socio | 36 ms → 2–3 ms / 15 ms → 2 ms. Pantalla 来店履歴 (`ajax_raiten_list.php`): 58 ms → 15 ms | 87 ms | **Creado** |
+| 3 | `tb_customer_token_md5_idx` = `tb_customer (md5(cd \|\| ':' \|\| touroku_date))` | Token de マイコレ en `r/index.php?token=` y `ajax_reserveRegister.php` (`r/` y `reserve/`) | 27 ms → 0,1 ms (lectura de los 50.000 socios → `Bitmap Index Scan`) | 44 ms | **Creado.** Las dos consultas usan `Customer::TOKEN_EXPRESSION`, la misma expresión del índice. |
+
+Cómo se aplican:
+- **Desarrollo y pruebas:** migración `database/migrations/2026_12_01_000000_clientes_indices.php` (`CREATE INDEX CONCURRENTLY IF NOT EXISTS`, `$withinTransaction = false`).
+- **Producción:** `database/sql/indices-produccion.sql`, el mismo SQL e idempotente, a mano después de restaurar el volcado (`DESPLIEGUE.md` §9). En la BD del legacy no se corre `migrate`.
+
+Prueba: `tests/Feature/Customers/IndicesTest.php`. Comprueba que existen los índices, que el plan de la consulta del token usa el suyo y que el SQL de producción coincide con la migración.
+
+## CSV: charset declarado
+
+Todos los CSV de S2 salen en SJIS-win. Se revisó la cabecera de cada uno:
+- `text/x-csv; charset=Shift_JIS`: clientes, DM, csv_export, 来店 CSV y 予約一覧.
+- `application/octet-stream`, sin charset: ポイント履歴 y 予約機種一覧.
+- Dos declaraban UTF-8, porque Symfony añade `charset=UTF-8` a los `text/*` sin charset: la ひな形 de 一括付与 (`text/csv`) y el CSV de 勤怠 (por defecto de `LegacyCsv`). Ahora declaran `Shift_JIS`; probado en `F4PointsTest` y `WorkingSummaryTest`. S1 corrige además el valor por defecto de `LegacyCsv`.
 
 ## Nota sobre `r/` (revisión cruzada S5 #5)
 

@@ -30,6 +30,13 @@ class Customer extends LegacyModel
 
     public const MEMBER_KUBUN = '2';
 
+    /**
+     * Token de マイコレ para r/ y reserve/ (contrato con la app: md5(cd:touroku_date)). Es también la expresión del
+     * índice tb_customer_token_md5_idx (migración 2026_12_01_000000_clientes_indices y database/sql/indices-produccion.sql):
+     * la consulta tiene que usar EXACTAMENTE esta expresión para que PostgreSQL use el índice.
+     */
+    public const TOKEN_EXPRESSION = "md5(cd || ':' || touroku_date)";
+
     protected $table = 'tb_customer';
 
     protected $hidden = ['login_pass'];

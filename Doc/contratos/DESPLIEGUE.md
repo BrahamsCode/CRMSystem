@@ -190,6 +190,7 @@ Hace falta un *Persistent Disk* montado en `/var/www/storage` (o al menos en `st
 
   El volcado se restaura en una versión igual o mayor.
 - Las tablas base de Laravel (`cache`, `jobs`, `sessions`, `users`…) solo hacen falta si se elige `database` para sesión, caché o cola.
+- **Índices (a mano, después de restaurar el volcado):** `psql -d <bd> -f database/sql/indices-produccion.sql`. El legacy no tiene índices en `tb_customer` ni `tb_raiten_rireki`, y en producción no se corre `migrate` (la migración `2026_12_01_000000_clientes_indices` solo crea los mismos índices en desarrollo y pruebas). Es idempotente y usa `CONCURRENTLY` (no bloquea, pero no va dentro de una transacción) — S2, `qa/rendimiento-clientes.md`.
 
 ## 10. Cachés de Laravel en producción (aquí no)
 

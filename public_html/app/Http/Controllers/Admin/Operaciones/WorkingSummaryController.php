@@ -106,7 +106,8 @@ class WorkingSummaryController extends Controller
             ...WorkingReport::csvRows($shop, $staff, $rows, $month, $day, CarbonImmutable::now(LegacyMonth::TIMEZONE)),
         ];
 
-        return LegacyCsv::download('staff_kintai.csv', $lines, [(string) $shop?->kaishamei], ['quote' => 'none']);
+        // charset real del contenido (SJIS-win); sin él, Symfony declara UTF-8 en text/*
+        return LegacyCsv::download('staff_kintai.csv', $lines, [(string) $shop?->kaishamei], ['quote' => 'none', 'content_type' => 'text/x-csv; charset=Shift_JIS']);
     }
 
     /** Datos comunes de las dos listas: búsqueda en sesión, paginación y día de trabajo */
