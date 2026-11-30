@@ -141,6 +141,8 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 
 | Cuándo | `laravel13` | Qué | Pruebas |
 |---|---|---|---|
+| 2026-11-30 | 73ec3eb (S4) | **Revisión de contenido arreglada:** el sondeo público de マイクーポン solo gasta la cola si llega el `display_cd` de un display cuyo programa imprime cupones de マイページ (es lo que ya manda el reproductor: el contrato no cambia). ▲▼ por GET y オススメ de 全店舗, documentados por paridad. En `para-japon.md` §2 | Contenido, Senalizacion, Terminales y RevisionCruzada 141 + 5 skip |
+| 2026-11-30 | 5492ef3 (S5) | **Revisión cruzada de clientes** (solo lectura): 1 alto, de contrato (el token md5 de `r/` se calcula a partir del `cd` del socio, porque `touroku_date` son los 10 primeros dígitos del `cd`: solo se documenta), 3 medios (勤怠一覧 acepta `shop_cd` y staff de otra tienda en la lista del día, en su CSV, que sin `shop_cd` exporta todas las tiendas, y en la edición de horas) y 1 bajo (`r/index.php` calcula el md5 de todos los socios en cada petición, sin límite de peticiones). Los CSV de socios, reservas y ventas, bien protegidos. Informe `Doc/qa/revision-cruzada-clientes.md` | 4 pruebas en skip |
 | 2026-11-30 | 05cc2e8 (S1) | **Rendimiento del núcleo (Tarea B):** el contador de socios de las portadas de category1 y 3 pasa a una sola consulta (de 131 a 58 ms y de 145 a 72 ms). El resto del núcleo va por debajo de 90 ms y ninguna consulta pasa de 20 ms. Informe `Doc/qa/rendimiento-nucleo.md` | 1111 en serie y 1083 en `--parallel` (S1); Nucleo + Base 128/128 en `CRMSystem/` |
 | 2026-11-30 | e327c30 (S3) | **Rendimiento de promoción (Tarea B):** 21 pantallas y CSV con volumen, todas por debajo de 0,4 s; N+1 de 過去クーポン配信 arreglado (de 57 a 38 consultas). Unas 30 consultas fijas por pantalla vienen del layout y del menú (S1). Informe `Doc/qa/rendimiento-promocion.md` §3 | Promotions 292/292 en `CRMSystem/` |
 | 2026-11-30 | 490d92c (S5) | **Revisión cruzada de contenido** (solo lectura): 0 altos, 1 medio y 2 bajos. Medio, de S4 y de contrato: el sondeo público `ajax_kaiin_mycoupon_print_crawl.php` consume sin sesión los cupones en cola de los socios (la fila 14 de `seguridad-contenido.md` decía que solo lee). Bajos: ▲▼ por GET sin CSRF (3 de S4 y 2 de S5) y una オススメ de 全店舗 que pasa a la tienda de quien la edita (paridad). Informe `Doc/qa/revision-cruzada-contenido.md` | 2 pruebas en skip |
@@ -164,7 +166,7 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 | 2026-11-27 22:05 | 241bf13 | S2 reverifica en :8081 los permisos de reservas y el CSV de 予約一覧出力: sin fallos. S1 escribe `DESPLIEGUE.md` | — |
 | 2026-11-27 22:00 | 85a2f10 | Suite completa en serie con las sesiones paradas: 1041 en verde y 5 fallos (4 del entorno y 1 real, el de kintai) | 1041/1046 |
 
-Hallazgos abiertos: los de la revisión cruzada de contenido (S4: sondeo público de cupones, ▲▼ por GET; S5: sus 2 ▲▼), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
+Hallazgos abiertos: los de la revisión cruzada de clientes (勤怠一覧 entre tiendas, a S5; límite de peticiones en `r/`, a S2), en arreglo. Lo que queda espera a Antony o a Japón (§8, `Doc/qa/para-japon.md` y `DESPLIEGUE.md`, «Decide Antony»).
 
 ## 8. Siguiente paso
 
