@@ -1,6 +1,6 @@
 # Fase de endurecimiento (antes de producción)
 
-**Asignada por S0 el 2026-11-30.** El plan de `ORCHESTRATION.md` §4 está cumplido salvo lo que espera a Antony o a Japón (hosting, volcados, ビーコン, GoTel/PDF, スマトピ, cálculos de 集計). Mientras Antony decide la fase siguiente (responsive y rediseño, o datos reales), las cinco sesiones revisan **lo que ya hicieron** para que llegue a producción sin agujeros. No hay pantallas nuevas ni cambios de UI.
+**Asignada por S0 el 2026-11-30. CERRADA el 2026-11-30 (f6dc87b):** las tareas A y B de los cinco grupos están hechas, las cinco revisiones cruzadas arregladas o documentadas, la regresión final no dio fallos y la suite en serie quedó en 1159 en verde y 5 en skip. El plan de `ORCHESTRATION.md` §4 está cumplido salvo lo que espera a Antony o a Japón (hosting, volcados, ビーコン, GoTel/PDF, スマトピ, cálculos de 集計). Mientras Antony decide la fase siguiente (responsive y rediseño, o datos reales), las cinco sesiones revisan **lo que ya hicieron** para que llegue a producción sin agujeros. No hay pantallas nuevas ni cambios de UI.
 
 ## Reglas
 
