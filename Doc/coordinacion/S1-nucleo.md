@@ -14,7 +14,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 2. ~~Tarea B~~ hecho (2026-11-30): `Recorrido/NucleoRecorridoTest` (rutas GET con 5 tipos de staff, menú/cabecera/portada/atajos, login/cambio de tienda/logout, POST de 基本情報管理) en verde con las semillas 11, 22 y 33; `tests/Rendimiento/recorrer-nucleo.php` sobre la BD del worktree con volumen y 3 semillas: sin problemas.
 3. ~~Tarea C~~ hecho: `Doc/qa/verificacion-nucleo.md`. Sin fallos nuevos; 4 descartados (f) avisados a S0: データベース管理, 初期化, エクスポート (同期) y アップロードファイル初期化, todos solo para desarrollo y soporte.
 
-Siguiente: el recorrido en navegador sobre :8081 cuando S0 avise de que los datos aleatorios están cargados.
+4. ~~Tarea B.3~~ hecho (2026-12-01): recorrido en navegador sobre :8081 (portada, cabecera, atajos, menú, 権限管理, エリア, 店舗グループ, 郵便番号 y login/logout con 4 tipos de staff más master): sin fallos ni errores de JS (`verificacion-nucleo.md` §5).
 
 Siguen esperando a Antony: puntos 8 y 11 de §13 y la Cola 4-5 (el despliegue queda aplazado).
 
