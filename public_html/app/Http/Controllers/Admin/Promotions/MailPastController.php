@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminMaster;
 use App\Models\Promotions\MailmagMaster;
 use App\Services\Promotions\ClickStats;
+use App\Services\Promotions\LegacyTime;
 use App\Services\Promotions\MailImageStore;
 use App\Services\Promotions\StaffContext;
 use Illuminate\Http\Request;
@@ -35,7 +36,9 @@ class MailPastController extends Controller
             ->whereRaw("COALESCE(disp_flg,'') <> '9'")
             ->where('配信状況', MailmagMaster::STATUS_SENT)
             ->when(! $this->staff->isMaster(), fn ($q) => $q->where('登録者', (string) $this->staff->shopCd()))
-            ->whereRaw("COALESCE(type_flg,'') = ?", [match ($mailType) { 'mycoupon' => 'coupon', 'deco' => 'deco', default => '' }])
+            ->whereRaw("COALESCE(type_flg,'') = ?", [match ($mailType) {
+                'mycoupon' => 'coupon', 'deco' => 'deco', default => ''
+            }])
             ->when($from, fn ($q) => $q->where('配信日', '>=', $from))
             ->when($to, fn ($q) => $q->where('配信日', '<=', $to))
             ->when($texto !== '', fn ($q) => $q->where(fn ($w) => $w->where('タイトル', 'like', "%$texto%")->orWhere('pc内容', 'like', "%$texto%")))
@@ -45,7 +48,7 @@ class MailPastController extends Controller
         $cds = $mails->pluck('cd')->all();
 
         $minYear = (int) DB::table('mailmag_master')->whereRaw("coalesce(配信日, '') <> ''")->selectRaw("MIN(split_part(配信日,'/',1)) AS min")->value('min');
-        $year = (int) now(\App\Services\Promotions\LegacyTime::ZONE)->year;
+        $year = (int) now(LegacyTime::ZONE)->year;
 
         return view('admin.promocion.inc.mailmag_list', [
             'mailType' => $mailType,
@@ -72,7 +75,11 @@ class MailPastController extends Controller
     {
         $cds = array_values(array_filter(array_map('intval', explode(',', (string) $request->input('dataCd')))));
         if ($cds !== []) {
-            MailmagMaster::query()->whereIn('cd', $cds)->update(['disp_flg' => '9']);
+            // Endurecimiento: solo los envíos que el personal ve en su lista (los de su tienda, o todos para master)
+            $own = MailmagMaster::query()->whereIn('cd', $cds)->get()->filter(fn ($mail) => $this->staff->canSeeMail($mail))->pluck('cd')->all();
+            if ($own !== []) {
+                MailmagMaster::query()->whereIn('cd', $own)->update(['disp_flg' => '9']);
+            }
         }
 
         return response('');
@@ -81,6 +88,7 @@ class MailPastController extends Controller
     public function show(Request $request, ClickStats $stats, MailImageStore $images, string $mailType = 'mail'): View
     {
         $mail = MailmagMaster::query()->findOrFail((int) $request->input('mailmagcd'));
+        abort_unless($this->staff->canSeeMail($mail), 404);
         $folder = MailImageStore::folder($mailType);
 
         return view('admin.promocion.inc.mailmag_shousai2', [
@@ -104,6 +112,7 @@ class MailPastController extends Controller
     public function clicksCsv(Request $request): StreamedResponse
     {
         $mail = MailmagMaster::query()->findOrFail((int) $request->input('mailmagcd'));
+        abort_unless($this->staff->canSeeMail($mail), 404);
 
         return response()->streamDownload(function () use ($mail) {
             $sjis = fn (string $s) => mb_convert_encoding($s, 'SJIS-win', 'UTF-8');
@@ -138,7 +147,7 @@ class MailPastController extends Controller
     public function recipients(Request $request, string $mailType = 'mail'): View|StreamedResponse|Response
     {
         $mail = MailmagMaster::query()->find((int) $request->input('mailmagcd'));
-        if (! $mail) {
+        if (! $mail || ! $this->staff->canSeeMail($mail)) {
             return response('不正アクセス！！！', 200, ['Refresh' => '2; url='.$this->routes($mailType)['past']]);
         }
 
@@ -164,7 +173,7 @@ class MailPastController extends Controller
                     }
                 }
                 echo mb_convert_encoding($csv, 'SJIS-win', 'UTF-8');
-            }, 'detail_'.now(\App\Services\Promotions\LegacyTime::ZONE)->format('YmdHis').'.csv', ['Content-Type' => 'text/x-csv']);
+            }, 'detail_'.now(LegacyTime::ZONE)->format('YmdHis').'.csv', ['Content-Type' => 'text/x-csv']);
         }
 
         return view('admin.promocion.inc.mailmag_sended_list', [

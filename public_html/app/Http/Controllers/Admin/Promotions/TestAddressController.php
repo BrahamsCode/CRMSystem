@@ -7,9 +7,9 @@ use App\Http\Requests\Promotions\TestMailAddressRequest;
 use App\Models\Promotions\TestMailAddress;
 use App\Models\Shop;
 use App\Models\Staff;
+use App\Services\Promotions\Form2Db;
 use App\Services\Promotions\RankOrder;
 use App\Services\Promotions\StaffContext;
-use App\Services\Promotions\Form2Db;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +46,8 @@ class TestAddressController extends Controller
             return response('');
         }
 
-        $shopCd = (int) $request->input('shop_cd');
+        // Endurecimiento: no master solo su tienda (el legacy lo forzaba en la pantalla, no en el AJAX)
+        $shopCd = $this->staff->canUseShop($request->input('shop_cd')) ? (int) $request->input('shop_cd') : (int) $this->staff->shopCd();
         $scope = fn () => TestMailAddress::query()->where('tb_shop_cd', $shopCd);
         $type = (string) $request->input('send_type');
 
@@ -64,7 +65,14 @@ class TestAddressController extends Controller
     /** act = new | up | del, y vuelve a la pantalla de la tienda */
     public function register(TestMailAddressRequest $request): RedirectResponse
     {
-        $shopCd = (int) $request->input('tb_shop_cd');
+        $shopCd = $this->staff->canUseShop($request->input('tb_shop_cd')) ? (int) $request->input('tb_shop_cd') : (int) $this->staff->shopCd();
+        // up/del de una dirección de otra tienda: nada (endurecimiento)
+        if (in_array($request->input('act'), ['up', 'del'], true)) {
+            $address = TestMailAddress::withDeleted()->find($request->integer('cd'));
+            if ($address && ! $this->staff->canUseShop($address->tb_shop_cd)) {
+                return redirect()->route('admin.promocion.test-addresses.index', ['shop' => $shopCd]);
+            }
+        }
 
         DB::transaction(function () use ($request, $shopCd) {
             match ($request->input('act')) {
@@ -86,7 +94,7 @@ class TestAddressController extends Controller
             };
         });
 
-        return redirect()->route('admin.promocion.test-addresses.index', ['shop' => $request->input('tb_shop_cd')]);
+        return redirect()->route('admin.promocion.test-addresses.index', ['shop' => $shopCd]);
     }
 
     /** ajax_test_mail_address_staff.php: nombre y correo de un miembro del personal */

@@ -51,7 +51,7 @@ window.onload = function() {
 
   var cg3 = new html5jp.graph.circle("shokugyo_betsu");
   if( ! cg3 ) { return; }
-  var shokugyo_items = {!! json_encode($jobs, JSON_UNESCAPED_UNICODE) !!};
+  var shokugyo_items = {!! json_encode($jobs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!};
   cg3.draw(shokugyo_items, params);
 };
 

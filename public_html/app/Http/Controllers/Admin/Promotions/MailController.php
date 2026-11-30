@@ -15,11 +15,14 @@ use App\Services\Promotions\MailRenderer;
 use App\Services\Promotions\MailReplaceTags;
 use App\Services\Promotions\SearchFormData;
 use App\Services\Promotions\StaffContext;
+use App\Services\Promotions\SystemDomain;
 use App\Support\LegacyText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 /**
@@ -63,7 +66,9 @@ class MailController extends Controller
         return view('admin.promocion.inc.mail_customer_select_frm', $formData->for($filters) + [
             'menu' => $mailType,
             'mailType' => $mailType,
-            'title' => match ($mailType) { 'deco' => 'デコメール', 'mycoupon' => 'クーポン', 'auto', 'autodeco' => '自動', 'anketo' => 'アンケート', default => 'メール' },
+            'title' => match ($mailType) {
+                'deco' => 'デコメール', 'mycoupon' => 'クーポン', 'auto', 'autodeco' => '自動', 'anketo' => 'アンケート', default => 'メール'
+            },
             'mode' => in_array($mailType, MailRegistrar::AUTO_TYPES, true) ? '配信条件選択' : '発行条件選択',
             'activeAc' => self::activeAc($this->prefix($mailType)),
             'selectAction' => route($this->route($mailType, 'select')),
@@ -115,6 +120,7 @@ class MailController extends Controller
         if (($in['mailmagcd'] ?? '') !== '' && ! $backFlg) {
             // Reenvío desde 過去配信: título, contenido, 登録者, 備考 e imagen del envío anterior
             $past = MailmagMaster::query()->findOrFail((int) $in['mailmagcd']);
+            abort_unless($this->staff->canSeeMail($past), 404);
             $in['title'] = $past->getAttribute('タイトル');
             $in['naiyou'] = $past->getAttribute('pc内容');
             $in['tourokusya'] = $past->getAttribute('登録者');
@@ -225,7 +231,7 @@ class MailController extends Controller
     {
         $in = $request->except(['_token']);
         $mail = MailmagMaster::query()->whereKey((int) ($in['mailmagcd'] ?? 0))->where('配信状況', MailmagMaster::STATUS_PENDING)->first();
-        if (! $mail) {
+        if (! $mail || ! $this->staff->canSeeMail($mail)) {
             return redirect()->route($this->route($mailType, 'future'));
         }
         $m = fn (string $c) => (string) $mail->getAttribute($c);
@@ -295,8 +301,12 @@ class MailController extends Controller
     {
         $cd = (int) $request->input('mailmagcd');
         $mail = MailmagMaster::query()->find($cd);
+        // Endurecimiento: otra tienda = como si no existiera; borrar exige el permiso 予定解除 (n-4) que muestra el botón
+        if ($mail && ! $this->staff->canSeeMail($mail)) {
+            $mail = null;
+        }
 
-        if ($request->input('dele') == 1 && $mail) {
+        if ($request->input('dele') == 1 && $mail && $this->can(self::kengenNo((string) $mail->type_flg), 4)) {
             DB::transaction(function () use ($mail) {
                 if ((string) $mail->type_flg === 'anketo' && $mail->type_data_cd) {
                     DB::table('tb_c3_anketo_cate')->where('cd', $mail->type_data_cd)->update(['hakkou_date' => null, 'hyouji_flg' => null, 'attached_cd' => null]);
@@ -314,7 +324,7 @@ class MailController extends Controller
     /** Permiso del legacy ($kengen->myKengen[n][f]); sin usuario (consola, pruebas) = master */
     private function can(int $contentsCd, int $function): bool
     {
-        return $this->staff->isMaster() || \Illuminate\Support\Facades\Gate::allows('kengen.'.$contentsCd.'.'.$function);
+        return $this->staff->isMaster() || Gate::allows('kengen.'.$contentsCd.'.'.$function);
     }
 
     /** $kengenNo de mail_future_list_frm.php */
@@ -420,7 +430,7 @@ class MailController extends Controller
             'excludedCustomers' => $this->audience->customers($excluded),
             'shopNames' => $this->shopNames(),
             'coupon' => $coupon,
-            'fromMail' => app(\App\Services\Promotions\SystemDomain::class)->fromAddress(),
+            'fromMail' => app(SystemDomain::class)->fromAddress(),
             'verify' => (string) time(),
             'update' => $update,
         ]);
@@ -444,7 +454,7 @@ class MailController extends Controller
 
         if ($request->routeIs('admin.promocion.*.update')) {
             $mail = MailmagMaster::query()->whereKey((int) ($in['mailmagcd'] ?? 0))->where('配信状況', MailmagMaster::STATUS_PENDING)->first();
-            if (! $mail) {
+            if (! $mail || ! $this->staff->canSeeMail($mail)) {
                 return redirect()->route($this->route($mailType, 'future'));
             }
             // Como en mail_future_frm.php: el tipo del programado es el de su fila (アンケート, follow/auto con o sin デコ)
@@ -520,7 +530,7 @@ class MailController extends Controller
     {
         // Prefijo de la pantalla, el de la familia y, si la familia no tiene esa acción (p. ej. 過去配信 de アンケート), mail_mag
         foreach ([$this->prefix($mailType), self::family($mailType), 'mail'] as $prefix) {
-            if (\Illuminate\Support\Facades\Route::has($name = 'admin.promocion.'.$prefix.'.'.$action)) {
+            if (Route::has($name = 'admin.promocion.'.$prefix.'.'.$action)) {
                 return $name;
             }
         }
