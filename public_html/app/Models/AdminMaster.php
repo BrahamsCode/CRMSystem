@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Nucleo\RequestMemo;
+
 /**
  * Configuración global del legacy (`admin_master`): una sola fila, `cd = 1`
  * (`base_system_version_flg`, `application_use_flg`, `system_mail`, `mail_footer`, `ssl_flg`, `domain`,
@@ -26,9 +28,14 @@ class AdminMaster extends LegacyModel
         'pos_koubai_tb_search_form_cd' => 'integer',
     ];
 
-    /** La fila de configuración (`cd = 1`); un modelo vacío si la BD aún no la tiene */
+    /**
+     * La fila de configuración (`cd = 1`); un modelo vacío si la BD aún no la tiene. Se lee una vez por petición
+     * (RequestMemo, que se vacía con cada escritura) y cada llamada recibe su propia copia.
+     */
     public static function current(): static
     {
-        return static::query()->find(self::ROW_CD) ?? new static(['cd' => self::ROW_CD]);
+        $row = app(RequestMemo::class)->remember('admin_master', fn () => static::query()->find(self::ROW_CD));
+
+        return $row ? clone $row : new static(['cd' => self::ROW_CD]);
     }
 }

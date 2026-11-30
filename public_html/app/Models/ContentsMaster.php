@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasHatuban;
 use App\Models\Concerns\LegacyTimestamps;
+use App\Services\Nucleo\RequestMemo;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -30,9 +31,15 @@ class ContentsMaster extends LegacyModel
         $query->where('category', $category)->where('field', $field)->where('disp_flg', '1');
     }
 
+    /** Primera fila activa; una lectura por petición (RequestMemo, se vacía con cada escritura), cada llamada con su copia */
     public static function entryRow(string $category, string $field): ?static
     {
-        return static::query()->entry($category, $field)->orderBy('cd')->first();
+        $row = app(RequestMemo::class)->remember(
+            "contents_master:{$category}:{$field}",
+            fn () => static::query()->entry($category, $field)->orderBy('cd')->first()
+        );
+
+        return $row ? clone $row : null;
     }
 
     public static function text(string $category, string $field, ?string $default = null): ?string

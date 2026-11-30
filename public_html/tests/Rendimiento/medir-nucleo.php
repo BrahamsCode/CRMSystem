@@ -117,6 +117,10 @@ medir('master 基本情報確認・変更', 'GET', '/system/category0/config/con
 medir('master zip.php', 'GET', '/system/inc/zip.php', ['zip' => '5300001']);
 medir('master graph_pie', 'GET', '/system/inc/graph_pie.php', ['v' => 'a,1|b,2|c,3']);
 medir('master お問い合わせ', 'GET', '/system/contact/index.php');
+// pantallas de módulos con el menú largo de 販売促進管理 (para ver las consultas del layout; las midió S3)
+medir('master 予定配信 (promoción)', 'GET', '/admin/promocion/mail_mag/mail_future_list');
+medir('master 過去配信 (promoción)', 'GET', '/admin/promocion/mail_mag/mail_past');
+medir('master ポイントルール (promoción)', 'GET', '/admin/promocion/point/point_rules_list');
 
 // ── staff de tienda (contador limitado a su tienda) ──
 if ($staffTienda !== '') {

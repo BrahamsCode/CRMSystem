@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\Gate;
  */
 class LegacyUi
 {
-    private ?AdminMaster $adminMaster = null;
 
     private ?Office $office = null;
 
@@ -50,7 +49,7 @@ class LegacyUi
 
     public function adminMaster(): AdminMaster
     {
-        return $this->adminMaster ??= AdminMaster::current();
+        return AdminMaster::current(); // memo por petición que se vacía con cada escritura (RequestMemo)
     }
 
     public function siteName(): string

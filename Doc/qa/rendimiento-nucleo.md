@@ -69,3 +69,61 @@ El coste crece con el número de socios. Con 500.000, por estimación lineal (no
 
 - **`admin_master` se lee unas 20 veces por pantalla** (el menú lateral evalúa sus condiciones con `AdminMaster::current()`). Cuesta unos 0,3 ms cada vez, unos 6 ms por pantalla. No se cachea: varios módulos actualizan `admin_master` con `DB::table()->update()` y siguen leyendo en la misma petición, y una caché por petición les daría datos viejos. Si algún día hace falta, se puede cachear `current()` por petición y borrar esa caché en cada escritura de `admin_master`.
 - **Índices:** ninguno propuesto. Las consultas del núcleo van por clave primaria o sobre tablas pequeñas.
+
+## Consultas fijas del layout y del menú (pedido de S0, 2026-11-30)
+
+S3 midió unas 30 consultas fijas por pantalla que no eran de la lista, sino del layout y del menú. Con `MEDIR_SQL=1` se ven dos causas:
+
+- `admin_master` se leía unas 15 veces por pantalla, por las condiciones del menú (`*.enabled`), `LegacyUi` y los títulos;
+- `contents_master` se leía unas 5 veces.
+
+Además, el árbol de エリア (`AreaTree` y `LegacyHtml::areaOptions`) hacía dos consultas por área: hijas y `exists`.
+
+### Cambios
+
+- **`App\Services\Nucleo\RequestMemo`** (binding `scoped`): `AdminMaster::current()` y `ContentsMaster::entryRow()` (y con él `text()`/`int()`) se leen **una vez por petición**.
+  - Cada llamada recibe su propia copia del modelo, así que modificarla no afecta a las demás.
+  - **No hay caché entre peticiones.** Con PHP-FPM cada petición empieza de cero; en Octane y en los jobs de la cola, Laravel vacía los `scoped`.
+  - Dentro de la petición, cualquier sentencia que no sea `SELECT` vacía el memo entero (escucha `QueryExecuted`), y también cualquier `ROLLBACK`. Así lo cubren también los `DB::table('admin_master')->update()` de los módulos sin tocar su código. Una lectura posterior nunca ve un valor viejo.
+  - `LegacyUi` ya no guarda su propia copia de `admin_master`, que antes no se invalidaba.
+  - Los permisos (`Kengen`, ya `scoped`) y las tiendas del staff no cambian: no salían repetidos en la medición.
+- **`AreaTree`**: una sola consulta a `tb_area` por árbol pintado, y el árbol se arma en memoria con la misma semántica del SQL:
+  - `disp_flg <> '9'` deja fuera los NULL;
+  - `flg = '1'`;
+  - la raíz es `pid` NULL o < 1;
+  - `exists` cuenta cualquier fila, también las borradas u ocultas;
+  - el orden es `row_lis` y, en caso de empate, `cd` (antes un empate salía en orden indefinido).
+
+  `LegacyHtml::areaOptions()` usa el mismo árbol. El HTML de 店舗一覧, エリア管理, エリア編集 y 店舗フォーム sale idéntico byte a byte con los datos de desarrollo, salvo el token CSRF.
+
+### Antes y después (consultas por petición)
+
+| Pantalla | Antes | Después |
+|---|---|---|
+| category3 (master / tienda) | 31 / 24 | **7 / 7** |
+| category1 (master / tienda) | 10 / 10 | **8 / 8** |
+| 店舗情報管理 lista | 27 | **10** |
+| 店舗フォーム | 23 | **7** |
+| エリア管理 | 23 | **7** |
+| 機能設定 | 13 | **10** |
+| 予定配信 / 過去配信 / ポイントルール (promoción, medidas por S3) | 36 / 38 / 31 | **10 / 10 / 8** |
+| システム選択, category0/5/6/7, 権限管理 | 3–6 | igual |
+
+Los tiempos van de 40 a 70 ms y casi todo es render de Blade. En las pantallas de promoción, S3 midió con más datos propios de su módulo: el número de consultas del layout no depende del volumen.
+
+### Pruebas
+
+- `tests/Feature/Nucleo/RequestMemoTest.php`:
+  - la portada de 販売促進管理 (el menú más largo) no pasa de 8 consultas, ni para master ni para un staff de tienda, y lee `admin_master` una sola vez;
+  - una escritura o un ROLLBACK en la misma petición vacía el memo;
+  - cada llamada recibe su copia;
+  - lecturas y escrituras se distinguen bien (también `WITH … UPDATE`).
+- `tests/Feature/Nucleo/AreaTreeTest.php`: compara las opciones y el dTree con el algoritmo SQL anterior (copiado en la prueba) sobre áreas con casos raros:
+  - anidadas;
+  - ocultas;
+  - borradas;
+  - `disp_flg` NULL;
+  - `pid` 0, NULL y negativo;
+  - padre inexistente.
+
+  También comprueba que cada árbol hace una sola consulta y qué tiendas quedan «sin área».
