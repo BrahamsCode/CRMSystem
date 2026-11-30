@@ -8,7 +8,7 @@
 1. Fase de pruebas con datos aleatorios en curso (`Doc/planificacion/fase-pruebas-aleatorias.md`, repartida el 2026-11-30 a las 16:00). Despliegue aplazado (Antony).
 2. Integrar primero el `AleatorioSeeder` de S1 y avisar a S2–S5. Cuando estén los cinco seeders: `DemoSeeder` y `AleatorioSeeder` en `crmsystem2`, anotar la semilla y avisar para el recorrido en navegador.
 3. Al cerrar: suite completa en serie, regresión final (S3) y `Doc/FUNCIONALIDADES-LEGACY.md` con la columna de verificación y los descartados (f) que haya que preguntar a Antony.
-4. Siguen esperando a Antony: スマトピ, tabla 5.1 de `FUNCIONALIDADES-LEGACY.md`, grupo desactivado (#3) y los 5 archivos de Pint en `CRMSystem-promocion` (S3 tiene el worktree sucio: que no haga merge ni commit de esos 5 archivos).
+4. Siguen esperando a Antony: スマトピ, tabla 5.1 de `FUNCIONALIDADES-LEGACY.md`, grupo desactivado (#3) Los 5 archivos de Pint de `CRMSystem-promocion` están en `stash@{0}` de ese worktree desde el 2026-11-30: no se descartaron. Hacer `git stash drop` solo si Antony lo confirma.
 
 ## Protocolo de orquestación
 
