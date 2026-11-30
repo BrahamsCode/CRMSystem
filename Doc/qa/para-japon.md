@@ -69,6 +69,13 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
   - El nombre de シフト区分 ya no ejecuta HTML en el tablero de turnos.
   - Las imágenes enormes (en píxeles) se rechazan antes de agotar la memoria.
 - 勤怠一覧 (lista del día, su CSV y la edición de horas): quien no es master solo ve, descarga y edita el personal de su tienda. El legacy solo limitaba el selector del calendario y aceptaba cualquier `shop_cd`; el CSV sin tienda exportaba todas — S5 (código de S2), `qa/revision-cruzada-clientes.md` #2-#4.
+- `mpa_albumUpdate.php` (público): el legacy guardaba el archivo tal cual como `0_moto.<extensión del cliente>`, así que un HTML llamado `foto.jpg` quedaba servido en el dominio del CRM. Ahora:
+  - comprueba que es una imagen real (tipo por los bytes, no por el nombre);
+  - la recodifica sin metadatos (EXIF, GPS) y guarda `0_moto` con la extensión del tipo detectado (jpg, png o gif);
+  - si no es imagen, o es enorme en píxeles, responde el mismo `status=err2` que una subida inválida;
+  - la URL, los parámetros y las respuestas no cambian.
+
+  Los formatos de móvil que el legacy aceptaba (webp, heic, tiff, bmp) siguen entrando: de ellos queda solo `0_moto.jpg`, que es el que se lee — S5, `qa/revision-cruzada-nucleo.md` #1.
 
 ## 2. Riesgos de seguridad que se mantienen por contrato (con propuesta)
 
@@ -82,7 +89,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - El QR de socio solo está ofuscado (`LegacyPassword`, clave fija «わたしのかぎ»), no cifrado — S5, `app/Services/Integraciones/Appview/LegacyPassword.php` · **Propuesta:** firma HMAC si se cambian los lectores.
 - `tool/api` autentica con una clave fija (`CRM_API_KEY`) por parámetro — S5, `diseno/operaciones-integraciones.md` §6.4 · **Propuesta:** rotarla y pasarla por cabecera.
 - La API extlink de la tienda móvil (有料会員) se llama sin verificar el certificado TLS (`withoutVerifying()`, como `CURLOPT_SSL_VERIFYPEER false` del legacy). Fuera de producción no sale ninguna petición (interruptor `MOBILESHOP_EXTLINK_ENABLED`) — S5, `app/Services/Integraciones/MobileShop/HttpMobileShopClient.php` · **Propuesta:** verificar el certificado en cuanto se confirme que el servidor de extlink tiene uno válido.
-- `mpa_albumUpdate.php` sube fotos al álbum de cualquier socio solo con su `id`, sin autenticación. La extensión va en lista blanca de imágenes, pero el contenido no se comprueba. `mpa_*` registra además `paid_member` (user_id y estado de 有料会員) en el log, como el legacy — S5, `qa/seguridad-operaciones.md` · **Propuesta:** el token firmado de la app (como el resto de `mpa_*`), comprobar que el archivo es una imagen y quitar el log cuando nadie lo use.
+- `mpa_albumUpdate.php` sube fotos al álbum de cualquier socio solo con su `id`, sin autenticación. `mpa_*` registra además `paid_member` (user_id y estado de 有料会員) en el log, como el legacy. Desde el 2026-11-30 el contenido sí se comprueba: solo entran imágenes reales, recodificadas y sin metadatos (§1) — S5, `qa/seguridad-operaciones.md` · **Propuesta:** el token firmado de la app (como el resto de `mpa_*`) y quitar el log cuando nadie lo use.
 - Login y cabeceras del panel, como el legacy: mensajes distintos para usuario inexistente y clave incorrecta (enumeración de usuarios, mitigada con el throttle), `logout.php` por GET (una página ajena puede cerrar la sesión) y sin `X-Frame-Options` — S1, `qa/seguridad-nucleo.md` #6, #7 y #10 · **Propuesta:** un único mensaje de error y `X-Frame-Options: SAMEORIGIN` si nadie enmarca el CRM desde otro dominio.
 - `signage/view` (reproductor) es público — S4, `diseno/contenido-terminales.md` · **Propuesta:** limitar por terminal registrado.
 - `digitalsignage/ajax_kaiin_mycoupon_print_crawl.php` (sondeo público del reproductor) **consume** los cupones que el socio mandó imprimir desde マイページ (los marca como usados), igual que el legacy. Desde el endurecimiento exige el `display_cd` de un display que imprime マイページ, pero quien lo conozca aún puede vaciar la cola — S4, `qa/seguridad-contenido.md` #14 · **Propuesta:** token del reproductor por display (el mismo que para `signage/view`).
