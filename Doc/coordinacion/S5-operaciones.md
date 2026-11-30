@@ -13,7 +13,9 @@ Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5)
 - **Tarea A (seguridad):** hecha. Informe en `Doc/qa/seguridad-operaciones.md`; los arreglos del panel tienen prueba (`SeguridadTest`); lo que es contrato queda documentado en `Doc/qa/para-japon.md`.
 - **Tarea B (rendimiento):** hecha (`Doc/qa/rendimiento-operaciones.md`). Sin consultas de más de 1 s, sin N+1 y con CSV acotados. `mobile_shop/customer` sin paginar queda como contrato, en `para-japon.md` §5.
 - **Revisión cruzada de promoción (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-promocion.md`). Las pruebas que demuestran cada hallazgo están en `tests/Feature/Operaciones/RevisionCruzada/` (saltadas).
-- **Ahora:** a la espera de lo que pida S0; luego, la misma revisión de contenido (S4), cuando S0 la integre.
+- **Revisión cruzada de contenido (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-contenido.md`; pruebas en `RevisionCruzada/ContenidoTest.php`, saltadas).
+- **Propuesta pendiente de S0:** pasar a POST con CSRF los ▲▼ de スタッフグループ y シフト区分 (`staff-groups.sort` y `shift-kinds.sort` son GET, como en el legacy).
+- **Ahora:** a la espera de lo que pida S0.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -144,4 +146,8 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
 - 2026-11-30 — Revisión cruzada de seguridad de 販売促進管理 (`Doc/qa/revision-cruzada-promocion.md`, 17 filas): 1 alto, 4 medios, 3 bajos y 9 falsos positivos.
   - Casi todo está en lo prestado a S4 (プッシュ: para/edita reglas del master; detalle de mailmaga de otra tienda) y a S2 (スタンプ: IDOR en reglas, ajustes de master y お知らせ; guardar el 間隔 pone a 0 el máximo y el bonus).
   - 7 pruebas en `RevisionCruzada/PromocionTest.php`, verificadas en rojo y marcadas `skip`.
+- 2026-11-30 — Revisión cruzada de seguridad de contenido/terminales/señalización (`Doc/qa/revision-cruzada-contenido.md`, 13 filas): 0 altos, 1 medio, 2 bajos y 10 sin riesgo.
+  - Medio: el sondeo público `ajax_kaiin_mycoupon_print_crawl.php` consume cupones sin sesión (contrato; la fila 14 de S4 decía que solo leía).
+  - Bajos: ▲▼ por GET sin CSRF (S4 y dos mías) y オススメ de 全店舗 que pasa a la tienda de quien la edita (paridad).
+  - 2 pruebas en `ContenidoTest.php`, verificadas en rojo y saltadas.
 
