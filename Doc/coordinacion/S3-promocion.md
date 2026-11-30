@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
 
-`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada.** Después, regresión de la fase en :8081 (pedido S0) → hecha, `Doc/qa/regresion.md` «Cuarta pasada». Charset de los CSV arreglado (53db88e). Esperar a S0: última pasada corta de regresión cuando entren los arreglos de S1 (/hp/uploads, 権限管理), S5 (mpa_albumUpdate), S4 (throttle de r/) y S2 (form_type).
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada.** Después, regresión de la fase en :8081 (pedido S0) → hecha, `Doc/qa/regresion.md` «Cuarta pasada». Charset de los CSV arreglado (53db88e). Última pasada de regresión hecha (`Doc/qa/regresion.md` «Quinta pasada»). Esperar a S0.
 
 ### Antes: esperar a S0
 
@@ -76,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-12-01 — Quinta pasada de regresión (:8081, laravel13 5dfd158): login, 権限管理 guardado y revertido (POST; GET 405), スタッフ alta/edición por 店長, 日別シフト con comentario, fotos por ajax_picupload y mypage vistas en /hp/uploads, CSV de cada módulo en SJIS, r/ con token válido e inválido, 予約一覧; qa_partial según su matriz. Sin fallos. Datos QA-S3 borrados desde la app.
 
 - 2026-11-30 — CSV de promoción con la cabecera del cuerpo (pedido S0): el legacy mandaba `text/x-csv` sin charset y Symfony añade utf-8; ahora `text/x-csv; charset=Shift_JIS` (`MailPastController::CSV_TYPE`) en 配信先, clics de 過去配信 y クリックカウンタ. El resto de CSV de category3 son de S2/S4 (anketo, visit, push, point, reservation); `LegacyCsv` (S1) tiene utf-8 por defecto: avisado a S0.
 
