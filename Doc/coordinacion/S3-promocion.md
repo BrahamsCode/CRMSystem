@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
 
-`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 de DESPLIEGUE: `SendMailmagJob`/`promocion:send-mail` con 50.000 destinatarios (VolumenSeeder en `crmsystem2_promocion`, MAIL_MAILER=log, CRM_GAPI_ENABLED=false) → `Doc/qa/rendimiento-promocion.md`; (3) Tarea B del resto de pantallas.
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B del resto de pantallas.
 
 ### Antes: esperar a S0
 
@@ -76,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — §13.10: medido el envío a 50.000 (antes: 365 s, 585 MB, 3 lecturas de admin_master por correo, corte = resto perdido). Arreglado: destinatarios por lotes de 500, sin N+1 (`SystemDomain` memorizado), candado por cd, reanudación con punto de control cada 10 correos (envíos únicos) y latido de 5 min, `SendMailmagJob` con timeout 3600/tries 3 y `dispatchForSend()` (sync → afterResponse; cola real → worker). CSV de 配信先 y de clics con `cursor()`. Recomendación: cola `database` con worker y `DB_QUEUE_RETRY_AFTER=3900`. `EnvioMasivoTest` (5). Decisión: la reanudación no aplica a フォロー/自動/リマインダ (se recalculan cada día).
 
 - 2026-11-30 — Endurecimiento, Tarea A (b/ commit «Tarea A de promoción»): `Doc/qa/seguridad-promocion.md` (21 filas). Arreglado: IDOR entre tiendas en envíos (予定/過去配信, CSV, 予定解除, borrado, 起動/停止, «このメールを使う»), cupones, reglas de puntos y direcciones de prueba (`StaffContext::canSeeMail/canUseShop`); 予定解除 con permiso n-4 en el servidor; XSS de la hora de フォロー en «登録»; `JSON_HEX_TAG`; `UploadGuard` (imagen real/SWF, 10 MB). `SeguridadPromocionTest` (5); `tests/Feature/Promotions` 277 en verde. Para S0: dos puntos de S2 (log con nombre en paid-member-point, `model1Select`).
 

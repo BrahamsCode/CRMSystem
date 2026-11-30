@@ -11,11 +11,17 @@ use App\Models\AdminMaster;
  */
 class SystemDomain
 {
+    /** Memorizado por instancia: el envío lo pedía 2-3 veces por correo (§13.10) */
+    private ?string $domain = null;
+
     public function domain(): string
     {
-        $domain = trim((string) AdminMaster::current()->domain);
+        if ($this->domain === null) {
+            $domain = trim((string) AdminMaster::current()->domain);
+            $this->domain = $domain !== '' ? $domain : (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+        }
 
-        return $domain !== '' ? $domain : (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+        return $this->domain;
     }
 
     /** $from_mail del legacy */
