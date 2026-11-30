@@ -79,14 +79,23 @@ it('imprime el cupón del toque (_2) y nada si el cupón no está visible', func
         ->assertContent('');
 });
 
-it('imprime los cupones pedidos desde マイページ y los marca como usados', function () {
+/** Cola de マイページ: el socio 5 pidió imprimir el cupón 500 en la tienda 1; display 40 con マイページ activa */
+function snMycouponQueue(): void
+{
     DB::table('tb_mycoupon_print')->insert(['cd' => 1, 'tb_shop_cd' => 1, 'tb_customer_cd' => 5, 'touroku_date' => '1764200000']);
     DB::table('tb_mycoupon')->insert([
         'cd' => 500, 'tb_mycoupon_master_cd' => 71, 'tb_shop_cd' => 1, 'tb_customer_cd' => 5,
         'time_limit' => (string) Carbon::create(2026, 12, 31, 12, 0, 0, 'Asia/Tokyo')->getTimestamp(), 'print_flg' => '1',
     ]);
+    DB::table('tb_c7_movie_program')->insert(['cd' => 30, 'tb_shop_cd' => 1, 'name' => 'P', 'disp_flg' => '1', 'update_date' => '1700000000',
+        'vertical_setting' => 'landscape', 'disp_conf' => '1', 'mypage_act_flg' => '1', 'mypage_tb_mycoupon_master_cds' => '71']);
+    DB::table('tb_display')->insert(['cd' => 40, 'tb_shop_cd' => 1, 'name' => 'D', 'tb_c7_movie_program_cds' => '30', 'disp_flg' => '1']);
+}
 
-    $this->post('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php', ['KaiinMycouponPrint_kanshi_time' => '1764100000', 'shop_cd' => 1])
+it('imprime los cupones pedidos desde マイページ y los marca como usados', function () {
+    snMycouponQueue();
+
+    $this->post('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php', ['KaiinMycouponPrint_kanshi_time' => '1764100000', 'shop_cd' => 1, 'display_cd' => 40])
         ->assertSee('<span class="couponLimit">有効期限：2026年12月31日</span>', false)
         ->assertSee('id="KaiinMycouponPrint_kanshi_time"', false);
 
@@ -102,4 +111,18 @@ it('imprime el cupón de una tienda desde インフォメーション y avisa si
 
     $this->post('/digitalsignage/fla/floormap/ajax_print_crawl.php', ['cd' => 999, 'print_type' => '求人情報'])
         ->assertContent('<script>alert("現在求人情報はありません。");</script>');
+});
+
+// Revisión cruzada de S5 (Doc/qa/revision-cruzada-contenido.md #1), movida aquí desde Operaciones/RevisionCruzada/ContenidoTest.php
+it('revisión cruzada #1: una petición anónima al sondeo de マイクーポン no consume la cola sin un display que imprima マイページ', function () {
+    snMycouponQueue();
+
+    // Solo shop_cd y un kanshi_time viejo (sin display_cd), un display inexistente o uno cuyo programa no imprime マイページ
+    $this->get('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php?shop_cd=1&KaiinMycouponPrint_kanshi_time=0')
+        ->assertDontSee('couponLimit', false)->assertSee('id="KaiinMycouponPrint_kanshi_time"', false);
+    $this->post('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php', ['KaiinMycouponPrint_kanshi_time' => '0', 'shop_cd' => 1, 'display_cd' => 99]);
+    DB::table('tb_c7_movie_program')->where('cd', 30)->update(['mypage_act_flg' => '0']);
+    $this->post('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php', ['KaiinMycouponPrint_kanshi_time' => '0', 'shop_cd' => 1, 'display_cd' => 40]);
+
+    expect(DB::table('tb_mycoupon')->where('cd', 500)->exists())->toBeTrue();
 });

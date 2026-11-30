@@ -5,6 +5,8 @@ namespace App\Services\Senalizacion;
 use App\Models\Customers\Customer;
 use App\Models\Customers\Visit;
 use App\Models\Promotions\MycouponMaster;
+use App\Models\Terminales\SignageDisplay;
+use App\Models\Terminales\SignageProgram;
 use App\Services\Promotions\CouponService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -124,12 +126,20 @@ class CouponPrintCrawler
      * ajax_kaiin_mycoupon_print_crawl.php: el socio pidió imprimir sus cupones desde マイページ
      * (fila en tb_mycoupon_print de la tienda). Imprime los cupones del cliente con print_flg = tienda
      * y los marca como usados con CouponService::markUsed(), como el legacy.
+     *
+     * Endurecimiento (revisión cruzada de S5, contenido #1): como consume cupones sin sesión, solo responde si
+     * llega el display_cd de un reproductor que de verdad hace este sondeo (display existente cuyo programa
+     * tiene マイページ activa, la misma condición con la que PlayerResolver lo pinta). El reproductor ya lo
+     * manda (index2.php); una petición anónima con solo shop_cd ya no consume nada.
      */
     public function mycoupon(Request $request): string
     {
         $field = 'KaiinMycouponPrint_kanshi_time';
         $kanshi = (string) $request->input($field);
         $shopCd = (int) $request->input('shop_cd');
+        if (! $this->printsMypageCoupons($request->input('display_cd'))) {
+            return $this->kanshiInput($field);
+        }
 
         $html = '';
         // tb_mycoupon_print no tiene modelo (solo se lee aquí): query builder
@@ -157,6 +167,19 @@ class CouponPrintCrawler
         }
 
         return $html.$this->kanshiInput($field);
+    }
+
+    /** El display existe y su programa imprime los cupones de マイページ (PlayerResolver: 'mypage') */
+    private function printsMypageCoupons(mixed $displayCd): bool
+    {
+        $display = is_numeric($displayCd) ? SignageDisplay::withDeleted()->find((int) $displayCd) : null;
+        $programCd = (string) $display?->tb_c7_movie_program_cds;
+        $program = ctype_digit($programCd) ? SignageProgram::withDeleted()->find((int) $programCd) : null;
+
+        return $program !== null
+            && (string) $program->disp_conf === SignageProgram::CONF_FILES
+            && (string) $program->mypage_act_flg === '1'
+            && (string) $program->mypage_tb_mycoupon_master_cds !== '';
     }
 
     /** Cupones visibles de un coupon_kubun (disp_flg = '1' AND hyouji_flg = '1') */

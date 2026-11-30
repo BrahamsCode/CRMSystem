@@ -14,19 +14,8 @@ require_once __DIR__.'/../../Terminales/helpers.php';
  */
 const REVISION_CRUZADA_CONTENIDO_PENDIENTE = true;
 
-it('#1 digitalsignage: una petición anónima al sondeo de マイクーポン no consume los cupones en cola de impresión', function () {
-    DB::table('tb_shop')->insert(['cd' => 1, 'kaishamei' => '本店', 'disp_flg' => '1']);
-    DB::table('tb_mycoupon_master')->insert(['cd' => 71, 'tb_shop_cd' => 1, 'title' => '来店ありがとう', 'comment' => '', 'attention' => '',
-        'coupon_kubun' => '8', 'limit_flg' => '1', 'disp_flg' => '1', 'hyouji_flg' => '1', 'update_date' => '1']);
-    DB::table('tb_mycoupon_print')->insert(['cd' => 1, 'tb_shop_cd' => 1, 'tb_customer_cd' => 5, 'touroku_date' => '1764200000']);
-    DB::table('tb_mycoupon')->insert(['cd' => 500, 'tb_mycoupon_master_cd' => 71, 'tb_shop_cd' => 1, 'tb_customer_cd' => 5,
-        'time_limit' => (string) Carbon::create(2026, 12, 31, 12, 0, 0, 'Asia/Tokyo')->getTimestamp(), 'print_flg' => '1']);
-
-    // Sin sesión ni identificación del reproductor: basta conocer el shop_cd y mandar un kanshi_time viejo
-    $this->get('/digitalsignage/ajax_kaiin_mycoupon_print_crawl.php?shop_cd=1&KaiinMycouponPrint_kanshi_time=0');
-
-    expect(DB::table('tb_mycoupon')->where('cd', 500)->exists())->toBeTrue();
-})->skip(REVISION_CRUZADA_CONTENIDO_PENDIENTE, 'Hallazgo #1 (S4, contrato): solo si Japón decide autenticar el reproductor');
+// #1: arreglado por S4 (2026-11-30): la prueba está en tests/Feature/Senalizacion/CouponPrintTest.php («revisión cruzada #1»).
+// #2: S0 decidió dejar el ▲▼ en GET por paridad (riesgo bajo, solo reordena): esta prueba describe la propuesta y sigue saltada.
 
 it('#2 電子看板: el ▲▼ no cambia el orden con un GET (sin token CSRF)', function () {
     s4Login();
