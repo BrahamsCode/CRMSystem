@@ -207,3 +207,38 @@ it('fuerza la UI clásica en una pantalla con @section(ui_version)', function ()
         ->assertDontSee('mainStyle.css');
     $this->get('/admin/qa-ui2')->assertSee('/system/css/mainStyle.css', false)->assertSee('/system/img/v2/logo.png', false);
 });
+
+it('/hp/uploads: el tipo sale de la extensión y un .jpg con HTML no se sirve como documento activo (revisión cruzada de S4, #1)', function () {
+    Storage::fake('public');
+    // lo que puede dejar una subida pública que guarda el original sin recodificar (mpa_albumUpdate.php)
+    Storage::disk('public')->put('hp/uploads/c1/photoalbum/9/0_moto.jpg', '<html><body><script>alert(document.domain)</script></body></html>');
+    Storage::disk('public')->put('hp/uploads/c1/photoalbum/9/1.jpg', UploadedFile::fake()->image('a.jpg')->getContent());
+    Storage::disk('public')->put('hp/uploads/c6/a.css', 'body { color: red; }');
+    Storage::disk('public')->put('hp/uploads/c6/sin.txt', '<script>alert(1)</script>');
+
+    $falso = $this->get('/hp/uploads/c1/photoalbum/9/0_moto.jpg')->assertOk();
+    expect($falso->headers->get('Content-Type'))->toBe('image/jpeg')
+        ->and($falso->headers->get('Content-Security-Policy'))->toBe('sandbox')
+        ->and($falso->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+
+    $real = $this->get('/hp/uploads/c1/photoalbum/9/1.jpg')->assertOk();
+    expect($real->headers->get('Content-Type'))->toBe('image/jpeg')
+        ->and($real->headers->has('Content-Security-Policy'))->toBeFalse();
+
+    expect($this->get('/hp/uploads/c6/a.css')->headers->get('Content-Type'))->toBe('text/css; charset=utf-8');
+    // extensión fuera de la lista: con sandbox siempre
+    expect($this->get('/hp/uploads/c6/sin.txt')->headers->get('Content-Security-Policy'))->toBe('sandbox');
+});
+
+it('権限: un staff de un grupo desactivado no recibe todos los permisos (revisión cruzada de S4, #3)', function () {
+    seedNucleo();
+    DB::table('tb_staff_group')->insert(['cd' => 900, 'name' => '退職者', 'disp_flg' => '9']);
+    DB::table('tb_kengen_contents')->insert(['cd' => 1001, 'name' => '会員登録', 'hyouji_flg' => '1']);
+    DB::table('tb_kengen')->insert(['cd' => 1, 'tb_staff_group_cd' => 900, 'tb_kengen_contents_cd' => 1001,
+        'etsuran_flg' => '', 'shinki_flg' => '', 'shusei_flg' => '', 'sakujo_flg' => '']);
+    DB::table('tb_staff')->insert(['cd' => 2, 'office_cd' => 1, 'shop_cd' => 1, 'login_id' => 'ex', 'login_pass' => 'secreto2',
+        'name' => '元店員', 'disp_flg' => '1', 'tb_staff_group_cd' => 900]);
+
+    // Hoy (como cKengen del legacy): grupo desactivado → matriz vacía → todos los permisos
+    expect(Gate::forUser(Staff::find(2))->allows('kengen.1001.4'))->toBeFalse();
+})->skip('Revisión cruzada de S4, #3: paridad con cKengen; lo decide Japón (Doc/qa/para-japon.md §2). Cambiarlo puede dejar sin acceso a usuarios reales.');

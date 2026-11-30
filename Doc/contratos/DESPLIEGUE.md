@@ -54,7 +54,8 @@ Valores **solo en el panel del hosting o en el `.env` del servidor**, nunca en g
 | `APP_ENV` | `production` | Enciende g-api (`CRM_GAPI_ENABLED`) y extlink (`MOBILESHOP_EXTLINK_ENABLED`) por defecto. |
 | `APP_DEBUG` | `false` | |
 | `APP_KEY` | generada una vez | `php artisan key:generate --show`. Si cambia, se pierden las sesiones (los datos del legacy no se cifran con ella). |
-| `APP_URL` | `https://<dominio>` | La usan `asset('storage/…')` (cupón de la メルマガ) y la URL del disco `public`. |
+| `APP_URL` | `https://<dominio>` | La usan `asset('storage/…')` (cupón de la メルマガ) y la URL del disco `public`. **Tiene que ser el dominio público del cliente**: el login de soporte (`extsupport`/`Relation`) valida con g-api usando su host, no la cabecera Host. |
+| `TRUSTED_PROXIES` | IP o rango del balanceador | `*` solo si el contenedor no es accesible más que a través del proxy (Render). Con la app expuesta directamente, `*` deja falsear la IP con `X-Forwarded-For` y saltarse el límite de intentos de login por IP (revisión cruzada de S4, #6). |
 | `APP_LOCALE` | `ja` | `.env.example` y `render.yaml` dicen `es`: los textos de pantalla están en `lang/ja`. |
 | `LOG_CHANNEL` / `LOG_STACK` / `LOG_LEVEL` | `stack` / `daily` / `warning` | En Render: `stderr` para verlo en el panel. |
 | `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | `file`, `file`, `sync` | Convención del proyecto (CONVENCIONES §0, NUCLEO §9). `render.yaml` pone `database` en los tres: corregir o decidir (sección 6, «Decide Antony»). |

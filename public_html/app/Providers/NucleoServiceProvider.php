@@ -57,7 +57,11 @@ class NucleoServiceProvider extends ServiceProvider
 
         Auth::provider('legacy_staff', fn ($app, array $config) => new LegacyStaffUserProvider($app['hash'], $config['model']));
 
-        RateLimiter::for('staff-login', fn (Request $request) => Limit::perMinute(20)->by((string) $request->input('admin_id') . '|' . $request->ip()));
+        // 20/min por usuario+IP y, además, 100/hora por usuario aunque cambie la IP (revisión cruzada de S4, #6)
+        RateLimiter::for('staff-login', fn (Request $request) => [
+            Limit::perMinute(20)->by('ip|' . $request->input('admin_id') . '|' . $request->ip()),
+            Limit::perHour(100)->by('id|' . $request->input('admin_id')),
+        ]);
 
         $this->defineGates();
 

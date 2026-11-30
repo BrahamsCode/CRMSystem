@@ -92,6 +92,16 @@ class StaffLogin
         $request->session()->regenerateToken();
     }
 
+    /**
+     * Dominio con el que g-api valida las claves de soporte: el de APP_URL, nunca la cabecera Host de la
+     * petición (con un Host falso, una clave de soporte de otro cliente de crm-s entraría aquí como master;
+     * el legacy usaba SERVER_NAME, que es la misma cabecera). Revisión cruzada de S4, #4.
+     */
+    public static function supportDomain(): string
+    {
+        return (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+    }
+
     /** Huella de la clave para expulsar la sesión si cambia (session.php relee login_pass en cada petición) */
     public static function passwordFingerprint(Staff $staff): string
     {
@@ -108,7 +118,7 @@ class StaffLogin
     {
         $host = config('crm.support.api_host');
         $timeout = (int) config('crm.support.timeout');
-        $domain = $request->getHost();
+        $domain = self::supportDomain();
         $none = ['', '', '', false];
 
         try {

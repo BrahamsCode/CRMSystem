@@ -68,3 +68,14 @@ it('manda al asistente de primer acceso si la empresa no tiene nombre, y allí f
     app('auth')->forgetGuards();
     $this->get('/system/select.php')->assertOk();
 });
+
+it('config_register.php vuelve a validar: un 会社名 vacío no se guarda ni reabre el asistente (revisión cruzada de S4, #7)', function () {
+    seedNucleo();
+    loginAs('master', 'secreto1');
+
+    $this->post('/system/category0/config/config_register.php', officeForm(['act' => 'up', 'kaishamei' => '']))
+        ->assertOk()->assertDontSee('登録中です。');
+
+    expect(DB::table('tb_office')->where('cd', 1)->value('kaishamei'))->toBe('テスト株式会社');
+    $this->get('/system/config.php')->assertRedirect('/system/select.php');
+});

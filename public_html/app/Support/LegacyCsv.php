@@ -16,13 +16,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * Opciones (`$options`): `quote` = 'all' (cada celda entre comillas, `"` → `""`; por defecto), 'minimal' (solo las
  * que llevan `,` `"` o salto de línea) o 'none' (tal cual, como los legacy que unían con comas);
- * `eol` = "\r\n"; `content_type` = 'text/x-csv'; `chunk` = filas por bloque (500).
+ * `eol` = "\r\n"; `content_type` = 'text/x-csv; charset=Shift_JIS' (a un tipo text/* sin charset se le añade:
+ * si no, Symfony le pondría charset=utf-8 aunque el cuerpo va en Shift_JIS); `chunk` = filas por bloque (500).
  */
 final class LegacyCsv
 {
     public const ENCODING = 'SJIS-win';
 
-    private const DEFAULTS = ['quote' => 'all', 'eol' => "\r\n", 'content_type' => 'text/x-csv', 'chunk' => 500];
+    /** Nombre del charset en la cabecera (el cuerpo va en SJIS-win, el Shift_JIS de Windows) */
+    public const CHARSET = 'Shift_JIS';
+
+    private const DEFAULTS = ['quote' => 'all', 'eol' => "\r\n", 'content_type' => 'text/x-csv; charset=' . self::CHARSET, 'chunk' => 500];
 
     /**
      * @param  iterable<array<int|string, mixed>>|Closure(): iterable<array<int|string, mixed>>  $rows  filas (o un closure que las
@@ -45,7 +49,15 @@ final class LegacyCsv
                 }
             }
             echo self::encode($buffer);
-        }, $filename, ['Content-Type' => $options['content_type']]);
+        }, $filename, ['Content-Type' => self::contentType($options['content_type'])]);
+    }
+
+    /** El tipo con el charset real del cuerpo, si es text/* y no lo declara */
+    public static function contentType(string $type): string
+    {
+        return str_starts_with(strtolower($type), 'text/') && ! str_contains(strtolower($type), 'charset')
+            ? $type . '; charset=' . self::CHARSET
+            : $type;
     }
 
     /** Una línea en UTF-8 (sin convertir), con el fin de línea incluido */

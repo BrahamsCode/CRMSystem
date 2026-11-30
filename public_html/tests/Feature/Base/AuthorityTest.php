@@ -36,7 +36,7 @@ it('muestra los grupos activos y la matriz del grupo por AJAX', function () {
 it('guarda la matriz por AJAX: inserta con hatuban y luego actualiza', function () {
     DB::table('hatuban')->insert(['koumoku' => 'tb_kengen', 'kazu' => 100]);
 
-    $this->get('/system/category0/config/ajax_group_authority_register.php?act=update&staff_group=5&etsuran_flg_1001=on&shinki_flg_1001=on&etsuran_flg_8=on')
+    $this->post('/system/category0/config/ajax_group_authority_register.php', ['act' => 'update', 'staff_group' => 5, 'etsuran_flg_1001' => 'on', 'shinki_flg_1001' => 'on', 'etsuran_flg_8' => 'on'])
         ->assertOk()->assertContent('');
 
     $rows = DB::table('tb_kengen')->where('tb_staff_group_cd', 5)->orderBy('tb_kengen_contents_cd')->get()->keyBy('tb_kengen_contents_cd');
@@ -47,10 +47,20 @@ it('guarda la matriz por AJAX: inserta con hatuban y luego actualiza', function 
         ->and($rows[1005]->etsuran_flg)->toBe('')
         ->and($rows->pluck('cd')->sort()->values()->all())->toBe([100, 101, 102]);
 
-    $this->get('/system/category0/config/ajax_group_authority_register.php?act=update&staff_group=5&sakujo_flg_1001=on')->assertOk();
+    $this->post('/system/category0/config/ajax_group_authority_register.php', ['act' => 'update', 'staff_group' => 5, 'sakujo_flg_1001' => 'on'])->assertOk();
     $row = DB::table('tb_kengen')->where('tb_staff_group_cd', 5)->where('tb_kengen_contents_cd', 1001)->first();
     expect($row->etsuran_flg)->toBe('')->and($row->sakujo_flg)->toBe('1')
         ->and(DB::table('tb_kengen')->count())->toBe(3);
 
     $this->get('/system/category0/config/ajax_group_authority.php?gcd=5')->assertSee('name="sakujo_flg_1001" checked', false);
+});
+
+it('no cambia permisos con un GET: un enlace en otra web no da ni quita permisos (revisión cruzada de S4, #2)', function () {
+    DB::table('hatuban')->insert(['koumoku' => 'tb_kengen', 'kazu' => 100]);
+
+    $this->get('/system/category0/config/ajax_group_authority_register.php?act=update&staff_group=5&etsuran_flg_1001=1&shinki_flg_1001=1&shusei_flg_1001=1&sakujo_flg_1001=1')
+        ->assertStatus(405);
+
+    expect(DB::table('tb_kengen')->where('tb_staff_group_cd', 5)->exists())->toBeFalse();
+    $this->get('/system/category0/config/authority.php')->assertSee("type: 'POST'", false);
 });
