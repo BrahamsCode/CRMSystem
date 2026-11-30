@@ -90,3 +90,29 @@
 ## 4. Estado en `nucleo-base.md`
 
 No había filas «falta verlo…» y los estados son correctos (16 hechas y 4 descartadas). Se añade la referencia a este informe.
+
+## 5. Recorrido en navegador sobre :8081 (Tarea B.3, 2026-12-01)
+
+Datos de S0 en `crmsystem2`: DemoSeeder + AleatorioSeeder con `CRM_SEED=20261130` (núcleo, clientes, promoción y contenido; 711 clientes, 29 staff y 9 tiendas). Navegador Playwright (Chromium), recogiendo `pageerror` y los errores de consola en cada página.
+
+**Login con cada tipo de staff, por el formulario:** 店長 (`tencho_umeda`), QA部分権限 (`qa_partial`), 閲覧のみ (`r19`) y grupo desactivado (`r28`, grupo `無効グループ8` con disp_flg 9).
+- Todos entran a システム選択.
+- ログアウト lleva al login, y después `select.php` también.
+- 0 errores de JS.
+
+**master:** su clave viene del backup, así que no la leí ni la escribí. Creé su sesión desde el servidor (solo la cookie) para recorrer sus pantallas; el formulario de login de master lo cubren `Nucleo/LoginTest` y el recorrido Pest.
+
+| Qué | Resultado |
+|---|---|
+| Portada (システム選択) | Las pestañas de módulo usan `onclick="location.href='categoryN/'"` (JS del legacy), y con clic abren los 7 módulos; 予約管理 va a la タイムテーブル. Los atajos de la portada dependen de los permisos: 店長 15, QA部分権限 y 閲覧のみ 9. |
+| Cabecera | Pestañas de módulo con el actual marcado. La お問合せ abre su popup (`/system/contact?wintype=no_headers`) con los 4 tipos; 総合トップ y ログアウト funcionan. |
+| ショートカット de la cabecera | La barra «Bookmark» se despliega por JS (de 31 a 89 px de alto) y muestra los 15 atajos con ★. Los 15 abren con 200. |
+| Menú lateral | El acordeón (`.accordionBlock dt`) abre y cierra en todos los módulos. Número de enlaces: 店長 48 en 販売促進管理, grupo desactivado 52 (todos los permisos, paridad con cKengen), QA部分権限 36 y 閲覧のみ 37. Con master, el de 基本情報管理 tiene las 7 entradas que tocan sin desarrollo (sin las de mantenimiento ni 店舗新規登録) y todas abren con 200. |
+| 権限管理 | Con el grupo `QA-nucleo権限`, creado para la prueba: al elegirlo, la matriz llega por AJAX (`ajax_group_authority.php?gcd=…`, 188 casillas). Marcar 4 y 登録する las guarda por POST; en la BD quedan 54 filas y solo los contenidos 1 y 2 con 閲覧 y 新規. Al recargar se leen igual. 全て選択する y 全て選択解除する funcionan. 店長 carga su matriz completa (188 de 188). |
+| エリア管理 | Rama `QA-nucleo親` con 2 hijas, creadas por 確認画面へ → この内容で登録する; el comentario con emoji se guarda bien. ▼ intercambia el orden (`thisCd`/`thisRow`/`kind=down`). El árbol dtree abre y cierra todo (19 y 7 nodos). 削除 desde la pantalla pone disp_flg 9. |
+| 店舗グループ | Alta de `QA-nucleoｸﾞﾙｰﾌﾟ` con el confirm() del legacy; se guarda en ancho completo (`QA-nucleoグループ`). |
+| Ficha de tienda (sin guardar) | 住所検索 llama por AJAX a `zip.php?zip=5300001` y rellena 大阪府 / 大阪市北区 梅田 / オオサカシキタク ウメダ. |
+| ショートカット管理 (sin guardar) | `bookmark.php` monta el ordenable de jQuery UI con los 15 atajos; no arrastré porque cambiaría el orden real, y el guardado lo prueba `Base/BookmarkTest`. `bookmark_list.php` muestra 51 casillas, 15 marcadas. |
+| 機能設定 | Abre con sus 14 formularios, sin errores de JS. |
+
+**Resultado: sin fallos.** 0 errores de JS en todo el recorrido. El título 「販売促進管理トップ -総合業務管理システム-」 no sigue el patrón 「… - shop」 de las demás portadas, pero es a propósito: copia el del legacy. Al terminar, borré los registros QA-nucleo (el grupo y sus 54 filas de tb_kengen, las 3 áreas y el 店舗グループ). La sesión de master se cerró con ログアウト.
