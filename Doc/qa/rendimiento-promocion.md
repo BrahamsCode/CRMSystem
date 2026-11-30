@@ -27,11 +27,16 @@ Fase de endurecimiento ([fase-endurecimiento.md](../planificacion/fase-endurecim
 
 ### Después
 
-**Pendiente de medir con 50.000.** La segunda tanda (completo, corte a 20.000 + reanudación, y sin registro de consultas) se detuvo porque la máquina de desarrollo se quedó sin memoria (no fue el script); se repetirá cuando haya memoria libre con:
+Medido el 2026-11-30 en el hueco que dio S0 (misma máquina y mismo script, una medición cada vez):
 
-`bash scripts/en-docker.sh env CRM_GAPI_ENABLED=false MAIL_MAILER=log MAIL_LOG_CHANNEL=null php -d memory_limit=2G storage/app/s3-bench.php full` (y `cut 20000`; `BENCH_LOG=0` sin registro de consultas).
+| Medida | Antes | Después |
+|---|---|---|
+| Tiempo (50.000) | 365 s (7,3 ms/correo) | **165 s (3,3 ms/correo)** |
+| Memoria pico | 585 MB | **76 MB** (sin registro de consultas; 80 MB con él) |
+| Consultas de todo el envío | 151.514 | **6.634** (lista de `cd`, 100 lotes, puntos de control y `mailmag_sended_log`) |
+| Corte a los 20.000 + reanudación | 30.000 perdidos; relanzar repetía los 20.000 primeros | **50.000 únicos, ninguno repetido**, `配信状況` = 2, `配信総数` = 50.000, `send_count` = 1 (171 s en total) |
 
-Comprobado con las pruebas (1.200 socios, `EnvioMasivoTest`): un correo a cada uno y en el orden del legacy; menos de 5 lecturas de `admin_master` en todo el envío (antes 3 por correo); corte a 700 y reanudación por `promocion:send-mail <cd>` → 1.200 únicos, `配信総数` = 1.200 y `send_count` = 1; candado tomado → no envía nada; proceso muerto con el candado → reanuda a los 5 min. Lo esperable con 50.000: memoria del orden de la lista de `cd` y un lote de 500 filas (decenas de MB en lugar de ~550), unas 100.000 consultas menos y el tiempo dominado por el render y el transporte del correo.
+Con las pruebas (`EnvioMasivoTest`, 1.200 socios): orden del legacy, menos de 5 lecturas de `admin_master` en todo el envío, candado tomado → no envía nada, proceso muerto con el candado → reanuda a los 5 min.
 
 ## 2. Recomendación: cola `database`
 
