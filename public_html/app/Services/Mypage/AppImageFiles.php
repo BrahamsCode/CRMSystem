@@ -28,6 +28,9 @@ class AppImageFiles
     public const HOME_THUMBNAIL = 'apli_home_thumbnail';
 
     /** Nombre de archivo temporal válido (lo genera storeTemp) */
+    /** Subidas de imagen de マイページ: el upload_max_filesize (64M) del servidor legacy (endurecimiento S4) */
+    public const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+
     public const TEMP_NAME_PATTERN = '/^\d+_[A-Za-z0-9]+\.(jpg|gif)$/';
 
     public function disk(): Filesystem

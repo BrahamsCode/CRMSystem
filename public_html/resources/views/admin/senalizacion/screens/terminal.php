@@ -453,7 +453,7 @@
 							</td>
 							<td>
 								<?php if ( isset( $_packages_data[ $val['packages_cd'] ] )  ) {  ?>
-									<?=$_packages_data[ $val['packages_cd'] ]['name']?>
+									<?=\App\Services\Senalizacion\LegacyHtml::h($_packages_data[ $val['packages_cd'] ]['name'])?>
 								<?php } else { ?>
 									---
 								<?php } ?>

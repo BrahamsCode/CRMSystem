@@ -441,7 +441,7 @@
 								<?php if ( !isset( $_terminal_data[$val['terminal_cd']] ) ) { ?>
 									未設定
 								<?php } else { ?>
-									<?=$_terminal_data[$val['terminal_cd']]['name']?>
+									<?=\App\Services\Senalizacion\LegacyHtml::h($_terminal_data[$val['terminal_cd']]['name'])?>
 								<?php } ?>
 							</td>
 							<td align="center">

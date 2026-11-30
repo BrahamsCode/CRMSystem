@@ -14,7 +14,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class PushImageStore
 {
-    public const IMAGE_PATTERN = '/\.(gif|png|jpg|jpeg|bmp)$/i';
+    /**
+     * Bloque de imagen: un nombre de archivo de la subida temporal. El legacy solo miraba la extensión final;
+     * con el nombre estricto un texto como `"><img onerror=…>.jpg` no llega a setImgTag() de push_new.js (XSS)
+     * ni a las rutas de promote()/copyRegistered() (endurecimiento S4).
+     */
+    public const IMAGE_PATTERN = '/^[A-Za-z0-9_.-]+\.(gif|png|jpg|jpeg|bmp)$/i';
 
     public function __construct(private readonly TempUploads $temps) {}
 

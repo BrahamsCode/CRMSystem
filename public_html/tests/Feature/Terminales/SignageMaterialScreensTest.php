@@ -172,3 +172,16 @@ it('sube y baja materiales dentro del mismo display con ▲▼', function () {
     ]));
     expect($order())->toBe([503, 501, 502]);
 });
+
+it('endurecimiento: una imagen de más de 64 MB no se guarda (el límite del servidor legacy)', function () {
+    SignageDisplay::create(['cd' => 10, 'tb_shop_cd' => 1, 'name' => '入口', 'disp_flg' => '1', 'rank' => 1]);
+
+    $this->post(route('admin.terminales.signage-materials.store'), s4MaterialPayload([
+        'tb_display_cd' => '10',
+        'photo0' => UploadedFile::fake()->create('cartel.jpg', 65 * 1024, 'image/jpeg'),
+    ]))->assertOk();
+
+    $material = SignageMaterial::query()->where('title', '春のキャンペーン')->firstOrFail();
+    expect($material->pic_flg)->not->toStartWith('1');
+    Storage::disk('public')->assertMissing("hp/uploads/c7/screen_saver/{$material->cd}/0_moto.jpg");
+});

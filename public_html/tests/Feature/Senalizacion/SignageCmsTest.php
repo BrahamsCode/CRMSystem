@@ -208,3 +208,44 @@ it('sube archivos de サイネージ管理 con su nombre y rechaza swf', functio
     expect(SignageWebFile::count())->toBe(0);
     Storage::disk('public')->assertMissing('signage/upload/fondo.png');
 });
+
+it('endurecimiento: サイネージ管理 rechaza un .jpg que no es imagen y archivos de más de 64 MB', function () {
+    Storage::fake('public');
+
+    // UploadedFile real (fake() informa el MIME por la extensión): finfo lo ve como text/html
+    $tmp = tempnam(sys_get_temp_dir(), 'sn');
+    file_put_contents($tmp, '<html><script>alert(1)</script></html>');
+    $this->followingRedirects()->post(route('admin.senalizacion.files.store'), [
+        'insert' => 1, 'upfile' => new UploadedFile($tmp, 'falso.jpg', 'image/jpeg', null, true),
+    ])->assertSee('ファイル形式が不正です');
+    $this->followingRedirects()->post(route('admin.senalizacion.files.store'), [
+        'insert' => 1, 'upfile' => UploadedFile::fake()->create('grande.mp4', 65 * 1024, 'video/mp4'),
+    ])->assertSee('ファイル形式が不正です');
+
+    expect(SignageWebFile::count())->toBe(0);
+    Storage::disk('public')->assertMissing(['signage/upload/falso.jpg', 'signage/upload/grande.mp4']);
+});
+
+it('endurecimiento: un vídeo de más de 64 MB no se guarda', function () {
+    Storage::fake('public');
+    $category = SignageWebMovieContentCategory::create(['width' => 1080, 'height' => 1920, 'flg' => 1]);
+
+    $this->followingRedirects()->post(route('admin.senalizacion.contents.store', ['video', $category->cd]), [
+        'insert' => 1, 'name' => 'CM', 'upfile' => UploadedFile::fake()->create('cm.mp4', 65 * 1024, 'video/mp4'),
+    ])->assertSee('ファイル形式が不正です');
+
+    expect(SignageWebMovieContent::count())->toBe(0);
+});
+
+it('endurecimiento: los nombres que escribe el personal salen escapados en las listas (XSS)', function () {
+    Storage::fake('public');
+    $category = SignageWebContentCategory::create(['name' => '小', 'width' => 192, 'height' => 108, 'flg' => 1]);
+    SignageWebContent::create(['contents_category_cd' => $category->cd, 'name' => '<script>alert(1)</script>"x', 'flg' => 1]);
+    $package = SignageWebPackage::create(['name' => '<b>paq</b>', 'flg' => 1]);
+    SignageWebTerminal::create(['name' => '<i>term</i>', 'flg' => 1, 'packages_cd' => $package->cd]);
+
+    $this->get(route('admin.senalizacion.contents.index', ['image', $category->cd]))
+        ->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;&quot;x', false);
+    $this->get(route('admin.senalizacion.terminals.index'))
+        ->assertOk()->assertDontSee('<b>paq</b>', false);
+});

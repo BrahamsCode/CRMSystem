@@ -31,6 +31,12 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - 電子看板: 最後に追加 usaba una columna inexistente; `movie_contents_category` borraba de `contents_category`; franja `hh24:mm` (mes en lugar de minutos) — S4, `diseno/contenido-terminales.md`.
 - ICカード管理: OFFSET negativo, paginación que perdía la búsqueda, OR ignorado, «フェリカ未登録» enviado siempre, 削除 que enviaba otro formulario, fechas vacías como 1970 — S4, `diseno/contenido-terminales.md`.
 - 職種 vacío con una sola tienda; borrado de imagen que dejaba derivados; 【応募資格】 del XML — S4, `diseno/contenido-terminales.md`.
+- Endurecimiento (2026-11-30), `qa/seguridad-contenido.md` — S4:
+  - アンケート管理 y 来店履歴管理 exigen su permiso (1011 / 1012) en el servidor; el legacy solo ocultaba el menú.
+  - 求人: quien no es master ya no abre, edita ni borra los de otra tienda cambiando el `cd`.
+  - Los nombres de contenido, terminal y paquete de `signage/` y la URL de ペーパーサイネージ ya no ejecutan HTML.
+  - Un texto de プッシュ通知 que acaba en `.jpg` ya no se trata como imagen (solo nombres de archivo `[A-Za-z0-9_.-]`).
+  - Las subidas de S4 se cortan a 64 MB (el límite del servidor legacy); `signage/upload` comprueba que el contenido sea imagen o vídeo.
 
 ### Operaciones e integraciones (S5)
 - Calendarios que saltaban a **enero de 1970** (営業日設定, 勤怠): no se reproduce — S5, `qa/diferencias-operaciones.md`.
@@ -69,6 +75,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - `mpa_albumUpdate.php` sube fotos al álbum de cualquier socio solo con su `id`, sin autenticación. La extensión va en lista blanca de imágenes, pero el contenido no se comprueba. `mpa_*` registra además `paid_member` (user_id y estado de 有料会員) en el log, como el legacy — S5, `qa/seguridad-operaciones.md` · **Propuesta:** el token firmado de la app (como el resto de `mpa_*`), comprobar que el archivo es una imagen y quitar el log cuando nadie lo use.
 - `signage/view` (reproductor) es público — S4, `diseno/contenido-terminales.md` · **Propuesta:** limitar por terminal registrado.
 - Al borrar un display de 電子看板 sus materiales quedan huérfanos (como el legacy) — S4/S0, `coordinacion/S4-contenido.md`.
+- 電子看板: un staff puede **borrar** el display, material o programa de otra tienda (el filtro `tb_shop_cd in (coalesce(tb_shop_cd,0), -1, <tienda>)` del legacy no filtra y el botón 削除 sale en todas las filas); 修正 sí exige que sea de su tienda — S4, `qa/seguridad-contenido.md` #11 · **Propuesta:** que 削除 pida lo mismo que 修正 (su tienda, o master) si Japón confirma que cada tienda gestiona solo lo suyo.
 
 ## 3. Decisiones de Antony
 

@@ -259,3 +259,9 @@ it('完了: mensaje y vuelta a la lista de su tipo', function () {
         ->assertSee('完了しました。')
         ->assertSee('URL='.route('admin.promocion.push.follow-list', ['type_flg' => 'follow']), false);
 });
+
+it('bloques: solo un nombre de archivo estricto es imagen; un texto que acaba en .jpg sigue siendo texto (XSS en setImgTag)', function () {
+    $blocks = app(\App\Services\Promotions\PushForm::class)->blocks(['abc123pic1.jpg', '"><img src=x onerror=alert(1)>.jpg', '../../x.png']);
+
+    expect(array_column($blocks, 0))->toBe(['img', 'text', 'text']);
+});

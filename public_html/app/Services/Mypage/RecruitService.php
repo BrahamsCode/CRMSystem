@@ -7,6 +7,7 @@ use App\Models\Mypage\RecruitCategory;
 use App\Models\Shop;
 use App\Services\Terminales\SignageFeedBuilder;
 use App\Support\LegacyText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -56,9 +57,16 @@ class RecruitService
         return $this->pageControl->paginate($query, $request, self::DEFAULT_KENSU);
     }
 
+    /** Un 求人 por cd; sin マスター, solo los de la tienda de la sesión (como la lista: evita abrir otra tienda por URL) */
     public function find(mixed $cd): ?Recruit
     {
-        return is_numeric($cd) ? Recruit::query()->withDeleted()->whereKey((int) $cd)->first() : null;
+        return is_numeric($cd) ? $this->ownedQuery()->withDeleted()->whereKey((int) $cd)->first() : null;
+    }
+
+    /** Recruit::query() limitado a la tienda de la sesión si no es master */
+    private function ownedQuery(): Builder
+    {
+        return Recruit::query()->when(! $this->shop->isMaster(), fn ($q) => $q->where('tb_shop_cd', (int) $this->shop->current()));
     }
 
     /** Tiendas del formulario: tb_shop disp_flg <> '9' ORDER BY cd; sin マスター, solo la de la sesión */
@@ -127,7 +135,7 @@ class RecruitService
     public function delete(mixed $cd): void
     {
         if (is_numeric($cd)) {
-            Recruit::query()->withDeleted()->whereKey((int) $cd)->update(['disp_flg' => '9']);
+            $this->ownedQuery()->withDeleted()->whereKey((int) $cd)->update(['disp_flg' => '9']);
             $this->refreshSignage();
         }
     }
