@@ -7,7 +7,11 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Libre (S0, 2026-11-27): datos de demo hechos (`Demo/ClientesDemoSeeder` → Catalogo, Socios, Ventas, Reservas). Pendiente de Antony: 普通残業/休日残業/休日出勤 en 集計 y 休出勤合計 del 帳票 (working).
+## Próximo paso — Fase de endurecimiento (S0, 2026-11-30; plan en `Doc/planificacion/fase-endurecimiento.md`)
+
+1. ~~`VolumenSeeder`~~ (hecho, ver Hecho).
+2. **Tarea A** sobre clientes, reservas, ventas y `working`: `Doc/qa/seguridad-clientes.md` (rutas sin sesión, acceso entre tiendas con prueba de dos tiendas, SQL, XSS, asignación masiva, archivos, redirecciones/CSRF, registros).
+3. **Tarea B** de mis pantallas: `Doc/qa/rendimiento-clientes.md` (tiempo, consultas y memoria con el volumen de `crmsystem2_clientes`; antes y después).
 
 ## Tarea anterior — Diseño (sin código, HECHO)
 
@@ -75,6 +79,8 @@ Ver `Doc/diseno/clientes-ventas-reservas.md` §5 (S1: `staff`, Gates, rutas púb
 - 2026-11-27 (C5/C6/R5/ventas): 売上データ作成 lista el personal de la tienda elegida (el legacy fijaba `shop_cd = 1`). El 会員検索 del formulario de venta sigue con `SaleCustomerSearch` (port de `karute_menu/ajax_search_kaiin.php`, búsqueda en línea por palabras), no con el popup `admin.clientes.lookup` (otra pantalla del legacy, `karute_customer_search.php`): misma UI que el legacy. model1 → メール: el servidor arma el filtro (`MailAudience::storeRaw` de S3), no SQL del navegador. stamp1 sin `sashihiki_kaikei` (columna inexistente).
 
 ## Hecho
+
+- 2026-11-30 Tarea B (1.er punto): `database/seeders/Volumen/VolumenSeeder.php` (fuera de DemoSeeder; `db:seed --class='Database\Seeders\Volumen\VolumenSeeder'`): 4 tiendas con 4 empleados, 50.000 socios (`vol{n}@example.com`), ~497.000 visitas con su venta (1,7 M filas `tb_customer_sub`), ~298.000 ポイント, 20.000 reservas en 5.665 franjas propias. Lotes de ≤60.000 parámetros en una transacción: **51 s** en `crmsystem2_clientes`. Escala con `VolumenSeeder::$factor`; prueba `tests/Feature/Customers/VolumenSeederTest.php`.
 
 - 2026-11-27 F4/F5 de `promocion` (encargo de S0): ポイント集計, 一括付与 CSV, comandos `promocion:register-point`/`paid-member-point`; スタンプ (デザイン, 仕様, ルール, クーポンお知らせ, plantillas, comandos `promocion:stamp-shikkou`/`-alert`) en `PromocionFidelizacionServiceProvider`. QA S1: mini calendarios del 予約表 en fila; `$tool_name` en 予約機種一覧. Integrado en laravel13 49889b5 (940 en verde).
 
