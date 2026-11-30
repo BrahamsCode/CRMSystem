@@ -137,4 +137,9 @@ it('siembra la variedad pedida: tiendas de baja y sin opcionales, grupos con per
     [$lo, $hi] = explode('<>', (string) DB::table('admin_master')->where('cd', 1)->value('shuki_limit'));
     expect((int) $lo)->toBeLessThanOrEqual((int) $hi, $msg)
         ->and(DB::table('admin_master')->where('cd', 1)->value('smtp_domain'))->toBeNull();
+
+    // Teléfonos sin guiones ni separadores, como los guarda el legacy (replace_tel en los 確認); el CTI busca el número exacto
+    $phones = DB::table('tb_shop')->select('tel', 'fax', 'mycolle_tel')->get()->flatMap(fn ($r) => (array) $r)
+        ->merge(DB::table('tb_staff')->select('tel', 'fax', 'mtel1', 'mtel2')->get()->flatMap(fn ($r) => (array) $r));
+    expect($phones->filter(fn ($t) => preg_match('#[-ー*/]#u', (string) $t))->values()->all())->toBe([], $msg);
 });

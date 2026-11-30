@@ -121,6 +121,18 @@ it('no deja dar de alta tiendas sin IP de desarrollo ni support_master, pero sí
     expect(Shop::find(1)->kaishamei)->toBe('本店改')->and((int) Shop::find(1)->update_date)->toBeGreaterThan(0);
 });
 
+it('quita guiones y separadores de los teléfonos también al editar (replace_tel de shop_new_confirm)', function () {
+    // replace_tel quita -, ー, *, /; el 登録 guarda lo que trae el 確認 (hidden), como el legacy
+    $this->post('/system/category0/shop/shop_new_confirm.php', shopForm(['shop_cd' => 1, 'tel' => '06-1234-5678', 'fax' => '06ー1234*5679', 'mycolle_tel' => '06/1234/5680']))
+        ->assertOk()
+        ->assertSee('<input type="hidden" name="tel" value="0612345678">', false)
+        ->assertSee('<input type="hidden" name="fax" value="0612345679">', false)
+        ->assertSee('<input type="hidden" name="mycolle_tel" value="0612345680">', false);
+
+    $this->post('/system/category0/shop/shop_new_register.php', shopForm(['shop_cd' => 1, 'act' => 'up', 'tel' => '0612345678', 'fax' => '0612345679', 'mycolle_tel' => '0612345680']))->assertOk();
+    expect(Shop::find(1)->only(['tel', 'fax', 'mycolle_tel']))->toBe(['tel' => '0612345678', 'fax' => '0612345679', 'mycolle_tel' => '0612345680']);
+});
+
 it('borra una tienda moviendo personal y clientes a la tienda 1, y la recupera', function () {
     config(['crm.stage' => 'docker']);
     DB::table('tb_shop')->insert(['cd' => 2, 'kaishamei' => '梅田店', 'disp_flg' => '1']);
