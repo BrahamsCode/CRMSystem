@@ -106,7 +106,7 @@ var tobisaki = @json($selfUrl);
 @foreach ($rows as $i => $row)
 	<tr{!! $i % 2 !== 0 ? ' class="tableBg"' : '' !!}>
     <td id="staffID{{ $i }}" number="{{ $row['staff']->cd }}">{{ $row['staff']->id }}</td>
-    <td id="staffName{{ $i }}"><span title="{{ $row['staff']->name_kana }}">{{ $row['staff']->name }}</span></td>
+    <td id="staffName{{ $i }}"><span title="{!! e($row['staff']->name_kana, false) !!}">{!! e($row['staff']->name, false) !!}</span></td>
 @if ($row['record'])
     <td id="syukkin_time{{ $i }}">
 	{{ $row['in'] ? $hm($row['in']).'('.$hm($row['start']).')' : '' }}

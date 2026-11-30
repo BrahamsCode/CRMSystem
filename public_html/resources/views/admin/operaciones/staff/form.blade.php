@@ -104,11 +104,11 @@ function deletePic() {
 @can('nucleo.master')
 		<select name="shop_cd">
 @foreach ($shops as $cd => $name)
-		<option value="{{ $cd }}" @selected((string) $cd === $v('shop_cd'))>{{ $name }}</option>
+		<option value="{{ $cd }}" @selected((string) $cd === $v('shop_cd'))>{!! e($name, false) !!}</option>
 @endforeach
 		</select>{!! $check->messages('shop_cd') !!}
 @else
-		{{ auth('admin')->user()->shop?->kaishamei }}
+		{!! e(auth('admin')->user()->shop?->kaishamei, false) !!}
 		<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $v('shop_cd') }}" />
 @endcan
 		</td>

@@ -71,11 +71,11 @@ $(document).ready(function() {
 @can('nucleo.master')
 				店舗選択 : <select name="shop_cd" class="shopSelect">
 @foreach ($shops as $cd => $name)
-				<option value="{{ $cd }}" @selected($cd === $shopCd) >{{ $name }}</option>
+				<option value="{{ $cd }}" @selected($cd === $shopCd) >{!! e($name, false) !!}</option>
 @endforeach
 				</select>
 @else
-				{{ $shops->first() }}
+				{!! e($shops->first(), false) !!}
 				<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
 @endcan
 			<br >

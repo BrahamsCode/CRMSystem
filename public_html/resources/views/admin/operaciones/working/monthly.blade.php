@@ -58,7 +58,7 @@ function kensuSet(parts){
 	  <tr>
 @endif
     <td>{{ $member->id }}</td>
-    <td><span title="{{ $member->name_kana }}">{{ $member->name }}</span></td>
+    <td><span title="{!! e($member->name_kana, false) !!}">{!! e($member->name, false) !!}</span></td>
     <td>{{ $d['in'] }}</td>
     <td>{{ $d['out'] }}</td>
     <td>@if ($d['in'] !== null){{ $d['hours'] }}時間{{ $d['mins'] }}分@endif</td>

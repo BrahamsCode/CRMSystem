@@ -59,7 +59,7 @@ function kensuSet(parts){
 @endif
 
     <td>{{ $member->id }}</td>
-    <td><span title="{{ $member->name_kana }}">{{ $member->name }}</span></td>
+    <td><span title="{!! e($member->name_kana, false) !!}">{!! e($member->name, false) !!}</span></td>
     <td>{{ $t['attendanceDays'] }}</td>
     <td>{{ intdiv($t['workMinutes'], 60) }}時間{{ $t['workMinutes'] % 60 }}分</td>
     <td>{{ $t['absenceDays'] }}</td>

@@ -138,7 +138,7 @@ function submitCheck(){
 	<select id="monthly_csv_user" name="monthly_csv_user">
 	<option value="">選択してください</option>
 	@foreach ($staff as $member)
-	<option value="{{ $member->cd }}">{{ $member->name }}</option>
+	<option value="{{ $member->cd }}">{!! e($member->name, false) !!}</option>
 	@endforeach
 	</select>
 

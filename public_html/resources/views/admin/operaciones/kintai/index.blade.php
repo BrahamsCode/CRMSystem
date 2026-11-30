@@ -93,7 +93,7 @@ function recordDelete( url, staffCd ){
 <td>
 
 @if (! $isMaster)
-{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
+{!! e($shopName, false) !!}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
 @else
 <select name="shop" id="shop">
 @include('admin.operaciones.partials.options', ['placeholder' => '▼店舗選択', 'options' => $shops, 'selected' => $shopCd])
@@ -160,7 +160,7 @@ function recordDelete( url, staffCd ){
 @endphp
 <tr{!! $i % 2 !== 0 ? ' class="tableBg"' : '' !!}>
 
-<td align="center" valign="middle">{{ $entry['name'] }}</td>
+<td align="center" valign="middle">{!! e($entry['name'], false) !!}</td>
 <td align="center" valign="middle">{{ $entry['status'] }}</td>
 
 @if (\App\Services\Operaciones\KintaiService::isRestDay($entry['status']))

@@ -34,15 +34,15 @@
 @can('nucleo.master')
 		<select size="1" name="{{ $key }}">
 @if ($word($key) !== '' && ($saved = $shops->firstWhere('cd', (int) $word($key))))
-		<option value="{{ $saved->cd }}">{{ $saved->kaishamei }}</option>
+		<option value="{{ $saved->cd }}">{!! e($saved->kaishamei, false) !!}</option>
 @endif
 		<option value="">選択して下さい</option>
 @foreach ($shops as $shop)
-		<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>
+		<option value="{{ $shop->cd }}">{!! e($shop->kaishamei, false) !!}</option>
 @endforeach
 		</select>
 @else
-		{{ auth('admin')->user()->shop?->kaishamei }}
+		{!! e(auth('admin')->user()->shop?->kaishamei, false) !!}
 		<input type="hidden" name="{{ $key }}" id="{{ $key }}" value="{{ session('shop_cd') }}" />
 @endcan
 @endif
