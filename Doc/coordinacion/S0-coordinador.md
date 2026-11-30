@@ -8,7 +8,7 @@
 1. Fase de pruebas con datos aleatorios en curso (`Doc/planificacion/fase-pruebas-aleatorias.md`, repartida el 2026-11-30 a las 16:00). Despliegue aplazado (Antony).
 2. Integrar primero el `AleatorioSeeder` de S1 y avisar a S2–S5. Cuando estén los cinco seeders: `DemoSeeder` y `AleatorioSeeder` en `crmsystem2`, anotar la semilla y avisar para el recorrido en navegador.
 3. Al cerrar: suite completa en serie, regresión final (S3) y `Doc/FUNCIONALIDADES-LEGACY.md` con la columna de verificación y los descartados (f) que haya que preguntar a Antony.
-4. Siguen esperando a Antony: スマトピ, tabla 5.1 de `FUNCIONALIDADES-LEGACY.md`, grupo desactivado (#3) y los 5 archivos de Pint en `CRMSystem-promocion` (S3 tiene el worktree sucio: que no haga merge ni commit de esos 5 archivos).
+4. Siguen esperando a Antony: スマトピ, tabla 5.1 de `FUNCIONALIDADES-LEGACY.md`, grupo desactivado (#3) Los 5 archivos de Pint de `CRMSystem-promocion` están en `stash@{0}` de ese worktree desde el 2026-11-30: no se descartaron. Hacer `git stash drop` solo si Antony lo confirma.
 
 ## Protocolo de orquestación
 
@@ -212,6 +212,7 @@
   - S1, además: 権限管理 solo por POST, el login de soporte con el dominio de `app.url` y los bajos baratos.
   - El grupo desactivado con todos los permisos (#3) NO se cambia: puede dejar sin acceso a usuarios reales. Se documenta y se pregunta a Antony.
   - El throttle de `r/` pasa de S2 a S4, que está libre. El XSS de `form_type` va a S2.
+- 2026-11-30: integrado el `AleatorioSeeder` de S1 (85e0bb6) y repartido a S2–S5 (`ensureSeed()` y `seedNucleoAleatorio()`).
 - 2026-11-30 16:00 (Antony): «sí» a probar con datos, generados por nosotros porque no hay volcado; despliegue aplazado; quiere saber si están todas las funciones del legacy. Fase de pruebas con datos aleatorios repartida e inventario en `Doc/FUNCIONALIDADES-LEGACY.md`. El «sí» se toma como respuesta a la fase, no al grupo desactivado, que sigue sin cambiar.
 - 2026-11-30 14:15: **fase de endurecimiento cerrada** (f6dc87b): suite en serie con 1159 en verde y 5 en skip, y quinta pasada de regresión sin fallos. Decisiones de S0 en la fase: índices #2 y #3 aprobados, #1 aplazado; ▲▼ por GET por paridad; grupo desactivado sin cambiar (a Antony); `mpa_albumUpdate` acepta también webp, heic, tiff y bmp, recodificados a jpg.
 
