@@ -207,6 +207,11 @@
 - 2026-11-30 (tarde): integrados en 5e4850c las Tareas A de S1, S2 y S4, la B de S4, §13.10 de S3 y la revisión cruzada de promoción de S5. Los hallazgos de la revisión van a sus dueños: S4 (push, alto) y S2 (スタンプ, お知らせ, ajustes de master, 間隔). S5 revisa ahora contenido. La recomendación de cola de S3 pasa a «Decide Antony» punto 2. Para no quedarnos sin memoria: la medición de 50.000 envíos de S3 se lanza cuando S0 lo diga, sin otras suites corriendo.
 - 2026-11-30 (tarde): integrados la Tarea B de S3, la revisión cruzada de contenido de S5 y los arreglos de la de promoción (S2, S4), en 312f1ff (conflicto de documentación en `revision-cruzada-promocion.md` resuelto por S0). Decisión: los ▲▼ por GET sin CSRF (S4 y S5) se quedan por paridad, porque son de riesgo bajo y solo reordenan; se documentan. S3 lanza la medición de 50.000 con hueco concedido. S5 revisa ahora clientes.
 - 2026-11-30 (tarde): integrados en badfe6b la revisión cruzada de clientes (S5) y los arreglos de la de contenido (S4). Reparto: el arreglo de 勤怠一覧 entre tiendas (código de S2) pasa a S5, que está libre y es dueño de los modelos de 勤怠; S2 no toca `working` mientras tanto y después pone throttle en `r/index.php`. S4 revisa el núcleo y S1 operaciones: así cada módulo tiene una revisión cruzada.
+- 2026-11-30 (tarde): integrados en cc500ed el arreglo de 勤怠一覧 (S5) y la revisión cruzada del núcleo (S4). Reparto:
+  - Alto de `/hp/uploads`: S1 sirve el tipo según la extensión y S5 valida en origen (`mpa_albumUpdate`).
+  - S1, además: 権限管理 solo por POST, el login de soporte con el dominio de `app.url` y los bajos baratos.
+  - El grupo desactivado con todos los permisos (#3) NO se cambia: puede dejar sin acceso a usuarios reales. Se documenta y se pregunta a Antony.
+  - El throttle de `r/` pasa de S2 a S4, que está libre. El XSS de `form_type` va a S2.
 
 ## Hecho
 
