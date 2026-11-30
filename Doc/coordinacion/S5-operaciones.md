@@ -17,7 +17,8 @@ Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5)
 - **▲▼ por GET (スタッフグループ, シフト区分):** se quedan por paridad, riesgo bajo y documentado (decisión de S0, 2026-11-30).
 - **Revisión cruzada de clientes (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-clientes.md`; pruebas en `RevisionCruzada/ClientesTest.php`, saltadas).
 - **mpa_albumUpdate endurecido (S0, 2026-11-30):** hecho, ver «Hecho».
-- **Revisión cruzada de S4 sobre S5 (S0, 2026-11-30, prioridad):** altos hechos (entrega 1). Ahora: medios y bajos (#5-#18).
+- **Revisión cruzada de S4 sobre S5 (S0, 2026-11-30, prioridad):** hecha en dos entregas (altos; medios y bajos). Estado por fila en `Doc/qa/seguridad-operaciones.md`.
+- **Ahora:** a la espera de lo que pida S0.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
 
@@ -179,4 +180,15 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - #4: ya cerrado en 9fef4d1, con el SVG del informe añadido a `MpaTest`.
 
   Pruebas: `SeguridadTest` +2 y `SeguridadIntegracionesTest` (nueva). Operaciones + Integraciones: 135 en verde.
+- 2026-11-30 — Revisión cruzada de S4, entrega 2 (#5-#18):
+  - Arreglados #5-#16:
+    - passcode estricto con ceros a la izquierda;
+    - CTI, `coupon-use` y `customerUpdate` escapados sin doble escape;
+    - `coupon_control` limitado al socio;
+    - `throttle:integraciones-*` en `member_login`, passcode, `/api/auth`, `ptag` y las altas o visitas públicas;
+    - スタッフ: no se borra la cuenta master ni a uno mismo; quien no es master solo edita a los de su tienda (también el 完了); `kensu` con tope de 200; la foto temporal pide permiso;
+    - `/api/customer` sin `login_pass` ni `registration_id` como filtro.
+  - Documentados #17 (Host → TrustHosts de S1) y #18 (AIR) en `para-japon.md` §2.
+
+  Pruebas: `SeguridadIntegracionesTest` +6 y `SeguridadTest` +3. Operaciones + Integraciones + Unit: 225 en verde y 1 saltada (contrato de `r/`). Las pruebas de S4 en `Contenido/RevisionCruzada/OperacionesTest.php` (rama de S4) quedan cubiertas por las mías: se pueden borrar al integrar.
 

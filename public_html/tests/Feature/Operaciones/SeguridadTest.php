@@ -268,3 +268,47 @@ it('シフト: add.shift.js no arma el hidden del turno concatenando el comentar
     expect($js)->not->toContain("value='\" + setVal")
         ->toContain('.val(setVal)');
 });
+
+// ── Revisión cruzada de S4, bajos del panel (#10-#13) ──
+
+it('スタッフ削除: ni la cuenta master (aunque no sea cd 1) ni uno mismo (#10)', function () {
+    seedOperaciones();
+    DB::table('tb_staff')->where('cd', 1)->update(['login_id' => 'admin1']);
+    staffUser(7, ['login_id' => 'master', 'login_pass' => 'p']); // la cuenta master con otro cd
+    staffUser(2);
+    staffUser(3, ['login_id' => 'u3']);
+    loginAs('u2', 'p');
+
+    $this->delete('/admin/operaciones/staff/7')->assertForbidden();
+    $this->delete('/admin/operaciones/staff/2')->assertForbidden();
+    $this->delete('/admin/operaciones/staff/3')->assertRedirect('/admin/operaciones/staff');
+    expect(DB::table('tb_staff')->whereIn('cd', [2, 7])->pluck('disp_flg')->unique()->all())->toBe(['1'])
+        ->and(DB::table('tb_staff')->where('cd', 3)->value('disp_flg'))->toBe('9');
+});
+
+it('スタッフ修正: quien no es master solo edita a los de su tienda y nunca la cuenta master (#11)', function () {
+    seedOperaciones();
+    DB::table('tb_shop')->insert(['cd' => 2, 'master_cd' => 1, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    staffUser(2);
+    staffUser(3, ['login_id' => 'u3']);
+    DB::table('tb_staff')->insert(['cd' => 20, 'shop_cd' => 2, 'id' => 'S020', 'login_id' => 'otra', 'login_pass' => 'clave20', 'name' => '支店の人', 'disp_flg' => '1']);
+    loginAs('u2', 'p');
+
+    $this->get('/admin/operaciones/staff/20/edit')->assertNotFound();
+    $this->get('/admin/operaciones/staff/1/edit')->assertNotFound(); // master (cd 1, tienda 1)
+    $this->get('/admin/operaciones/staff/20/complete')->assertNotFound(); // el 完了 enseña la clave
+    $this->post('/admin/operaciones/staff/store', ['act' => 'up', 'cd' => '20', 'name' => '乗っ取り', 'login_pass' => 'nueva1'])->assertNotFound();
+    expect(DB::table('tb_staff')->where('cd', 20)->first())->shop_cd->toBe(2)->login_pass->toBe('clave20');
+
+    $this->get('/admin/operaciones/staff/3/edit')->assertOk();
+});
+
+it('スタッフ一覧: kensu con tope de 200 (#12) y la foto temporal pide el permiso de la subida (#13)', function () {
+    seedOperaciones();
+    staffWithKengen(3, ['1', '0', '0', '0']);
+    loginAs('u3', 'p');
+
+    $this->get('/admin/operaciones/staff?act=up&kensu=10000000')->assertOk()
+        ->assertSee('name="kensu" value="200"', false);
+    $this->get('/admin/operaciones/staff/photo/1700000000000123')->assertForbidden();
+});

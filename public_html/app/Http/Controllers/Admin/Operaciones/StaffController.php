@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class StaffController extends Controller
 {
+    public const MAX_KENSU = 200;
+
     public function __construct(private readonly StaffSearch $search)
     {
     }
@@ -149,6 +151,9 @@ class StaffController extends Controller
     {
         abort_if($cd === 1, 403); // el legacy nunca ofrece borrar al cd 1
         $staff = Staff::withDeleted()->where('cd', $cd)->firstOrFail();
+        // Ni la cuenta master (aunque no sea cd 1) ni uno mismo: dejaría el sistema sin administrador
+        // o cerraría la propia sesión (revision-cruzada-operaciones.md #10)
+        abort_if($staff->login_id === Staff::MASTER_LOGIN_ID || $staff->cd === auth('admin')->id(), 403);
 
         DB::transaction(function () use ($staff) {
             DB::table('tb_staff')->where('cd', $staff->cd)->update(['disp_flg' => Staff::DELETED_FLAG, 'synchronize_flg' => '']);
@@ -227,6 +232,7 @@ class StaffController extends Controller
     {
         $kensu = is_scalar($value) ? (int) $value : 0;
 
-        return $kensu > 0 ? $kensu : 10;
+        // Tope: el selector llega a 50; sin él, ?kensu=10000000 pintaba toda tb_staff (revision-cruzada-operaciones.md #12)
+        return $kensu > 0 ? min($kensu, self::MAX_KENSU) : 10;
     }
 }

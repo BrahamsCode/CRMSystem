@@ -34,8 +34,8 @@ $attention_array_count = count($attention_array);
 使用日時：<?=(is_string($coupon_array['used_date']) && !is_numeric($coupon_array['used_date']) ? '' : date("Y/m/d H:i:s",(int) ($coupon_array['used_date'] ?? 0)))?></font></span><br />
 <img src="../hp/user/img/spacer.gif" width="1" height="10" alt="" /><br />
 
-<span class="textS"><font size="-1">会員番号：<?=$user_id?><br />
-<?=$user_name?>さんのﾏｲｸｰﾎﾟﾝです。</font></span>
+<span class="textS"><font size="-1">会員番号：<?=$h($user_id)?><br />
+<?=$h($user_name)?>さんのﾏｲｸｰﾎﾟﾝです。</font></span>
 </div>
 <br />
 <div class="textCenter" align="center">

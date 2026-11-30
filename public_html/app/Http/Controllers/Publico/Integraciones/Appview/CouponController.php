@@ -121,7 +121,9 @@ class CouponController extends Controller
             return Out::text('');
         }
 
-        $coupon = Mycoupon::query()->find((int) ($in['my_coupon_cd'] ?? 0));
+        // Solo un cupón del propio socio: el legacy usaba cualquier my_coupon_cd (revision-cruzada-operaciones.md #7).
+        // Uno ajeno responde como uno que no existe
+        $coupon = Mycoupon::query()->where('tb_customer_cd', (int) $customerCd)->find((int) ($in['my_coupon_cd'] ?? 0));
         if (! $coupon) {
             return Out::text('', 302, ['Location' => './coupon.php?customer_cd='.$customerCd]);
         }

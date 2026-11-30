@@ -18,6 +18,9 @@ use stdClass;
  */
 class MobileShopApi
 {
+    /** Columnas de tb_customer que /api/customer no acepta como filtro */
+    public const SECRET_COLUMNS = ['login_pass', 'registration_id'];
+
     public const DEFAULT_LIMIT = 10;
 
     public function __construct(private readonly MobileShopDomains $domains)
@@ -45,7 +48,9 @@ class MobileShopApi
             ->where('disp_flg', '1')
             ->orderBy('cd');
 
-        $columns = Schema::getColumnListing('tb_customer');
+        // Sin columnas secretas: con LIKE '%trozo%' eran un oráculo de la clave del socio (revision-cruzada-operaciones.md #16)
+        $columns = array_values(array_filter(Schema::getColumnListing('tb_customer'),
+            fn (string $c) => ! in_array($c, self::SECRET_COLUMNS, true) && ! str_starts_with($c, 'paid_member_')));
         $searched = false;
 
         foreach ($filters as $key => $value) {
@@ -255,11 +260,13 @@ class MobileShopApi
 
     /**
      * POST /api/mobile_shop/passcode (src/MobileShop/Config.php): último passcode de la tienda en
-     * contents_master. El legacy compara con `==` (por eso '04321' coincide con '4321'); se mantiene.
+     * contents_master. El legacy compara con `==`, por eso '04321' coincide con '4321' (contrato, se mantiene).
+     * Pero en PHP 8 `true == '4321'` también es cierto: ahora solo texto o entero, y entre cifras se comparan sin
+     * ceros a la izquierda (revisión cruzada de S4, revision-cruzada-operaciones.md #5).
      */
     public function passcodeMatches(mixed $shopCd, mixed $passcode): bool
     {
-        if (! $shopCd || ! $passcode || ! is_scalar($shopCd) || ! is_scalar($passcode)) {
+        if (! $shopCd || ! $passcode || ! is_scalar($shopCd) || (! is_string($passcode) && ! is_int($passcode))) {
             return false;
         }
 
@@ -270,7 +277,17 @@ class MobileShopApi
             ->orderByDesc('update_date')
             ->value('text_data');
 
-        return $stored && $passcode == $stored;
+        return $stored && self::samePasscode((string) $passcode, (string) $stored);
+    }
+
+    /** Cifras: mismo número sin ceros a la izquierda (lo que hacía `==`); si no, texto exacto */
+    private static function samePasscode(string $given, string $stored): bool
+    {
+        if (ctype_digit($given) && ctype_digit($stored)) {
+            return hash_equals(ltrim($stored, '0') ?: '0', ltrim($given, '0') ?: '0');
+        }
+
+        return hash_equals($stored, $given);
     }
 
     /** page y limit como src/Point.php y SalesItem::getList (por defecto 1 y 10) */

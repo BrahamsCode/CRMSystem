@@ -101,7 +101,7 @@
 				<?php endif; ?>
 			<?php endif; ?>
 
-			<div style="margin-bottom: 10px;">ID: <?=$id?></div>
+			<div style="margin-bottom: 10px;">ID: <?=$h($id)?></div>
 
 			<form id="signUpForm" action="/appview/customerUpdate.php" method="post" data-toggle="validator" role="form">
 				<div class="form-group">
@@ -114,7 +114,7 @@
 				</div>
 				<?=$form?>
 				<input type="hidden" name="domain" value="<?=$h($domain)?>">
-				<input type="hidden" name="id" value="<?=$id?>">
+				<input type="hidden" name="id" value="<?=$h($id)?>">
 				<input type="hidden" name="mpa_action_status" value="update">
 				<button type="button" id="signUpBtn" class="btn btn-success">変更する</button>
 			</form>
