@@ -3,7 +3,8 @@
 
     Contrato de datos:
       $cards     LengthAwarePaginator<PaperCard>  tb_url_list con disp_flg = '1' ORDER BY cd DESC; perPage = $kensu
-                 (cd, id, title, hyouji_flg, url; url ya guardada con entidades → se imprime con {!! !!})
+                 (cd, id, title, hyouji_flg, url; url ya guardada con entidades → se imprime con {{ }}: attr() la lee con
+                 entidades y .html() la muestra igual, sin abrir XSS en el diálogo QR)
       $kensu     int     filas por página (10 por defecto)
       $host      string  host del servidor ($_SERVER['SERVER_NAME'] del legacy) para http://<host>/ptag/<id>
       $siteName  string  (núcleo) nombre del sitio
@@ -276,11 +277,12 @@ function dialogOpen(elm, id){
 		{{ $card->isRunning() ? '稼働' : '停止' }}
 		</td>
 		<td class="center">
-			{{-- url se guarda con htmlspecialchars(ENT_QUOTES) (control.php): se imprime tal cual, como el legacy --}}
+			{{-- url se guarda con htmlspecialchars(ENT_QUOTES) (control.php). El legacy la imprimía tal cual y dialogOpen()
+			     la metía decodificada en .html() (XSS): escapada otra vez, el diálogo muestra el mismo texto --}}
 			<input type="button" class="qr btnStyle" value="QR"
 				data="http://{{ $host }}/ptag/{{ $card->id }}"
 				linkadd="{{ $host }}/ptag/{{ $card->id }}"
-				uri="{!! $card->url !!}" data-id="{{ $card->id }}"
+				uri="{{ $card->url }}" data-id="{{ $card->id }}"
 			/>
 		</td>
 		<td class="center">

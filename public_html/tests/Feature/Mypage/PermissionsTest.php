@@ -168,3 +168,22 @@ it('con el permiso completo ve los botones y guarda y borra', function () {
     $this->post(route('admin.mypage.recruits.destroy'), ['delete_flg' => 'del', 'cd' => 70])->assertOk()->assertSee('削除中です。');
     expect(Recruit::query()->find(70))->toBeNull();
 });
+
+it('求人: un staff que no es master no abre, edita ni borra un 求人 de otra tienda (IDOR)', function () {
+    Recruit::create(['cd' => 71, 'boshu_headline' => '他店の求人', 'tb_shop_cd' => 2, 'boshu_shokushu' => 40, 'tantou' => '鈴木', 'disp_flg' => '1']);
+    mypageStaffWith([1023 => '1111']);
+
+    // 詳細 y 完了 sin fila se pintan vacíos, como el legacy con un cd inexistente
+    $this->get(route('admin.mypage.recruits.show', ['cd' => 71]))->assertDontSee('他店の求人')->assertDontSee('鈴木');
+    $this->get(route('admin.mypage.recruits.edit', ['cd' => 71]))->assertNotFound();
+    $this->post(route('admin.mypage.recruits.update', ['cd' => 71]), [
+        'boshu_headline' => '改ざん', 'tb_shop_cd' => '1', 'boshu_shokushu' => '40', 'shigoto_naiyou' => 'x', 'tantou' => 'x',
+        'tel' => '06', 'pic_name1' => '', 'pic_name2' => '', 'act' => 'up',
+    ])->assertNotFound();
+    $this->post(route('admin.mypage.recruits.destroy'), ['cd' => 71]);
+    $this->get(route('admin.mypage.recruits.complete', ['cd' => 71]))->assertDontSee('他店の求人');
+
+    expect(Recruit::query()->withDeleted()->find(71)->only(['boshu_headline', 'disp_flg']))->toBe(['boshu_headline' => '他店の求人', 'disp_flg' => '1']);
+    // El de su tienda sí
+    $this->get(route('admin.mypage.recruits.show', ['cd' => 70]))->assertOk();
+});

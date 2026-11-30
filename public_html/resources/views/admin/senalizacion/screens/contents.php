@@ -85,6 +85,9 @@
 					} else {
 						$alt = $val['name'];
 					}
+					// S4 (endurecimiento): el nombre lo escribe el personal sin escapar; se escapa al pintarlo
+					$val['name'] = \App\Services\Senalizacion\LegacyHtml::h($val['name']);
+					$alt = $val['name'];
 
 					$f = $_signage_root . "/upload/" . $_contents_category_data['width'] . "x" . $_contents_category_data['height'] . "/" . $val['img_path'];
 					

@@ -106,6 +106,12 @@ class SignageMaterialUploader
 
             return null;
         }
+        // El límite del servidor legacy (64M); en Laravel producción admite 256M
+        if ($file->getSize() > \App\Services\Senalizacion\SignageContentService::MAX_UPLOAD_BYTES) {
+            $errors[] = ($slot + 1).self::ERROR_SIZE;
+
+            return null;
+        }
 
         $type = (string) $file->getClientMimeType();
         $extension = match (true) {

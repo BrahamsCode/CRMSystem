@@ -64,6 +64,9 @@ class AppImageUploader
         if (! in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
             return $this->ng('bad_extension');
         }
+        if ($file->getSize() > AppImageFiles::MAX_UPLOAD_BYTES) {
+            return $this->ng('create_failed');
+        }
         if (! isset(self::UPLOAD_SIZES[$type])) {
             return $this->ng('create_failed');
         }

@@ -44,6 +44,15 @@ class SignageContentService
     /** list/signage.php: imágenes y vídeo por extensión; sin `swf` (Flash) */
     public const FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'mp4', 'webm', 'mov'];
 
+    /** Extensiones de vídeo de FILE_EXTENSIONS; las demás deben ser image/* por contenido */
+    private const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mov'];
+
+    /**
+     * Tamaño máximo de una subida de señalización (素材, contenidos y archivos): el upload_max_filesize (64M) del
+     * servidor legacy. El de Laravel en producción admite 256M para otras pantallas (endurecimiento S4).
+     */
+    public const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+
     /** @return class-string<SignageWebModel> */
     public function model(string $kind): string
     {
@@ -70,6 +79,10 @@ class SignageContentService
     /** Extensión según el tipo real del archivo, o null si no está permitido */
     public function extension(string $kind, UploadedFile $file): ?string
     {
+        if ($file->getSize() > self::MAX_UPLOAD_BYTES) {
+            return null;
+        }
+
         return self::KINDS[$kind]['mimes'][$file->getMimeType()] ?? null;
     }
 
@@ -114,7 +127,13 @@ class SignageContentService
     public function storeFile(UploadedFile $file): ?SignageWebFile
     {
         $name = basename($file->getClientOriginalName());
-        if (! in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), self::FILE_EXTENSIONS, true)) {
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (! in_array($extension, self::FILE_EXTENSIONS, true) || $file->getSize() > self::MAX_UPLOAD_BYTES) {
+            return null;
+        }
+        // El contenido debe ser del tipo de la extensión: un .jpg con HTML se serviría desde /signage/upload/
+        $family = in_array($extension, self::VIDEO_EXTENSIONS, true) ? 'video/' : 'image/';
+        if (! str_starts_with((string) $file->getMimeType(), $family)) {
             return null;
         }
         $file->storeAs(SignageLegacyView::ROOT.'/upload', $name, 'public');

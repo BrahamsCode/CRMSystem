@@ -37,7 +37,7 @@ class LegacyTempImages
      */
     public function store(string $folder, string $time, ?string $lastTime, UploadedFile $file, string $profile): bool
     {
-        if (! $this->validName($time)) {
+        if (! $this->validName($time) || $file->getSize() > AppImageFiles::MAX_UPLOAD_BYTES) {
             return false;
         }
         $this->cleanOld($folder);

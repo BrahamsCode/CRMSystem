@@ -151,15 +151,17 @@ Route::prefix('promocion')->name('promocion.')->group(function () {
     });
 
     // 来店履歴管理 (visit) y DM発行 (dm) — S4
-    Route::prefix('visit')->name('visit.')->group(function () {
+    // Permisos (endurecimiento S4): el legacy solo ocultaba el menú (left_navi3: 来店履歴一覧 1012 閲覧, カードリーダ設定
+    // 1012 新規); aquí además 403 en el servidor, como マイページ.
+    Route::prefix('visit')->name('visit.')->middleware('can:kengen.1012.1')->group(function () {
         Route::match(['get', 'post'], 'visit_stats2', [\App\Http\Controllers\Admin\Promotions\VisitStatsController::class, 'index'])->name('stats');
         Route::match(['get', 'post'], 'day_visit_list', [\App\Http\Controllers\Admin\Promotions\VisitStatsController::class, 'day'])->name('day');
         Route::match(['get', 'post'], 'store_visit_list', [\App\Http\Controllers\Admin\Promotions\VisitStatsController::class, 'shop'])->name('store-list');
         Route::post('csv_download', [\App\Http\Controllers\Admin\Promotions\VisitCsvController::class, 'visits'])->name('csv');
         Route::post('storecsv_download', [\App\Http\Controllers\Admin\Promotions\VisitCsvController::class, 'shops'])->name('store-csv');
         Route::post('daycsv_download', [\App\Http\Controllers\Admin\Promotions\VisitCsvController::class, 'days'])->name('day-csv');
-        Route::get('touch_config', [\App\Http\Controllers\Admin\Promotions\VisitTouchConfigController::class, 'edit'])->name('touch-config');
-        Route::post('touch_config_register', [\App\Http\Controllers\Admin\Promotions\VisitTouchConfigController::class, 'update'])->name('touch-config.update');
+        Route::get('touch_config', [\App\Http\Controllers\Admin\Promotions\VisitTouchConfigController::class, 'edit'])->name('touch-config')->can('kengen.1012.2');
+        Route::post('touch_config_register', [\App\Http\Controllers\Admin\Promotions\VisitTouchConfigController::class, 'update'])->name('touch-config.update')->can('kengen.1012.2');
     });
     Route::prefix('dm')->name('dm.')->group(function () {
         Route::match(['get', 'post'], 'customer_list', [\App\Http\Controllers\Admin\Promotions\DmController::class, 'index'])->name('index');
@@ -168,7 +170,8 @@ Route::prefix('promocion')->name('promocion.')->group(function () {
 
     // アンケート管理 (anketo) y お客様アンケート管理 (anketo2) — S4 (F6): un juego de controladores con `family`
     foreach (\App\Services\Promotions\AnketoFamily::FAMILIES as $anketoFamily) {
-        Route::prefix($anketoFamily)->name($anketoFamily.'.')->group(function () use ($anketoFamily) {
+        // アンケート管理 con 1011 閲覧 en el servidor (left_navi3; endurecimiento S4). お客様アンケート no tiene permiso en el legacy.
+        Route::prefix($anketoFamily)->name($anketoFamily.'.')->middleware($anketoFamily === 'anketo' ? ['can:kengen.1011.1'] : [])->group(function () use ($anketoFamily) {
             $c = \App\Http\Controllers\Admin\Promotions\AnketoCateController::class;
             $f = \App\Http\Controllers\Admin\Promotions\AnketoFormController::class;
             $a = \App\Http\Controllers\Admin\Promotions\AnketoAnswerController::class;
@@ -193,7 +196,7 @@ Route::prefix('promocion')->name('promocion.')->group(function () {
             Route::post('csv_answer_download', [$a, 'csv'])->name('csv')->defaults('family', $anketoFamily);
         });
     }
-    Route::prefix('anketo')->name('anketo.mail.')->controller(\App\Http\Controllers\Admin\Promotions\MailController::class)->group(function () {
+    Route::prefix('anketo')->name('anketo.mail.')->middleware('can:kengen.1011.1')->controller(\App\Http\Controllers\Admin\Promotions\MailController::class)->group(function () {
         // アンケート発行: 発行条件選択 → 内容設定 → 確認 → 登録, directo al motor de S3 (mail_type = anketo)
         Route::match(['get', 'post'], 'anketo_mail_customer_select', 'select')->name('select')->defaults('mailType', 'anketo');
         Route::match(['get', 'post'], 'anketo_mail_new', 'create')->name('create')->defaults('mailType', 'anketo');

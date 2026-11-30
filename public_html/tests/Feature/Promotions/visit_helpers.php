@@ -44,6 +44,12 @@ function loginShopStaff(): void
     DB::table('tb_staff')->insert([
         'cd' => 2, 'office_cd' => 1, 'shop_cd' => 2, 'login_id' => 'tenpo', 'login_pass' => 'secreto2', 'name' => '店長', 'disp_flg' => '1',
     ]);
+    // Contenidos de permiso como en producción: sin filas en tb_kengen el staff los tiene todos (cKengen),
+    // y 来店履歴 / アンケート exigen 1012 / 1011 en el servidor (endurecimiento S4)
+    DB::table('tb_kengen_contents')->insertOrIgnore([
+        ['cd' => 1011, 'name' => 'アンケート', 'hyouji_flg' => '1'],
+        ['cd' => 1012, 'name' => '来店履歴', 'hyouji_flg' => '1'],
+    ]);
     test()->get('/system/logout.php');
     loginAs('tenpo', 'secreto2');
 }

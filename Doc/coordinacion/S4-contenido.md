@@ -7,9 +7,11 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Esperar a S0 / Antony
+## Próximo paso — Fase de endurecimiento (S0, 2026-11-30)
 
-Hecho (promocion, por reparto de carga): F6 アンケート/お客様アンケート, F7 来店履歴, M8 DM発行; permisos de mypage (QA). クリックカウンタ de anketo: hecha por S3 (M4). En espera de Antony: ビーコン, GoTel/PDF, volcado de `signage/`.
+`Doc/planificacion/fase-endurecimiento.md`. **Tarea A hecha** (`Doc/qa/seguridad-contenido.md`). **Siguiente: Tarea B**, rendimiento con volumen: `bash scripts/en-docker.sh php -d memory_limit=1G artisan db:seed --class='Database\Seeders\Volumen\VolumenSeeder'` sobre `crmsystem2_contenido`; medir 来店履歴 (lista, día, tienda, 3 CSV), DM (lista + PDF), アンケート (respuestas + CSV), プッシュ集計 y ICカード 会員検索 (tiempo, consultas, memoria); arreglar N+1, > 1 s y CSV/PDF en memoria; resultado en `Doc/qa/rendimiento-contenido.md`.
+
+En espera de Antony: ビーコン, GoTel/PDF, volcado de `signage/`.
 
 ## Tarea anterior — Diseño (sin código, hecho)
 
@@ -76,6 +78,8 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 - Config de マイコレ y ガチャリン en `contents_master` (modelo de S1) vía servicios de S4; `mypage_config` sigue con `serialize()` (lo leen `mpa_*`).
 
 ## Hecho
+
+- 2026-11-30 Endurecimiento, Tarea A (`Doc/qa/seguridad-contenido.md`, 19 filas): 172 rutas del panel sin sesión → login (`Contenido/SeguridadRutasTest`); permisos en servidor de アンケート (1011) y 来店履歴 (1012); IDOR de 求人; 4 XSS (nombres de `signage/`, URL de ペーパーサイネージ, bloques de imagen de push); subidas a 64 MB y MIME real en `signage/upload`. Borrado entre tiendas de 電子看板 documentado para Japón.
 
 - 2026-11-28 Rutas con `route:cache` (pedido de S0, d660f6d): 252 pruebas de S4 (Contenido, Mypage, Terminales, Senalizacion, Unit/Terminales y las suyas de Promotions/Integraciones) en verde con y sin caché; sin rutas registradas en tiempo de ejecución en mis pruebas. Rastreo de duplicadas método+URI en todo `routes/web.php`: solo `POST admin/operaciones/kintai` (S5, ya conocida).
 
