@@ -13,7 +13,9 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +44,12 @@ class NucleoServiceProvider extends ServiceProvider
 
         self::trustProxies((string) config('crm.trusted_proxies', ''));
 
+        // `artisan test --parallel`: cada proceso usa <bd>_test_<n>; la conexión `signage` sin DB_SIGNAGE_*
+        // debe seguirla (si no, todos los procesos recrean el esquema signage en la misma BD a la vez)
+        if ($this->app->runningUnitTests()) {
+            ParallelTesting::setUpTestCase(fn ($token) => self::followParallelDatabase('signage', (string) $token));
+        }
+
         Auth::provider('legacy_staff', fn ($app, array $config) => new LegacyStaffUserProvider($app['hash'], $config['model']));
 
         RateLimiter::for('staff-login', fn (Request $request) => Limit::perMinute(20)->by((string) $request->input('admin_id') . '|' . $request->ip()));
@@ -68,6 +76,25 @@ class NucleoServiceProvider extends ServiceProvider
         }
 
         TrustProxies::at($value === '*' ? '*' : array_values(array_filter(array_map('trim', explode(',', $value)))));
+    }
+
+    /**
+     * En pruebas paralelas, una conexión que comparte BD con la principal pasa a la BD del proceso
+     * (`<bd>_test_<token>`, el nombre que pone Laravel). Si tiene BD propia (DB_SIGNAGE_DATABASE), no se toca.
+     */
+    public static function followParallelDatabase(string $connection, string $token): void
+    {
+        $key = "database.connections.{$connection}.database";
+        $main = (string) config('database.connections.'.config('database.default').'.database');
+        $own = (string) config($key);
+        $parallel = "{$own}_test_{$token}";
+
+        if ($token === '' || ($main !== $own && $main !== $parallel)) {
+            return;
+        }
+
+        config([$key => $parallel]);
+        DB::purge($connection);
     }
 
     private static function siteName(): string

@@ -47,6 +47,23 @@ it('responde los errores del legacy y limpia los nombres', function () {
     ])->assertContent('evil.jpg');
 });
 
+it('rechaza una imagen de dimensiones desmesuradas sin abrirla con GD', function () {
+    loginAs('master', 'secreto1');
+
+    // Cabecera PNG de 20.000 × 20.000 (400 MP) en unos pocos bytes: getimagesize la lee, GD no llega a abrirla
+    $ihdr = 'IHDR' . pack('NNCCCCC', 20000, 20000, 8, 2, 0, 0, 0);
+    $png = "PNG
+
+" . pack('N', 13) . $ihdr . pack('N', crc32($ihdr));
+    $file = UploadedFile::fake()->createWithContent('bomba.png', $png);
+
+    $this->post('/system/inc/ajax_picupload.php?up=true', [
+        'file' => 'picfile_1', 'tempfilename' => 'bomba', 'ext' => 'png', 'picfile_1' => $file,
+    ])->assertContent('error:' . TempUploads::UPLOAD_ERROR);
+
+    Storage::disk('public')->assertMissing('system/uploads/bomba.jpg');
+});
+
 it('borra los temporales de más de un día y lo programa cada hora', function () {
     $disk = Storage::disk('public');
     $disk->put('system/uploads/viejo.jpg', 'x');

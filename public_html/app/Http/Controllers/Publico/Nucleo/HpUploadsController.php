@@ -18,6 +18,15 @@ class HpUploadsController extends Controller
         $relative = 'hp/uploads/' . $path;
         abort_if(str_contains($path, '..') || ! Storage::disk('public')->fileExists($relative), 404);
 
-        return Storage::disk('public')->response($relative, null, ['Cache-Control' => 'public, max-age=3600']);
+        $headers = ['Cache-Control' => 'public, max-age=3600', 'X-Content-Type-Options' => 'nosniff'];
+        // Un HTML/SVG/XML subido no ejecuta scripts en el dominio del CRM (las imágenes se ven igual)
+        if (in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::ACTIVE_TYPES, true)) {
+            $headers['Content-Security-Policy'] = 'sandbox';
+        }
+
+        return Storage::disk('public')->response($relative, null, $headers);
     }
+
+    /** Extensiones que el navegador podría ejecutar como documento */
+    private const ACTIVE_TYPES = ['html', 'htm', 'xhtml', 'svg', 'svgz', 'xml', 'xsl'];
 }

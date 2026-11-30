@@ -20,6 +20,9 @@ class TempUploads
     /** Nombre que acepta la URL /system/uploads/{file} */
     public const FILE_PATTERN = '/^[A-Za-z0-9_-]+\.(jpg|gif)$/';
 
+    /** Tope de píxeles que se abren con GD (40 MP: de sobra para fotos de cámara; con memory_limit 512M) */
+    public const MAX_PIXELS = 40_000_000;
+
     public const UPLOAD_ERROR = 'エラーが発生しました。もう一度アップロードしてください。';
 
     public static function uploadSizeError(string $limit): string
@@ -102,7 +105,8 @@ class TempUploads
     public static function load(string $path): ?\GdImage
     {
         $info = @getimagesize($path);
-        if (! $info) {
+        // Sin imagen, o tan grande que GD agotaría la memoria al abrirla (p. ej. un PNG de 30.000 × 30.000)
+        if (! $info || $info[0] * $info[1] > self::MAX_PIXELS) {
             return null;
         }
         $image = match ($info[2]) {

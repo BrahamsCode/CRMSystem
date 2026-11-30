@@ -37,3 +37,22 @@ it('la conexión signage usa la BD principal y el esquema signage si no hay DB_S
 
     expect(DB::connection('signage')->selectOne('show search_path')->search_path)->toBe('signage');
 });
+
+it('en pruebas paralelas la conexión signage sigue a la BD del proceso, salvo que tenga BD propia', function () {
+    config([
+        'database.connections.pgsql.database' => 'crm_testing_test_3',
+        'database.connections.signage.database' => 'crm_testing',
+        'database.connections.beacon.database' => 'beacon_propia',
+    ]);
+
+    \App\Providers\NucleoServiceProvider::followParallelDatabase('signage', '3');
+    \App\Providers\NucleoServiceProvider::followParallelDatabase('beacon', '3');
+
+    expect(config('database.connections.signage.database'))->toBe('crm_testing_test_3')
+        ->and(config('database.connections.beacon.database'))->toBe('beacon_propia');
+
+    // Sin token (suite en serie) no cambia nada
+    config(['database.connections.signage.database' => 'crm_testing']);
+    \App\Providers\NucleoServiceProvider::followParallelDatabase('signage', '');
+    expect(config('database.connections.signage.database'))->toBe('crm_testing');
+});

@@ -132,6 +132,19 @@ it('sirve /hp/uploads desde el disco public de Storage', function () {
     $this->get('/hp/uploads/c6/banner/nada.png')->assertNotFound();
 });
 
+it('/hp/uploads no deja ejecutar un HTML o SVG subido en el dominio del CRM (las imágenes, igual)', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('hp/uploads/c6/a.png', UploadedFile::fake()->image('a.png')->getContent());
+    Storage::disk('public')->put('hp/uploads/c6/x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    Storage::disk('public')->put('hp/uploads/c6/x.html', '<script>alert(1)</script>');
+
+    $this->get('/hp/uploads/c6/a.png')->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeaderMissing('Content-Security-Policy');
+    $this->get('/hp/uploads/c6/x.svg')->assertOk()->assertHeader('Content-Security-Policy', 'sandbox');
+    $this->get('/hp/uploads/c6/x.html')->assertOk()->assertHeader('Content-Security-Policy', 'sandbox');
+    $this->get('/hp/uploads/c6/..%2F..%2F.env')->assertNotFound();
+});
+
 it('renderiza legacy-popup y legacy con y sin wrapClass y body_class', function () {
     seedNucleo();
     $this->actingAs(Staff::find(1), 'admin');

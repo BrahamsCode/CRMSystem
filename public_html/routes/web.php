@@ -19,7 +19,7 @@ Route::redirect('/system', '/system/select.php');
 
 // Login y logout del personal, mismas URL que el legacy (logout.php es un enlace GET en la cabecera)
 Route::get('system/login.php', [LoginController::class, 'show'])->name('login');
-Route::post('system/login.php', [LoginController::class, 'login'])->middleware('throttle:staff-login');
+Route::post('system/login.php', [LoginController::class, 'login'])->middleware('throttle:staff-login')->name('login.attempt');
 Route::get('system/logout.php', [LoginController::class, 'logout'])->name('logout');
 
 // Sistema del personal: guard admin (tb_staff) + revalidación de la sesión como session.php
