@@ -262,7 +262,7 @@ Los puntos 1-7 y 9 están **hechos** (S1, 2026-11-27) y verificados con la image
 | 9 | Descarga de IPAex en el build (si se decide) | S1 | **Hecho** con los paquetes de Debian `fonts-ipaexfont-gothic`/`-mincho` (sin descarga externa), enlazados en `/usr/local/share/fonts/ipaex`. La imagen pone `CRM_PDF_FONT_DIR` y `CRM_PDF_DEFAULT_FONT=ipaexm`, y el build falla si faltan los `.ttf`. |
 | 10 | Probar `SendMailmagJob` con una lista grande y decidir la cola | S3 + S0 |
 | 11 | Comparar el esquema de producción con `pgsql-schema.sql` y preparar un script para lo que falte | S1 (Cola 4), con el volcado |
-| 12 | Actualizar `DEPLOY_RENDER.md`: habla de `AdminSeeder`, `CatalogSeeder`, la rama `brahamscode/modulo-promocion` y `migrate` | S0 |
+| 12 | Actualizar `DEPLOY_RENDER.md`: habla de `AdminSeeder`, `CatalogSeeder`, la rama `brahamscode/modulo-promocion` y `migrate` | S1 | **Hecho** (2026-11-30): resumen de pasos que remite a este archivo; sin seeders ni `migrate`, rama `laravel13`, `render.yaml` marcado como pendiente (punto 8). |
 
 ## Decide Antony
 
