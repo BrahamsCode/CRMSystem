@@ -141,7 +141,8 @@ class CustomFieldService
     private function attributes(CustomCategory $category, array $input): array
     {
         $value = fn (string $key) => LegacyText::input($input[$key] ?? '');
-        $formType = $value('form_type');
+        // Lista blanca también aquí (el Form Request ya la exige): un tipo desconocido no se guarda (núcleo #18)
+        $formType = in_array($value('form_type'), self::FORM_TYPES, true) ? $value('form_type') : 'テキスト';
         $isTable = $formType === 'テーブル';
 
         $titles = $data = $units = [];

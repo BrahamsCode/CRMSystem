@@ -295,3 +295,23 @@ it('borra un campo y sus valores de clientes (disp_flg = 9)', function () {
     expect(DB::table('tb_search_form')->where('cd', 60)->value('disp_flg'))->toBe('9')
         ->and(DB::table('tb_customer_sub')->where('cd', 900)->value('disp_flg'))->toBe('9');
 });
+
+it('form_type solo de la lista del legacy y escapado dentro del JS de オプション数 (revisión cruzada núcleo, #18)', function () {
+    clientesConfCategoria(50);
+    $xss = "セレクト');alert(1);//";
+
+    $this->post(route('admin.clientes.custom-fields.store', 50), ['name' => '悪意', 'form_type' => $xss, 'flds_row' => '1'])
+        ->assertSessionHasErrors(['form_type' => 'フォームタイプを選択して下さい。']);
+    expect(DB::table('tb_search_form')->where('name', '悪意')->exists())->toBeFalse();
+
+    // Dato viejo ya guardado con un tipo manipulado: la pantalla no lo pinta como JS
+    clientesConfCampo(60, 50, ['form_type' => $xss, 'flds_row' => 1, 'titles' => 'a', 'data' => 'a']);
+    $html = $this->get(route('admin.clientes.custom-fields.edit', 60))->assertOk()->getContent();
+    expect($html)->not->toContain("');alert(1);//");
+
+    // Un tipo válido sigue funcionando
+    clientesConfCampo(61, 50, ['form_type' => 'セレクト', 'flds_row' => 2, 'titles' => 'a<>b', 'data' => 'a<>b']);
+    $this->get(route('admin.clientes.custom-fields.edit', 61))->assertOk()
+        ->assertSee("addForms(document.getElementById('flds_row').value, '", false);
+});
+

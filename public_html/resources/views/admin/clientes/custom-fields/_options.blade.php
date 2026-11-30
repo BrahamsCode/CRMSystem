@@ -8,11 +8,11 @@
 @if ($part === 'optionDisp')
 <span id="optionDisp">@if (in_array($formType, $optionTypes, true))
 オプション数:<input type="text" name="flds_row" id="flds_row" class="inputS" value="{!! $val('flds_row') !!}" />
-<input type="button" onClick="addForms(document.getElementById('flds_row').value,'{!! $val('form_type') !!}')" value="オプション数をセット">
+<input type="button" onClick="addForms(document.getElementById('flds_row').value, @js($formType))" value="オプション数をセット">
 @elseif ($formType === 'テーブル')
 行数:<input type="text" name="flds_col" id="flds_col" class="inputS" value="{!! $val('flds_col') !!}" />
 列数:<input type="text" name="flds_row" id="flds_row" class="inputS" value="{!! $val('flds_row') !!}" />
-<input type="button" onClick="addForms(document.getElementById('flds_row').value,'{!! $val('form_type') !!}')" value="オプション数をセット">
+<input type="button" onClick="addForms(document.getElementById('flds_row').value, @js($formType))" value="オプション数をセット">
 @endif</span>
 @else
 <div id="eachformData">
