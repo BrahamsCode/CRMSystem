@@ -77,6 +77,8 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 
 ## Hecho
 
+- 2026-11-30 Revisión cruzada de contenido de S5 (`Doc/qa/revision-cruzada-contenido.md`): #1 el sondeo マイクーポン exige un `display_cd` con マイページ activa (contrato intacto; prueba en `CouponPrintTest`, fila 14 corregida, para-japon §2); #2 ▲▼ en GET documentado (S0); #3 オススメ de 全店舗 documentado por paridad.
+
 - 2026-11-30 Revisión cruzada de S5 (`Doc/qa/revision-cruzada-promocion.md`): #1 (alto) reglas de push solo master en `status`, `save` con `cd` y el formulario de 修正; #2 `push_past_shousai?data_type=mailmaga` con `canSeeMail()`. Pruebas movidas a `Promotions/PushReportsTest`; #7 y #8 conformes por paridad.
 
 - 2026-11-30 Endurecimiento, Tarea B (`Doc/qa/rendimiento-contenido.md`) con el VolumenSeeder: 来店履歴 日別 6,7 s → 0,32 s, CSV diario 6,6 s → 0,17 s, 個別 1,15 s → 0,52 s (`countRanges` con `width_bucket`); sin N+1; CSV en flujo; PDF de DM 88 MB con 50.000 socios (cabe en 512M). Script de medición: `storage/app/medir-s4.php` (fuera de git).
