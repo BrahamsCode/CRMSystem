@@ -1,5 +1,35 @@
 # Regresión de punta a punta (S1, 2026-11-27)
 
+## Sexta pasada: final de la fase de datos aleatorios (S3, 2026-11-30)
+
+**Dónde.** `:8081` con `laravel13` 23bf740, datos aleatorios de los cinco módulos (`CRM_SEED=20261130`), sin `route:cache` (S0 pasaba la suite en serie). Playwright con **master**, **tencho_umeda** (店長, 梅田店) y **qa_partial**. Foco en uso legítimo de los arreglos de la fase.
+
+**Recorrido de menús** (`reg_*.js`): 135 pantallas como master y como 店長, 132 como qa_partial. Ningún 500, SQLSTATE, página en blanco ni error de JS. Los 403 y 404 son los mismos de la quinta pasada: category0 por IP o solo master, `point_setting`/`csv_import`, la matriz de qa_partial, スマトピ y ビーコン.
+
+| Arreglo | Cómo | Resultado |
+|---|---|---|
+| ▼ en 顧客グループ, 来店動機 y レベル (S2) | master en 顧客グループ; 店長 en 来店動機 y レベル: alta de «QA-regresion A» y «B», ▼ en A, borrado de las dos | En las tres listas A pasa debajo de B y hay ▼ en cada fila. Las filas QA se borran desde la pantalla (`disp_flg` 9). qa_partial abre las tres (200) |
+| popInline tras registrar (S1) | master y 店長: テンプレート管理 → 新規 (ventana popInline) → 登録; luego 削除 desde la lista | `popUpWinReloadClose` recarga la lista en `http://localhost:8081/admin/promocion/mail_mag/mail_template`, sin perder el puerto |
+| ポイント集計 sin periodo (S2/S3) | los tres usuarios: クリア → 検索する | «集計期間： 未設定», sin `null` |
+| 例外顧客 戻る/次へ (S3) | los tres usuarios: 発行条件選択 (master 670, 梅田店 90 socios) → この条件で配信する → 顧客選択 → 次へ → 戻る | Las imágenes `btn_next_off.gif` y `btn_back_off.gif` cargan, se pasa de la página 1 a la 2 y se vuelve, 15 filas en cada una. No se envió nada |
+| Editar signage de otra tienda (S4) | 素材, プログラム y ディスプレイ: los de otra tienda y los propios, con los tres usuarios | Los de otra tienda vuelven a `/system/category7/index.php`, también para master. Los propios abren su formulario (200) |
+| Importe enorme (S2) | master y 店長, 梅田店: メニュー管理 con 金額 `99999999999` y 割引管理 con 割引額 `99999999999` | POST 302 → «「金額」の値が大きすぎます。» y «「割引額」の値が大きすぎます。». No se graba nada (comprobado en la BD) |
+| メモ de シフト al guardar dos veces (S5) | 店長, 日別シフト de 梅田店 el 15/12: turno con メモ `QA-regresion 夜勤 <b>&</b> 50% a/b+c`, 更新 tres veces recargando, luego × y 更新 | Con el `add.shift.js` nuevo la メモ vuelve exacta tras cada 更新. Con la copia vieja en caché se guardaba `<b>%26<%2Fb> … a%2Fb%2Bc` (ver fallo 1) |
+| appview (S5) | `stamp.php` de dos socios con sellos, `coupon.php` y `used_coupon_list.php` | 200. `stamp_get.gif` carga. El único 404 es `/hp/uploads/c4/stamp/11.gif`, el diseño de sello de los datos de demostración sin archivo (conocido, no es código) |
+| CTI `jGetCustomerData` (S1/S2/S5) | `tel=09043516163` y `09000000029` (móviles sin guiones de los datos), con guiones y uno inexistente | Los dos sin guiones devuelven su socio (`cd<>名前<>カナ<>id<><> `); con guiones y el inexistente, `NO_DATA`, como el legacy (busca el número exacto) |
+
+**Fallos:**
+
+| # | Dónde | Qué pasa | Riesgo | Dueño |
+|---|---|---|---|---|
+| 1 | `add.shift.js` en 日別シフト y 月別シフト (`day.blade.php:91`, `month.blade.php:50`) | El arreglo de la メモ depende de dos cambios juntos: `rawurlencode` en la vista y `decodeURIComponent` en el JS. El JS se incluye sin versión y el servidor no manda `Cache-Control`, solo `Last-Modified`/`ETag`, así que el navegador lo reusa de caché sin preguntar. En :8081 el navegador seguía con el JS viejo (`transferSize` 0, sin `decodeURIComponent`). Con la vista nueva y el JS viejo, `decodeURI` deja `%26`, `%2F` y `%2B`, y el **primer** 更新 ya guarda `<b>%26<%2Fb> a%2Fb%2Bc` en cualquier turno del día con `&`, `/` o `+` en la メモ. Tras vaciar la caché todo va bien | medio, solo tras desplegar | **S5**: versionar el script (`add.shift.js?v={{ filemtime(...) }}` o `asset()` con versión) en las dos vistas. Avisado a S0 |
+
+Tras las pruebas no queda ninguna メモ de `tb_staff_shift` con `%26`, `%2F`, `%2B`, `%20` ni `%25`. Las guardadas con el JS viejo eran solo las de prueba y se quitaron.
+
+**Datos QA-regresion:** borrados desde la pantalla (`disp_flg` 9): dos 顧客グループ, dos 来店動機, dos 顧客レベル y dos テンプレート. El turno de prueba del 15/12 se quitó con × y 更新; las filas mensuales 234 y 235 de `tb_staff_shift` quedan vacías, como las deja la pantalla. En メニュー y 割引 no se grabó nada.
+
+**Nota para quien repita esto con Playwright:** en este navegador, `page.click` sobre el login y algunos botones jQuery no disparaba nada (sin error). `requestSubmit()` o `element.click()` dentro de la página sí funcionan. `confirm = () => false` de `reg_*.js` sigue activo en el contexto, así que se cierra el navegador o se reasigna `window.confirm` antes de dar de alta.
+
 ## Quinta pasada: última, con todos los arreglos (S3, 2026-12-01)
 
 **Dónde.** `:8081` con `laravel13` 5dfd158, `route:cache` y la migración de índices. Playwright, master, **tencho_umeda** (店長, 梅田店) y **qa_partial**. Foco en uso legítimo de lo que entró al final (S1: /hp/uploads, 権限管理 solo por POST, límite de login, LegacyCsv; S5: スタッフ, turnos; S4/S2: throttle y token de r/, CSV).
