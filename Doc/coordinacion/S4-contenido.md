@@ -7,9 +7,9 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Esperar a S0 / Antony
+## Próximo paso — Esperar a S0 (recorrido en navegador con los datos aleatorios cargados)
 
-Fase de endurecimiento hecha: Tarea A (`Doc/qa/seguridad-contenido.md`) y Tarea B (`Doc/qa/rendimiento-contenido.md`). En espera de Antony: ビーコン, GoTel/PDF, volcado de `signage/`; volver a medir アンケート y ペーパーサイネージ con datos reales.
+Fase de pruebas con datos aleatorios hecha (A, B y C): `ContenidoAleatorioSeeder`, `Recorrido/ContenidoRecorridoTest` y `Doc/qa/verificacion-contenido.md`. Cuando S0 cargue los aleatorios en :8081, repasar en navegador las pantallas con JS. En espera de Antony: ビーコン, GoTel/PDF, volcado de `signage/` y las (f) de Flash.
 
 ## Tarea anterior — Diseño (sin código, hecho)
 
@@ -76,6 +76,12 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 - Config de マイコレ y ガチャリン en `contents_master` (modelo de S1) vía servicios de S4; `mypage_config` sigue con `serialize()` (lo leen `mpa_*`).
 
 ## Hecho
+- 2026-11-30 — Fase de pruebas aleatorias (S0):
+  - `database/seeders/Aleatorio/ContenidoAleatorioSeeder.php`, con la semilla de `AleatorioSeeder::ensureSeed()`;
+  - `tests/Feature/Recorrido/ContenidoRecorridoTest.php` (6 pruebas: GET de S4 con 3 perfiles, POST principales y reproductores; en verde con 4 semillas);
+  - las 35 filas «falta verlo…» vistas en :8081 con registros QA-contenido (todos borrados) y nota quitada;
+  - `Doc/qa/verificacion-contenido.md`: 70 verificadas, 46 descartadas clasificadas, 2 (f) de Flash;
+  - sin fallos en código de S4; grupo 190 en verde.
 
 - 2026-11-30 Revisión cruzada de operaciones e integraciones (S5), solo lectura, en lugar de S1: `Doc/qa/revision-cruzada-operaciones.md` (3 altos, 6 medios, 9 bajos) y `tests/Feature/Contenido/RevisionCruzada/OperacionesTest.php` (#1, #3, #6, #7 en skip, verificadas fallando).
 
