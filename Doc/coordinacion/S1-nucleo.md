@@ -9,7 +9,12 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso
 
-Fase de endurecimiento completa para S1 (`--parallel`, §13.12, Tareas A y B; ver "Hecho"). Esperando la siguiente tarea de S0. Siguen esperando a Antony u otras sesiones: puntos 8 y 11 de §13 y la Cola 4-5.
+**Fase de pruebas aleatorias** (`Doc/planificacion/fase-pruebas-aleatorias.md`, S0 2026-11-30):
+1. ~~`AleatorioSeeder` + `Aleatorio/NucleoAleatorioSeeder`~~ hecho (2026-11-30). Prueba en `Nucleo/AleatorioSeederTest`; la base común de los recorridos está en `tests/Feature/Recorrido/helpers.php` (`seedLegacyBase()` = backup mínimo con los catálogos de `tests/Fixtures/legacy/catalogo-nucleo.sql`; `seedNucleoAleatorio()`). Semilla: `bash scripts/en-docker.sh env CRM_SEED=<n> …`. Los seeders de módulo llaman a `AleatorioSeeder::ensureSeed()`. お問い合わせ no tiene tabla (solo envía un correo): se prueba en el recorrido.
+2. Tarea B: `tests/Feature/Recorrido/NucleoRecorridoTest.php` y recorrido de `Doc/diseno/nucleo-base.md` con 3 semillas, más el menú global, la cabecera, la portada, los accesos directos y login, cambio de tienda y logout con cada tipo de staff.
+3. Tarea C: `Doc/qa/verificacion-nucleo.md` (avisar a S0 de los (f)).
+
+Siguen esperando a Antony: puntos 8 y 11 de §13 y la Cola 4-5 (el despliegue queda aplazado).
 
 **A) Base legacy** (corto; subir apenas esté): traits `app/Models/Concerns/` `HasHatuban` (numeración por `koumoku`), `LegacySoftDeletes` (scope `disp_flg <> '9'`, `delete()` pone `'9'`), `LegacyTimestamps` (`touroku_date`/`update_date` epoch en texto); modelo base `LegacyModel` (`cd`, no incremental, sin timestamps, `$guarded=[]`); servicio `Hatuban`; modelos `Shop` (`tb_shop`), `Staff` (`tb_staff`), `Terminal` (`tb_terminal`), `AdminMaster`, `ContentsMaster`, con pruebas sobre el esquema legacy; registrar `<Modulo>ServiceProvider` existentes en `bootstrap/providers.php`. Terminado: pruebas en verde, commit, push, aviso.
 
