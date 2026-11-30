@@ -32,13 +32,12 @@ class StampRuleController extends Controller
         if ($request->input('update_hyouji_flg') === 'update') {
             $checked = (array) $request->input('hyouji_flg_array', []);
             foreach ((array) $request->input('update_cd', []) as $cd) {
-                StampRule::query()->whereKey((int) $cd)->update(['hyouji_flg' => isset($checked[$cd]) ? '' : StampRule::HIDDEN_FLAG]);
+                $this->ownRules()->whereKey((int) $cd)->update(['hyouji_flg' => isset($checked[$cd]) ? '' : StampRule::HIDDEN_FLAG]);
             }
         }
 
         $kensu = max(1, (int) ($request->input('kensu') ?: 20));
-        $query = StampRule::query()
-            ->when(! $this->staff->isMaster(), fn ($q) => $q->whereIn('tb_shop_cd', [StampRule::ALL_SHOPS, (int) $this->staff->shopCd()]));
+        $query = $this->ownRules();
         $total = (clone $query)->count();
         $maxPage = (int) ceil($total / $kensu);
         $page = max(1, min((int) ($request->input('page') ?: 1), max(1, $maxPage)));
@@ -59,8 +58,14 @@ class StampRuleController extends Controller
         $cd = $request->routeIs('*.edit') ? (int) $request->input('cd') : null;
         $errors = [];
 
+        if ($cd !== null && ! $this->ownRules()->whereKey($cd)->exists()) {
+            return redirect('/system/category3/index.php'); // como una regla que no existe
+        }
         if ($request->input('act') === 'up') {
             $data = array_map(fn ($v) => is_array($v) ? $v : LegacyText::form($v), $request->except('_token'));
+            if (! $this->staff->isMaster()) {
+                $data['tb_shop_cd'] = (string) $this->staff->shopCd(); // el selector solo le ofrece su tienda
+            }
             [$errors, $times] = $this->validateRule($data);
             if ($errors === []) {
                 $this->register($data, $times, $cd, $request);
@@ -109,13 +114,23 @@ class StampRuleController extends Controller
     /** stamp_rules_delete.php: borrado físico y vuelta a la lista con page y kensu */
     public function destroy(Request $request): View
     {
-        StampRule::query()->whereKey((int) $request->input('cd'))->delete();
+        $this->ownRules()->whereKey((int) $request->input('cd'))->delete();
 
         return view('admin.promocion.stamp.stamp_rules_done', [
             'mode' => '削除',
             'message' => '削除中です。',
             'next' => route('admin.promocion.stamps.rules.index', ['page' => (string) $request->input('page', ''), 'kensu' => (string) $request->input('kensu', '')]),
         ]);
+    }
+
+    /**
+     * Reglas que puede tocar: master, todas; si no, las de su lista (su tienda y 全店舗), como stamp_rules_list.php.
+     * El legacy editaba, borraba y ocultaba por cd de cualquier tienda (revisión cruzada S5, #3).
+     */
+    private function ownRules(): \Illuminate\Database\Eloquent\Builder
+    {
+        return StampRule::query()
+            ->when(! $this->staff->isMaster(), fn ($q) => $q->whereIn('tb_shop_cd', [StampRule::ALL_SHOPS, (int) $this->staff->shopCd()]));
     }
 
     // ------------------------------------------------------------------
