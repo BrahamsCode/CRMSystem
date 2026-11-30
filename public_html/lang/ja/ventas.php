@@ -13,6 +13,8 @@ return [
     'menu_name_required' => '「名称」が未入力です。',
     'menu_kingaku_required' => '「金額」が未入力です。',
     'discount_value_required' => '「割引額」が未入力です。',
+    'menu_kingaku_range' => '「金額」の値が大きすぎます。',
+    'discount_value_range' => '「割引額」の値が大きすぎます。',
 
     // keihi.php (submitChk)
     'expense_shop_required' => '・店舗を選択してください。',

@@ -90,6 +90,22 @@ it('rechaza メニュー sin 名称 ni 金額 y graba 割引 con buai_flg', func
     expect($discount->value)->toBe(500)->and($discount->type)->toBe('2')->and($discount->buai_flg)->toBe('2')->and($discount->rank)->toBe(1);
 });
 
+it('金額 / 割引額 fuera del rango de integer: vuelve sin grabar, sin 500 (recorrido, semilla 479887579)', function () {
+    $this->from(route('admin.ventas.discounts.index', ['shop' => 1]))
+        ->post(route('admin.ventas.discounts.store'), ['name' => '大きすぎ', 'value' => '99999999999', 'type' => '2', 'buai_flg' => '1', 'tb_shop_cd' => 1])
+        ->assertRedirect(route('admin.ventas.discounts.index', ['shop' => 1]))
+        ->assertSessionHasErrors(['value' => '「割引額」の値が大きすぎます。']);
+    $this->from(route('admin.ventas.menus.index', ['shop' => 1]))
+        ->post(route('admin.ventas.menus.store'), ['name' => '大きすぎ', 'kingaku' => '-99999999999', 'type' => '1', 'tb_shop_cd' => 1])
+        ->assertSessionHasErrors(['kingaku' => '「金額」の値が大きすぎます。']);
+    expect(Discount::query()->count())->toBe(0)->and(DB::table('tb_karute_menu')->count())->toBe(0);
+
+    // Lo que no es número sigue contando como 0 (el (float) del legacy) y el máximo de integer se graba
+    $this->post(route('admin.ventas.discounts.store'), ['name' => '文字', 'value' => 'abc', 'type' => '2', 'buai_flg' => '1', 'tb_shop_cd' => 1])->assertSessionHasNoErrors();
+    $this->post(route('admin.ventas.menus.store'), ['name' => '上限', 'kingaku' => '2147483647', 'type' => '1', 'tb_shop_cd' => 1])->assertSessionHasNoErrors();
+    expect(Discount::query()->value('value'))->toBe(0)->and((int) DB::table('tb_karute_menu')->value('kingaku'))->toBe(2147483647);
+});
+
 // ---------------------------------------------------------------- 売上データ作成
 
 it('carga 売上データ作成 y su formulario emergente', function () {

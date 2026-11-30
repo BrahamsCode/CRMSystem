@@ -664,6 +664,23 @@ it('POST de todas las rutas del grupo con cuerpo vacío y con datos aleatorios: 
     expect($failures)->toBe([], "semilla {$seed}");
 });
 
+it('regresión semilla 479887579: el recorrido POST con esa semilla no da 500 (割引額 fuera del rango de integer)', function () {
+    // Mismo arranque que el recorrido POST, con la semilla del fallo fijada
+    $seed = seedNucleoAleatorio(479887579);
+    ClientesAleatorioSeeder::$customers = 30;
+    ClientesAleatorioSeeder::$reservations = 30;
+    $this->seed(ClientesAleatorioSeeder::class);
+    loginAs('master', 'secreto1');
+    config(['app.debug' => false]);
+
+    foreach (['admin.ventas.discounts.store' => 'value', 'admin.ventas.menus.store' => 'kingaku'] as $route => $field) {
+        foreach (['99999999999', '-99999999999', '1e20'] as $value) {
+            $status = $this->post(route($route), ['name' => 'x', $field => $value, 'tb_shop_cd' => 1, 'shop' => 1])->getStatusCode();
+            expect($status)->toBeLessThan(500, "semilla {$seed} {$route} {$value}");
+        }
+    }
+});
+
 it('regresión semilla 100303551: el personal solo tiene franjas y 施術 de su propia tienda (las tiendas sin personal no reciben al master)', function () {
     $seed = seedNucleoAleatorio(100303551);
     ClientesAleatorioSeeder::$customers = 40;

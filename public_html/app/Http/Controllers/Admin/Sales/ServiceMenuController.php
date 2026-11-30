@@ -25,7 +25,7 @@ class ServiceMenuController extends KaruteMasterController
     /** karute_menu_register.php: name, kingaku (float), type (texto de form2Db) */
     protected function values(Request $request): array
     {
-        $request->validate(['name' => ['required'], 'kingaku' => ['required']], [
+        $request->validate(['name' => ['required'], 'kingaku' => ['required', $this->integerRange(__('ventas.menu_kingaku_range', [], 'ja'))]], [
             'name.required' => __('ventas.menu_name_required', [], 'ja'),
             'kingaku.required' => __('ventas.menu_kingaku_required', [], 'ja'),
         ]);

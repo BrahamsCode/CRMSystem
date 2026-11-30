@@ -41,6 +41,20 @@ abstract class KaruteMasterController extends Controller implements HasMiddlewar
     /** Columnas propias validadas de la petición (además de tb_shop_cd y banderas) */
     abstract protected function values(Request $request): array;
 
+    /**
+     * Regla de rango de las columnas `integer` (kingaku, value): el legacy hacía (float) y, si no cabía, el UPDATE fallaba
+     * y no se guardaba nada; aquí se vuelve al formulario con el aviso en vez de un error 500. Lo que no es número sigue
+     * contando como 0, como el (float) del legacy (recorrido con datos aleatorios, semilla 479887579).
+     */
+    protected function integerRange(string $message): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($message) {
+            if (abs((float) $value) > 2147483647) {
+                $fail($message);
+            }
+        };
+    }
+
     /** Pantalla: selector de tienda (master), formulario (alta o ?cd=) y contenedor de la lista AJAX */
     public function index(Request $request): View
     {

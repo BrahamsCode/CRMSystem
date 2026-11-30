@@ -66,6 +66,11 @@ Además, las pruebas del grupo (`tests/Feature/Customers`, `Sales` y `Reservatio
   - La CSVインポート vacía, como el legacy, un teléfono que no sea solo cifras.
   - Lo que estaba mal eran `SociosDemoSeeder`, `ClientesAleatorioSeeder` y `VolumenSeeder`: guardaban `090-0000-xxxx`. Ahora guardan sin guiones, y la prueba del seeder lo comprueba.
   - Los teléfonos de las reservas (`tb_yoyaku`, `tb_reserve`) siguen como se escriben, igual que el legacy.
+- **メニュー管理 / 割引管理 con un importe fuera de `integer` daba 500 (recorrido POST, semilla 479887579).** Afectaba a `tb_karute_menu.kingaku` y `tb_karute_waribiki.value`.
+  - Ahora se valida el rango y se vuelve a la pantalla sin grabar, que es el resultado del legacy: su UPDATE fallaba, la transacción se deshacía y no había aviso.
+  - Lo que no es número sigue contando como 0.
+  - 経費 y 売上 graban en `float_data` (doble precisión) y no desbordan.
+  - Pruebas en `KaruteMenuTest` y regresión con la semilla en el recorrido.
 - **`model1_select.php` sin `f` tardaba 30 s en las pruebas.** No es un fallo de la aplicación: con `APP_DEBUG` encendido, Laravel tarda en pintar la página de error de un 400 de depuración. Sin depuración, como en producción, responde en 0,2 s. El recorrido POST corre con `app.debug = false`.
 
 

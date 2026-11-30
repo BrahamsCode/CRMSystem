@@ -25,7 +25,7 @@ class DiscountController extends KaruteMasterController
     /** karute_waribiki_register.php: name, value (float), type (1 ％ / 2 円), buai_flg (1 含む / 2 含まない) */
     protected function values(Request $request): array
     {
-        $request->validate(['name' => ['required'], 'value' => ['required']], [
+        $request->validate(['name' => ['required'], 'value' => ['required', $this->integerRange(__('ventas.discount_value_range', [], 'ja'))]], [
             'name.required' => __('ventas.menu_name_required', [], 'ja'),
             'value.required' => __('ventas.discount_value_required', [], 'ja'),
         ]);
