@@ -174,7 +174,7 @@ function deleteMulti() {
 	{{ $display }}
     </td>
 @if ($mailType === 'mycoupon')
-    <td>{{ $mail->type_data_cd ? \Illuminate\Support\Facades\DB::table('tb_mycoupon_master')->where('cd', $mail->type_data_cd)->value('title') : '' }}</td>
+    <td>{{ $mail->type_data_cd ? ($couponTitles[$mail->type_data_cd] ?? '') : '' }}</td>
 @endif
     <td align="right" style="vertical-align:top;">
 		<a class="btnStyle" href="{{ $routes['recipients'] . '?' . http_build_query($link) }}" style="line-height: 1.2em;">クリック詳細</a>
