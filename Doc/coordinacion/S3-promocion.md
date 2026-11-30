@@ -9,7 +9,7 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 
 ## Próximo paso — fase de endurecimiento (S0, 2026-11-30)
 
-`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada.** Después, regresión de la fase en :8081 (pedido S0) → hecha, `Doc/qa/regresion.md` «Cuarta pasada». Esperar a S0.
+`Doc/planificacion/fase-endurecimiento.md`, fila S3, en orden: (1) Tarea A → **hecha** (`Doc/qa/seguridad-promocion.md`); (2) §13.10 → **hecho salvo la medición «después» con 50.000** (se detuvo por falta de memoria de la máquina; repetir con `storage/app/s3-bench.php`, ver `Doc/qa/rendimiento-promocion.md`); (3) Tarea B → **hecha** (`Doc/qa/rendimiento-promocion.md` §3). Medición «después» de 50.000 hecha (165 s, 76 MB, corte + reanudación sin repetidos). **Fase de endurecimiento terminada.** Después, regresión de la fase en :8081 (pedido S0) → hecha, `Doc/qa/regresion.md` «Cuarta pasada». Charset de los CSV arreglado (53db88e). Esperar a S0: última pasada corta de regresión cuando entren los arreglos de S1 (/hp/uploads, 権限管理), S5 (mpa_albumUpdate), S4 (throttle de r/) y S2 (form_type).
 
 ### Antes: esperar a S0
 
@@ -76,6 +76,8 @@ Detalle en `Doc/diseno/promocion.md` §5. Resumen:
 Ver `Doc/diseno/promocion.md` §6. Las principales: controladores en `Admin/Promotions` (existente) con rutas/vistas/lang/menú `promocion`; ninguna pantalla en `hecho` porque la base existente no cumple aún la paridad (textos fuera de `lang/ja`, sin Form Requests ni Policies, faltan campos); `anketo`+`anketo2` → `surveys.type`; `hyouji_flg` → `status`; históricos de envío como solo lectura (la SQL `振分配信` no se migra); saldos de puntos/sellos como movimiento inicial.
 
 ## Hecho
+
+- 2026-11-30 — CSV de promoción con la cabecera del cuerpo (pedido S0): el legacy mandaba `text/x-csv` sin charset y Symfony añade utf-8; ahora `text/x-csv; charset=Shift_JIS` (`MailPastController::CSV_TYPE`) en 配信先, clics de 過去配信 y クリックカウンタ. El resto de CSV de category3 son de S2/S4 (anketo, visit, push, point, reservation); `LegacyCsv` (S1) tiene utf-8 por defecto: avisado a S0.
 
 - 2026-11-30 — Regresión tras el endurecimiento (:8081, laravel13 f348617): master, 店長 (tencho_umeda) y qa_partial, 131–133 pantallas cada uno + uso legítimo de lo que cerraron los informes de seguridad (detalle/edición de 梅田店, CSV, alta→edición→borrado QA-S3 de cupón y dirección de prueba, borrados) + 勤怠 y `r/`. Sin 500, páginas en blanco ni errores de JS; todos los 403 cuadran con la matriz. Un fallo bajo, mío: CSV de 配信先 y de clics con `charset=utf-8` en la cabecera y cuerpo Shift_JIS (pendiente; la entrega era solo `Doc/`).
 

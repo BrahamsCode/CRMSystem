@@ -44,7 +44,7 @@ it('cuenta los clics de cada familia por sexo, edad y ocupación', function () {
 });
 
 it('descarga los clics de la familia en SJIS-win con el ID del cliente', function () {
-    $csv = $this->post(route('legacy.promocion.inc.csv_download'), ['request_type' => ''])->assertOk()->streamedContent();
+    $csv = $this->post(route('legacy.promocion.inc.csv_download'), ['request_type' => ''])->assertOk()->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS')->streamedContent();
     $lines = explode("\r\n", mb_convert_encoding($csv, 'UTF-8', 'SJIS-win'));
     expect($lines[0])->toBe('"メルマガからアクセス数"')
         ->and($lines[1])->toBe("\"\tメルマガCD\",\"\tユーザID\",\"\tアクセス日時\",\"\t年齢\",\"\t性別\",\"\t職業\"")

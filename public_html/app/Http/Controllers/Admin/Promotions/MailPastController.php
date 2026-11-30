@@ -23,6 +23,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MailPastController extends Controller
 {
+    /**
+     * CSV de promoción: el legacy mandaba `text/x-csv` sin charset y el cuerpo en Shift_JIS. Symfony siempre añade
+     * un charset a los text/* (sería utf-8): se declara el real, como los CSV de S2.
+     */
+    public const CSV_TYPE = 'text/x-csv; charset=Shift_JIS';
+
     public function __construct(private readonly StaffContext $staff) {}
 
     public function index(Request $request, string $mailType = 'mail'): View
@@ -142,7 +148,7 @@ class MailPastController extends Controller
                 $cells['touroku_date'] = date('Y/m/d H:i', (int) $cells['touroku_date']);
                 echo implode(',', array_map(fn ($v) => "\"\t".$sjis((string) $v).'"', $cells))."\r\n";
             }
-        }, 'user.csv', ['Content-Type' => 'text/x-csv']);
+        }, 'user.csv', ['Content-Type' => self::CSV_TYPE]);
     }
 
     /** mail_sended_list.php: destinatarios registrados en mailmag_sended_log con su clic; csvFlg = 1 descarga */
@@ -177,7 +183,7 @@ class MailPastController extends Controller
                     }
                     echo $sjis($r->id.",\t".$r->kanri_id.','.$r->name.','.$r->email.",\t".$r->kojin_birth.','.($r->click_time ? '○' : '')."\r\n");
                 }
-            }, 'detail_'.now(LegacyTime::ZONE)->format('YmdHis').'.csv', ['Content-Type' => 'text/x-csv']);
+            }, 'detail_'.now(LegacyTime::ZONE)->format('YmdHis').'.csv', ['Content-Type' => self::CSV_TYPE]);
         }
 
         return view('admin.promocion.inc.mailmag_sended_list', [

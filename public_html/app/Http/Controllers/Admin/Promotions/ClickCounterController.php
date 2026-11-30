@@ -71,6 +71,6 @@ class ClickCounterController extends Controller
             }
         };
 
-        return LegacyCsv::download('user.csv', $rows, null, ['quote' => 'none']);
+        return LegacyCsv::download('user.csv', $rows, null, ['quote' => 'none', 'content_type' => MailPastController::CSV_TYPE]);
     }
 }
