@@ -35,6 +35,8 @@
 | `config/backup.php`, `export_all.php`, `db_export*.php`, `system_file_export.php`, `db_bigint.php` | バックアップ / エクスポート | — | — | — | descartado: `pg_dump` programado |
 | `config/db_fix*.php`, `dbphp_fix.php`, `test*.php`, `change_html_*.php`, `create_immovables.php`, `upfile_fix.php`, `versionUpAjax.php`, `system_option.php`, `zip.php` | (mantenimiento) | — | — | — | descartado: scripts de inicialización/arreglo |
 
+Verificación con datos aleatorios (2026-11-30): `Doc/qa/verificacion-nucleo.md`. Todas las filas «hecho» verificadas; descartados clasificados.
+
 ## 2. Orden
 
 1. 店舗情報管理 (lo usan todos los módulos) y 店舗グループ.
