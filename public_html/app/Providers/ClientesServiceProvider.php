@@ -12,7 +12,10 @@ use App\Models\ContentsMaster;
 use App\Services\Customers\RankAssigner;
 use App\Services\Customers\RankService;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -29,8 +32,14 @@ class ClientesServiceProvider extends ServiceProvider
         $this->app->bindIf(VisitLoyalty::class, NullVisitLoyalty::class);
     }
 
+    public const RESERVA_TOKEN_LIMITER = 'reserva-publica-token';
+
     public function boot(): void
     {
+        // r/index.php y reserve/index.php (públicos): con ?token= recorren tb_customer con md5() (sin índice posible).
+        // 60 por minuto por IP: una persona desde la app no llega; un barrido de tokens sí (revisión cruzada de clientes #5)
+        RateLimiter::for(self::RESERVA_TOKEN_LIMITER, fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+
         // cUtility::isExtShopDomain(): ポイント管理/ポイント履歴 del menú de clientes
         Gate::define('clientes.ext-shop.enabled', fn ($staff = null) => ContentsMaster::text('mycolle', 'app_layout_mode') === '1');
 

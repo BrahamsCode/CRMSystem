@@ -77,6 +77,8 @@ Ver diseño §5. A S0: BD `admin` de `signage/` (no está en el esquema); GoTel/
 
 ## Hecho
 
+- 2026-11-30 Tarea de S2 por encargo de S0 (revisión cruzada de clientes #5): `throttle:reserva-publica-token` (60/min por IP) en `r/` y `reserve/index.php`; prueba de token válido, inválido y 429. Sin búsqueda directa del socio: el md5 no se invierte (solo con el índice de expresión propuesto).
+
 - 2026-11-30 Revisión cruzada del núcleo (solo lectura): `Doc/qa/revision-cruzada-nucleo.md` (1 alto, 3 medios, 6 bajos; 8 correctos) y `tests/Feature/Contenido/RevisionCruzada/NucleoTest.php` (#1–#3 en skip, verificadas fallando). Borrada la prueba #2 de ▲▼ (`Operaciones/RevisionCruzada/ContenidoTest.php`, ya vacío), por decisión de S0.
 
 - 2026-11-30 Revisión cruzada de contenido de S5 (`Doc/qa/revision-cruzada-contenido.md`): #1 el sondeo マイクーポン exige un `display_cd` con マイページ activa (contrato intacto; prueba en `CouponPrintTest`, fila 14 corregida, para-japon §2); #2 ▲▼ en GET documentado (S0); #3 オススメ de 全店舗 documentado por paridad.
