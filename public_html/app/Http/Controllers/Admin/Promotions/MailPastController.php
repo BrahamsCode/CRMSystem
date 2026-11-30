@@ -134,7 +134,7 @@ class MailPastController extends Controller
             echo implode(',', array_map(fn ($h) => "\"\t".$sjis($h).'"', ['ユーザID', 'アクセス日時', '年齢', '性別', '職業']))."\r\n";
 
             $rows = DB::table('tb_mailmag_analyze')->where('mailmag_master_cd', $mail->cd)->orderByDesc('touroku_date')
-                ->get(['tb_customer_cd', 'touroku_date', 'customer_age', 'customer_sex', 'customer_job']);
+                ->select(['tb_customer_cd', 'touroku_date', 'customer_age', 'customer_sex', 'customer_job'])->cursor();
             foreach ($rows as $row) {
                 $cells = (array) $row;
                 $cells['touroku_date'] = date('Y/m/d H:i', (int) $cells['touroku_date']);
@@ -164,15 +164,17 @@ class MailPastController extends Controller
             $title = $mail->getAttribute('配信日時').'配信'.$this->toolName().'　(ID: '.$mail->cd.')';
 
             return response()->streamDownload(function () use ($query, $title) {
-                $csv = $title."\r\n";
-                $rows = $query->get();
-                if ($rows->isNotEmpty()) {
-                    $csv .= "顧客ID,管理番号,顧客名,配信先メールアドレス,生年月日,開封\r\n";
-                    foreach ($rows as $r) {
-                        $csv .= $r->id.",\t".$r->kanri_id.','.$r->name.','.$r->email.",\t".$r->kojin_birth.','.($r->click_time ? '○' : '')."\r\n";
+                // Fila a fila (cursor): sin cargar todo el registro de enviados en memoria (Tarea B)
+                $sjis = fn (string $s) => mb_convert_encoding($s, 'SJIS-win', 'UTF-8');
+                echo $sjis($title."\r\n");
+                $header = false;
+                foreach ($query->cursor() as $r) {
+                    if (! $header) {
+                        echo $sjis("顧客ID,管理番号,顧客名,配信先メールアドレス,生年月日,開封\r\n");
+                        $header = true;
                     }
+                    echo $sjis($r->id.",\t".$r->kanri_id.','.$r->name.','.$r->email.",\t".$r->kojin_birth.','.($r->click_time ? '○' : '')."\r\n");
                 }
-                echo mb_convert_encoding($csv, 'SJIS-win', 'UTF-8');
             }, 'detail_'.now(LegacyTime::ZONE)->format('YmdHis').'.csv', ['Content-Type' => 'text/x-csv']);
         }
 

@@ -103,7 +103,7 @@ class MailRegistrar
         });
 
         if ($immediate) {
-            SendMailmagJob::dispatch($mail->cd)->afterResponse();
+            SendMailmagJob::dispatchForSend($mail->cd);
         } else {
             $this->schedule($mail);
         }
