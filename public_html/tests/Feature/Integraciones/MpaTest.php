@@ -111,3 +111,55 @@ it('mpa_albumUpdate: guarda la foto y sus tamaños, la fila del álbum y vuelve 
     $this->post('/api/mpa_albumUpdate.php', ['cd' => '1000001', 'comment' => 'a b'])
         ->assertHeader('Location', 'http://b-develop.g-api.net/api/mpa/myAlbumPage?domain=&cd=1000001&status=err1&comment=a+b');
 });
+
+// ── mpa_albumUpdate endurecido (revisión cruzada del núcleo #1, S0 2026-11-30) ──
+
+/** POST de la app con un archivo dado; devuelve el Location */
+function mpaAlbumPost($test, UploadedFile $file): string
+{
+    return (string) $test->post('/api/mpa_albumUpdate.php', ['domain' => 'test', 'cd' => '1000001', 'comment' => '', 'pic_name' => $file])
+        ->assertStatus(302)->headers->get('Location');
+}
+
+it('mpa_albumUpdate: lo que no es una imagen real responde err2 (como una subida inválida) y no deja fila ni archivos', function () {
+    DB::table('hatuban')->insert(['koumoku' => 'tb_photo_album', 'kazu' => 5]);
+    $err2 = 'http://b-develop.g-api.net/api/mpa/myAlbumPage?domain=test&cd=1000001&status=err2&comment=';
+
+    $cases = [
+        'foto.jpg' => '<html><body><script>alert(document.domain)</script></body></html>',
+        'logo.png' => '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+        'vacio.gif' => '',
+        // Solo la cabecera de un PNG de 30000×30000: se rechaza sin decodificarlo
+        'enorme.png' => "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.pack('NNCCCCC', 30000, 30000, 8, 6, 0, 0, 0).pack('N', crc32('IHDR'.pack('NNCCCCC', 30000, 30000, 8, 6, 0, 0, 0))),
+    ];
+    foreach ($cases as $name => $content) {
+        expect(mpaAlbumPost($this, UploadedFile::fake()->createWithContent($name, $content)))->toBe($err2, $name);
+    }
+
+    expect(DB::table('tb_photo_album')->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles('hp/uploads/c1/photoalbum'))->toBe([]);
+});
+
+it('mpa_albumUpdate: recodifica sin metadatos, con la extensión del tipo real y sin bytes del cliente', function () {
+    DB::table('hatuban')->insert(['koumoku' => 'tb_photo_album', 'kazu' => 5]);
+    $disk = Storage::disk('public');
+
+    // JPEG con comentario (metadatos) y HTML pegado al final: se guarda limpio
+    $jpeg = new Imagick;
+    $jpeg->newImage(60, 40, 'red');
+    $jpeg->setImageFormat('jpeg');
+    $jpeg->setImageProperty('comment', 'GPS-SECRETO');
+    $bytes = $jpeg->getImageBlob().'<script>alert(1)</script>';
+    expect($bytes)->toContain('GPS-SECRETO');
+    expect(mpaAlbumPost($this, UploadedFile::fake()->createWithContent('foto.jpg', $bytes)))->toEndWith('status=ok');
+    $stored = $disk->get('hp/uploads/c1/photoalbum/5/0_moto.jpg');
+    expect($stored)->not->toContain('GPS-SECRETO')->not->toContain('<script')
+        ->and(getimagesizefromstring($stored)[2])->toBe(IMAGETYPE_JPEG);
+
+    // PNG con nombre .jpg: 0_moto.png (tipo real) además del 0_moto.jpg, y nunca un .jpg con bytes PNG
+    $png = UploadedFile::fake()->image('nombre.png', 30, 30);
+    expect(mpaAlbumPost($this, UploadedFile::fake()->createWithContent('engaño.jpg', (string) file_get_contents($png->getRealPath()))))->toEndWith('status=ok');
+    expect(getimagesizefromstring($disk->get('hp/uploads/c1/photoalbum/6/0_moto.png'))[2])->toBe(IMAGETYPE_PNG)
+        ->and(getimagesizefromstring($disk->get('hp/uploads/c1/photoalbum/6/0_moto.jpg'))[2])->toBe(IMAGETYPE_JPEG)
+        ->and($disk->exists('hp/uploads/c1/photoalbum/6/0_s.jpg'))->toBeTrue();
+});

@@ -11,6 +11,7 @@ use App\Services\Integraciones\Mpa\PhotoAlbumUploader;
 use App\Services\Mypage\MypageConfig;
 use App\Support\LegacyText;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
@@ -199,12 +200,14 @@ class MpaController extends Controller
         if (empty($domain) || empty($cd)) {
             return $this->redirect($back.'&status=err1&comment='.urlencode($comment));
         }
+        // Extensión de la lista del legacy y, además, una imagen real; si no, el mismo err2 que una subida inválida
         $file = $request->file('pic_name');
-        if (! $file || ! $uploader->accepts($file)) {
+        $image = $file instanceof UploadedFile && $uploader->accepts($file) ? $uploader->decode($file) : null;
+        if ($image === null) {
             return $this->redirect($back.'&status=err2&comment='.urlencode($comment));
         }
 
-        $uploader->store($cd, $comment, $file);
+        $uploader->store($cd, $comment, $image);
 
         return $this->redirect($back.'&status=ok');
     }

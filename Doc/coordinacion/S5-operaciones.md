@@ -16,6 +16,7 @@ Plan: `Doc/planificacion/fase-endurecimiento.md` (reglas, tareas A y B, fila S5)
 - **Revisión cruzada de contenido (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-contenido.md`; pruebas en `RevisionCruzada/ContenidoTest.php`, saltadas).
 - **▲▼ por GET (スタッフグループ, シフト区分):** se quedan por paridad, riesgo bajo y documentado (decisión de S0, 2026-11-30).
 - **Revisión cruzada de clientes (S0, 2026-11-30):** hecha, solo lectura (`Doc/qa/revision-cruzada-clientes.md`; pruebas en `RevisionCruzada/ClientesTest.php`, saltadas).
+- **mpa_albumUpdate endurecido (S0, 2026-11-30):** hecho, ver «Hecho».
 - **Ahora:** a la espera de lo que pida S0.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
@@ -164,4 +165,11 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - 4 pruebas en `SeguridadTest`; `ClientesTest` queda con #1 (contrato, saltada).
   - `para-japon.md`: §1 (cambio en 勤怠一覧) y §2 (el token de `r/` se calcula desde el `cd`).
   - Operaciones: 92 en verde y 2 saltadas.
+- 2026-11-30 — Pedido de S0 (origen del alto #1 de la revisión del núcleo): `mpa_albumUpdate.php` ya no guarda bytes del cliente. `PhotoAlbumUploader::decode`:
+  - tipo por finfo (jpeg/png/gif y los de móvil que aceptaba el legacy: webp/heic/tiff/bmp) antes de llegar a Imagick;
+  - tope de píxeles con `pingImageBlob`;
+  - todo recodificado con `stripImage()`, y `0_moto.<jpg|png|gif>` según el tipo real;
+  - si no es imagen, el mismo `err2`.
+
+  Revisadas las demás subidas públicas de S5 (appview, mobile_shop, tool/api, CTI): no reciben archivos. `MpaTest` +2; Integraciones 40/40.
 
