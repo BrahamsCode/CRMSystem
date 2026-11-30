@@ -12,7 +12,7 @@
 	$immediate = $v('send_flg') === '1';
 	$recurring = in_array($mailType, ['follow', 'auto', 'followdeco', 'autodeco'], true);
 	$sendDate = match (true) {
-		in_array($mailType, ['follow', 'followdeco'], true) => '毎日' . ($in['step2_jikan'] ?? $v('jikan')) . '時' . ($in['step2_fun'] ?? $v('fun')) . '分',
+		in_array($mailType, ['follow', 'followdeco'], true) => '毎日' . e($in['step2_jikan'] ?? $v('jikan')) . '時' . e($in['step2_fun'] ?? $v('fun')) . '分',
 		in_array($mailType, ['auto', 'autodeco'], true) => '&emsp;' . e($v('display_parameters')),
 		in_array($mailType, ['yoyaku', 'posyoyaku', 'remdeco', 'posremdeco'], true) => e($v('search_display')),
 		default => e($v('nen') . '年' . $v('tuki') . '月' . $v('hi') . '日' . $v('jikan') . '時' . $v('fun') . '分'),

@@ -26,6 +26,7 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
 - フォロー: los días se validan en el servidor (el legacy los validaba en JS y los metía en el SQL) — S3, `diseno/promocion.md`.
 - Push 停止/起動/修正 solo para master (en el legacy `$kengenNo` no estaba definido) — S4/S3, `coordinacion/S4-contenido.md`.
 - `aterna_a4_12.php` (`kaiin_master` → `tb_customer`), `daycsv_download.php` vacío, consultas de `anketo2` y gráficas de Google retiradas (→ `Chart.min.js`) — S3, `diseno/promocion.md`.
+- Endurecimiento (2026-11-30): el personal que no es master ya no abre, edita, anula, borra ni descarga envíos, cupones, reglas de puntos ni direcciones de prueba de otra tienda escribiendo el `cd` en la URL (el legacy solo filtraba las listas); 予定解除 exige el permiso de borrado (n-4) también en el servidor; las subidas de imagen de お知らせメール y 新着情報 solo aceptan imágenes reales (JPEG/GIF/PNG, y SWF en 新着情報) de hasta 10 MB — S3, `qa/seguridad-promocion.md`.
 
 ### Contenido y terminales (S4)
 - 電子看板: 最後に追加 usaba una columna inexistente; `movie_contents_category` borraba de `contents_category`; franja `hh24:mm` (mes en lugar de minutos) — S4, `diseno/contenido-terminales.md`.

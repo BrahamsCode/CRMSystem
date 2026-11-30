@@ -77,7 +77,14 @@ class CouponController extends Controller
         $update = $cd > 0;
 
         if ($request->input('act') === 'up') {
+            // Endurecimiento: no master solo guarda cupones de su tienda (el legacy solo lo miraba al abrir el formulario)
+            if ($update && ! $this->ownsCoupon(MycouponMaster::query()->find($cd))) {
+                return redirect()->route('admin.promocion.coupons.index');
+            }
             $data = $this->input($request);
+            if (! $this->staff->canUseShop($data['tb_shop_cd'] ?? '')) {
+                $data['tb_shop_cd'] = (string) $this->staff->shopCd();
+            }
             $errors = $this->validateInput($data, $request);
             if ($errors === []) {
                 $saved = $this->register($data, $update ? $cd : null);
@@ -89,7 +96,7 @@ class CouponController extends Controller
             $data = [];
             if ($update) {
                 $coupon = MycouponMaster::query()->find($cd);
-                if (! $coupon || (! $this->staff->isMaster() && (string) $coupon->tb_shop_cd !== (string) $this->staff->shopCd())) {
+                if (! $this->ownsCoupon($coupon)) {
                     return redirect()->route('admin.promocion.coupons.index');
                 }
                 $data = $coupon->getAttributes();
@@ -193,6 +200,12 @@ class CouponController extends Controller
         }
 
         return $data;
+    }
+
+    /** Cupón existente y de la tienda del personal (master: cualquiera) */
+    private function ownsCoupon(?MycouponMaster $coupon): bool
+    {
+        return $coupon !== null && $this->staff->canUseShop($coupon->tb_shop_cd);
     }
 
     /** mycoupon_errchk.php: mismas reglas y mensajes */

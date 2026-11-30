@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin\Promotions;
 
 use App\Http\Controllers\Controller;
 use App\Mail\Promotions\PromotionMail;
-use App\Models\Promotions\MailTemplate;
 use App\Models\Promotions\MailmagMaster;
+use App\Models\Promotions\MailTemplate;
 use App\Models\Promotions\MycouponMaster;
 use App\Models\Promotions\TestMailAddress;
 use App\Services\Promotions\LegacyTime;
@@ -16,10 +16,11 @@ use App\Services\Promotions\MailRenderer;
 use App\Services\Promotions\MailSender;
 use App\Services\Promotions\StaffContext;
 use App\Services\Promotions\SystemDomain;
+use App\Services\Promotions\UploadGuard;
+use App\Support\LegacyText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
-use App\Support\LegacyText;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -126,7 +127,8 @@ class MailAjaxController extends Controller
         $nl = $deco ? '<br/>' : "\n";
         $body .= $nl.$nl.'＊＊＊ここに簡単ログインが入ります＊＊＊＊'.$nl.$nl;
 
-        $addresses = TestMailAddress::query()->whereIn('cd', MailAudience::cds($request->input('testMail_cds')))->pluck('email');
+        $addresses = TestMailAddress::query()->whereIn('cd', MailAudience::cds($request->input('testMail_cds')))
+            ->when(! $this->staff->isMaster(), fn ($q) => $q->where('tb_shop_cd', $this->staff->shopCd()))->pluck('email');
         foreach ($addresses as $to) {
             try {
                 Mail::to($to)->send(new PromotionMail($subject, $body.$nl.($deco ? '' : $nl).$footer, $deco, $domain->fromAddress(),
@@ -172,7 +174,7 @@ class MailAjaxController extends Controller
     {
         $file = $request->file('userfile');
         $ext = strtolower((string) $request->input('ext'));
-        if (! $file || ! in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true) || ! UploadGuard::allows($file)) {
             return response('error');
         }
 
@@ -244,7 +246,7 @@ class MailAjaxController extends Controller
             return response('');
         }
         foreach (MailmagMaster::query()->whereIn('cd', MailAudience::cds($request->input('cd')))->get() as $mail) {
-            if (! $this->staff->isMaster() && ! Gate::allows('kengen.'.MailController::kengenNo((string) $mail->type_flg).'.4')) {
+            if (! $this->staff->canSeeMail($mail) || (! $this->staff->isMaster() && ! Gate::allows('kengen.'.MailController::kengenNo((string) $mail->type_flg).'.4'))) {
                 continue;
             }
             if ($st === '停止') {

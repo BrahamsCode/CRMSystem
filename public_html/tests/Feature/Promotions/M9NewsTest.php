@@ -57,7 +57,7 @@ it('lista los 10 últimos por update y solo muestra el formulario con ?cd=', fun
 
 it('sube el archivo, lo publica al guardar y cambia título, update y disp_flg', function () {
     $this->post('/admin/promocion/digital_signage/inc/upload.php', [
-        'userfile' => UploadedFile::fake()->create('banner.swf', 4), 'ext' => 'swf', 'time' => '1764205200000',
+        'userfile' => UploadedFile::fake()->createWithContent('banner.swf', 'FWS'.str_repeat('x', 4096)), 'ext' => 'swf', 'time' => '1764205200000',
     ])->assertOk()->assertSeeText('success');
     Storage::disk('public')->assertExists('system/category3/digital_signage/uploads/temp/1764205200000.swf');
 

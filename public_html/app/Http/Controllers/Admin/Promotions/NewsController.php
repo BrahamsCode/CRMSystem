@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Promotions;
 use App\Http\Controllers\Controller;
 use App\Models\Promotions\DigitalSignageNews;
 use App\Services\Promotions\DigitalSignageNewsStore;
+use App\Services\Promotions\UploadGuard;
 use App\Support\LegacyText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class NewsController extends Controller
     public function upload(Request $request): Response
     {
         $file = $request->file('userfile');
-        $ok = $file && $this->files->storeTemp($file, (string) $request->input('ext'), (string) $request->input('time'),
+        $ok = UploadGuard::allows($file, allowSwf: true) && $this->files->storeTemp($file, (string) $request->input('ext'), (string) $request->input('time'),
             $request->input('lastTime'), $request->input('lastExt'));
 
         return response($ok ? 'success' : 'error');

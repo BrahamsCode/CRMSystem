@@ -59,8 +59,16 @@ class PointRuleController extends Controller
         $cd = $request->routeIs('*.edit') ? (int) $request->input('cd') : null;
         $errors = [];
 
+        // Endurecimiento: no master solo toca las reglas que ve en su lista (su tienda y 全店舗)
+        if ($cd !== null && ! $this->ownsRule(PointRule::query()->find($cd))) {
+            return redirect('/system/category3/index.php');
+        }
+
         if ($request->input('act') === 'up') {
             $data = array_map(fn ($v) => is_array($v) ? $v : LegacyText::form($v), $request->except('_token'));
+            if (! $this->staff->canUseShop($data['tb_shop_cd'] ?? '')) {
+                $data['tb_shop_cd'] = (string) $this->staff->shopCd();
+            }
             [$errors, $times] = $this->validateRule($data);
             if ($errors === []) {
                 $this->register($data, $times, $cd, $request);
@@ -111,7 +119,10 @@ class PointRuleController extends Controller
     /** point_rules_delete.php: borrado físico y vuelta a la lista con page y kensu */
     public function destroy(Request $request): View
     {
-        PointRule::query()->whereKey((int) $request->input('cd'))->delete();
+        $rule = PointRule::query()->find((int) $request->input('cd'));
+        if ($this->ownsRule($rule)) {
+            PointRule::query()->whereKey($rule->cd)->delete();
+        }
 
         return view('admin.promocion.point.point_rules_done', [
             'mode' => '削除',
@@ -121,6 +132,12 @@ class PointRuleController extends Controller
     }
 
     // ------------------------------------------------------------------
+
+    /** Regla de la lista del personal: master todas; resto, su tienda o 全店舗 (-1), como point_rules_list.php */
+    private function ownsRule(?PointRule $rule): bool
+    {
+        return $rule !== null && ($this->staff->isMaster() || in_array((int) $rule->tb_shop_cd, [PointRule::ALL_SHOPS, (int) $this->staff->shopCd()], true));
+    }
 
     /**
      * point_rules_errchk.php. Devuelve [errores por campo, [start, end] en epoch para los tipos 3 y 5].
