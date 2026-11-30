@@ -1,5 +1,5 @@
 {{-- Legacy: system/category1/customer/customer_group_category_frm.php (顧客グループ), raiten_douki_frm.php (来店動機)
-     y customer_level_category_frm.php (顧客レベル): la misma pantalla con alta/edición arriba y la lista con ▲ abajo.
+     y customer_level_category_frm.php (顧客レベル): la misma pantalla con alta/edición arriba y la lista con ▲▼ abajo.
      Diferencias del legacy por pantalla: 顧客グループ tiene 初期値 (default_flg); 来店動機 no tiene <fieldset>;
      顧客レベル usa botones de imagen y sin clase btnStyleM.
      Variables:
@@ -170,6 +170,8 @@ function sortRow (url) {
 	<td style="width: 3em;">{{ $loop->iteration }}
 	<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
 	<li><a href="#" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'up']) }}'); return false;">▲</a></li>
+	{{-- ▼ como el legacy (raiten_douki_frm.php): sus condiciones usan $page/$maxpage sin definir, así que ▲ y ▼ salen en todas las filas --}}
+	<li><a href="#" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'down']) }}'); return false;">▼</a></li>
 	</ul>
 
 	</td>

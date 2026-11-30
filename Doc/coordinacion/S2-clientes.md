@@ -7,7 +7,7 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Recorrido en navegador sobre :8081 (cuando S0 avise)
+## Próximo paso — Libre (fase aleatoria terminada, incluido el navegador)
 
 **Fase de pruebas con datos aleatorios (S0, 2026-11-30): tareas A, B y C HECHAS.**
 
@@ -22,7 +22,7 @@ Arreglado en esta fase:
 - El registro final del 予約管理 simple con un correo mal formado intentaba enviar y dejaba un error en el log.
 - `ReservasDemoSeeder` sin 店舗キャパ: `r/` no ofrecía huecos.
 
-No hay ninguna (f) nueva: solo `customer_export.php`, ya en el inventario. Queda la parte 3 de la tarea B, en navegador sobre :8081, cuando S0 cargue los datos aleatorios.
+No hay ninguna (f) nueva: solo `customer_export.php`, ya en el inventario. Tarea B.3, en navegador sobre :8081, HECHA (verificacion-clientes.md §5): arreglado el ▼ que faltaba en 顧客グループ, 来店動機 y レベル; `popInline.js` pierde el puerto al recargar (es de S1, avisado a S0).
 
 ## Tarea anterior — Diseño (sin código, HECHO)
 

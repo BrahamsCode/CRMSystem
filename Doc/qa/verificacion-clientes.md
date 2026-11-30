@@ -327,4 +327,32 @@ La prueba «menú» recorre cada entrada del menú lateral:
 
 ## 4. Estado en el diseño
 
-Las 150 filas «hecho» de `Doc/diseno/clientes-ventas-reservas.md` quedan verificadas; no se cambia ningún estado. S2 no tenía filas «falta verlo en navegador». El recorrido en navegador sobre :8081 queda para cuando S0 avise de que los datos aleatorios están cargados.
+Las 150 filas «hecho» de `Doc/diseno/clientes-ventas-reservas.md` quedan verificadas; no se cambia ningún estado. S2 no tenía filas «falta verlo en navegador». El recorrido en navegador sobre :8081 está en la sección 5.
+
+## 5. Recorrido en navegador sobre :8081 (tarea B.3)
+
+**Condiciones.**
+
+- 2026-12-01, `crmsystem2` con DemoSeeder y los datos aleatorios de `CRM_SEED=20261130` (711 clientes), cargados por S0.
+- Playwright (Chromium), con la sesión de `tencho_honten` (店長 del 本店, todos los permisos). La clave de master del backup no se usa.
+- Solo se crearon registros `QA-clientes`, y se borraron todos al final.
+- En cada pantalla se vigilaron los errores de JS (`pageerror`, `console.error`) y las respuestas ≥ 400.
+
+| Qué | Resultado |
+|---|---|
+| **56 pantallas** de 顧客管理, 集計, 売上, 販売管理 y 予約管理 (las dos), cargadas una a una | Sin errores de JS ni respuestas fallidas |
+| **予約表** (`time_table.php`): franjas, reservas, pestañas カレンダー / 新規予約リスト / 来店リスト / 一覧表示, 31/12 y 01/01 | Bien. Las pestañas llaman a `ajax_loadNewYoyakuList` y `ajax_loadNewRaitenList` (200) |
+| **Alta desde [予約]** (ventana emergente en iframe), a nombre de `QA-clientes 太郎`: menú → hora (`calendar-select`, con 休憩 y aforo) → datos → 登録 | Se guarda bien, con el comentario con emoji. **Fallo ajeno**, ver abajo |
+| **Edición** desde la ficha emergente de la reserva (更新) | Bien; la kana de medio ancho se guarda en ancho completo, como el legacy |
+| **Mover** (menú del botón derecho → この一件を移動する → otro empleado, `ajax_move_objs`) | Bien |
+| **Borrar** (削除 con confirmación) | Bien |
+| **顧客新規登録** `QA-clientes 花子` (確認 → 登録) y **sus 9 pestañas** (`send_tab`) | Bien |
+| **マイアルバム**: subida AjaxUpload (`ajax_picupload.php?up=true`, vista previa), registro, imagen en la pestaña (`/hp/uploads/c1/photoalbum/<cd>/0_ss.jpg`) y borrado con jConfirm | Bien |
+| **▲▼** en 来店動機: alta `QA-clientes 動機`, ▲, orden devuelto como estaba y borrado | ▲ bien. **Faltaba ▼**: arreglado, ver abajo |
+| **CSVインポート** | 403 para el 店長: es solo de mantenimiento (IP de desarrollo o login de soporte), como debe. No se pudo probar en navegador; la importación la cubre el recorrido Pest |
+| **`r/index.php`**: tienda → empleado → menú → tabla de horas (`ajax_getChoiceData`, `ajax_getScheduleData`) → 予約内容の確認 → 予約する (modal) | Bien (`{"status":"ok"}`, entry_type 100); la reserva `QA-clientes ｳｪﾌﾞ` se borró después desde el 予約表. La tienda de 255 caracteres sale en varias líneas sin romper la página; la fila de menús se sale por la derecha (mismo CSS del legacy) |
+| **Borrado del socio** QA-clientes (顧客情報を削除する) | Bien: la ficha solo ofrece 復元 (borrado lógico, como el legacy) |
+
+**Arreglado (S2).** 顧客グループ, 来店動機 y 顧客レベル (`masters/index.blade.php`) solo pintaban ▲. El legacy (`raiten_douki_frm.php`, comprobado en development.crm-s.net) pinta ▲ y ▼ en todas las filas, y el controlador ya aceptaba `kind=down`. Ahora sale ▼, con su prueba en `CustomerMasterTest`.
+
+**Fallo ajeno (S1, `public/legacy/system/js/popInline.js`).** Tras registrar desde la ventana emergente, `popUpWinReloadClose('', true)` rehace la URL del 予約表 con `location.hostname`, que pierde el puerto. En :8081 salta a `http://localhost/...` y el navegador da error de conexión. La reserva queda guardada. En producción (puerto por defecto) no se nota. El arreglo es usar `location.host`. Avisado a S0.
