@@ -24,7 +24,7 @@ it('CSV出力する: visitas del rango con título y celdas con tabulador, en Sh
     $begin = VisitStatsService::at(2026, 11, 27, 5);
     $response = $this->post(route('admin.promocion.visit.csv'), [
         'start_time' => $begin, 'end_time' => $begin + 86399, 'selected_day' => $begin, 'kikan' => 0, 'shop_cd' => 1,
-    ])->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=user.csv');
+    ])->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=user.csv')->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS');
 
     expect(sjisCsv($response))->toBe(
         "\"本店\"\r\n"
@@ -45,7 +45,7 @@ it('CSV出力する: solo master (el botón ya estaba oculto para el resto)', fu
 
 it('store.csv: tiendas × días del mes con subtotales y total', function () {
     $response = $this->post(route('admin.promocion.visit.store-csv'), ['kikan' => 1, 'date' => VisitStatsService::at(2026, 11, 3), 'act' => 'csv_download'])
-        ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=store.csv');
+        ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=store.csv')->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS');
 
     $lines = explode("\r\n", sjisCsv($response));
     $days = implode(',', array_map(fn ($d) => $d.'日', range(1, 30)));
@@ -70,7 +70,7 @@ it('store.csv: 今日 por horas y 今年 por meses', function () {
 
 it('day.csv: la tabla de 日別 (horas desde las 05:00) de la tienda', function () {
     $response = $this->post(route('admin.promocion.visit.day-csv'), ['shop_cd' => 1, 'kikan' => 0, 'date' => VisitStatsService::at(2026, 11, 27, 5), 'act' => 'csv_download'])
-        ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=day.csv');
+        ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename=day.csv')->assertHeader('Content-Type', 'text/x-csv; charset=Shift_JIS');
 
     $lines = explode("\r\n", sjisCsv($response));
     expect($lines[0])->toBe(',5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,合計')

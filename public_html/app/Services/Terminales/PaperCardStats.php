@@ -134,7 +134,8 @@ class PaperCardStats
             'shukei.csv',
             fn () => $query->cursor()->map(fn ($row) => [$row->access, $row->id, $row->data_id]),
             ['アクセス時間', '顧客ID', 'カードID'],
-            ['quote' => 'none', 'eol' => PHP_EOL],
+            // Charset real del cuerpo (Shift_JIS): sin él, Symfony añadiría charset=utf-8 al text/x-csv
+            ['quote' => 'none', 'eol' => PHP_EOL, 'content_type' => 'text/x-csv; charset=Shift_JIS'],
         );
     }
 }

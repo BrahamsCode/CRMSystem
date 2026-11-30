@@ -17,6 +17,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class VisitCsvService
 {
+    /** El cuerpo va en Shift_JIS: se declara (Symfony añadiría charset=utf-8 a un text/* sin charset) */
+    public const CONTENT_TYPE = 'text/x-csv; charset=Shift_JIS';
+
     public function __construct(private readonly VisitStatsService $stats) {}
 
     /** csv_download.php */
@@ -59,7 +62,7 @@ class VisitCsvService
             }
         };
 
-        return LegacyCsv::download('user.csv', $rows);
+        return LegacyCsv::download('user.csv', $rows, null, ['content_type' => self::CONTENT_TYPE]);
     }
 
     /** storecsv_download.php */
@@ -73,7 +76,7 @@ class VisitCsvService
         }
         $rows[] = array_merge(['合計'], $table['totals'], [$table['total']]);
 
-        return LegacyCsv::download('store.csv', $rows, null, ['quote' => 'none']);
+        return LegacyCsv::download('store.csv', $rows, null, ['quote' => 'none', 'content_type' => self::CONTENT_TYPE]);
     }
 
     /** daycsv_download.php: la tabla 来客数一覧 de day_visit_list.php */
@@ -99,6 +102,6 @@ class VisitCsvService
             $rows[] = array_merge(['合計'], array_values($table['dayTotals']), [$table['total']]);
         }
 
-        return LegacyCsv::download('day.csv', $rows, null, ['quote' => 'none']);
+        return LegacyCsv::download('day.csv', $rows, null, ['quote' => 'none', 'content_type' => self::CONTENT_TYPE]);
     }
 }

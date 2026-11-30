@@ -96,7 +96,8 @@ class AnketoAnswerController extends Controller
             foreach ($lines as $line) {
                 echo LegacyCsv::encode($line)."\r\n";
             }
-        }, 'anketo_answer.csv', ['Content-Type' => 'text/x-csv']);
+            // El cuerpo va en Shift_JIS: se declara (Symfony añadiría charset=utf-8 a un text/* sin charset)
+        }, 'anketo_answer.csv', ['Content-Type' => 'text/x-csv; charset=Shift_JIS']);
     }
 
     /** anketo_answer_list.php (お客様アンケート): búsqueda por fecha de registro, 内訳 de 回答解析 y casillas de 返信 */

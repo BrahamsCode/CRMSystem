@@ -87,7 +87,7 @@ it('CSV de respuestas en SJIS-win', function (string $family) {
     anketoSeed($family);
 
     $response = $this->post(route("admin.promocion.$family.csv"), ['pcd' => 10])->assertOk();
-    expect($response->headers->get('Content-Type'))->toStartWith('text/x-csv')
+    expect($response->headers->get('Content-Type'))->toBe('text/x-csv; charset=Shift_JIS')
         ->and($response->headers->get('Content-Disposition'))->toContain('anketo_answer.csv');
 
     $csv = mb_convert_encoding($response->streamedContent(), 'UTF-8', 'SJIS-win');
