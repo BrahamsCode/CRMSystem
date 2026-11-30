@@ -162,3 +162,66 @@ it('subidas: una imagen con dimensiones enormes se rechaza sin decodificarla', f
     loginAs('master', 'secreto1');
     $this->post('/admin/operaciones/staff/photo', ['userfile' => $bomb])->assertOk()->assertSee('error');
 });
+
+// ── 勤怠一覧 (W1/W2 de S2), arreglado por S5: Doc/qa/revision-cruzada-clientes.md #2-#4 ──
+
+/** Tiendas 1 y 2, un empleado no master de la tienda 1 (u5) y uno de la tienda 2 (cd 20) con 勤怠 del 10/2/2026 */
+function seguridadWorking(): void
+{
+    seedOperaciones();
+    DB::table('tb_base_system_child')->insert(['cd' => 51, 'tb_base_system_cd' => 5, 'system_name' => '勤怠管理', 'system_flg' => '1', 'rank' => 2]);
+    DB::table('tb_shop')->insert(['cd' => 2, 'master_cd' => 1, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    staffUser(5, ['shop_cd' => 1, 'name' => '本店さん']);
+    DB::table('tb_staff')->insert(['cd' => 20, 'shop_cd' => 2, 'id' => 'S020', 'name' => '支店の田中', 'disp_flg' => '1', 'touroku_date' => '2026-01-01 00:00:00']);
+    $at = fn (int $h) => (string) \Carbon\CarbonImmutable::create(2026, 2, 10, $h, 0, 0, 'Asia/Tokyo')->getTimestamp();
+    DB::table('tb_work_time')->insert(['cd' => 1, 'shop_cd' => 2, 'staff_cd' => 20, 'syukkinbi' => \App\Services\Operaciones\LegacyMonth::of(2026, 2)->epoch(),
+        'syukkin_time_10' => $at(9), 'taikin_time_10' => $at(18), 'syukkin_flg_10' => '出勤', 'syukkin_kubun_10' => '退社']);
+}
+
+function seguridadWorkingCsv($test, array $query): string
+{
+    return mb_convert_encoding($test->get('/admin/operaciones/working/csv?'.http_build_query($query))->streamedContent(), 'UTF-8', 'SJIS-win');
+}
+
+it('勤怠一覧: quien no es master solo ve la lista del día de su tienda, aunque pida otra (#2)', function () {
+    seguridadWorking();
+    loginAs('u5', 'p');
+
+    foreach (['day', 'day2', 'ng'] as $screen) {
+        $this->get("/admin/operaciones/working/{$screen}?shop_cd=2&dd=2026/2/10")->assertOk()
+            ->assertDontSee('支店の田中')->assertSee('本店さん');
+    }
+});
+
+it('勤怠 CSV: quien no es master solo descarga su tienda, también sin shop_cd (#3)', function () {
+    seguridadWorking();
+    loginAs('u5', 'p');
+
+    foreach ([['shop_cd' => '2', 'dd' => '2026/2/10'], ['dd' => '2026/2/10']] as $query) {
+        expect(seguridadWorkingCsv($this, $query))->not->toContain('支店の田中')->toContain('本店さん')->toStartWith('本店');
+    }
+});
+
+it('勤怠情報 y 出勤区分: quien no es master no cambia las horas de un empleado de otra tienda (#4)', function () {
+    seguridadWorking();
+    loginAs('u5', 'p');
+    $before = DB::table('tb_work_time')->where('cd', 1)->first();
+
+    $this->post('/admin/operaciones/working/update?dd=2026/2/10&scd=20&sh=12&sm=00&th=13&tm=00&sf=出勤&sk=退社')->assertOk();
+    $this->post('/system/category5/working/change_syukkin.php', ['nengappi' => '2026/2/10', 'staff_cd' => '20', 'syukkin_flg' => '遅刻'])
+        ->assertExactJson(['shukkin_flg' => '', 'shukkin_kubun' => '']);
+
+    $after = DB::table('tb_work_time')->where('cd', 1)->first();
+    expect($after->syukkin_time_10)->toBe($before->syukkin_time_10)->and($after->syukkin_flg_10)->toBe('出勤');
+});
+
+it('勤怠一覧: el master sigue viendo, descargando y editando cualquier tienda', function () {
+    seguridadWorking();
+    loginAs('master', 'secreto1');
+
+    $this->get('/admin/operaciones/working/day?shop_cd=2&dd=2026/2/10')->assertOk()->assertSee('支店の田中');
+    expect(seguridadWorkingCsv($this, ['dd' => '2026/2/10']))->toContain('支店の田中')->toContain('本店さん');
+
+    $this->post('/system/category5/working/change_syukkin.php', ['nengappi' => '2026/2/10', 'staff_cd' => '20', 'syukkin_flg' => '遅刻'])
+        ->assertJson(['shukkin_flg' => '遅刻']);
+});

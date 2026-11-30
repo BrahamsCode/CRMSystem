@@ -157,4 +157,11 @@ Detalle en `Doc/diseno/operaciones-integraciones.md` §5 (rehecho sobre la BD le
   - Bajo: md5 de todos los socios por cada `r/index.php` sin `throttle`.
   - 4 pruebas en `ClientesTest.php`, verificadas en rojo y saltadas.
   - La decisión de S0 sobre los ▲▼ GET está anotada arriba.
+- 2026-11-30 — Pedido de S0: arreglados los 3 medios de 勤怠一覧 de la revisión de clientes (código de S2).
+  - Quien no es master usa siempre la tienda de la sesión en la lista del día (`day`, `day2`, `ng`) y en el CSV, también sin `shop_cd`.
+  - Solo edita el 勤怠 de empleados de su tienda (`update`, `change_syukkin`).
+  - El master no cambia.
+  - 4 pruebas en `SeguridadTest`; `ClientesTest` queda con #1 (contrato, saltada).
+  - `para-japon.md`: §1 (cambio en 勤怠一覧) y §2 (el token de `r/` se calcula desde el `cd`).
+  - Operaciones: 92 en verde y 2 saltadas.
 

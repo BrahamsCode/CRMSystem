@@ -96,10 +96,14 @@ class WorkingSummaryController extends Controller
      */
     public function csv(Request $request): StreamedResponse
     {
-        $shopCd = (int) $request->input('shop_cd');
-        $shop = Shop::withDeleted()->where('cd', $request->filled('shop_cd') ? $shopCd : 1)->first();
+        // Quien no es master: siempre su tienda, también sin shop_cd (el legacy exportaba entonces todas las tiendas;
+        // revisión cruzada de S5, Doc/qa/revision-cruzada-clientes.md #3)
+        $user = auth('admin')->user();
+        $filtered = $request->filled('shop_cd') || ! $user->isMaster();
+        $shopCd = $user->isMaster() ? (int) $request->input('shop_cd') : (int) $request->session()->get('shop_cd', $user->shop_cd);
+        $shop = Shop::withDeleted()->where('cd', $filtered ? $shopCd : 1)->first();
         [$month, $day] = $this->parseDd((string) $request->input('dd', ''));
-        $staff = Staff::active()->when($request->filled('shop_cd'), fn ($q) => $q->where('shop_cd', $shopCd))->orderBy('cd')->get();
+        $staff = Staff::active()->when($filtered, fn ($q) => $q->where('shop_cd', $shopCd))->orderBy('cd')->get();
         $rows = $this->workTimes($staff, $month);
         $lines = [
             WorkingReport::CSV_TITLES,
