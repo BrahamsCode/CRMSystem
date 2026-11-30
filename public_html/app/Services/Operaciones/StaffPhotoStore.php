@@ -24,7 +24,7 @@ class StaffPhotoStore
     public function storeTemp(UploadedFile $file): ?string
     {
         $path = $file->getRealPath();
-        $image = $path ? @imagecreatefromstring((string) file_get_contents($path)) : false;
+        $image = $path && ImageLimit::fits($path) ? @imagecreatefromstring((string) file_get_contents($path)) : false;
         if ($image === false) {
             return null;
         }

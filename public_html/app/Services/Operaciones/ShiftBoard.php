@@ -180,7 +180,10 @@ class ShiftBoard
         $byStaff = array_fill_keys($activeStaffCds, []);
         foreach ($values as $value) {
             $shift = self::parse($value);
-            $byStaff[$shift['staff_cd']][] = $shift;
+            // Solo empleados activos de la tienda (un staff_cd ajeno en el POST no se guarda, como en 月別)
+            if (array_key_exists($shift['staff_cd'], $byStaff)) {
+                $byStaff[$shift['staff_cd']][] = $shift;
+            }
         }
 
         $month = LegacyMonth::of($day->year, $day->month);

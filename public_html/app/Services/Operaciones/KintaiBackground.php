@@ -33,6 +33,9 @@ class KintaiBackground
     /** Guarda las tres imágenes y devuelve el pic_name, o null si GD no puede leerla */
     public function store(int $shopCd, UploadedFile $file, string $ext): ?string
     {
+        if (! ImageLimit::fits((string) $file->getRealPath())) {
+            return null;
+        }
         $bytes = (string) file_get_contents((string) $file->getRealPath());
         $image = @imagecreatefromstring($bytes);
         if ($image === false) {

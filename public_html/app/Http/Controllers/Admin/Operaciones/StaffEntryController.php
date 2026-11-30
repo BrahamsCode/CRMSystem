@@ -109,6 +109,7 @@ class StaffEntryController extends Controller
     /** スタッフ登録情報 (staff_entry_complete.php): lo guardado + 続けて新規登録する / スタッフ一覧から検索する */
     public function complete(int $cd): View
     {
+        Gate::authorize('kengen', [[1024, 2], [1024, 3]]);
         $staff = Staff::withDeleted()->where('cd', $cd)->firstOrFail();
         $data = $this->fromStaff($staff);
 
@@ -121,6 +122,7 @@ class StaffEntryController extends Controller
     /** Subida AJAX de la foto (inc/upload.php): responde el token o "error" */
     public function uploadPhoto(Request $request): Response
     {
+        Gate::authorize('kengen', [[1024, 2], [1024, 3]]);
         $file = $request->file('userfile');
         $token = $file && $file->isValid() && in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'gif'], true)
             ? $this->photos->storeTemp($file)

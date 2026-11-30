@@ -41,7 +41,7 @@ var test;
 var unixData = @json(array_map(fn ($s) => (string) $s['u'], $slots));
 var houeData = @json(array_column($slots, 'h'));
 var minuData = @json(array_column($slots, 'm'));
-var staffKindAry = @json((object) $kinds->pluck('name', 'cd')->all());
+var staffKindAry = @json((object) $kinds->pluck('name', 'cd')->map(fn ($name) => e($name))->all()); {{-- add.shift.js lo pinta con .html() --}}
 var staffKindColorAry = @json((object) $kinds->pluck('color', 'cd')->all());
 var timeStrData = inverseObject( @json($timeStr) );
 @endif

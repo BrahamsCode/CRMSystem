@@ -1,0 +1,164 @@
+<?php
+
+use App\Models\Operaciones\Information;
+use App\Services\Operaciones\ImageLimit;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+
+require_once __DIR__.'/helpers.php';
+
+// Fase de endurecimiento, tarea A (Doc/qa/seguridad-operaciones.md): autenticación, acceso entre tiendas,
+// permisos de cKengen, XSS en el JS de los turnos y subidas.
+
+/** Grupo de staff con permisos de スタッフ管理 (1024) recortados: [閲覧, 新規, 修正, 削除] */
+function staffWithKengen(int $cd, array $flags, int $group = 7): void
+{
+    DB::table('tb_staff_group')->insert(['cd' => $group, 'name' => "制限{$group}", 'rank' => 1, 'disp_flg' => '1']);
+    DB::table('tb_kengen')->insert([
+        'cd' => $group, 'tb_staff_group_cd' => $group, 'tb_kengen_contents_cd' => 1024,
+        'etsuran_flg' => $flags[0], 'shinki_flg' => $flags[1], 'shusei_flg' => $flags[2], 'sakujo_flg' => $flags[3],
+    ]);
+    staffUser($cd, ['tb_staff_group_cd' => $group]);
+}
+
+/** PNG con solo la cabecera (IHDR): getimagesize lee las dimensiones sin que haya píxeles */
+function pngHeader(int $width, int $height): string
+{
+    $ihdr = pack('NNCCCCC', $width, $height, 8, 6, 0, 0, 0);
+
+    return "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.$ihdr.pack('N', crc32('IHDR'.$ihdr));
+}
+
+it('sin sesión ninguna ruta del panel de S5 responde 200: todas llevan al login', function () {
+    $routes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn ($r) => str_starts_with((string) $r->getName(), 'admin.operaciones.') || str_starts_with((string) $r->getName(), 'legacy.operaciones.'));
+    expect($routes->count())->toBeGreaterThan(40);
+
+    foreach ($routes as $route) {
+        $uri = preg_replace(['/\{screen\}/', '/\{[a-z_]+\??\}/i'], ['monthly', '1'], $route->uri());
+        $method = collect($route->methods())->reject(fn ($m) => $m === 'HEAD')->first();
+        $response = $this->call($method, '/'.$uri);
+
+        expect($response->getStatusCode())->toBe(302, "{$method} /{$uri}")
+            ->and($response->headers->get('Location'))->toEndWith('/system/login.php');
+    }
+});
+
+it('インフォメーション管理: quien no es master no edita, borra ni abre los de otra tienda ni los de 全店舗', function () {
+    seedOperaciones();
+    DB::table('tb_shop')->insert(['cd' => 2, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    staffUser();
+    $all = Information::create(['comment' => '全店舗あて', 'disp_flg' => '1']);
+    $other = Information::create(['shop_cd' => 2, 'comment' => '支店あて', 'disp_flg' => '1']);
+    $own = Information::create(['shop_cd' => 1, 'comment' => '本店あて', 'disp_flg' => '1']);
+    loginAs('u2', 'p');
+
+    // 修正 de una ajena: el formulario sale vacío (como sin cd)
+    $this->get("/admin/operaciones/information?cd={$other->cd}")->assertOk()->assertDontSee('支店あて');
+    $this->get("/admin/operaciones/information?cd={$all->cd}")->assertOk()
+        ->assertSee('id="form1" class="form" action="'.route('admin.operaciones.information.store').'"', false);
+
+    $this->put("/admin/operaciones/information/{$other->cd}", ['comment' => '改ざん'])->assertNotFound();
+    $this->put("/admin/operaciones/information/{$all->cd}", ['comment' => '改ざん'])->assertNotFound();
+    $this->delete("/admin/operaciones/information/{$other->cd}")->assertRedirect('/admin/operaciones/information');
+    $this->delete("/admin/operaciones/information/{$all->cd}");
+    expect($other->fresh()->comment)->toBe('支店あて')->and($other->fresh()->disp_flg)->toBe('1')
+        ->and($all->fresh()->comment)->toBe('全店舗あて')->and($all->fresh()->disp_flg)->toBe('1');
+
+    // Los suyos sí; y la tienda es siempre la suya aunque el formulario mande otra o 全店舗
+    $this->put("/admin/operaciones/information/{$own->cd}", ['shop_cd' => '2', 'comment' => '変更'])->assertRedirect();
+    expect($own->fresh()->comment)->toBe('変更')->and($own->fresh()->shop_cd)->toBe(1);
+    $this->post('/admin/operaciones/information', ['shop_cd' => '', 'comment' => '新規']);
+    expect(Information::where('comment', '新規')->value('shop_cd'))->toBe(1);
+});
+
+it('インフォメーション管理: el master sigue editando cualquiera y eligiendo 全店舗', function () {
+    seedOperaciones();
+    $info = Information::create(['shop_cd' => 1, 'comment' => '本店あて', 'disp_flg' => '1']);
+    loginAs('master', 'secreto1');
+
+    $this->get("/admin/operaciones/information?cd={$info->cd}")->assertOk()->assertSee('本店あて');
+    $this->put("/admin/operaciones/information/{$info->cd}", ['shop_cd' => '', 'comment' => '全店舗へ']);
+    expect($info->fresh()->shop_cd)->toBeNull()->and($info->fresh()->comment)->toBe('全店舗へ');
+});
+
+it('スタッフ登録情報 pide 閲覧 (1024/1), como el botón 詳細 del legacy', function () {
+    seedOperaciones();
+    staffWithKengen(3, ['0', '1', '1', '1']);
+    loginAs('u3', 'p');
+
+    $this->get('/admin/operaciones/staff/1')->assertForbidden();
+    $this->get('/admin/operaciones/staff')->assertOk()->assertDontSee('value="詳細"', false);
+});
+
+it('el 完了 de スタッフ登録 (muestra la ログインパスワード) pide 新規 o 修正 de スタッフ管理', function () {
+    seedOperaciones();
+    staffUser(4, ['login_pass' => 'himitsu99']);
+    staffWithKengen(3, ['1', '0', '0', '0']);
+    loginAs('u3', 'p');
+
+    $this->get('/admin/operaciones/staff/4/complete')->assertForbidden();
+    $this->post('/admin/operaciones/staff/photo', ['userfile' => UploadedFile::fake()->image('a.png', 10, 10)])->assertForbidden();
+
+    // Con 修正 (y sin 新規) sí: es la pantalla que sigue a guardar
+    staffWithKengen(6, ['1', '0', '1', '0'], 8);
+    loginAs('u6', 'p');
+    $this->get('/admin/operaciones/staff/4/complete')->assertOk()->assertSee('himitsu99');
+});
+
+it('日別シフト管理: quien no es master no guarda turnos en otra tienda cambiando shop_cd', function () {
+    seedOperaciones();
+    DB::table('tb_shop')->insert(['cd' => 2, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    DB::table('tb_staff')->insert(['cd' => 20, 'shop_cd' => 2, 'name' => '田中', 'disp_flg' => '1']);
+    staffUser(5);
+    loginAs('u5', 'p');
+
+    $start = mktime(10, 0, 0, 3, 5, 2026);
+    $this->post('/admin/operaciones/shifts/day', ['shop_cd' => '2', 'd' => '20260305', 'sch' => ["20_{$start}_".($start + 3600).'__']])
+        ->assertRedirect('/admin/operaciones/shifts/day?shop_cd=1&d=20260305');
+    // Ni en la tienda 2 ni el empleado ajeno colgado de la suya
+    expect(DB::table('tb_staff_shift')->where('shop_cd', 2)->count())->toBe(0)
+        ->and(DB::table('tb_staff_shift')->where('staff_cd', 20)->count())->toBe(0);
+});
+
+it('勤怠管理: quien no es master no ficha a un empleado de otra tienda cambiando shop', function () {
+    seedOperaciones();
+    DB::table('tb_base_system_child')->insert(['cd' => 51, 'tb_base_system_cd' => 5, 'system_name' => '勤怠管理', 'system_flg' => '1', 'rank' => 2]);
+    DB::table('tb_shop')->insert(['cd' => 2, 'kaishamei' => '支店', 'disp_flg' => '1']);
+    DB::table('tb_staff')->insert(['cd' => 20, 'shop_cd' => 2, 'name' => '田中', 'disp_flg' => '1']);
+    staffUser(5);
+    loginAs('u5', 'p');
+
+    $this->post('/admin/operaciones/kintai', [
+        'shop' => '2', 'yy' => '2026', 'mm' => '03', 'dd' => '05', 'user' => '20', 'status' => '通常',
+        'shukkin_h' => '10', 'shukkin_m' => '00',
+    ])->assertOk()->assertSee('・「スタッフ名」を選択してください。<br />', false);
+    expect(DB::table('kintai_tb_hiduke')->count())->toBe(0);
+
+    $this->get('/admin/operaciones/kintai?shop=2&yy=2026&mm=03&dd=05')->assertOk()->assertDontSee('田中');
+});
+
+it('シフト区分: el nombre llega escapado al JS que lo pinta con .html()', function () {
+    seedOperaciones();
+    DB::table('tb_staff_shift_kind')->insert(['cd' => 3, 'name' => '<img src=x onerror=alert(1)>', 'color' => '#f00', 'rank' => 1, 'disp_flg' => '1']);
+    loginAs('master', 'secreto1');
+
+    foreach (['/admin/operaciones/shifts/day?shop_cd=1', '/admin/operaciones/shifts/month?shop_cd=1'] as $url) {
+        $this->get($url)->assertOk()
+            ->assertSee('var staffKindAry = {"3":"&lt;img src=x onerror=alert(1)&gt;"}', false)
+            ->assertDontSee('<img src=x onerror', false);
+    }
+});
+
+it('subidas: una imagen con dimensiones enormes se rechaza sin decodificarla', function () {
+    $ok = UploadedFile::fake()->image('ok.png', 400, 300); // en variable: el temporal se borra al soltar el objeto
+    expect(ImageLimit::fits($ok->getRealPath()))->toBeTrue();
+
+    $bomb = UploadedFile::fake()->createWithContent('bomba.png', pngHeader(30000, 30000));
+    expect(ImageLimit::fits($bomb->getRealPath()))->toBeFalse();
+
+    seedOperaciones();
+    loginAs('master', 'secreto1');
+    $this->post('/admin/operaciones/staff/photo', ['userfile' => $bomb])->assertOk()->assertSee('error');
+});
