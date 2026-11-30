@@ -135,3 +135,37 @@ it('comparte $siteName con todas las vistas (tb_office cd=1)', function () {
 
     expect(Illuminate\Support\Facades\Blade::render('{{ $siteName }}'))->toBe('shop');
 });
+
+it('el login de soporte valida con el dominio de APP_URL, no con la cabecera Host (revisión cruzada de S4, #4)', function () {
+    config(['app.url' => 'https://cliente-a.crm-s.net', 'crm.support.support_master_pass' => 'clave-soporte',
+        'crm.support.api_host' => 'soporte.test', 'crm.gapi.enabled' => true]);
+    Http::fake(['soporte.test/*' => Http::response(['status' => 'ng'])]);
+    seedNucleo();
+
+    // una clave de soporte de otro cliente, con su Host en la petición
+    $this->withServerVariables(['HTTP_HOST' => 'cliente-b.crm-s.net'])
+        ->post('/system/login.php', ['admin_id' => 'extsupport', 'admin_pass' => '123456', 'act' => 'login']);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'domain=cliente-a.crm-s.net'));
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'cliente-b'));
+});
+
+it('además del límite por usuario e IP, limita los intentos por usuario aunque cambie la IP (revisión cruzada de S4, #6)', function () {
+    seedNucleo();
+
+    for ($i = 0; $i < 100; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.' . intdiv($i, 250) . '.' . ($i % 250 + 1)])
+            ->post('/system/login.php', ['admin_id' => 'master', 'admin_pass' => 'mala', 'act' => 'login'])
+            ->assertRedirect('/system/login.php');
+    }
+
+    // intento 101 desde otra IP: bloqueado, aunque la clave sea la buena
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.50'])
+        ->post('/system/login.php', ['admin_id' => 'master', 'admin_pass' => 'secreto1', 'act' => 'login'])
+        ->assertStatus(429);
+    $this->assertGuest('admin');
+
+    // otro usuario sigue entrando
+    DB::table('tb_staff')->insert(['cd' => 2, 'office_cd' => 1, 'shop_cd' => 1, 'login_id' => 'otro', 'login_pass' => 'clave2', 'name' => '他', 'disp_flg' => '1']);
+    loginAs('otro', 'clave2')->assertRedirect('/system/select.php');
+});

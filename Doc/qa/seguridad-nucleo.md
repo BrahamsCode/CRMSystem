@@ -63,3 +63,22 @@ Ver `Doc/planificacion/fase-endurecimiento.md`.
 ## Para otras sesiones
 
 Ninguna ruta de otro grupo queda fuera del guard ni del CSRF (prueba global en verde con todas las rutas de `laravel13` adf4d97).
+
+## Revisión cruzada de S4 (2026-11-30)
+
+`Doc/qa/revision-cruzada-nucleo.md`, con cada fila marcada:
+
+- **Arreglados, con prueba:**
+  - #1 (alto): `/hp/uploads` sirve el tipo según la extensión y pone sandbox a lo demás o a lo que no cuadre con ella;
+  - #2: 権限管理 guarda solo por POST;
+  - #4: el login de soporte usa el dominio de `APP_URL`;
+  - #6: límite de 100 intentos/hora por usuario;
+  - #7: `config_register.php` vuelve a validar.
+- **Documentados:**
+  - #3: grupo desactivado = todos los permisos; decide Japón, prueba en skip;
+  - #5: ▲▼ y ajustes por GET, por paridad;
+  - #8: g-api por HTTP, por contrato;
+  - #9: nombres de las subidas temporales, por paridad.
+- Las pruebas de S4 (`tests/Feature/Contenido/RevisionCruzada/NucleoTest.php`) pasan a `Nucleo/LayoutTest` y `Base/AuthorityTest`.
+
+Además, a pedido de S0, `LegacyCsv::download` declara por defecto `text/x-csv; charset=Shift_JIS` (antes Symfony añadía `charset=utf-8` aunque el cuerpo iba en Shift_JIS). A un `content_type` `text/*` sin charset se le añade el mismo.

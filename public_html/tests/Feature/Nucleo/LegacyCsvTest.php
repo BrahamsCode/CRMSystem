@@ -22,7 +22,9 @@ it('descarga en SJIS-win por bloques con la cabecera del legacy', function () {
     $response->sendContent();
     $body = ob_get_clean();
 
-    expect($response->headers->get('Content-Type'))->toBe('text/x-csv')
+    // con el charset real del cuerpo: sin él, Symfony añadía charset=utf-8 al enviar (prepare)
+    $response->prepare(\Illuminate\Http\Request::create('/'));
+    expect($response->headers->get('Content-Type'))->toBe('text/x-csv; charset=Shift_JIS')
         ->and($response->headers->get('Content-Disposition'))->toContain('attachment')
         ->and(mb_convert_encoding($body, 'UTF-8', 'SJIS-win'))
         ->toBe("\"ID\",\"名前\",\"記号\"\r\n\"1\",\"顧客1\",\"①\"\r\n\"2\",\"顧客2\",\"①\"\r\n\"3\",\"顧客3\",\"①\"\r\n");
@@ -55,4 +57,14 @@ it('en pruebas paralelas la conexión signage sigue a la BD del proceso, salvo q
     config(['database.connections.signage.database' => 'crm_testing']);
     \App\Providers\NucleoServiceProvider::followParallelDatabase('signage', '');
     expect(config('database.connections.signage.database'))->toBe('crm_testing');
+});
+
+it('un content_type text/* sin charset recibe Shift_JIS; los demás quedan igual', function () {
+    expect(LegacyCsv::contentType('text/csv'))->toBe('text/csv; charset=Shift_JIS')
+        ->and(LegacyCsv::contentType('text/x-csv; charset=Shift_JIS'))->toBe('text/x-csv; charset=Shift_JIS')
+        ->and(LegacyCsv::contentType('application/octet-stream'))->toBe('application/octet-stream');
+
+    $response = LegacyCsv::download('a.csv', [[1]], options: ['content_type' => 'text/csv']);
+    $response->prepare(\Illuminate\Http\Request::create('/'));
+    expect($response->headers->get('Content-Type'))->toBe('text/csv; charset=Shift_JIS');
 });

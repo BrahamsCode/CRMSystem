@@ -55,6 +55,15 @@ class OfficeController extends Controller
     {
         abort_if($setup && ! self::setupOpen(), 403);
         abort_unless($request->input('act') === 'up', 400);
+
+        // La misma validación que config_confirm.php: un POST directo con 会社名 vacío dejaría tb_office.kaishamei = ''
+        // y reabriría el asistente de primer acceso (revisión cruzada de S4, #7)
+        $data = $this->office->normalize($request->all());
+        $check = $this->office->check($data);
+        if ($check->fails()) {
+            return view('admin.base.config.form', ['data' => $data, 'setup' => $setup, 'check' => $check]);
+        }
+
         $this->office->save($request->all(), $setup);
 
         if ($setup) {

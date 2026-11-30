@@ -57,6 +57,7 @@ function submitForm() {
 	var data = $("#form1").serialize();
 	$.ajax({
 		url: "ajax_group_authority_register.php",
+		type: 'POST',
 		data: data,
 		success: function(resp){
 			if (resp == '') {

@@ -49,7 +49,8 @@ Route::name('base.')->middleware('can:nucleo.master')->group(function () {
     Route::prefix('system/category0/config')->name('authority.')->controller(AuthorityController::class)->group(function () {
         Route::get('authority.php', 'index')->name('index');
         Route::get('ajax_group_authority.php', 'group')->name('group');
-        Route::match(['get', 'post'], 'ajax_group_authority_register.php', 'register')->name('register');
+        // solo POST: un GET que escribe permisos se podía forzar con un enlace (revisión cruzada de S4, #2)
+        Route::post('ajax_group_authority_register.php', 'register')->name('register');
     });
 
     // 権限項目管理 (mantenimiento: IP de desarrollo o soporte; el legacy solo ocultaba el enlace)
