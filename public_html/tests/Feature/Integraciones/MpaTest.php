@@ -128,6 +128,8 @@ it('mpa_albumUpdate: lo que no es una imagen real responde err2 (como una subida
     $cases = [
         'foto.jpg' => '<html><body><script>alert(document.domain)</script></body></html>',
         'logo.png' => '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+        // revision-cruzada-operaciones.md #4: SVG que pide a ImageMagick leer un archivo local; no llega a Imagick
+        'a.jpg' => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="text:/var/www/html/.env" width="100" height="100"/></svg>',
         'vacio.gif' => '',
         // Solo la cabecera de un PNG de 30000×30000: se rechaza sin decodificarlo
         'enorme.png' => "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.pack('NNCCCCC', 30000, 30000, 8, 6, 0, 0, 0).pack('N', crc32('IHDR'.pack('NNCCCCC', 30000, 30000, 8, 6, 0, 0, 0))),

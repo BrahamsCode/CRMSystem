@@ -409,7 +409,9 @@ function setCellData( x, w, $_this, key, kubun, komment ) {
 			var setVal = $_this.closest(".staffCD").attr("data-staff_cd") + "_" + unixData[ sk ] + "_" + unixData[ ek ] + "_" + kubun + "_" + komment;
 		}
 		$("#sche_body").find(".sch" + key).remove();
-		$("#sche_body").append("<input type='hidden' class='sch" + key + "' name='sch[" + key + "]' value='" + setVal + "'>");
+		// CRM Laravel (S5): el input se crea con jQuery y el valor con .val(). Concatenado en value='…', un comentario
+		// con ' rompía el campo y permitía inyectar HTML (revisión cruzada de S4, revision-cruzada-operaciones.md #2)
+		$("#sche_body").append( $("<input type='hidden'>").addClass("sch" + key).attr("name", "sch[" + key + "]").val(setVal) );
 	}
 	
 	return [sk, ek];

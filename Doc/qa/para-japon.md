@@ -76,6 +76,11 @@ Base común (Antony, 2026-11-26): misma BD (`crm2019`) y misma UI que el legacy;
   - la URL, los parámetros y las respuestas no cambian.
 
   Los formatos de móvil que el legacy aceptaba (webp, heic, tiff, bmp) siguen entrando: de ellos queda solo `0_moto.jpg`, que es el que se lee — S5, `qa/revision-cruzada-nucleo.md` #1.
+- Revisión cruzada de S4 (`qa/revision-cruzada-operaciones.md`), altos:
+  - **#1, スタッフ検索:** ya no acepta `login_pass` ni `rank_pass` como condición. Con «LIKE '%trozo%'», cualquier empleado con sesión reconstruía la contraseña de otro (en claro en `tb_staff`), incluida la del master. El legacy lo permitía (`search_set2.php` metía cualquier campo en el WHERE). Ahora solo buscan los campos marcados en スタッフ検索項目設定.
+  - **#2, 日別/月別シフト:** un comentario de turno con `'` rompía el campo oculto y permitía inyectar HTML. El JS del legacy concatenaba el comentario en `value='…'`; ahora se crea con jQuery. Se ve igual.
+  - **#3, API de la tienda móvil:** `/api/auth` comparaba con `==`, así que un JSON `{"user_id":true,"password":true}` recibía un JWT de 30 días. Ahora solo acepta texto o entero y compara como texto exacto. Para la app no cambia nada.
+
 
 ## 2. Riesgos de seguridad que se mantienen por contrato (con propuesta)
 

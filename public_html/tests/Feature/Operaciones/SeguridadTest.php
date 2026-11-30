@@ -225,3 +225,46 @@ it('勤怠一覧: el master sigue viendo, descargando y editando cualquier tiend
     $this->post('/system/category5/working/change_syukkin.php', ['nengappi' => '2026/2/10', 'staff_cd' => '20', 'syukkin_flg' => '遅刻'])
         ->assertJson(['shukkin_flg' => '遅刻']);
 });
+
+// ── Revisión cruzada de S4 (Doc/qa/revision-cruzada-operaciones.md), altos ──
+
+it('スタッフ検索: login_pass y rank_pass no son condición; solo los campos de 検索項目設定 (#1)', function () {
+    seedOperaciones();
+    staffUser(2);
+    staffUser(3, ['login_id' => 'tencho', 'login_pass' => 'secreto9', 'rank_pass' => 'rango7', 'name' => '店長']);
+    DB::table('tb_koumoku')->insert([
+        ['cd' => 47, 'tb_name' => 'tb_staff', 'tb_koumoku' => 'name', 'tb_koumoku_name' => '名前', 'mail_mag_select' => '1', 'koumoku_select' => ''],
+        // Aunque alguien marque la contraseña como campo de búsqueda, no se usa
+        ['cd' => 90, 'tb_name' => 'tb_staff', 'tb_koumoku' => 'login_pass', 'tb_koumoku_name' => 'パスワード', 'mail_mag_select' => '1', 'koumoku_select' => ''],
+    ]);
+    loginAs('u2', 'p');
+
+    $count = function (array $search) {
+        $this->post('/admin/operaciones/staff/search', ['search_staff' => '1'] + $search);
+        preg_match('/(\d+)<\/span>件見つかりました/u', $this->get('/admin/operaciones/staff?act=up')->getContent(), $m);
+
+        return $m[1] ?? '0';
+    };
+
+    // El oráculo: con la clave buena o con una cualquiera, el mismo resultado (la condición no se aplica)
+    $oracle = fn (string $field, string $fragment) => $count(['name' => '店長', 'name_type' => 'xxx', $field => $fragment, $field.'_type' => 'xxx']);
+    expect($oracle('login_pass', 'secreto'))->toBe($oracle('login_pass', 'zzz'))
+        ->and($oracle('rank_pass', 'rango'))->toBe($oracle('rank_pass', 'zzz'))
+        // Un campo que no está marcado para 検索 (login_id) tampoco
+        ->and($count(['login_id' => 'tencho', 'login_id_type' => 'xxx']))->toBe($count(['login_id' => 'nadie', 'login_id_type' => 'xxx']))
+        // Los campos marcados siguen buscando
+        ->and($count(['name' => '店長', 'name_type' => 'xxx']))->toBe('1')
+        ->and($count(['name' => 'nadie', 'name_type' => 'xxx']))->toBe('0');
+
+    // Una condición vieja guardada en la sesión con login_pass se ignora
+    $conditions = [['type' => 'like', 'column' => 'login_pass', 'value' => 'zzz']];
+    expect(app(\App\Services\Operaciones\StaffSearch::class)->query($conditions)->where('cd', 3)->exists())->toBeTrue();
+});
+
+it('シフト: add.shift.js no arma el hidden del turno concatenando el comentario (#2, XSS guardado)', function () {
+    $js = file_get_contents(public_path('legacy/system/category5/schedule/js/add.shift.js'));
+
+    // El comentario viaja en setVal: antes iba dentro de value='…' y un ' cerraba el atributo
+    expect($js)->not->toContain("value='\" + setVal")
+        ->toContain('.val(setVal)');
+});

@@ -56,3 +56,15 @@ Ninguna en esta tarea. Si hacen falta, se medirán con el `VolumenSeeder` en la 
 ## Para otros grupos
 
 Nada. Las rutas `working` (S2) del mismo archivo de rutas también pasan la prueba sin sesión.
+
+## Revisión cruzada de S4 — estado de cada hallazgo
+
+Informe: `Doc/qa/revision-cruzada-operaciones.md` (S4, 2026-11-30): 3 altos, 6 medios y 9 bajos. Las pruebas de S4 que me tocan pasan a las mías, sin `skip`.
+
+| # | riesgo | estado | prueba |
+|---|---|---|---|
+| 1 | alto | **Arreglado.** `StaffSearch::parse` solo acepta los campos de 検索項目設定 más `disp_flg`; `login_pass` y `rank_pass` nunca, ni desde una condición vieja de la sesión. En `para-japon.md` §1 | `Operaciones/SeguridadTest` |
+| 2 | alto | **Arreglado.** `add.shift.js` crea el hidden con jQuery y `.val()` (sin concatenar el comentario) | `Operaciones/SeguridadTest` (comprueba el JS; el XSS se da en el navegador) |
+| 3 | alto | **Arreglado.** `MobileShopJwt::validCredentials`: solo texto o entero, con `hash_equals`. Contrato igual (`MobileShopContractTest` en verde) | `Integraciones/SeguridadIntegracionesTest` |
+| 4 | medio | **Cerrado en 9fef4d1.** finfo antes de Imagick y formato forzado con `setFormat`: un SVG o MVG no llega a ImageMagick. La `policy.xml` la revisa S1 | `Integraciones/MpaTest` (incluido el SVG con `text:` del informe) |
+

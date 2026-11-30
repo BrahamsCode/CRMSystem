@@ -22,13 +22,25 @@ class MobileShopJwt
     }
 
     /**
-     * Mismo criterio que is_valid() del legacy: comparación `==` con los valores del .env.
-     * Se mantiene la comparación laxa para no cambiar qué credenciales acepta el cliente.
+     * is_valid() del legacy comparaba con `==`. En PHP 8, `true == '<texto no vacío>'` es cierto: un JSON con
+     * {"user_id":true,"password":true} recibía un JWT (revisión cruzada de S4, revision-cruzada-operaciones.md #3).
+     * Ahora solo texto o entero (lo que manda una app) y comparación exacta como texto, sin fugas de tiempo.
+     * Con las credenciales correctas el contrato no cambia.
      */
     public function validCredentials(mixed $userId, mixed $password): bool
     {
-        return $userId == config('services.mobileshop.api_user')
-            && $password == config('services.mobileshop.api_pass');
+        return self::same($userId, config('services.mobileshop.api_user'))
+            && self::same($password, config('services.mobileshop.api_pass'));
+    }
+
+    private static function same(mixed $given, mixed $expected): bool
+    {
+        if (! is_string($given) && ! is_int($given)) {
+            return false;
+        }
+        $expected = is_scalar($expected) ? (string) $expected : '';
+
+        return $expected !== '' && hash_equals($expected, (string) $given);
     }
 
     public function issue(mixed $userId, ?int $now = null): string
