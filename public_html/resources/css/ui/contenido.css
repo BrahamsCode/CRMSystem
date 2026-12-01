@@ -623,6 +623,31 @@
         font-size: 13px;
     }
 
+    /* Ajustes en tarjetas pequeñas (ガチャリン 各種設定) */
+    .cnt-settings {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+    }
+    .cnt-settings > form {
+        display: flex;
+        margin: 0;
+    }
+    .cnt-settings > form > .ui-card {
+        flex: 1;
+    }
+    .cnt-options--stack {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .cnt-w-date {
+        width: 130px;
+    }
+    .ui-table tbody th[scope='row'] {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
     /* 集計: 5 métricas en una fila (2 por fila en móvil) */
     .ui-stats.cnt-stats {
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

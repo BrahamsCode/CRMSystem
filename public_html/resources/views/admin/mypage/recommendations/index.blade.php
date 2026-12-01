@@ -343,7 +343,7 @@ $(document).ready(function(){
 			<td>
 			<div class="cnt-actions">
 			@if ($canEdit)<x-ui.button size="sm" icon="pencil" :href="route('admin.mypage.recommendations.index', ['cd' => $row->cd])">修正</x-ui.button>@endif
-			@if ($canDelete)<x-ui.button size="sm" variant="danger" icon="trash" onclick="submitChk2({{ $row->cd }}); return false;">削除</x-ui.button>@endif
+			@if ($canDelete)<x-ui.button size="sm" variant="danger" icon="trash" :onclick="'submitChk2(' . $row->cd . '); return false;'">削除</x-ui.button>@endif
 			</div>
 			</td>
 		</tr>

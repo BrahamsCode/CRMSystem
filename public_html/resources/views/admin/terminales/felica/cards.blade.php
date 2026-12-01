@@ -198,14 +198,14 @@ function setMember(cd, name) {
     <td>
       <div class="cnt-member">
 		<span id="kaiin_name{{ $row }}">@if ($card->tb_customer_cd !== null)【{{ $card->customer?->id }}】 {{ $card->customer?->name }}@endif</span>
-		<x-ui.button size="sm" name="kaiin" id="kaiin" main_row="{{ $row }}" class="kaiin" icon="search" value="会員検索">会員検索</x-ui.button>
+		<x-ui.button size="sm" name="kaiin" id="kaiin" :main_row="$row" class="kaiin" icon="search" value="会員検索">会員検索</x-ui.button>
 		<input type="hidden" id="kaiin_cd{{ $row }}" name="kaiin_cd{{ $row }}" value="{{ $card->tb_customer_cd }}" />
       </div>
     </td>
     <td>{{ $card->typ_exp }}</td>
     <td class="cnt-nowrap">{{ $card->legacyDate('update_date')?->format('Y/m/d h時i分s秒') }}</td>
     <td>{{ $card->cid }}</td>
-    <td><x-ui.button variant="danger" size="sm" type="submit" delcd="{{ $card->cd }}" class="delcheck" value="削除する">削除する</x-ui.button></td>
+    <td><x-ui.button variant="danger" size="sm" type="submit" :delcd="$card->cd" class="delcheck" value="削除する">削除する</x-ui.button></td>
   </tr>
 @endforeach
 </x-ui.table>

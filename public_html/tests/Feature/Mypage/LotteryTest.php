@@ -22,8 +22,8 @@ it('carga la pantalla con los valores por defecto (ハズレ 100%)', function ()
     $this->get(route('admin.mypage.lottery.edit'))
         ->assertOk()
         ->assertSee('<title>ガチャリン管理 各種設定 - shop</title>', false)
-        ->assertSee('id="kujibiki_disp_flg1" value="9" checked="checked"', false)
-        ->assertSee('<td align="center" valign="middle">100&nbsp;％</td>', false);
+        ->assertSee('name="kujibiki_disp_flg" value="9" id="kujibiki_disp_flg1" checked', false)
+        ->assertSee('<td>100&nbsp;％</td>', false);
 });
 
 it('guarda 利用設定, 1日の利用可能回数 y el plazo de canje', function () {
@@ -42,8 +42,8 @@ it('guarda 利用設定, 1日の利用可能回数 y el plazo de canje', functio
     expect(lotteryRows('limit_flg'))->toBe([['text_data' => '4', 'int_data' => 10, 'float_data' => null]]);
 
     $this->get(route('admin.mypage.lottery.edit'))
-        ->assertSee('id="kujibiki_disp_flg2" value="1" checked="checked"', false)
-        ->assertSee('id="kujibiki_max" class="input2S" value="3"', false)
+        ->assertSee('name="kujibiki_disp_flg" value="1" id="kujibiki_disp_flg2" checked', false)
+        ->assertSee('id="kujibiki_max" class="ui-input cnt-w-num" value="3"', false)
         ->assertSee('<option value="4" selected>当選から○○日間</option>', false);
 });
 
@@ -73,6 +73,6 @@ it('guarda el 抽選設定 con filas rate y prize_count y la ハズレ como rest
     expect(app(LotteryConfig::class)->read()['miss_rate'])->toBe(59.0);
 
     $this->get(route('admin.mypage.lottery.edit'))
-        ->assertSee('id="kujibiki_dia_rate" class="input2S" value="2"', false)
-        ->assertSee('<td align="center" valign="middle">59&nbsp;％</td>', false);
+        ->assertSee('id="kujibiki_dia_rate" class="ui-input cnt-w-num" value="2"', false)
+        ->assertSee('<td>59&nbsp;％</td>', false);
 });

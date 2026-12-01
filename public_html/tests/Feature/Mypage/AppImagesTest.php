@@ -83,7 +83,7 @@ it('muestra メインイメージ por shop_cd (archivo <shop_cd>.jpg) y su bande
     expect($html)->toContain('【梅田店】')
         ->toContain('hp/uploads/c6/apli_home_image/9001.jpg?t=')
         ->toContain('name="image9001"')
-        ->toContain('class="deleteMainPic" target="9001"')
+        ->toContain('class="deleteMainPic ui-btn ui-btn--danger ui-btn--sm" target="9001"')
         ->toMatch('/id="mypage_config_home_image_flg_9002" value="1"\s+checked="checked"/');
 });
 
