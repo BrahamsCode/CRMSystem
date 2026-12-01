@@ -14,7 +14,7 @@
         default => '',
     };
 @endphp
-<dl class="grid gap-x-6 gap-y-4 {{ $gridCols }}">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 {{ $gridCols }}">
 @foreach ($fields as $field)
 	<div class="min-w-0{{ $field['form_type'] == 'テーブル' ? ' col-span-full' : '' }}">
 		<dt class="text-xs font-medium text-muted">{{ $field['name'] }}</dt>

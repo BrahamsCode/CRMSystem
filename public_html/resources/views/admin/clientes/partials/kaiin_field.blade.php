@@ -25,7 +25,7 @@
 @if (! $canView)******@endif<input type="{{ $canView ? 'text' : 'hidden' }}" name="{{ $name }}" id="{{ $name }}" value="{{ $value }}" class="{{ $class }}"@if (! $canEdit) readonly="readonly"@endif @if ($style !== '')style="{{ $style }}"@endif{!! $other !!} />
 @break
 @case('select')
-@if (! $canView)<input type="hidden" name="{{ $name }}" value="{{ $selected }}" />*****@else<select name="{{ $name }}" id="{{ $name }}"@if (! $canEdit) disabled @endif>@foreach ($values as $i => $optionValue)<option value="{{ $optionValue }}"@if ((string) $optionValue === (string) $selected) selected="selected"@endif>{{ $names[$i] ?? '' }}</option>@endforeach</select>@if (! $canEdit)<input type="hidden" name="{{ $name }}" value="{{ $selected }}" />@endif @endif
+@if (! $canView)<input type="hidden" name="{{ $name }}" value="{{ $selected }}" />*****@else<select class="max-w-full" name="{{ $name }}" id="{{ $name }}"@if (! $canEdit) disabled @endif>@foreach ($values as $i => $optionValue)<option value="{{ $optionValue }}"@if ((string) $optionValue === (string) $selected) selected="selected"@endif>{{ $names[$i] ?? '' }}</option>@endforeach</select>@if (! $canEdit)<input type="hidden" name="{{ $name }}" value="{{ $selected }}" />@endif @endif
 @break
 @case('radio')
 @if (! $canView)@if ($checked)<input type="hidden" name="{{ $name }}" value="{{ $value }}" />@endif*****@else<input type="radio" name="{{ $name }}" id="{{ $name }}{{ $idSuffix }}" value="{{ $value }}" class="{{ $class }}"@if (! $canEdit) disabled @endif @if ($style !== '')style="{{ $style }}"@endif @if ($checked) checked="checked"@endif /><label for="{{ $name }}{{ $idSuffix }}">{{ $value }}</label>@if (! $canEdit && $checked)<input type="hidden" name="{{ $name }}" value="{{ $value }}" />@endif @endif

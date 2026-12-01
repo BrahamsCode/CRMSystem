@@ -35,11 +35,11 @@
 
 	});
 	</script>
-<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">現在の所有スタンプ</dt><dd class="mt-1 flex flex-wrap items-center gap-2">
 	<span class="mr-4"><span class="genzaiStamp font-heading text-2xl font-bold text-danger tnum">{{ number_format((int) $stampInfo['stamp_count']) }}</span> スタンプ / {{ ($stampConf['stamp_max'] == 999999999) ? '無制限' : 'MAX' . $stampConf['stamp_max'] . 'スタンプ' }}</span>
 	<input type="text" name="stamp_qty" id="stamp_qty" maxlength="4" class="w-16" inputmode="numeric" onkeypress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" /><span>スタンプを</span>
-	<select name="stamp_action_type" id="stamp_action_type">
+	<select class="max-w-full" name="stamp_action_type" id="stamp_action_type">
 		<option value="1">追加</option>
 		<option value="2">削減</option>
 	</select><span>する</span>

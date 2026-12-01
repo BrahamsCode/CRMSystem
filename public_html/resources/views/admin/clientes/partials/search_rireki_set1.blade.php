@@ -75,7 +75,7 @@ $(document).ready(function() {
 ※また、適正な抽出値を入力しなかった場合は、抽出条件が正しく動作いたしませんのでご注意ください。<br />
 ※予測来店日は最終来店日に来店周期の日数を足したものを予測来店日として検索します。
 </p>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">期間の選択</span>過去&nbsp;
@@ -139,7 +139,7 @@ $(document).ready(function() {
 
 
 </div>
-<div class="mt-4 grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">最終来店日から</span>

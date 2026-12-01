@@ -81,7 +81,7 @@ $(document).ready(function() {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 
 @if ($isMember)
 		<div>
@@ -99,7 +99,7 @@ $(document).ready(function() {
 {{ $shops->first()->kaishamei }}
 <input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $shops->first()->cd }}">
 @else
-			<select name="tb_shop_cd" id="tb_shop_cd">
+			<select class="max-w-full" name="tb_shop_cd" id="tb_shop_cd">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected($shopCd === (int) $shop->cd)>{{ $shop->kaishamei }}</option>
@@ -150,13 +150,13 @@ $(document).ready(function() {
 
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">時間<em>※</em></div>
-		<div><select name="hour1" id="hour1">
+		<div><select class="max-w-full" name="hour1" id="hour1">
 @for ($i = 0; $i < 24; $i++)
 @php $dispHour = sprintf('%02d', $i); @endphp
 			<option value="{{ $dispHour }}" @selected($data['hour1'] === $dispHour)>{{ $dispHour }}</option>
 @endfor
 			</select>時
-			<select name="min1" id="min1">
+			<select class="max-w-full" name="min1" id="min1">
 @for ($i = 0; $i < 6; $i++)
 @php $dispMin = $i == 0 ? '00' : (string) ($i * 10); @endphp
 			<option value="{{ $dispMin }}" @selected($data['min1'] === $dispMin)>{{ $dispMin }}</option>
@@ -174,11 +174,11 @@ $(document).ready(function() {
 
 @endif
 
-	<div id="category_disp" class="col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2" @if ($categories->isEmpty()) style="display:none" @endif>
+	<div id="category_disp" class="col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2" @if ($categories->isEmpty()) style="display:none" @endif>
 		
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="category_cd">予約内容</label></div>
-		<div><select name="category_cd" id="category_cd">
+		<div><select class="max-w-full" name="category_cd" id="category_cd">
 			<option value="">選択して下さい</option>
 {{-- reserve_cate_name se guarda con entidades (get_form2): sin escapar, como el legacy --}}
 @foreach ($categories as $category)
@@ -192,7 +192,7 @@ $(document).ready(function() {
 @if ($shimeiFlg)
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="staff_cd">指名</label></div>
-		<div><select name="staff_cd" id="staff_cd">
+		<div><select class="max-w-full" name="staff_cd" id="staff_cd">
 @if ($staffList->isEmpty())
 <option value="">登録されていません</option>
 @else

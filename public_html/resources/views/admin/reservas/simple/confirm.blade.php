@@ -24,7 +24,7 @@ $(document).ready(function() {
 <x-ui.card :title="$act === 'new' ? '予約新規登録' : '予約登録情報 修正'">
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
-	<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	@if ($isMember)
 		
 	<div><dt class="text-xs font-medium text-muted">会員番号</dt><dd class="mt-0.5 break-words text-ink">{{ $customer?->id }}</dd></div>

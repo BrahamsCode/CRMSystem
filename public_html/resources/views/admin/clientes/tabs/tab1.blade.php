@@ -36,7 +36,7 @@
 <p class="text-xs text-muted">{{ $customer->name_kana }}</p>
 <p class="font-heading text-2xl font-semibold text-ink">{{ $customer->name }}</p>
 
-<dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+<dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 	<div><dt class="{{ $dt }}">会員番号@if ($customer->type)({{ $customer->type }})@endif</dt><dd class="{{ $dd }} tnum">{{ $customer->id }}</dd></div>
 	<div><dt class="{{ $dt }}">管理番号</dt><dd class="{{ $dd }}">{{ $customer->kanri_id }}</dd></div>
 	<div><dt class="{{ $dt }}">登録店舗</dt><dd class="{{ $dd }}">{{ $shopList[$customer->tb_shop_cd ?? ''] ?? '' }}</dd></div>
@@ -87,7 +87,7 @@
 </x-ui.card>
 
 <x-ui.card>
-<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div><dt class="{{ $dt }}">登録年月日</dt><dd class="{{ $dd }} tnum">{{ $epochDisp($customer->touroku_date) }}</dd></div>
 	<div><dt class="{{ $dt }}">最終情報更新日</dt><dd class="{{ $dd }} tnum">{{ $epochDisp($customer->update_date) }}</dd></div>
 	<div><dt class="{{ $dt }}">ログインID</dt><dd class="{{ $dd }}">@can('kengen', [1, 1]){{ $customer->login_id }}@else**********@endcan</dd></div>

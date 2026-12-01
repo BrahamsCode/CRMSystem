@@ -79,7 +79,7 @@ $(document).ready(function() {
 <fieldset class="mb-5 min-w-0">
 @include('admin.clientes.partials.search_legend', ['menu' => 'kihon', 'label' => '顧客情報項目', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="kihon"@if (in_array('kihon', $hiddenSearchMenus)) style="display:none;"@endif>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
 @foreach ($searchItems as $item)
 @php
     $itemNo = $loop->iteration;

@@ -17,37 +17,42 @@
 @endphp
 
 
-<style type="text/css">
-<!--
-.tableBox th {
-/*	width: auto;*/
-}
--->
-</style>
-
 <!--マイクーポンtable start-->
-<div class="tabBody">
+<x-ui.card title="購買履歴">
 
+@if ($posShops->count() > 0 || $posKoubaiOptions->count() > 0)
+<div class="flex flex-wrap items-end gap-4">
 @if ($posShops->count() > 0)
-<select name="pos_tenpo" id="pos_tenpo">
+<div>
+<label for="pos_tenpo" class="sr-only">店舗</label>
+<select name="pos_tenpo" id="pos_tenpo" class="max-w-full">
 @foreach ($posShops as $posShop)
 <option cd="{{ $posShop['cd'] }}" value="{{ $posShop['pos_domain'] }}">{{ $posShop['kaishamei'] }}</option>
 @endforeach
-</select>&emsp;
+</select>
+</div>
 @endif
 
 @if ($posKoubaiOptions->count() > 0)
-{{ $posKoubaiFormName }}：
-<select name="tb_customer_sub_cd" id="tb_customer_sub_cd">
+<div>
+<label for="tb_customer_sub_cd" class="mb-1 block text-xs font-medium text-muted">{{ $posKoubaiFormName }}</label>
+<select name="tb_customer_sub_cd" id="tb_customer_sub_cd" class="max-w-full">
 <option value="">&nbsp;</option>
 @foreach ($posKoubaiOptions as $posKoubaiOption)
 <option value="{{ $posKoubaiOption['cd'] }}"@selected($posKoubaiOption['cd'] == request('tb_customer_sub_cd'))>{{ $posKoubaiOption['text_data'] }}</option>
 @endforeach
 </select>
+</div>
+@endif
+</div>
 @endif
 
-
-<div id="koubaiKekkaResult" style="margin:10px;"></div>
+{{-- El HTML del resultado lo genera el JS de abajo (POS fuera de alcance: responde vacío) --}}
+<div id="koubaiKekkaResult" class="mt-4 max-w-full overflow-x-auto text-sm"></div>
+@if ($posShops->count() === 0)
+{{-- Sin tienda POS el JS no consulta nada: mismo texto que pinta cuando no hay datos --}}
+<x-ui.empty icon="inbox" title="購買履歴はありません。" />
+@endif
 
 <script type="text/javascript">
 
@@ -597,10 +602,9 @@ function getTenki(num){
 
 </script>
 
-<div id="popUpDialog" style="font-size:12px;"></div>
+<div id="popUpDialog" class="text-xs"></div>
 
-
-</div>
+</x-ui.card>
 <!--マイクーポンtable end-->
 
 {{-- Punto de enganche de S4 (ventas): parcial de la pestaña de ventas, mientras no exista no pinta nada --}}

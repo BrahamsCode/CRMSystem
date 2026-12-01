@@ -246,14 +246,14 @@ function selectCheckBox(){
 <x-ui.card>
 
 <form action="{{ route('admin.reservas.calendar-select') }}" method="get" name="form1" onsubmit="return submitChk()">
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">会員</div>
 		<div><span id="kaiin_name"></span><x-ui.button size="sm" name="kaiin_btn" id="kaiin_btn" value="会員検索" icon="search" class="ml-2">会員検索</x-ui.button><input type="hidden" id="kaiin" name="kaiin" value="" /></div>
 	</div>
 
 
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">お名前</div>
 		<div><input type="text" name="name" value="{{ $input['name'] ?? '' }}" class="inputM NoMember" />様</div>
@@ -262,7 +262,7 @@ function selectCheckBox(){
 
 
 @if (($koumoku['name_kana']['koumoku_disp'] ?? '') == '1')
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['name_kana']['tb_koumoku_name'] }}</div>
 		<div><input type="text" name="name_kana" value="{{ $input['name_kana'] ?? '' }}" class="inputM NoMember" /></div>
@@ -272,7 +272,7 @@ function selectCheckBox(){
 @endif
 
 @if (($koumoku['tel']['koumoku_disp'] ?? '') == '1')
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['tel']['tb_koumoku_name'] }}</div>
 		<div><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" onKeyPress="return numbersonly(this, event)" /></div>
@@ -298,7 +298,7 @@ function selectCheckBox(){
 @endif
 
 @if (($koumoku['mail']['koumoku_disp'] ?? '') == '1')
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['mail']['tb_koumoku_name'] }}</div>
 		<div><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" /></div>
@@ -321,7 +321,7 @@ function selectCheckBox(){
 		<div>@if (! $isMaster)
 			{{ $sessionShopName }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
-			<select name="shop" id="shop">
+			<select class="max-w-full" name="shop" id="shop">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>
@@ -329,7 +329,7 @@ function selectCheckBox(){
 			</select>
 @endif
 			&emsp;&emsp;
-			<select name="staff" id="staff">
+			<select class="max-w-full" name="staff" id="staff">
 				<option value="">店舗を選択して下さい</option>
 			</select></div>
 	</div>

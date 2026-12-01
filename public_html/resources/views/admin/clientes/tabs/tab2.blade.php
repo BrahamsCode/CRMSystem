@@ -9,7 +9,7 @@
 	<!--個人情報 start-->
 	<div id="kojinOption">
 
-	<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div><dt class="text-xs font-medium text-muted">個人メールアドレス</dt><dd class="mt-0.5 break-words text-ink">@can('kengen', [27, 1]){{ $customer->kojin_mail }}@else**********@endcan</dd></div>
 	<div><dt class="text-xs font-medium text-muted">携帯電話番号</dt><dd class="mt-0.5 break-words text-ink">@can('kengen', [26, 1]){{ $customer->kojin_mobile }}@else**********@endcan</dd></div>
 	<div><dt class="text-xs font-medium text-muted">勤務先 名前</dt><dd class="mt-0.5 break-words text-ink"><span title="@can('kengen', [29, 1]){{ $customer->kinmusaki_name_kana }}@else**********@endcan">
@@ -31,7 +31,7 @@
 	<!--法人情報 start-->
 	<div id="houjinOption">
 
-	<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div><dt class="text-xs font-medium text-muted">設立年月日</dt><dd class="mt-0.5 break-words text-ink">{{ $customer->houjin_setsuritsu }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">資本金</dt><dd class="mt-0.5 break-words text-ink">{{ $customer->houjin_shihon }}</dd></div>
 	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">代表者 名前</dt><dd class="mt-0.5 break-words text-ink"><span title="{{ $customer->daihyousha_name_kana }}">{{ $customer->daihyousha_name }}</span></dd></div>

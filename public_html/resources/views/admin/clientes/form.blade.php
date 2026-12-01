@@ -153,7 +153,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 
 	@php
     if (count($shops) == 1) {
@@ -177,7 +177,7 @@ function change_addr(data) {
 	<div{!! $dispClass !!}>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_shop_cd">登録店舗<em>※</em></label></div>
 		<div{!! $dispClass !!}{!! $ng('tb_shop_cd') !!}>@if ($isMaster)
-		<select name="tb_shop_cd" id="tb_shop_cd">
+		<select class="max-w-full" name="tb_shop_cd" id="tb_shop_cd">
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected((string) $shop->cd === (string) $v('tb_shop_cd')) >{{ $shop->kaishamei }}</option>
 @endforeach
@@ -293,7 +293,7 @@ function change_addr(data) {
 	{{-- 2010.03.10 マルティン 指名担当者を選択する --}}
 		<div class="col-span-full">
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_staff_cd">指名担当者</label></div>
-		<div><select name="tb_staff_cd" id="tb_staff_cd">
+		<div><select class="max-w-full" name="tb_staff_cd" id="tb_staff_cd">
 @if (count($staffs) > 0)
 <option value="">▼担当者選択</option>
 @php $tempShopCd = ''; @endphp
@@ -340,7 +340,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">個人情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="kojin_birth">生年月日</label></div>
 		<div{!! $ng('kojin_birth') !!}>西暦@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_y', 'value' => $v('kojin_birth_y'), 'class' => 'input2S', 'other' => ' size="4" maxlength="4"'])年
@@ -440,7 +440,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">法人情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="houjin_setsuritsu">設立年月日</label></div>
 		<div{!! $ng('houjin_setsuritsu') !!}>西暦<input type="text" name="houjin_setsuritsu_y" id="houjin_setsuritsu_y" size="4" maxlength="4" value="{{ $v('houjin_setsuritsu_y') }}" class="inputS" />年
@@ -485,7 +485,7 @@ function change_addr(data) {
 
 		<div class="col-span-full">
 		<div class="mb-1 block text-xs font-medium text-muted">業種</div>
-		<div><select name="houjin_gyoushu" id="houjin_gyoushu" class="selectBox">
+		<div><select name="houjin_gyoushu" id="houjin_gyoushu" class="max-w-full selectBox">
 			<option value="">▼業種選択</option>
 @foreach ($gyoushuList as $gyoushu)
 <option value="{{ $gyoushu }}" @selected($v('houjin_gyoushu') == $gyoushu)>{{ $gyoushu }}</option>
@@ -537,7 +537,7 @@ function change_addr(data) {
 <!--販促用情報table start-->
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">販促用情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="mailmaga_flg1">メルマガ配信</label></div>
 		<div><ul class="textBox">
@@ -548,7 +548,7 @@ function change_addr(data) {
 	</div>
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">アドレス区分</div>
-		<div><select name="mailmaga_email_type" id="mailmaga_email_type">
+		<div><select class="max-w-full" name="mailmaga_email_type" id="mailmaga_email_type">
 			<option value="{{ $v('mailmaga_email_type') }}" selected="selected">{{ $v('mailmaga_email_type') }}</option>
 			<option value="パソコン">パソコン</option>
 			<option value="DoCoMo">DoCoMo</option>
@@ -570,7 +570,7 @@ function change_addr(data) {
 
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">顧客グループ</div>
-		<div><select name="tb_customer_group_cd" id="tb_customer_group_cd">
+		<div><select class="max-w-full" name="tb_customer_group_cd" id="tb_customer_group_cd">
 			<option value="">&nbsp;</option>
 @foreach ($customerGroups as $group)
 <option value="{{ $group->cd }}" @selected((string) $v('tb_customer_group_cd') === (string) $group->cd)>{{ $group->name }}</option>
@@ -579,7 +579,7 @@ function change_addr(data) {
 	</div>
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_raiten_douki_master_cd">新規来店動機</label></div>
-		<div><select name="tb_raiten_douki_master_cd" id="tb_raiten_douki_master_cd">
+		<div><select class="max-w-full" name="tb_raiten_douki_master_cd" id="tb_raiten_douki_master_cd">
 				<option value="">&nbsp;</option>
 @foreach ($raitenDoukis as $douki)
 <option value="{{ $douki->cd }}" @selected((string) $v('tb_raiten_douki_master_cd') === (string) $douki->cd)>{{ $douki->name }}</option>
@@ -607,7 +607,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">ログイン</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">ID</div>
 		<div>@can('kengen', [1, 1]){{ $v('id') }}@else**********@endcan

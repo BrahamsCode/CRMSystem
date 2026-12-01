@@ -26,7 +26,7 @@
 	});
 
 	</script>
-<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
 	<div class="sm:col-span-3"><dt class="text-xs font-medium text-muted">現在の所有ポイント</dt><dd class="mt-1 flex flex-wrap items-center gap-2">
 	<span class="genzaiPoint mr-4 font-heading text-2xl font-bold text-danger tnum">{{ number_format((int) $customerPoint) }}<span class="ml-1 text-sm text-muted">pt</span></span>
 	<input type="text" name="point_qty" id="point_qty" maxlength="6" inputmode="numeric" onkeypress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" /><span>ポイントを</span>

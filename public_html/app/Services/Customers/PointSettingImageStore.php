@@ -98,7 +98,10 @@ class PointSettingImageStore
     {
         $files = [];
         foreach ($this->disk()->files(self::BASE . '/' . $dir) as $path) {
-            $files[strstr(basename($path), '.', true) ?: basename($path)] = $path;
+            // Nombre hasta el primer punto; strstr() devuelve '0' (falsy) para '0.jpg', así que se compara con false
+            $name = basename($path);
+            $base = strstr($name, '.', true);
+            $files[$base !== false ? $base : $name] = $path;
         }
 
         return $files;

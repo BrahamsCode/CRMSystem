@@ -136,7 +136,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
 | `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 || tanda 3b |
 | `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 || tanda 3a |
-| `admin/clientes/tabs/tab11` | ficha: 購買履歴 | ficha (pestaña) | inline: #koubaiKekkaResult #memo_value #nextRireki #popUpDialog #pos_tenpo #sendDataForm #tb_customer_sub_cd; .item_memo .ui-dialog-titlebar-close; dialog, jAlert | sí: 11 col | P2 |  |
+| `admin/clientes/tabs/tab11` | ficha: 購買履歴 | ficha (pestaña) | inline: #koubaiKekkaResult #memo_value #nextRireki #popUpDialog #pos_tenpo #sendDataForm #tb_customer_sub_cd; .item_memo .ui-dialog-titlebar-close; dialog, jAlert | sí: 11 col | P2 || tanda 3c |
 | `admin/clientes/tabs/tab13` | ficha: 紹介実績 | ficha (pestaña) | window.open | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab14` | ficha: 有料会員状況 | ficha (pestaña) | jAlert, jConfirm | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab5` | ficha: カルテ一覧 | ficha (pestaña) | — | no | P2 || tanda 3a |
@@ -166,31 +166,31 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/custom-fields/create` | 顧客追加情報項目 新規登録 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
 | `admin/clientes/custom-fields/edit` | 顧客追加情報項目 登録更新 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
 | `admin/clientes/custom-fields/index` | 顧客追加情報項目一覧 | lista | inline: #sort_row | sí: 10 col | P3 | S1 (préstamo): 3d67c93 |
-| `admin/clientes/entries/calendar` | 営業日設定 | formulario | — | sí: 7 col | P3 | S1 (préstamo) |
-| `admin/clientes/field-settings/index` | 表示・検索・CSV項目設定 | formulario | — | sí: 12 col | P3 | S1 (préstamo) |
-| `admin/clientes/import/create` | CSVインポート | formulario | — | no | P3 | S1 (préstamo) |
+| `admin/clientes/entries/calendar` | 営業日設定 | formulario | — | sí: 7 col | P3 | S4 (préstamo): 9e83336 |
+| `admin/clientes/field-settings/index` | 表示・検索・CSV項目設定 | formulario | — | sí: 12 col | P3 | S4 (préstamo): f0435f4 |
+| `admin/clientes/import/create` | CSVインポート | formulario | — | no | P3 | S4 (préstamo): 7435133 |
 | `admin/clientes/masters/index` | 顧客グループ / 来店動機 / 顧客レベル管理 | lista | inline: #sort_form; document.form1 document.form_ | no | P3 | S1 (préstamo): 89e85dc |
-| `admin/clientes/point-settings/index` | ポイント設定管理 | formulario | inline: #picMainUploadBtn #sort_form #uploadDialog; .addMainImage .deleteMainPic .ui-dialog-titlebar-close; document.form1 document.form_; dialog | no | P3 | S1 (préstamo) |
+| `admin/clientes/point-settings/index` | ポイント設定管理 | formulario | inline: #picMainUploadBtn #sort_form #uploadDialog; .addMainImage .deleteMainPic .ui-dialog-titlebar-close; document.form1 document.form_; dialog | no | P3 | S4 (préstamo): b481426 |
 | `admin/clientes/ranks/form` | 顧客ランク 登録 / 修正 | formulario | document.form1 | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/ranks/index` | 顧客ランク設定 | lista | inline: #dispFlgResult #rank_delete_form; .tsuchiArea; jConfirm, sortable | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/ranks/schedule` | 顧客ランク振り分け設定 | formulario | inline: #kingaku_typeFlgTbl #raiten_typeFlgTbl; jAlert, jConfirm | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/service-categories/index` | 施術カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S1 (préstamo): 89e85dc |
-| `admin/clientes/settings/processing` | 表示・検索・CSV項目設定 (resultado) | formulario (resultado) | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/table-export/index` | CSVエクスポート | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/reservas/facilities` | 設備管理 | popup / lista | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn; document.form1; jAlert, jConfirm | no | P3 | S1 (préstamo) |
-| `admin/reservas/free_yoyaku` | フリー予約設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn .tableDisp; document.form1; jConfirm | no | P3 | S1 (préstamo) |
-| `admin/reservas/menu_categories` | 予約項目カテゴリ管理 | popup / lista | inline: #name; .tableDisp; popInline | no | P3 | S1 (préstamo) |
-| `admin/reservas/menus` | 予約項目管理 (メニュー) | popup / lista | `ajaxupload-3.5.js`; inline: #alertDialog #confirmDialog #koumokuDeleteDialog #menu_end_time_column #menu_end_time_flg1 #menu_end_time_select #revise #shop; .popCloseBtn .tableDisp .ui-dialog .ui-dialog-buttonpane .ui-dialog-titlebar-close; document.form1 document.form_; dialog, jAlert | no | P3 | S1 (préstamo) |
+| `admin/clientes/settings/processing` | 表示・検索・CSV項目設定 (resultado) | formulario (resultado) | — | no | P3 | S4 (préstamo): f0435f4 |
+| `admin/clientes/table-export/index` | CSVエクスポート | formulario | — | no | P3 | S4 (préstamo): f432c5c |
+| `admin/reservas/facilities` | 設備管理 | popup / lista | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn; document.form1; jAlert, jConfirm | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/free_yoyaku` | フリー予約設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn .tableDisp; document.form1; jConfirm | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/menu_categories` | 予約項目カテゴリ管理 | popup / lista | inline: #name; .tableDisp; popInline | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/menus` | 予約項目管理 (メニュー) | popup / lista | `ajaxupload-3.5.js`; inline: #alertDialog #confirmDialog #koumokuDeleteDialog #menu_end_time_column #menu_end_time_flg1 #menu_end_time_select #revise #shop; .popCloseBtn .tableDisp .ui-dialog .ui-dialog-buttonpane .ui-dialog-titlebar-close; document.form1 document.form_; dialog, jAlert | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/model_changes` | 予約機種一覧 | lista | inline: #checkAll; .delCheckbox | sí: 9 col | P3 | S1 (préstamo) |
-| `admin/reservas/settings/comment` | 予約設定: 注釈設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S1 (préstamo) |
-| `admin/reservas/settings/features` | 予約設定: 機能設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; .tsuchiArea | no | P3 | S1 (préstamo) |
-| `admin/reservas/settings/form` | 予約設定: 予約フォーム設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S1 (préstamo) |
-| `admin/reservas/settings/shop` | 予約設定: 各店舗設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #automail #automail_time1 #automail_time2 #end_time #end_time1 #end_time2 #mess #setsubi_capacity #shimekiri #shimekiri_time (+3); .hideSection; window.open | no | P3 | S1 (préstamo) |
+| `admin/reservas/settings/comment` | 予約設定: 注釈設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/settings/features` | 予約設定: 機能設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; .tsuchiArea | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/settings/form` | 予約設定: 予約フォーム設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S3 (préstamo): 8584f38 |
+| `admin/reservas/settings/shop` | 予約設定: 各店舗設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #automail #automail_time1 #automail_time2 #end_time #end_time1 #end_time2 #mess #setsubi_capacity #shimekiri #shimekiri_time (+3); .hideSection; window.open | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/simple/categories` | 予約カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S1 (préstamo) |
 | `admin/reservas/simple/config` | 予約項目設定 | formulario | — | no | P3 | S1 (préstamo) |
 | `admin/reservas/slots/bulk` | 受付日設定 (一括) | popup / formulario | — | no | P3 | S1 (préstamo) |
 | `admin/reservas/slots/deleted` | 予約受付削除 (resultado) | popup (resultado) | inline: #mess; window.open | no | P3 | S1 (préstamo) |
-| `admin/reservas/staff_works` | スタッフ施術管理 | popup / formulario | `ajaxupload-3.5.js`; inline: #menu #mess #shop #staff; window.open | no | P3 | S1 (préstamo) |
+| `admin/reservas/staff_works` | スタッフ施術管理 | popup / formulario | `ajaxupload-3.5.js`; inline: #menu #mess #shop #staff; window.open | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/ventas/discounts` | 割引管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S4 (préstamo): 3d16350 |
 | `admin/ventas/discounts_list` | 割引管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S4 (préstamo): 3d16350 |
 | `admin/ventas/menus` | メニュー管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S4 (préstamo): 4d0ea65 |
@@ -236,14 +236,14 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/statistics/partials/sex-bar` | admin/clientes/statistics/index, admin/clientes/statistics/partials/cell | — | no |  |
 | `admin/clientes/tabs/_custom-fields` | admin/clientes/tabs/custom, admin/clientes/tabs/tab9 | — | no |  |
 | `admin/reservas/partials/customer_bar` | admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
-| `admin/reservas/partials/free_yoyaku_rank` | AJAX en admin/reservas/free_yoyaku | — | no |  |
-| `admin/reservas/partials/menu_category_list` | AJAX (.load) en admin/reservas/menu_categories | — | no |  |
-| `admin/reservas/partials/menu_list` | AJAX (.load) en admin/reservas/menus | — | no |  |
+| `admin/reservas/partials/free_yoyaku_rank` | AJAX en admin/reservas/free_yoyaku | — | no | S3 (préstamo): 8584f38 |
+| `admin/reservas/partials/menu_category_list` | AJAX (.load) en admin/reservas/menu_categories | — | no | S3 (préstamo): 8584f38 |
+| `admin/reservas/partials/menu_list` | AJAX (.load) en admin/reservas/menus | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/menu_list_table` | admin/reservas/partials/menu_list | — | sí: 7 col |  |
 | `admin/reservas/partials/search_kaiin` | AJAX de search_kaiin.js en admin/reservas/create, customer_select | window.open | no | b9305b3 (+5080fe2) |
 | `admin/reservas/partials/small_calendar` | admin/reservas/partials/yoyaku_control | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
 | `admin/reservas/partials/staff_options` | AJAX en admin/reservas/create | — | no | sin cambios (solo option) |
-| `admin/reservas/partials/staff_works_menu` | AJAX en admin/reservas/staff_works | — | no |  |
+| `admin/reservas/partials/staff_works_menu` | AJAX en admin/reservas/staff_works | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/timetable_ipad_css` | admin/reservas/timetable | — | no |  |
 | `admin/reservas/partials/timetable_js` | admin/reservas/timetable, admin/reservas/timetable_staff | inline: #basicContainer #comment #container #customerCd #edit_moushikomi_date #endTime #end_hour #end_min #free_koumoku_ #iPadContext (+30); .base_menu_cd .customerInfo .free_field .main1 .option_menu_cd .reserveStaffEditArea; jConfirm, window.open | no |  |
 | `admin/reservas/partials/yoyaku_control` | admin/reservas/timetable | window.open | no | tanda 2c (reservas.css; pendiente del import de S1) |
@@ -288,3 +288,13 @@ Préstamos cerrados (S0, 2026-12-01):
 - S4: kartes 8f38869, photos d5b047d, point-history 1c8d445, ventas/expenses 87041d7, ventas/products ef5cf76.
 - Reservas: S3 hizo lists/calendar, lists/pop_calendar y related_customer (ef2bd40) y ahora hace los popups P3 de reservas (settings/*, menus, menu_categories, facilities, free_yoyaku, staff_works); S4, clientes P3, reservas simple y slots/*. Quedan para S2 lists/by_shop, lists/print y printer.
 - S4: ventas/discounts (+_list) 3d16350 y ventas/menus (+_list) 4d0ea65.
+
+
+Tanda 3c:
+- `tabs/tab11` (購買履歴): POS fuera de alcance. Solo se migra el marco: tarjeta y selectores 店舗 / campo enlazado con su etiqueta, `#koubaiKekkaResult` con su propio scroll, y 「購買履歴はありません。」 si no hay tienda POS. El HTML que genera el JS no se toca.
+- Arreglo P1 (aviso de S1): `reservas/simple/create` medía 3590 px a 1440 por un select con una opción larguísima (datos demo).
+  - Los select de los formularios en rejilla llevan `max-w-full`: alta de cliente y `kaiin_field`, 来店履歴の追加, スタンプ, 予約登録 y simple/form.
+  - Las rejillas `gap-x-6` (formularios, fichas y buscadores) llevan `grid-cols-1`, porque la pista implícita del móvil crecía con el contenido.
+  - Comprobado con una opción de 300 caracteres en cada select: 1440/375 sin scroll horizontal.
+- Bug de S4: `PointSettingImageStore::files()` perdía la imagen del hueco 0 (全店舗用), porque `strstr('0.jpg', '.', true)` es '0', que es falsy. Ahora compara con `false`; nueva prueba en PointSettingTest.
+- S3 8584f38 (popups P3 de reservas). S4: table-export f432c5c, import 7435133, field-settings + settings/processing f0435f4, entries/calendar 9e83336, point-settings b481426.

@@ -11,7 +11,7 @@
 @include('admin.clientes.partials.search_legend', ['menu' => 'method', 'label' => '検索設定', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="method"@if (in_array('method', $hiddenSearchMenus)) style="display:none;"@endif>
 <p>※検索項目「登録区分」は絞込み条件選択の対象外です。必ず検索条件に一致するもので検索されます。</p>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">検索方法</span>

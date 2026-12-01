@@ -50,7 +50,7 @@
 	<p class="text-xs text-muted">※「{{ $karuteLabel }}を削除」した場合は、<strong class="text-ink">来店情報の削除・カルテ情報の削除{{ $packName ? '・' . $packName . '情報の操作履歴の削除(現在の' . $packName . 'は変動しません)' : '' }}</strong> が行われます。</p>
 
 		<x-ui.card title="顧客情報">
-			<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+			<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
 				<div><dt class="text-xs font-medium text-muted">顧客ID</dt><dd class="mt-0.5 tnum">{{ $customer->id }}</dd></div>
 				<div><dt class="text-xs font-medium text-muted">顧客名</dt><dd class="mt-0.5">{{ $customer->name }}</dd></div>
 				<div><dt class="text-xs font-medium text-muted">処理店舗</dt><dd class="mt-0.5">{{ $shopList[$relatedFeature['shop_cd']] ?? '' }}</dd></div>
@@ -95,7 +95,7 @@
 		@endphp
 		<x-ui.card :title="$logType . '情報'">
 			<p class="mb-3 text-xs font-medium text-muted">処理日 <span class="ml-1 text-sm text-ink tnum">{{ $toDate($relatedLog['touroku_date'])?->format('Y/m/d H:i') }}</span></p>
-			<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 				<div>
 					<h3 class="mb-2 text-xs font-semibold text-muted">処理内容</h3>
 					<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">

@@ -19,7 +19,7 @@
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $category['name'] }}</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 @foreach ($forms as $row => $form)
 @php
     // ラベルの値を設定

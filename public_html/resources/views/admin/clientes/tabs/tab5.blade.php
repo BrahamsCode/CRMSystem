@@ -17,7 +17,7 @@
 <div class="space-y-4">
 @if ($karuteSelected)
 <x-ui.card :title="'カルテ番号：　' . $karuteSelected->cd">
-<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5">{{ $shopList[$karuteSelected->tb_shop_cd] ?? '' }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">受付年月日</dt><dd class="mt-0.5 tnum">{{ $dateDisp($karuteSelected->uketsuke_date) }}</dd></div>
 	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">施術</dt><dd class="mt-0.5">{!! $karuteSelected->sejutsu_name !!}</dd></div>{{-- tb_sejutsu_cate.name se guarda con get_form2() --}}

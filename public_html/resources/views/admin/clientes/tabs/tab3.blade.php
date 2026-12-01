@@ -6,7 +6,7 @@
        $raitenDoukiName    string|null: make_raiten_douki_hyouji(tb_raiten_douki_master_cd) → tb_raiten_douki_master.name --}}
 <!--販促用情報table start-->
 <x-ui.card class="tabBody mt-4">
-<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div><dt class="text-xs font-medium text-muted">メルマガ配信有無</dt><dd class="mt-0.5 break-words text-ink">@if ($customer->mailmaga_flg == '1')配信する@elseif ($customer->mailmaga_flg == '9')不達配信@else配信しない@endif</dd></div>
 	<div><dt class="text-xs font-medium text-muted">アドレス区分</dt><dd class="mt-0.5 break-words text-ink">{{ $customer->mailmaga_email_type }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">不達配信数</dt><dd class="mt-0.5 break-words text-ink"><span class="text3L">{{ $customer->error_send_cnt ?: '0' }}</span> 回<br />
