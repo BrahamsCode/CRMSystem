@@ -18,7 +18,7 @@ function menuCategoryRow(string $name, int $rank, string $hyouji = '1'): Reserva
 it('carga la pantalla y la lista vacía', function () {
     $this->get(route('admin.reservas.menu-categories.index'))
         ->assertOk()
-        ->assertSee('■予約項目カテゴリ管理')
+        ->assertSee('<h2 class="ui-card__title">予約項目カテゴリ管理</h2>', false)
         ->assertSee('新規登録');
 
     $this->post(route('admin.reservas.menu-categories.list'))

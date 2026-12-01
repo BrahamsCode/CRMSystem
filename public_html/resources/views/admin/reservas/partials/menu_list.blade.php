@@ -7,19 +7,20 @@
       $optionSections  ídem  オプションメニュー
       $thumbnails      array<int, string>  [cd => URL de 1_s.jpg] de los menús con imagen
     El legacy imprimía `$shop_name` sin definir en los títulos: queda vacío igual.
+    UI moderna (paso 1, S3 en préstamo de S2): títulos h3 en lugar de h2Title (■).
 --}}
-<p class="h2Title">■ ベースメニュー登録情報一覧</p>
+<h3 class="mb-2 text-[15px] font-bold">ベースメニュー登録情報一覧</h3>
 
 @foreach ($baseSections as $section)
 @include('admin.reservas.partials.menu_list_table', ['section' => $section])
 @endforeach
 
 
-<p class="h2Title">■ オプションメニュー登録情報一覧</p>
+<h3 class="mt-6 mb-2 text-[15px] font-bold">オプションメニュー登録情報一覧</h3>
 
 @foreach ($optionSections as $section)
 @include('admin.reservas.partials.menu_list_table', ['section' => $section])
 @endforeach
 
-※全店共通項目は全店舗設定時に情報変更が行えます。<br />
-※全店共通項目は優先的に上部に表示されます。
+<p class="rs-note mt-4">※全店共通項目は全店舗設定時に情報変更が行えます。<br />
+※全店共通項目は優先的に上部に表示されます。</p>

@@ -7,31 +7,15 @@
       $shopName ?string    getShopNameFromCd($shopCd), o '全店舗用' si $shopCd = -1.
       $settings array      ['hyouji_flg', 'name', 'staff_select_flg', 'timeline_staff_flg'] => text_data de contents_master.
     AJAX: la tabla de 優先順位 se carga de route('admin.reservas.free.ranks') (antes ajax_free_yoyaku_rank.php).
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/button; mismos shop_select (#shop), form1 (submitChk),
+    radios (ids, clases) y .tableDisp (ajax_free_yoyaku_rank).
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', 'フリー予約設定')
 
 @section('css')
-<style type="text/css"><!--
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
-h3 {
-	padding: 0 5px;
-}
-
-.form {
-	margin-bottom: 15px;
-}
-
---></style>
+@include('admin.reservas.settings._estilos')
 @endsection
 
 @section('js')
@@ -97,36 +81,35 @@ function statusControl(shop_cd, type, target_cd, prev_cd, vl){
 @endsection
 
 @section('content')
-<div class="contents">
-
 @if ($isMaster)
+<x-ui.card class="mb-4">
 <form action="{{ route('admin.reservas.free') }}" method="get" name="shop_select">
-<select name="shop" id="shop">
+<x-ui.field label="店舗" for="shop" class="mb-0">
+<select name="shop" id="shop" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @if ($shop->cd == $shopCd) selected="selected" @endif>{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
+<p class="rs-note mt-1">※登録・閲覧したい店舗を選択してください。</p>
+</x-ui.field>
 </form>
-<div>※登録・閲覧したい店舗を選択してください。</div>
-
+</x-ui.card>
 @endif
 
 @if ($shopCd)
 
-<p class="h2Title">■{{ $shopName }}</p>
+<x-ui.card :title="$shopName" class="mb-4">
 
 
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.reservas.free.update') }}" onsubmit="return submitChk()">
 @csrf
 
-<fieldset>
-<legend>フリー予約設定</legend>
-
-<table class="tableBox">
+<x-ui.section title="フリー予約設定" :level="3">
+<table class="tableBox rs-table is-stack">
 
 	<tr>
-	<th style="width:25%;">フリー予約の使用</th>
+	<th>フリー予約の使用</th>
 	<td>
 		<label for="hyouji_flg1">
 		<input type="radio" name="hyouji_flg" id="hyouji_flg1" class="checkBtn"@if (($settings['hyouji_flg'] ?? null) != '1') checked="checked"@endif value="" />
@@ -138,15 +121,15 @@ function statusControl(shop_cd, type, target_cd, prev_cd, vl){
 	</tr>
 
 	<tr>
-	<th style="width:25%;">フリー予約の表示名</th>
+	<th>フリー予約の表示名</th>
 	<td>
-		<input type="text" name="name" class="inputL" value="{{ $settings['name'] ?? '' }}" /><br />
+		<input type="text" name="name" class="inputL ui-input" value="{{ $settings['name'] ?? '' }}" /><br />
 		※表示名が空の場合は「指名なし」と表示されます。
 	</td>
 	</tr>
 
 	<tr>
-	<th style="width:25%;">フリー予約使用時の指名選択</th>
+	<th>フリー予約使用時の指名選択</th>
 	<td>
 		<label for="staff_select_flg1">
 		<input type="radio" name="staff_select_flg" id="staff_select_flg1" class="checkBtn"@if (($settings['staff_select_flg'] ?? null) != '1') checked="checked"@endif value="" />
@@ -155,12 +138,12 @@ function statusControl(shop_cd, type, target_cd, prev_cd, vl){
 		<input type="radio" name="staff_select_flg" id="staff_select_flg2" class="checkBtn"@if (($settings['staff_select_flg'] ?? null) == '1') checked="checked"@endif value="1" />
 		表示する</label>
 
-		<br />※表示しないを選択すると予約者はマイページでの予約の「指名」ができなくなります。
+		<br /><span class="rs-note">※表示しないを選択すると予約者はマイページでの予約の「指名」ができなくなります。</span>
 	</td>
 	</tr>
 
 	<tr>
-	<th style="width:25%;">タイムラインのスタッフ名表示</th>
+	<th>タイムラインのスタッフ名表示</th>
 	<td>
 		<label for="timeline_staff_flg1">
 		<input type="radio" name="timeline_staff_flg" id="timeline_staff_flg1" class="checkBtn"@if (($settings['timeline_staff_flg'] ?? null) != '1') checked="checked"@endif value="" />
@@ -169,30 +152,24 @@ function statusControl(shop_cd, type, target_cd, prev_cd, vl){
 		<input type="radio" name="timeline_staff_flg" id="timeline_staff_flg2" class="checkBtn"@if (($settings['timeline_staff_flg'] ?? null) == '1') checked="checked"@endif value="1" />
 		表示する</label>
 
-		<br />※表示しないを選択するとマイページの予約タイムラインでスタッフ名が表示されなくなります。
+		<br /><span class="rs-note">※表示しないを選択するとマイページの予約タイムラインでスタッフ名が表示されなくなります。</span>
 	</td>
 	</tr>
 
 </table>
+</x-ui.section>
 
-
-<div class="btnBox">
-<input type="submit" name="enter" id="reivse" value="この内容で登録する" />
+<div class="rs-actions">
+<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 <input type="hidden" name="act" id="act" value="new" />
 <input type="hidden" name="free_shop_cd" id="free_shop_cd" value="{{ $shopCd }}" />
 </div>
 
 </form>
+</x-ui.card>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-
+<x-ui.card flush class="mb-0">
 <div class="tableDisp"></div>
-
-
+</x-ui.card>
 @endif
-<!-- / .contents --></div>
 @endsection

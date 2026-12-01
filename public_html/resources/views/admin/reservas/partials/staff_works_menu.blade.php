@@ -4,16 +4,18 @@
       $reserveFlg ?string    tb_staff.reserve_flg del empleado (指名許諾: '1' = 受ける).
       $menus      Collection ReservationMenu asignables (tb_yoyaku_koumoku_master + category_name, category_hyouji_flg), ya ordenados.
       $works      Collection StaffWork activos del empleado indexados por tb_yoyaku_koumoku_master_cd.
+    UI moderna (paso 1, S3 en préstamo de S2): tablas ui-table con scroll propio; asignados (.sw-on) con token; mismos
+    name (reserve_flg, shoyou_time[], yoyaku_menu_cd[], mypage_flg[]) y act/enter.
 --}}
 @php
     $typeFlgNames = ['', 'ベース', 'オプション'];
     $currentTypeFlg = null;
 @endphp
 @if ($menus->isNotEmpty())
-			<table class="tableBox">
+			<table class="tableBox rs-table is-stack">
 				<tr>
 					<th>指名許諾</th>
-					<td colspan="2">
+					<td>
 						<input
 							type="radio"
 							name="reserve_flg"
@@ -32,31 +34,31 @@
 							受ける
 					</td>
 				</tr>
-			</table><br/>
+			</table>
 @foreach ($menus as $i => $menu)
 @php
     $work = $works->get($menu->cd);
-    $bgStyle = $work ? ' style="background:#FFFFCC;"' : (($i % 2 == 1) ? ' class="tableBg"' : '');
+    $bgStyle = $work ? ' class="sw-on"' : '';
     $shoyouTime = $work ? $work->shoyou_time : $menu->shoyou_time;
 @endphp
 @if ($currentTypeFlg !== (string) $menu->type_flg)
 @php $currentTypeFlg = (string) $menu->type_flg; @endphp
 @if (! $loop->first)
-</table><br/>
+</table></div>
 @endif
-			<table class="tableBox wordBreakAll">
+			<div class="ui-table-wrap mt-4"><table class="ui-table sw-grid wordBreakAll">
 				<tr>
-					<th style="">カテゴリ</th>
-					<th style="width:6em">{{ $typeFlgNames[(int) $menu->type_flg] ?? '' }}メニュー</th>
-					<th style="">目安時間</th>
-					<th>登録</th>
-					<th>予約非表示</th>
+					<th scope="col">カテゴリ</th>
+					<th scope="col">{{ $typeFlgNames[(int) $menu->type_flg] ?? '' }}メニュー</th>
+					<th scope="col">目安時間</th>
+					<th scope="col" class="text-center">登録</th>
+					<th scope="col" class="text-center">予約非表示</th>
 				</tr>
 @endif
 
 				{{-- $bgStyle: atributo fijo generado aquí (sin datos del usuario) --}}
 				<tr{!! $bgStyle !!}>
-					<td>@if (blank($menu->tb_yoyaku_koumoku_category_cd) || $menu->category_name === null)カテゴリ設定なし@else{{ $menu->category_name }}@if ($menu->category_hyouji_flg == '9')<br /><span style="color:red;font-weight:bold;font-size:90%;">※非表示</span>@endif @endif</td>
+					<td>@if (blank($menu->tb_yoyaku_koumoku_category_cd) || $menu->category_name === null)カテゴリ設定なし@else{{ $menu->category_name }}@if ($menu->category_hyouji_flg == '9')<br /><span class="text-[12px] font-bold text-danger">※非表示</span>@endif @endif</td>
 					<td>
 					<span style="font-weight:bold;">{!! $menu->name !!}</span>
 
@@ -64,24 +66,24 @@
 <small>(全店舗表示メニュー)</small>
 @endif
 
-					<div style="padding-left:10px; font-size:90%;">{!! nl2br($menu->naiyou) !!}</div>
+					<div class="mt-1 pl-2 text-[12.5px] text-muted">{!! nl2br($menu->naiyou) !!}</div>
 					</td>
-					<td><input type="text" class="input2S" name="shoyou_time[{{ $menu->cd }}]" value="{{ $shoyouTime }}" />分</td>
+					<td class="whitespace-nowrap"><input type="text" class="input2S ui-input w-[5em]" name="shoyou_time[{{ $menu->cd }}]" value="{{ $shoyouTime }}" />分</td>
 
-					<td style="text-align:center;"><input type="checkbox" name="yoyaku_menu_cd[{{ $menu->cd }}]" value="1"@if ($work) checked @endif /></td>
-					<td style="text-align:center;"><input type="checkbox" name="mypage_flg[{{ $menu->cd }}]" value="1"@if ($work?->mypage_flg == '1') checked @endif /></td>
+					<td class="text-center"><input type="checkbox" name="yoyaku_menu_cd[{{ $menu->cd }}]" value="1"@if ($work) checked @endif /></td>
+					<td class="text-center"><input type="checkbox" name="mypage_flg[{{ $menu->cd }}]" value="1"@if ($work?->mypage_flg == '1') checked @endif /></td>
 				</tr>
 
 @if ($loop->last)
-</table>
+</table></div>
 @endif
 @endforeach
 
-		<div class="btnBox">
+		<div class="rs-actions">
 		<input type="hidden" name="act" id="act" value="reg" />
-		<input type="submit" name="enter" id="enter" class="btn" value="設定" />
+		<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="設定" icon="check">設定</x-ui.button>
 		</div>
 
 @else
-<p>メニューデータはありません</p>
+<x-ui.empty icon="inbox" title="メニューデータはありません" />
 @endif
