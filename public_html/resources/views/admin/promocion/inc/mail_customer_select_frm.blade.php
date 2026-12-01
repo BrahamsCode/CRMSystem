@@ -13,6 +13,8 @@
 	                                                    search_kaikei_set1, search_method_set1); POS fuera de alcance
 	  $searchUniqid, $result (null o counts: total, pc, docomo, au, softbank, other)
 	  $carry                                           campos ocultos que se arrastran (coupon_cd, hakkou_cd, back_flg…)
+	UI moderna (paso 1): x-ui.card. 「この条件の会員一覧を見る」 abre mail_mag/customer_list en un x-ui.modal con iframe (antes
+	ventana $pop de popupwindow-1.8.js, cuya hoja /system/css/popupwindow.css ya no se carga). Los bloques de búsqueda son de S2.
 --}}
 @extends('layouts.legacy')
 
@@ -21,10 +23,17 @@
 @section('title', $title . ' ' . $mode . ' - ' . $siteName)
 
 @section('css')
-<link href="{{ asset('legacy/system/css/popupwindow.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
+<style>
+.cs-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.cs-result .attention { color: var(--crm-accent-soft-fg); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cs-result__total .attention { font-size: 30px; }
+.cs-search { overflow-x: auto; }
+.cs-search fieldset { min-width: 0; }
+.cs-frame { display: block; width: 100%; height: min(70vh, 620px); border: 0; border-radius: var(--crm-radius-ctl); background: var(--crm-surface); }
+</style>
 @endsection
 
 @section('js')
@@ -39,39 +48,41 @@ $(document).ready(function() {
 	window.scroll(0,0);
 });
 </script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/popupwindow-1.8.js') }}"></script>
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■振分配信条件抽出</p>
-
+<x-ui.card title="振分配信条件抽出">
 <form method="post" name="form_search" id="form_search" class="form" action="{{ $selectAction }}">
 @csrf
 
+{{-- Los bloques de S2 (tablas tableBox9) aún no son responsive: scroll propio para que la página no se ensanche --}}
+<div class="cs-search">
 @include($searchFormPartial)
+</div>
 
-<div class="btnBox">
+<div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
 <input type="hidden" name="act" value="up" id="act" />
 <input type="hidden" name="se_flg" value="1" />
 @foreach ($carry as $name => $value)
 <input type="hidden" name="{{ $name }}" value="{{ $value }}" />
 @endforeach
 <input type="hidden" name="search_uniqid" value="{{ $searchUniqid }}" />
-<input type="submit" name="enter" class="btn btnStyleM" value="この条件で検索する" />
+<x-ui.button variant="primary" type="submit" name="enter" value="この条件で検索する" icon="search">この条件で検索する</x-ui.button>
 </div>
 
 </form>
+</x-ui.card>
 
 @if ($result)
-<div class="btnBox">
-<span class="text3L attention">{{ $result['total'] }}</span>件見つかりました。<br />
-パソコン：<span class="text3L attention">{{ $result['pc'] }}</span>件　DoCoMo：<span class="text3L attention">{{ $result['docomo'] }}</span>件　AU：<span class="text3L attention">{{ $result['au'] }}</span>件　Softbank：<span class="text3L attention">{{ $result['softbank'] }}</span>件　その他：<span class="text3L attention">{{ $result['other'] }}</span>件
+<x-ui.card>
+<div class="cs-result">
+	<p class="cs-result__total"><span class="text3L attention">{{ $result['total'] }}</span>件見つかりました。</p>
+	<p class="text-[13.5px] text-muted">パソコン：<span class="text3L attention">{{ $result['pc'] }}</span>件　DoCoMo：<span class="text3L attention">{{ $result['docomo'] }}</span>件　AU：<span class="text3L attention">{{ $result['au'] }}</span>件　Softbank：<span class="text3L attention">{{ $result['softbank'] }}</span>件　その他：<span class="text3L attention">{{ $result['other'] }}</span>件</p>
 </div>
-
-<br />
-
-	<div class="btnBox">
+<x-slot:footer>
+	@if ($result['total'] > 0)
+	<x-ui.button name="enter" value="この条件の会員一覧を見る" icon="users" x-data x-on:click="const f = document.getElementById('cs-kaiin-frame'); if (! f.src) f.src = f.dataset.src; $dispatch('open-modal', 'cs-kaiin')">この条件の会員一覧を見る</x-ui.button>
+	@endif
 	<form name="form_issue" action="{{ $issueAction }}" method="post">
 	@csrf
 	@foreach ($carry as $name => $value)
@@ -79,15 +90,15 @@ $(document).ready(function() {
 	@endforeach
 	<input type="hidden" name="act" value="up" />
 	<input type="hidden" name="search_uniqid" value="{{ $searchUniqid }}" />
-	<input type="submit" name="enter" class="btn btnStyleM" value="この条件で配信する" />
+	<x-ui.button variant="primary" type="submit" name="enter" value="この条件で配信する" iconRight="arrow-right">この条件で配信する</x-ui.button>
 	</form>
-	&nbsp;&nbsp;
-	@if ($result['total'] > 0)
-	<input type="button" name="enter" class="btn btnStyleM" value="この条件の会員一覧を見る" onclick="new $pop('{{ route('admin.promocion.mail.customers', ['search_uniqid' => $searchUniqid]) }}', { type: 'iframe', title: '顧客一覧', width: 800, height: 650, windowmode:true, resize: true } ); return false;"/>
-	@endif
-	</div>
+</x-slot:footer>
+</x-ui.card>
 
+@if ($result['total'] > 0)
+<x-ui.modal name="cs-kaiin" title="顧客一覧" size="lg">
+<iframe id="cs-kaiin-frame" class="cs-frame" title="顧客一覧" data-src="{{ route('admin.promocion.mail.customers', ['search_uniqid' => $searchUniqid]) }}"></iframe>
+</x-ui.modal>
 @endif
-
-<!-- / .contents --></div>
+@endif
 @endsection

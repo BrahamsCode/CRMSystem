@@ -20,7 +20,7 @@
 @include('admin.promocion.inc._estilos_envio')
 <style>
 /* プッシュ通知 (UI moderna). Las filas de contenido las añade push_new.js a #sendForm .tableBox (estilo del puente) */
-#sendForm .tableBox { width: 100%; }
+#sendForm .tableBox { width: 100%; table-layout: fixed; }
 #sendForm .tableBox th { width: 190px; }
 #sendForm .tableBox textarea { width: 100% !important; max-width: 560px; height: 110px !important; }
 #sendForm .tableBox input[name^="pic_link"] { width: 100% !important; max-width: 480px; }

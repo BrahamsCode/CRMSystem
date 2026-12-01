@@ -39,7 +39,7 @@ it('アンケート発行: del 発行条件選択 al registro con el motor de S3
     $this->post(route('admin.promocion.anketo.mail.select'), ['cd' => 10, 'hakkou_cd' => 10])
         ->assertOk()
         ->assertSee('<title>アンケート 発行条件選択 - ', false)
-        ->assertSee('■振分配信条件抽出')
+        ->assertSee('<h2 class="ui-card__title">振分配信条件抽出</h2>', false)
         ->assertSee('action="'.route('admin.promocion.anketo.mail.select').'"', false)
         ->assertSee('name="hakkou_cd" value="10"', false)
         ->assertSee('$(".ac8").accordion', false);
@@ -53,7 +53,7 @@ it('アンケート発行: del 発行条件選択 al registro con el motor de S3
 
     $this->post(route('admin.promocion.anketo.mail.create'), ['search_uniqid' => $uniqid, 'hakkou_cd' => 10, 'act' => 'up'])
         ->assertOk()
-        ->assertSee('■メール内容設定')
+        ->assertSee('<h2 class="ui-card__title">メール内容設定</h2>', false)
         ->assertSee('action="'.route('admin.promocion.anketo.mail.confirm').'"', false)
         ->assertSee('name="hakkou_cd" value="10"', false)
         ->assertSee('name="mail_type" value="anketo"', false);
@@ -110,7 +110,7 @@ it('返信メール (anketo2): de 回答一覧 al registro para los socios marca
     $create = $this->post(route('admin.promocion.anketo2.reply.create'), ['pcd' => 10, 'page' => '', 'kensu' => '', 'which' => 'sended',
         'reply_mail' => ['301' => 'taro@example.com', '303' => 'taro@example.com']])
         ->assertOk()
-        ->assertSee('■メール内容設定')
+        ->assertSee('<h2 class="ui-card__title">メール内容設定</h2>', false)
         ->assertSee('メールアドレス1：taro@example.com')
         ->assertSee('action="'.route('admin.promocion.anketo2.reply.confirm').'"', false)
         ->assertSee('$(".ac109").accordion', false);

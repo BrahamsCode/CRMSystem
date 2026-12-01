@@ -1,47 +1,34 @@
-{{-- 例外顧客の選択 (inc/ajax_reigai_kaiin.php). Variables: $rows, $page, $maxPage, $total, $excluded (cds) --}}
-<div>
-<table class="tableBox2" style="table-layout:fixed;">
+{{-- 例外顧客の選択 (inc/ajax_reigai_kaiin.php). Variables: $rows, $page, $maxPage, $total, $excluded (cds)
+	UI moderna (paso 1): ui-table y x-ui.pager (enlaces javascript:fnc_SetKaiinReigaiDialog, como el legacy); se conservan
+	input.reigai_kaiin (fnc_SetCds) y #reigai_kaiin_kettei. --}}
 @if ($rows->isNotEmpty())
-<tr style="line-height:15px;">
-<th width="7%" style="line-height:15px;">送信</th>
-<th width="13%" style="line-height:15px;">会員番号</th>
-<th width="35%" style="line-height:15px;">名前</th>
-<th width="45%" style="line-height:15px;">メールアドレス</th>
+<div class="ui-table-wrap">
+<table class="ui-table">
+<thead>
+<tr>
+<th scope="col">送信</th>
+<th scope="col">会員番号</th>
+<th scope="col">名前</th>
+<th scope="col">メールアドレス</th>
 </tr>
+</thead>
+<tbody>
 @foreach ($rows as $row => $customer)
-<tr style="line-height:15px;background-color:{{ $row % 2 == 0 ? '#FFFFFF' : '#EEEEEE' }}">
+<tr>
 	<td><input type="checkbox" name="reigai_kaiin[{{ $customer->cd }}]" class="reigai_kaiin" value="{{ $customer->cd }}" @checked(! in_array((int) $customer->cd, $excluded, true)) onclick="fnc_SetCds(this)"></td>
 	<td>{{ $customer->id }}</td>
 	<td>{{ $customer->name }}</td>
-	<td>{{ $customer->email1 }}</td>
+	<td class="break-all">{{ $customer->email1 }}</td>
 </tr>
 @endforeach
+</tbody>
 </table>
 </div>
-<ul class="btnBox2">
-@if ($page != 1 && 15 < $total)
-<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page - 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
-@endif
-@if ($maxPage > 1)
-@for ($l = max(1, $page - 5); $l <= min($maxPage, $page + 5); $l++)
-@if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
-@else
-<li><a href="javascript:fnc_SetKaiinReigaiDialog({{ $l }}, reigai_kaiin_cds);" >{{ $l }}</a></li>
-@endif
-@endfor
-@endif
-@if ($page < $maxPage)
-<li class="btn"><a href="javascript:fnc_SetKaiinReigaiDialog({{ $page + 1 }}, reigai_kaiin_cds);" ><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-<div style="text-align:center;">
-<input type="button" id="reigai_kaiin_kettei" name="reigai_kaiin_kettei" class="btnStyleM" value="決定" onclick="fnc_setKaiinKettei()" />
-<br />
-<span style="color:red;font-weight:bold;">※決定ボタンを押さないと反映されません</span>
+<x-ui.pager :page="(int) $page" :last="(int) $maxPage" :url="fn ($p) => 'javascript:fnc_SetKaiinReigaiDialog(' . $p . ', reigai_kaiin_cds);'" class="my-3" />
+<div class="mt-3 text-center">
+<x-ui.button variant="primary" id="reigai_kaiin_kettei" name="reigai_kaiin_kettei" value="決定" onclick="fnc_setKaiinKettei()">決定</x-ui.button>
+<p class="mt-2 text-[13px] font-bold text-danger">※決定ボタンを押さないと反映されません</p>
 </div>
 @else
-<p>データが見つかりませんでした</p>
-</table>
-</div>
+<p class="py-6 text-center text-muted">データが見つかりませんでした</p>
 @endif

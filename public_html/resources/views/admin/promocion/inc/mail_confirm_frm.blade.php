@@ -4,6 +4,8 @@
 	Variables: las comunes de MailController (mailType, toolName, routes…) y
 	  $in (campos ya convertidos), $error, $pastTime, $dispBody (デコメール), $preview, $image (p_* + url),
 	  $excludedCustomers, $shopNames, $coupon, $fromMail, $verify
+	UI moderna (paso 1): x-ui.card/alert/button; la vista previa del móvil (mobileframe.gif del legacy) es un marco CSS con
+	tokens. Se conservan #testMail_btn, #testMailSendForm y sus campos (testMail.js) y los formularios y name de cada botón.
 --}}
 @extends('layouts.legacy')
 
@@ -43,6 +45,22 @@
 
 @section('css')
 <link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
+@include('admin.promocion.inc._estilos_envio')
+<style>
+/* 配信確認 (UI moderna) */
+#mc-table { width: 100%; table-layout: fixed; }
+#mc-table td { overflow-wrap: anywhere; }
+#mc-table th { width: 190px; }
+.mc-body { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.mc-raw { flex: 1 1 260px; max-width: 420px; height: 480px; padding: 10px 12px; overflow-y: auto; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); font-size: 13px; line-height: 1.6; }
+.mc-phone { flex: 0 0 auto; width: 260px; padding: 34px 10px 40px; border: 1px solid var(--crm-line-strong); border-radius: 36px; background: var(--crm-surface-3); box-shadow: var(--crm-shadow-md); }
+.mc-phone__screen { height: 420px; overflow-y: auto; padding: 8px; border-radius: 6px; background: var(--crm-surface); font-size: 12.5px; line-height: 1.5; }
+.mailKakuninNaiyou2 p { margin: 0 !important; line-height: 1.1; }
+.mailKakuninNaiyou2 br { display: none; }
+.mailKakuninNaiyou2 span { white-space: normal !important; }
+.mc-image img { float: left; max-width: 240px; margin: 0 14px 8px 0; border-radius: var(--crm-radius-ctl); }
+.mc-actions form { display: inline-flex; }
+</style>
 @endsection
 
 @section('js')
@@ -74,27 +92,28 @@ function sendTestMail() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $toolName }}配信</p>
+<x-ui.card :title="$toolName . '配信'">
 
 @if ($error)
-<div style="text-align:center;color:red;"><br/>{{ $error }}<br/></div>
+<x-ui.alert variant="danger">{{ $error }}</x-ui.alert>
 @elseif (! $pastTime)
-<p>以下の内容で配信してもよろしいですか？</p>
+<p class="mb-4 font-semibold">以下の内容で配信してもよろしいですか？</p>
 
-<table class="tableBox">
+<table class="tableBox" id="mc-table">
   <tr>
-    <th><label for="title">{{ $toolName }}タイトル</label></th>
+    <th>{{ $toolName }}タイトル</th>
     <td>{{ $v('title') }}</td>
   </tr>
   <tr>
-    <th><label for="naiyou">{{ $toolName }}内容<em>※</em></label></th>
+    <th>{{ $toolName }}内容<em>※</em></th>
     <td>
-      <div class="{{ $cssClass }}" style="float: left; width: 15em; padding: 5px; border: 1px solid #CCCCCC; overflow-y: scroll; height: 500px; margin: 15px 15px 0 0;">@if (! $deco){!! nl2br(e($v('naiyou'))) !!}@else{!! $dispBody !!}@endif</div>
-      <div class="merumagaKakuninField"><div class="{{ $cssClass }}">
-      @if (! $deco){!! nl2br($preview) !!}@else{!! $preview !!}@endif
-      </div></div>
-      <input type="button" id="testMail_btn" class="btnStyleM" value="テスト{{ $toolName }}配信" />
+      <div class="mc-body">
+        <div class="{{ $cssClass }} mc-raw">@if (! $deco){!! nl2br(e($v('naiyou'))) !!}@else{!! $dispBody !!}@endif</div>
+        <div class="merumagaKakuninField mc-phone"><div class="{{ $cssClass }} mc-phone__screen">
+        @if (! $deco){!! nl2br($preview) !!}@else{!! $preview !!}@endif
+        </div></div>
+      </div>
+      <div class="mt-4"><x-ui.button id="testMail_btn" :value="'テスト' . $toolName . '配信'" icon="mail">テスト{{ $toolName }}配信</x-ui.button></div>
     </td>
   </tr>
 
@@ -105,21 +124,21 @@ function sendTestMail() {
 
 @if (in_array($mailType, ['mail', 'follow', 'auto'], true))
   <tr>
-    <th width="100" >画像</th>
-    <td width="550" >
+    <th>画像</th>
+    <td class="mc-image">
 @if ($image && isset($image['p_type']))
-<img src="{{ $image['url'] }}" border="0" align="left">
+<img src="{{ $image['url'] }}" alt="">
 画像タイプ：<b>{{ $image['p_type'] }}</b><br>
 画像サイズ：横<b>{{ $image['p_size_w'] }}</b>px、縦<b>{{ $image['p_size_h'] }}</b>px<br>
 画像ファイルサイズ：<b>{{ $image['p_size_s'] }}</b>byte
 @elseif ($image)
-<img src="{{ $image['url'] }}" border="0" align="left">
+<img src="{{ $image['url'] }}" alt="">
 @endif
 	</td>
   </tr>
   <tr style="display:none">
-	<th width="100" >画像リンク</th>
-	<td width="550" >
+	<th>画像リンク</th>
+	<td>
 		{{ $v('pic_link') }}
 	</td>
   </tr>
@@ -132,19 +151,19 @@ function sendTestMail() {
 
 @if ($v('get_coupon_text') !== '')
   <tr>
-    <th width="100" >添付クーポン</th>
+    <th>添付クーポン</th>
     <td>{{ $v('get_coupon_text') }}</td>
   </tr>
 @elseif ($coupon)
   <tr>
-    <th><label for="coupon_detail">添付クーポン</label></th>
-	<td><span style="font-weight:bold">{{ $coupon->title }}</span><br/>{!! nl2br(e(mb_strimwidth((string) $coupon->comment, 0, 100, '...'))) !!}</td>
+    <th>添付クーポン</th>
+	<td><span class="font-bold">{{ $coupon->title }}</span><br/>{!! nl2br(e(mb_strimwidth((string) $coupon->comment, 0, 100, '...'))) !!}</td>
   </tr>
 @endif
 
 @if (! str_contains($mailType, 'yoyaku') && ! str_contains($mailType, 'remdeco'))
   <tr>
-    <th width="100" >例外顧客</th>
+    <th>例外顧客</th>
     <td>
 @foreach ($excludedCustomers as $customer)
 【{{ $customer->id }}】　{{ $customer->name }}　({{ $customer->email1 }})<br />
@@ -154,7 +173,7 @@ function sendTestMail() {
 @endif
 
   <tr>
-    <th width="100" >フッター表記店舗</th>
+    <th>フッター表記店舗</th>
     <td>{{ $shopNames[$v('tourokusya')] ?? '' }}</td>
   </tr>
   <tr>
@@ -173,17 +192,17 @@ function sendTestMail() {
 
 </table>
 
-<p>※即時配信の場合は「配信する」ボタンを押すと取消はできませんのでご注意下さい。</p>
+<p class="mt-3 text-[13px] text-muted">※即時配信の場合は「配信する」ボタンを押すと取消はできませんのでご注意下さい。</p>
 @else
-<div style="text-align:center;color:red;"><br/>時間指定に過去を設定することはできません。<br/></div>
+<x-ui.alert variant="danger">時間指定に過去を設定することはできません。</x-ui.alert>
 @endif
 
-<div class="btnBox">
+<div class="mc-actions mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-5">
 
 @if ($update ?? false)
 <form action="{{ $routes['edit'] }}" method="post">
 @csrf
-<input type="submit" class="backBtnStyleM" value="戻　　る">
+<x-ui.button type="submit" value="戻　　る" icon="chevron-left">戻る</x-ui.button>
 <input name="back_flg" type="hidden" value="1">
 {!! $hiddenFields($in, ['back_flg', 'flg']) !!}
 <input type="hidden" name="flg" value="1">
@@ -191,7 +210,7 @@ function sendTestMail() {
 @if (! $pastTime && ! $error)
 <form action="{{ $routes['update'] }}" method="post">
 @csrf
-<input type="submit" name="act" class="btnStyleM" value="配信する">
+<x-ui.button variant="primary" type="submit" name="act" value="配信する" icon="check">配信する</x-ui.button>
 <input type="hidden" name="mail_send_verify" id="mail_send_verify" value="{{ $verify }}" />
 {!! $hiddenFields($in, ['flg', 'act', 'mail_send_verify']) !!}
 <input type="hidden" name="flg" value="1">
@@ -202,28 +221,26 @@ function sendTestMail() {
 <form action="{{ $routes['select'] }}" method="post">
 @csrf
 @if (! str_contains($mailType, 'follow') && ! str_contains($mailType, 'shukei') && ! str_contains($mailType, 'yoyaku') && ! str_contains($mailType, 'remdeco'))
-<input type="submit" class="btnStyleM" value="抽出しなおす" />
+<x-ui.button type="submit" value="抽出しなおす" icon="filter">抽出しなおす</x-ui.button>
 @endif
 <input name="back_flg" type="hidden" value="1" />
 {!! $hiddenFields($in, array_merge(['back_flg', 'flg'], $imageFields)) !!}
 <input type="hidden" name="flg" value="1" />
 </form>
-&emsp;
 @endif
 
 <form action="{{ $routes['create'] }}" method="post">
 @csrf
-<input type="submit" class="btnStyleM" value="文章を書き直す" />
+<x-ui.button type="submit" value="文章を書き直す" icon="pencil">文章を書き直す</x-ui.button>
 <input name="back_flg" type="hidden" value="1" />
 {!! $hiddenFields($in, ['back_flg', 'flg']) !!}
 <input type="hidden" name="flg" value="1" />
 </form>
 
-&emsp;
 @if ($ok)
 <form action="{{ $routes['store'] }}" method="post">
 @csrf
-<input type="submit" name="act" class="btnStyleM" value="配信する" />
+<x-ui.button variant="primary" type="submit" name="act" value="配信する" icon="check">配信する</x-ui.button>
 <input type="hidden" name="mail_send_verify" id="mail_send_verify" value="{{ $verify }}" />
 {!! $hiddenFields($in, ['flg', 'act', 'mail_send_verify']) !!}
 <input type="hidden" name="flg" value="1" />
@@ -248,5 +265,5 @@ function sendTestMail() {
 </form>
 </div>
 
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection
