@@ -61,17 +61,17 @@ Tipos: lista, formulario, ficha, informe, popup, impresión, parcial (incluido p
 
 | Vista | Pantalla (ja) | Tipo | JS del legacy y de qué ids/clases depende | Tablas anchas | Prioridad | Migrada (commit) |
 |---|---|---|---|---|---|---|
-| `mypage/app-images/edit` | マイコレ管理 (`all`), カバーフロー画像設定管理 (`cover`), バナー画像設定管理 (`banner`), HOMEメインイメージ管理 (`main`), サムネイル画像管理 (`thumbnail`) | formulario | `imageselect.js` (`.jqis_dropdown img`) y jQuery UI `dialog`. Monta los parciales y scripts de abajo según `{section}` | no | P3 |  |
-| `mypage/app-images/partials/shop-select` | 店舗選択 (マイコレ) | parcial | el cambio de tienda recarga: `#shop_cd`, `#reload_shop_cd`, `#reload_form` (`scripts/page`, `scripts/shop-select`) | no | P3 |  |
-| `mypage/app-images/partials/cover` | カバーフロー画像 | parcial | `.imageFrame`, `.imageDisplay`, `.addImage`, `.deletePic`, `#uploadDialog`, `#picUploadBtn` (`scripts/cover`, diálogo jQuery UI con subida) | no | P3 |  |
-| `mypage/app-images/partials/banner` | バナー画像 | parcial | `.bannerFrame`, `.bannerDisplay`, `.bannerStatusList`, `.addBanner`, `.deleteBanner`, `#uploadBannerDialog`, `#bannerUploadBtn` (`scripts/banner`), más `imageselect.js` para ﾃﾞﾌｫﾙﾄ選択 | no | P3 |  |
-| `mypage/app-images/partials/home-images` | HOMEメインイメージ / サムネイル | parcial | `#uploadDialog` y botones de cada hueco (`scripts/home-images`) | no (form 2 col.) | P3 |  |
-| `mypage/app-images/partials/home-comment` | HOMEコメント | parcial | ninguno (form normal) | no | P3 |  |
-| `mypage/app-images/partials/customer-group` | 顧客グループ表示 | parcial | ninguno | no | P3 |  |
-| `mypage/app-images/partials/area-check-ui` | 表示エリア | parcial | `.areaBtn` y `.areaCheckWrap` (`scripts/area-check`: marcar/desmarcar zonas) | no | P3 |  |
-| `mypage/app-images/partials/scripts/*` (6) | — | parcial (JS) | los selectores de arriba; `scripts/page` también lleva `#shop_cd_osusume`, `#reload_shop_cd_osusume` y `#reload_form_osusume` | — | P3 |  |
-| `mypage/app-images/partials/styles` | — | parcial (CSS) | 243 líneas de CSS propio de los huecos de imagen; se sustituye por el tema | — | P3 |  |
-| `mypage/lottery/edit` | ガチャリン管理 各種設定 | formulario | `datepicker` en `#time_limit_type2 input`. Muestra u oculta con `#time_limit`, `#time_limit_type1/2`, `#kujibiki_limit_flg(_form)`, `#kujibiki_rate_form`, `#kujibiki_rate_enter`, `#kujibiki_{gold,silver,bronze,dia}_rate`. `onchange="replace_value(…)"` | no (5 celdas: tabla de premios) | P3 |  |
+| `mypage/app-images/edit` | マイコレ管理 (`all`), カバーフロー画像設定管理 (`cover`), バナー画像設定管理 (`banner`), HOMEメインイメージ管理 (`main`), サムネイル画像管理 (`thumbnail`) | formulario | `imageselect.js` (`.jqis_dropdown img`) y jQuery UI `dialog`. Monta los parciales y scripts de abajo según `{section}` | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/shop-select` | 店舗選択 (マイコレ) | parcial | el cambio de tienda recarga: `#shop_cd`, `#reload_shop_cd`, `#reload_form` (`scripts/page`, `scripts/shop-select`) | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/cover` | カバーフロー画像 | parcial | `.imageFrame`, `.imageDisplay`, `.addImage`, `.deletePic`, `#uploadDialog`, `#picUploadBtn` (`scripts/cover`, diálogo jQuery UI con subida) | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/banner` | バナー画像 | parcial | `.bannerFrame`, `.bannerDisplay`, `.bannerStatusList`, `.addBanner`, `.deleteBanner`, `#uploadBannerDialog`, `#bannerUploadBtn` (`scripts/banner`), más `imageselect.js` para ﾃﾞﾌｫﾙﾄ選択 | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/home-images` | HOMEメインイメージ / サムネイル | parcial | `#uploadDialog` y botones de cada hueco (`scripts/home-images`) | no (form 2 col.) | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/home-comment` | HOMEコメント | parcial | ninguno (form normal) | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/customer-group` | 顧客グループ表示 | parcial | ninguno | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/area-check-ui` | 表示エリア | parcial | `.areaBtn` y `.areaCheckWrap` (`scripts/area-check`: marcar/desmarcar zonas) | no | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/scripts/*` (6) | — | parcial (JS) | los selectores de arriba; `scripts/page` también lleva `#shop_cd_osusume`, `#reload_shop_cd_osusume` y `#reload_form_osusume` | — | P3 | tanda 3 (201622f) |
+| `mypage/app-images/partials/styles` | — | parcial (CSS) | 243 líneas de CSS propio de los huecos de imagen; se sustituye por el tema | — | P3 | tanda 3 (201622f) |
+| `mypage/lottery/edit` | ガチャリン管理 各種設定 | formulario | `datepicker` en `#time_limit_type2 input`. Muestra u oculta con `#time_limit`, `#time_limit_type1/2`, `#kujibiki_limit_flg(_form)`, `#kujibiki_rate_form`, `#kujibiki_rate_enter`, `#kujibiki_{gold,silver,bronze,dia}_rate`. `onchange="replace_value(…)"` | no (5 celdas: tabla de premios) | P3 | tanda 3 (201622f) |
 | `mypage/recommendations/index` | オススメ管理 (alta, edición y listado en una página) | lista + formulario | `AjaxUpload('#photo')` → `#gazou`, `#pic_name`, `deletePic()`; formulario `#form1` con `#title`, `#naiyou`, `#kigen`, `#bangou`, `#revise`, `#link_type`/`#link_type_text`; `#zip_search`; `.accordionBlock` | sí, 6 columnas en el listado | P1 | tanda 1 (235cbc5) |
 | `mypage/recruit-categories/index` | 職種管理 | lista + formulario | ninguno propio | no | P2 | tanda 2 (235cbc5) |
 | `mypage/recruits/index` | 求人情報一覧 | lista | `kensuSet()` | no | P2 | tanda 2 (235cbc5) |
@@ -119,25 +119,25 @@ Todas usan su propio layout. El JS común es el de `partials/footer`: `#menuLink
 
 | Vista | Pantalla (ja) | Tipo | JS del legacy y de qué ids/clases depende | Tablas anchas | Prioridad | Migrada (commit) |
 |---|---|---|---|---|---|---|
-| `senalizacion/layout` | (documento: head + menú + pie) | layout | — | — | P3 |  |
-| `senalizacion/partials/head` | `<title>管理画面</title>`, CSS `/signage/css/*` | parcial | — | — | P3 |  |
-| `senalizacion/partials/side` | サイネージ管理画面 (menú: 管理画面, 端末一覧, 画像サイズ別一覧, パッケージ一覧, volver a `select.php`) | parcial | botones `input[type=button]` con `location.href`; `#menuLink`, `#menu` | — | P3 |  |
-| `senalizacion/partials/footer` | — | parcial | `#menuLink`, `#menu`, `#layout` (abrir y cerrar el menú) | — | P3 |  |
-| `senalizacion/screen` | (marco con menú lateral) | layout | inserta `screens/<name>{,-head,-scripts}.php` | — | P3 |  |
-| `senalizacion/popup` | (marco sin menú) | layout popup | igual que `screen`, sin `side` | — | P3 |  |
-| `senalizacion/screens/home` | ホーム / 現在表示中のサイネージ | ficha | ninguno | no | P3 |  |
-| `senalizacion/screens/terminal` (+`-head`, `-scripts`) | 端末一覧 (alta y 更新 en la misma página) | lista + formulario | `select[name=display_direction]`, `select[name=display_number]`, `.display_base`, `.display_number_v_N`, `.display_number_h_N`, `input[name=display_type]`, `#review_frame`, `#packages_cd`; el `-head` incluye `designs/inc_js/<display_type>` | **sí, 7 columnas**, ancho 640 | P3 |  |
-| `senalizacion/screens/packages` (+`-head`, `-scripts`) | パッケージ一覧 | lista + formulario | igual que `terminal` (los mismos selectores, `init_flg` en lugar de `init_check`); filas `tbody.b6` y `.b4`; preview en `#review_frame` | **sí, 9 columnas** | P3 |  |
-| `senalizacion/screens/cycle` (+`-head`, `-scripts`) | サイクル一覧 (更新, 新規追加: 常に表示 / 毎日特定の時間帯のみ / 特定の期間のみ, フェード / スライド) | formulario + lista | `.tr_Rebase`, `.frame_table8`, `.frame_table_wrap` (scroll de 200 px); `.view_img` con `window.open` de la imagen | **sí**, ancho 800, 6 celdas | P3 |  |
-| `senalizacion/screens/contents-category` | 画像サイズ別一覧 (新規追加 + 設定一覧) | lista + formulario | ninguno | no (5 celdas) | P3 |  |
-| `senalizacion/screens/movie-contents-category` | 動画: サイズ別一覧 | lista + formulario | ninguno | no (5 celdas) | P3 |  |
-| `senalizacion/screens/contents` (+`-head`, `-scripts`) | サイネージ管理: 画像 データ一覧 (更新 / 新規追加) | lista + formulario | `#input_form` con `input[name=upfile]` (aviso ファイルを選択してください。); `ul.datatable li` en cuadrícula, con sus media queries de 320/640 px; `window.open` del detalle y de la imagen | ancho 800 | P3 |  |
-| `senalizacion/screens/movie-contents` (+`-head`, `-scripts`) | サイネージ管理: 動画 データ一覧 | lista + formulario | igual que `contents` | ancho 800 | P3 |  |
-| `senalizacion/screens/contents-detail` (+`-head`, `-scripts`) | 名称 / ファイル / サイズ編集 (ventana) | popup (`window.open`) | `#input_form`; 「閉じる」 hace `window.opener.location.href=…` y cierra. **Hay que seguir abriéndolo como ventana**, o rehacer ese cierre | no | P3 |  |
-| `senalizacion/screens/movie-contents-detail` (+`-head`, `-scripts`) | (lo mismo para vídeo) | popup | igual que `contents-detail` | no | P3 |  |
-| `senalizacion/screens/files` | ファイル (新規追加 / データ一覧) | lista + formulario | ninguno | no | P3 |  |
-| `senalizacion/screens/contact` | GoTel管理 / お問い合わせ (入力フォーム) | formulario | ninguno | no | P3 |  |
-| `senalizacion/contact-message` | (cuerpo del correo de お問い合わせ) | correo | fuera de la fase (plantilla de correo) | — | — |  |
+| `senalizacion/layout` | (documento: head + menú + pie) | layout | — | — | P3 | quitada (e537281): layouts.moderno-simple |
+| `senalizacion/partials/head` | `<title>管理画面</title>`, CSS `/signage/css/*` | parcial | — | — | P3 | quitada (e537281): layouts.moderno-simple |
+| `senalizacion/partials/side` | サイネージ管理画面 (menú: 管理画面, 端末一覧, 画像サイズ別一覧, パッケージ一覧, volver a `select.php`) | parcial | botones `input[type=button]` con `location.href`; `#menuLink`, `#menu` | — | P3 | tanda 3 (e537281) |
+| `senalizacion/partials/footer` | — | parcial | `#menuLink`, `#menu`, `#layout` (abrir y cerrar el menú) | — | P3 | tanda 3 (e537281) |
+| `senalizacion/screen` | (marco con menú lateral) | layout | inserta `screens/<name>{,-head,-scripts}.php` | — | P3 | tanda 3 (e537281) |
+| `senalizacion/popup` | (marco sin menú) | layout popup | igual que `screen`, sin `side` | — | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/home` | ホーム / 現在表示中のサイネージ | ficha | ninguno | no | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/terminal` (+`-head`, `-scripts`) | 端末一覧 (alta y 更新 en la misma página) | lista + formulario | `select[name=display_direction]`, `select[name=display_number]`, `.display_base`, `.display_number_v_N`, `.display_number_h_N`, `input[name=display_type]`, `#review_frame`, `#packages_cd`; el `-head` incluye `designs/inc_js/<display_type>` | **sí, 7 columnas**, ancho 640 | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/packages` (+`-head`, `-scripts`) | パッケージ一覧 | lista + formulario | igual que `terminal` (los mismos selectores, `init_flg` en lugar de `init_check`); filas `tbody.b6` y `.b4`; preview en `#review_frame` | **sí, 9 columnas** | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/cycle` (+`-head`, `-scripts`) | サイクル一覧 (更新, 新規追加: 常に表示 / 毎日特定の時間帯のみ / 特定の期間のみ, フェード / スライド) | formulario + lista | `.tr_Rebase`, `.frame_table8`, `.frame_table_wrap` (scroll de 200 px); `.view_img` con `window.open` de la imagen | **sí**, ancho 800, 6 celdas | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/contents-category` | 画像サイズ別一覧 (新規追加 + 設定一覧) | lista + formulario | ninguno | no (5 celdas) | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/movie-contents-category` | 動画: サイズ別一覧 | lista + formulario | ninguno | no (5 celdas) | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/contents` (+`-head`, `-scripts`) | サイネージ管理: 画像 データ一覧 (更新 / 新規追加) | lista + formulario | `#input_form` con `input[name=upfile]` (aviso ファイルを選択してください。); `ul.datatable li` en cuadrícula, con sus media queries de 320/640 px; `window.open` del detalle y de la imagen | ancho 800 | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/movie-contents` (+`-head`, `-scripts`) | サイネージ管理: 動画 データ一覧 | lista + formulario | igual que `contents` | ancho 800 | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/contents-detail` (+`-head`, `-scripts`) | 名称 / ファイル / サイズ編集 (ventana) | popup (`window.open`) | `#input_form`; 「閉じる」 hace `window.opener.location.href=…` y cierra. **Hay que seguir abriéndolo como ventana**, o rehacer ese cierre | no | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/movie-contents-detail` (+`-head`, `-scripts`) | (lo mismo para vídeo) | popup | igual que `contents-detail` | no | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/files` | ファイル (新規追加 / データ一覧) | lista + formulario | ninguno | no | P3 | tanda 3 (e537281) |
+| `senalizacion/screens/contact` | GoTel管理 / お問い合わせ (入力フォーム) | formulario | ninguno | no | P3 | tanda 3 (e537281) |
+| `senalizacion/contact-message` | (cuerpo del correo de お問い合わせ) | correo | fuera de la fase (plantilla de correo) | — | — | no aplica (correo) |
 
 ### Fuera (contrato)
 
@@ -153,13 +153,13 @@ Se mantienen tal cual, sin tema nuevo.
 | `admin/senalizacion/designs/{inc,inc_flame_cd,inc_js}/*.php` (48) | marcos de pantalla `h_*`/`v_*` del reproductor `signage/view`; la preview de パッケージ y 端末 los reutiliza | son la salida del reproductor |
 | `admin/senalizacion/pdf/billing` | 請求書 / 領収書 PDF de signage/ | PDF, fuera de la fase |
 
-## Paso 1: migración (en curso)
+## Paso 1: migración (terminado)
 
 **Tandas hechas** (commit 235cbc5):
 - **Tanda 1 (P1):** ICカード カード管理, オススメ y ペーパーサイネージ (listado, alta y 詳細).
 - **Tanda 2 (P2):** todo 電子看板 (素材, プログラム y ディスプレイ: listados, formularios, fichas, 処理中 y 削除済み), 集計, ICカード 端末管理, 求人 (listado, formulario, ficha), 職種 y el 処理中 de マイページ.
 - **Con eso `admin/terminales` queda completo** y entra en `MODULOS_MIGRADOS` de `UiModernaArquitecturaTest`.
-- **Pendiente (tanda 3, P3):** マイコレ (`mypage/app-images/*`), ガチャリン (`mypage/lottery/edit`) y la gestión de signage/ sobre `layouts.moderno-simple`.
+- **Tanda 3 (P3):** マイコレ (las 5 secciones) y ガチャリン (201622f), y la gestión de signage/ (e537281). Con eso `mypage` y `senalizacion` también entran en `MODULOS_MIGRADOS`: **el paso 1 de S4 está completo**.
 
 **Cómo se comprobó:**
 - Pruebas del grupo (`Terminales`, `Mypage`, `Senalizacion`, `Contenido`, el recorrido, `UiModernaArquitecturaTest` y `LayoutTest`): 215 en verde y 1 omitida.
@@ -188,8 +188,21 @@ Se mantienen tal cual, sin tema nuevo.
 - **Errores de validación:** se muestran con `x-ui.field`: el mismo texto «※…» y `aria-invalid` en lugar de `td.Ng`.
 - **Pruebas ajustadas:** solo las de marcado (■ en títulos, `td.Ng`/`p.m0`, `li.now`, `alt="修正"`, `td.right` del 集計, `width: 550, height: 900` de la プレビュー). Los textos, datos y permisos se siguen comprobando.
 
+**Tanda 3, notas:**
+- **マイコレ:** se conserva la estructura de `.imageDisplay` que recorre el JS (`.imageFrame` + `div > input[type=file]`, `tg.parent().prev()`). El CSS pasa a un solo bloque con tokens; se quitan los `sample_*`, `templateThum` y `selectFamily` del `<head>` legacy, que no se usaban. Probado: subida en カバーフロー, guardado (アップロード), imagen mostrada y 画像を削除する (diálogo jQuery UI).
+- **ガチャリン:** una tarjeta por formulario, con los mismos `act=` e ids y el datepicker.
+- **signage/:**
+  - Va sobre `layouts.moderno-simple` con el puente (`@section('legacy')`) y estilos `.cnt-signage`. El cuerpo sigue siendo el PHP del legacy (`screens/*.php`).
+  - El menú lateral pasa a una barra de pestañas con las mismas URL; «戻る» a `select.php` está en la barra superior. `signagePost()` no cambia.
+  - Los `<script>` de cada pantalla van al final del contenido, como antes.
+  - Se quitan `admin/senalizacion/layout.blade.php` y `partials/head.blade.php` (que cargaban `/signage/css/*`).
+  - Revisado en navegador contra `crmsystem2`, solo lectura y sin enviar formularios: mi BD de desarrollo no tiene el esquema de signage/.
+  - Las imágenes subidas de signage/ dan 404 fuera del checkout principal, porque están en su `storage`. Es un límite del entorno, no de la vista.
+- **Regla de S0 (de S3):** en `x-ui` no se interpolan props (`attr="{{ }}"`); se usa `:attr`. Revisadas todas mis vistas.
+
 **Estáticos legacy sin uso desde 235cbc5** (se quitan juntos en la limpieza del paso 2, como pidió S0):
 - `legacy/system/category7/felica/js/jquery.colorbox.js`, `felica/css/colorbox.css` y `felica/css/add.css`.
+- Desde e537281, la gestión de signage/ ya no carga `/signage/css/*` ni `/signage/js/jquery-3.1.1.js`. No se pueden quitar: el PDF `admin/senalizacion/pdf/billing` (fuera de la fase) sigue enlazando `/signage/css/`.
 - No entran `popupwindow-1.8*.js` ni `popupwindow.css`: S4 ya no los carga, pero `admin/promocion` (S3) sí.
 
 **Para el entorno de trabajo:** `php artisan serve` no pasa al proceso hijo el `DB_DATABASE` del contenedor y usa el del `.env` (`crmsystem2`). Para mirar un worktree en el navegador hay que usar `php -S … server.php` desde `public/`.
