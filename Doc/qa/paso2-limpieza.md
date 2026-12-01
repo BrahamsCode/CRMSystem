@@ -46,34 +46,25 @@
 - `system/js/vis/vis.min.css`
 - `system/plugin/setTouchBtn/setTouchBtn.css`
 
-## 3. Referencia solo por nombre (revisar a mano: 26)
-Incluye seguros de quitar ya: `r/css/*` y `reserve/css/*` (paso 3), `system/js/cal/calendar.css` (YahhoCal sustituido), `system/css/090605OLD/*` (copia vieja), los `colorbox.css` de `anketo`, `anketo2` y `felica` (copias muertas).
-- `digitalsignage/coupon_detail_print.css`
-- `r/css/loading.css`
-- `r/css/main.css`
-- `reserve/css/loading.css`
-- `reserve/css/main.css`
-- `signage/view/css/default.css`
-- `signage/view/css/lightbox.css`
-- `system/category3/anketo/css/colorbox.css`
-- `system/category3/anketo2/css/colorbox.css`
-- `system/category3/smatopi/css/common.css`
-- `system/category5/schedule/css/base.css`
-- `system/category5/schedule/css/default.css`
-- `system/category5/schedule/css/import.css`
-- `system/category5/schedule/css/jquery.alerts.css`
-- `system/category5/schedule/css/main.css`
-- `system/category5/schedule/css/popInline.css`
-- `system/category7/felica/css/add.css`
-- `system/category7/felica/css/colorbox.css`
-- `system/css/090605OLD/base.css`
-- `system/css/090605OLD/default.css`
-- `system/css/090605OLD/import.css`
-- `system/css/090605OLD/main.css`
-- `system/css/090605OLD/print.css`
-- `system/css/colorpicker.css`
-- `system/js/cal/calendar.css`
-- `system/plugin/jquery.alerts/jquery.alerts.css`
+## 3. Referencia solo por nombre: revisados a mano (26)
+
+El nombre aparece en el código, pero apunta a otro archivo, a un comentario o a vistas que el paso 3 y YahhoCal ya cambiaron.
+
+| CSS | Veredicto | Por qué |
+|---|---|---|
+| `r/css/main.css`, `r/css/loading.css`, `reserve/css/main.css`, `reserve/css/loading.css` | **quitar** tras integrar 1a45db1 | La reserva pública usa `publico/reserva.css`; en `laravel13` aún los nombran las vistas viejas |
+| `system/js/cal/calendar.css` | **quitar** | Nadie lo enlaza (las vistas enlazaban `system/css/calendar.css`) |
+| `system/css/090605OLD/{base,default,import,main,print}.css` | **quitar** | Copia vieja del legacy (2009); los nombres coinciden con los de `system/css/` |
+| `system/category3/anketo/css/colorbox.css`, `…/anketo2/css/colorbox.css`, `system/category7/felica/css/colorbox.css` | **quitar** | Copias muertas, como sus JS (S3, `jquery3-legacy.md`) |
+| `system/category5/schedule/css/{base,default,import,main,jquery.alerts,popInline}.css` | **quitar** | La agenda (S5) solo carga `add.style`, `bootstrap*`, `datepicker` y `time_table` de esa carpeta; `import.css` no lo carga nadie y es el único que importa los demás |
+| `system/plugin/jquery.alerts/jquery.alerts.css` | **quitar** | Las vistas usan `/system/css/jquery.alerts.css` |
+| `system/css/colorpicker.css` | **quitar** | `shift-kinds` usa `system/category5/kintai/css/colorpicker.css` |
+| `system/category7/felica/css/add.css` | **quitar** | El `./css/add.css` que aparece es el de `/appview/` (S5), no este |
+| `system/category3/smatopi/css/common.css` | **confirmar con S3** | No lo enlaza nadie; `smatopi` sí sale en vistas de promoción (imágenes/JS) |
+| `signage/view/css/default.css`, `signage/view/css/lightbox.css` | **se quedan** | `signage/view/` lo sirve la ruta pública a los terminales (integración: contrato); `lightbox.min.js` lo nombra |
+| `digitalsignage/coupon_detail_print.css` | **se queda** | Lo enlaza `publico/senalizacion/player` con ruta relativa (integración) |
+
+Además, tras integrar 5deca17, **`system/css/calendar.css`** (hoy en la §4 por las vistas viejas de `laravel13`) pasa a quitar.
 
 ## 4. En uso (se quedan)
 - `signage/css/base.css`
