@@ -52,7 +52,7 @@ it('registra un 自動 con meses y días a través del 配信条件選択', func
 
     $carry = ['mail_type' => 'autodeco', 'step1' => '1', 'step2_1' => '1,2', 'step2_2' => '5,32', 'step2_jikan' => '09', 'step2_fun' => '30'];
     $select = $this->post(route('admin.promocion.auto.select'), $carry + ['act' => 'up'])->assertOk()
-        ->assertSee('■振分配信条件抽出')->assertSee('自動 配信条件選択', false)->assertSee('name="step2_2" value="5,32"', false);
+        ->assertSee('<h2 class="ui-card__title">振分配信条件抽出</h2>', false)->assertSee('自動 配信条件選択', false)->assertSee('name="step2_2" value="5,32"', false);
     preg_match('/name="search_uniqid" value="(\w{16})"/', $select->getContent(), $m);
 
     $this->post(route('admin.promocion.auto.create'), $carry + ['search_uniqid' => $m[1]])->assertOk()
@@ -69,7 +69,7 @@ it('registra un 自動 con meses y días a través del 配信条件選択', func
         ->and(DB::table('send_schedule')->where('mag_cd', 500)->value('配信時間'))->toBe('09:30');
 
     // Lista de programados: condiciones, 起動中 y edición con las condiciones guardadas
-    $this->get(route('admin.promocion.auto.future'))->assertOk()->assertSee('■自動メール配信')->assertSee('起動中')
+    $this->get(route('admin.promocion.auto.future'))->assertOk()->assertSee('<h2 class="ui-card__title">自動メール配信</h2>', false)->assertSee('起動中')
         ->assertSee('配信月：1月 2月&lt;&gt;配信日：5日 月末', false)->assertSee('全店舗 ／', false);
     $this->get(route('admin.promocion.auto.edit', ['mailmagcd' => 500]))->assertOk()
         ->assertSee('配信月：1月 2月&emsp;配信日：5日 月末', false)->assertSee('name="mail_type" value="autodeco"', false);
@@ -102,7 +102,7 @@ it('registra una フォロー a N días del alta con su 振分配信 relativo a 
         ->and($mail->search_display)->toBe('会員登録日から3日後');
 
     // 停止 / 起動 (ajax_change_status) y edición con «<tienda> 宛»
-    $this->get(route('admin.promocion.follow.future'))->assertOk()->assertSee('■フォローメール配信')->assertSee('本店 ／', false)->assertSee('停止する');
+    $this->get(route('admin.promocion.follow.future'))->assertOk()->assertSee('<h2 class="ui-card__title">フォローメール配信</h2>', false)->assertSee('本店 ／', false)->assertSee('停止する');
     $this->post(route('legacy.promocion.inc.ajax_change_status'), ['cd' => '500', 'st' => '停止'])->assertOk();
     expect(DB::table('mailmag_master')->where('cd', 500)->value('disp_flg'))->toBe('7')
         ->and(DB::table('send_schedule')->where('mag_cd', 500)->exists())->toBeFalse();
@@ -180,7 +180,7 @@ it('M6: registra una リマインダ con la SELECT de reservas y la envía a qui
         ->toBe(['remdeco', '1<><>2', '18:00', 0, '予約日の2日前になったら、お客様にメールを配信'])
         ->and($mail->{'振分配信'})->toStartWith('SELECT')->toContain('AND tb2.shop_cd = 1')->toContain("interval '2days'")->toContain("s1.entry_type, '') IN ('1'");
 
-    $this->get(route('admin.promocion.reminder.future'))->assertOk()->assertSee('■リマインダーメール配信')->assertSee('起動中')->assertSee('※携帯予約の方にだけ配信する');
+    $this->get(route('admin.promocion.reminder.future'))->assertOk()->assertSee('<h2 class="ui-card__title">リマインダーメール配信</h2>', false)->assertSee('起動中')->assertSee('※携帯予約の方にだけ配信する');
 
     $counts = app(\App\Services\Promotions\MailSender::class)->send(500);
     expect($counts['total'] ?? null)->toBe(1);

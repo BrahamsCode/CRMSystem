@@ -44,7 +44,7 @@ it('発行条件選択: el motor común con el título, el menú y el paso sigui
     $this->get(route('admin.promocion.push.select'))
         ->assertOk()
         ->assertSee('<title>プッシュ通知 発行条件選択 - ', false)
-        ->assertSee('■振分配信条件抽出')
+        ->assertSee('<h2 class="ui-card__title">振分配信条件抽出</h2>', false)
         ->assertSee('action="'.route('admin.promocion.push.select').'"', false)
         ->assertSee('$(".ac12").accordion', false);
 
@@ -65,7 +65,7 @@ it('新規作成: sin búsqueda vuelve a la portada; con búsqueda pinta el form
     $this->post(route('admin.promocion.push.create'), ['search_uniqid' => $uniqid, 'act' => 'up'])
         ->assertOk()
         ->assertSee('<title>プッシュ通知 - ', false)
-        ->assertSee('■プッシュ通知')
+        ->assertSee('<h2 class="ui-card__title">プッシュ通知</h2>', false)
         ->assertSee('value="{名前}"', false)
         ->assertSee('id="scheduled_flg1"', false)
         ->assertSee('name="search_uniqid" value="'.$uniqid.'"', false)

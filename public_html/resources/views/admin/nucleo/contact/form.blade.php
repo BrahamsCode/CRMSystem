@@ -1,4 +1,5 @@
-{{-- 要望・お問い合わせ [入力]: system/contact/index.php (ventana emergente de お問合せ en la cabecera) --}}
+{{-- 要望・お問い合わせ [入力]: system/contact/index.php (ventana emergente de お問合せ en la cabecera).
+     UI moderna (paso 1): mismos campos (name/id), valores, action y JS del límite de 400 caracteres. --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '要望・お問い合わせ - ' . $siteName)
@@ -18,79 +19,51 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■要望・お問い合わせ</p>
-
-<p><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
-
+<form method="post" name="form1" id="form1" action="/system/contact/index.php">
+@csrf
+<x-ui.card title="要望・お問い合わせ" description="※マークがある項目は、必須項目です。（空白にはしないで下さい）">
 @isset($error)
-<div class="mB10" style="padding: 10px; border: 1px dotted #FF0000;">
-<span class="attention">{{ $error }}<br /></span></div>
+<x-ui.alert variant="danger">{{ $error }}</x-ui.alert>
 @endisset
 
-<form method="post" name="form1" id="form1" class="form" action="/system/contact/index.php">
-@csrf
+<fieldset class="m-0 border-0 p-0">
+<legend class="sr-only">要望・お問い合わせフォーム</legend>
 
-<fieldset>
-<legend>要望・お問い合わせフォーム</legend>
-<table class="tableBox">
+<div class="ui-grid">
+<x-ui.field label="会社名/屋号" for="kaishamei">
+<p class="ui-static">{{ $data['kaishamei'] }}</p><input type="hidden" name="kaishamei" id="kaishamei" value="{{ $data['kaishamei'] }}" />
+</x-ui.field>
 
-<tr>
-<th><label for="kaishamei">会社名/屋号</label></th>
-<td>{{ $data['kaishamei'] }}<input type="hidden" name="kaishamei" id="kaishamei" value="{{ $data['kaishamei'] }}" /></td>
-</tr>
-
-<tr>
-<th><label for="tb_shop_cd">店舗名</label></th>
-<td>
+<x-ui.field label="店舗名" for="tb_shop_cd">
 @if ($isMaster)
-<select name="tb_shop_cd" id="tb_shop_cd">@foreach ($shops as $cd => $name)<option value="{{ $cd }}"{!! (string) $cd === $data['tb_shop_cd'] ? ' selected="selected"' : '' !!} >{{ $name }}</option>
+<select name="tb_shop_cd" id="tb_shop_cd" class="ui-select">@foreach ($shops as $cd => $name)<option value="{{ $cd }}"{!! (string) $cd === $data['tb_shop_cd'] ? ' selected="selected"' : '' !!} >{{ $name }}</option>
 @endforeach</select>
 @else
-{{ $shops[(int) $data['tb_shop_cd']] ?? '' }}<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $data['tb_shop_cd'] }}" />
+<p class="ui-static">{{ $shops[(int) $data['tb_shop_cd']] ?? '' }}<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $data['tb_shop_cd'] }}" /></p>
 @endif
-</td>
-</tr>
+</x-ui.field>
 
-<tr>
-<th><label for="tantou_name">担当者名</label></th>
-<td><input type="text" name="tantou_name" id="tantou_name" class="inputL inputSmall" value="{{ $data['tantou_name'] }}" /></td>
-</tr>
-
-<tr>
-<th><label for="tantou_name_kana">担当者名(カナ)</label></th>
-<td><input type="text" name="tantou_name_kana" id="tantou_name_kana" class="inputL inputSmall" value="{{ $data['tantou_name_kana'] }}" /></td>
-</tr>
-
-<tr>
-<th><label for="type1">お問い合わせ内容</label></th>
-<td>
-<ul class="textBox">
-@foreach (\App\Http\Controllers\Admin\Nucleo\ContactController::TYPES as $i => $type)
-<li><input type="radio" name="type" id="type{{ $i + 1 }}" class="checkBtn" value="{{ $type }}"{!! $data['type'] === $type ? ' checked="checked"' : '' !!} />
-<label for="type{{ $i + 1 }}">{{ $type }}</label></li>
-@endforeach
-</ul>
-</td>
-</tr>
-
-<tr>
-<th><label for="comment">本文<em>※</em><br />（最大400文字）</label></th>
-<td><textarea name="comment" id="comment" rows="4" cols="40" class="writeArea">{{ $data['comment'] }}</textarea></td>
-</tr>
-
-</table>
-</fieldset>
-
-<div class="btnBox">
-<input type="hidden" name="domain" value="{{ $data['domain'] }}">
-<input type="hidden" name="act" value="up">
-<input type="submit" name="enter" id="enter" class="btn btnStyleM" value="送信内容の確認">
+<x-ui.input name="tantou_name" label="担当者名" :value="$data['tantou_name']" autocomplete="name" />
+<x-ui.input name="tantou_name_kana" label="担当者名(カナ)" :value="$data['tantou_name_kana']" />
 </div>
 
-</form>
+<x-ui.field label="お問い合わせ内容">
+<ul class="ui-choices">
+@foreach (\App\Http\Controllers\Admin\Nucleo\ContactController::TYPES as $i => $type)
+<li><label class="ui-check" for="type{{ $i + 1 }}"><input type="radio" name="type" id="type{{ $i + 1 }}" class="checkBtn" value="{{ $type }}"{!! $data['type'] === $type ? ' checked="checked"' : '' !!} /><span>{{ $type }}</span></label></li>
+@endforeach
+</ul>
+</x-ui.field>
 
+<x-ui.textarea name="comment" id="comment" label="本文" required rows="6" help="最大400文字">{{ $data['comment'] }}</x-ui.textarea>
+</fieldset>
+
+<x-slot:footer>
 @include('admin.nucleo.contact._close')
-
-<!-- / .contents --></div>
+<input type="hidden" name="domain" value="{{ $data['domain'] }}">
+<input type="hidden" name="act" value="up">
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="送信内容の確認" iconRight="arrow-right">送信内容の確認</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
+</form>
 @endsection

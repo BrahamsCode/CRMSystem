@@ -14,30 +14,22 @@
     $forms = $searchCate['forms'] ?? [];
     $formCount = count($forms);
 @endphp
-<fieldset>
-<legend class="searchLegend"><img src="{{ asset('legacy/system/img/' . (in_array($menuKey, $hiddenSearchMenus) ? 'icon_plus' : 'icon_minus') . '.gif') }}" alt="" width="9" height="9" style="vertical-align: middle;" />{{ $searchCate['name'] }}</legend>
+<fieldset class="mb-5 min-w-0">
+@include('admin.clientes.partials.search_legend', ['menu' => $menuKey, 'label' => $searchCate['name'], 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="{{ $menuKey }}"@if (in_array($menuKey, $hiddenSearchMenus)) style="display:none;"@endif>
-<table class="tableBox9">
+<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 @foreach ($forms as $searchForm)
 @php $num = $loop->iteration; @endphp
-@if ($num % 3 == 1)
-	<tr>
-@endif
-	<{{ $cellTag }}>
+	<div class="min-w-0">
 
-		<small>{{ $searchForm['name'] }}</small><br />
+		<span class="mb-1 block text-xs font-medium text-muted">{{ $searchForm['name'] }}</span>
 
 @include('admin.clientes.partials.search_form_field', ['form' => $searchForm])
 
-	</{{ $cellTag }}>
-@if ($num % 3 == 0)
-	</tr>
-@elseif ($loop->last)
-	<{{ $cellTag }} colspan="{{ 3 - ($formCount % 3) }}"></{{ $cellTag }}>
-@endif
+	</div>
 @endforeach
 
-</table>
+</div>
 </div>
 </fieldset>
 @endforeach

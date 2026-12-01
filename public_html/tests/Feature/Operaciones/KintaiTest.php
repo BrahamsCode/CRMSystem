@@ -66,9 +66,9 @@ it('日付別勤怠データ一覧: jornadas del día, descanso con ---, horas 2
     $this->get('/admin/operaciones/kintai?'.http_build_query(KT_DAY))
         ->assertOk()
         ->assertSee('<title>日付別勤怠データ一覧 - shop - </title>', false)
-        ->assertSee('■<span>2026/11/05</span> 勤怠データ', false)
+        ->assertSee('2026/11/05 勤怠データ', false) // título de la tarjeta (UI moderna; antes ■<span>…</span>)
         ->assertSeeInOrder(['山田', '出勤', '退勤', '09:00', '12:00<br />', '13:00<br />', '26:30<br />', '遅番&lt;b&gt;<br />'], false)
-        ->assertSeeInOrder(['佐藤', '有給休暇', '<td align="center" valign="middle" colspan="5">---</td>'], false)
+        ->assertSeeInOrder(['佐藤', '有給休暇', '<td colspan="5" class="text-center text-faint">---</td>'], false)
         ->assertSee('value="編集"', false)
         ->assertSee('/admin/operaciones/kintai/100/edit?staff=10&amp;yy=2026&amp;mm=11&amp;dd=05&amp;shop=1', false)
         ->assertSee('/admin/operaciones/kintai/create?yy=2026&amp;mm=11&amp;dd=05&amp;shop=1', false)
@@ -161,14 +161,14 @@ it('勤怠データ編集: pantalla, errores, horas modificadas, nueva pareja �
 
     $this->get($url)
         ->assertOk()
-        ->assertSee('<span>2026/11/05</span> 勤怠データ', false)
+        ->assertSee('2026/11/05 勤怠データ', false)
         ->assertSee('<span id="userStatus1">退勤</span>', false)
         ->assertSee('<option value="出勤" selected="selected">出勤</option>', false)
         ->assertSee('<option value="26" selected="selected">02</option>', false) // 退勤 02:30 del día 6
         ->assertSee('<input type="hidden" name="gaishutu_cd[]" value="201" />', false)
         ->assertSee('id="gaishutu_h_new"', false)
         ->assertSee("遅番&lt;b&gt;\n交代</textarea>", false);
-    $this->get('/admin/operaciones/kintai/100/edit?staff=11&'.http_build_query(KT_DAY))->assertOk()->assertSee('<p>勤怠データがありません。</p>', false);
+    $this->get('/admin/operaciones/kintai/100/edit?staff=11&'.http_build_query(KT_DAY))->assertOk()->assertSee('勤怠データがありません。')->assertDontSee('id="scheduleTbl"', false); // x-ui.empty (UI moderna)
 
     $form = KT_DAY + ['act' => 'up', 'staff' => '10', 'status' => '出勤', 'bikou' => '修正',
         'shukkin_h' => '09', 'shukkin_m' => '30', 'shukkin_cd' => '200',

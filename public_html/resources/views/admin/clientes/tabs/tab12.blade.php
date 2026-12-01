@@ -15,39 +15,29 @@
     $youbi = ['日', '月', '火', '水', '木', '金', '土'];
 @endphp
 
-<div class="tabBody">
-
-<table class="tableBox2">
-
-<tr>
-<th style="width: 10em;">日付</th>
-<th style="width: 10em;">予約時間</th>
-<th style="width: 10em;">予約店舗</th>
-<th style="width: 10em;">{{ $staffLabel }}</th>
-<th>メニュー</th>
-<th>備考</th>
-</tr>
-
-@forelse ($reservations as $reservation)
+<x-ui.card class="tabBody" flush>
+<x-ui.table empty="現在、予約はありません。">
+<x-slot:head><tr>
+<th scope="col">日付</th>
+<th scope="col">予約時間</th>
+<th scope="col">予約店舗</th>
+<th scope="col">{{ $staffLabel }}</th>
+<th scope="col">メニュー</th>
+<th scope="col">備考</th>
+</tr></x-slot:head>
+@foreach ($reservations as $reservation)
 @php
     // 予約日 (fecha de calendario, sin hora)
     $moushikomiDate = \Illuminate\Support\Carbon::parse($reservation['moushikomi_date'], 'Asia/Tokyo');
 @endphp
-<tr{!! $loop->index % 2 != 0 ? ' class="tableBg"' : '' !!}>
-<td>{{ $moushikomiDate->format('Y年m月d日') }}({{ $youbi[$moushikomiDate->dayOfWeek] }}) </td>
-<td>{{ $reservation['start_label'] }}&nbsp;～&nbsp;{{ $reservation['end_label'] }}</td>
-<td>{{ $reservation['shop_name'] }}</td>
-<td>{{ $reservation['staff_name'] }}</td>
+<tr>
+<td class="tnum whitespace-nowrap">{{ $moushikomiDate->format('Y年m月d日') }}({{ $youbi[$moushikomiDate->dayOfWeek] }})</td>
+<td class="tnum whitespace-nowrap">{{ $reservation['start_label'] }}&nbsp;～&nbsp;{{ $reservation['end_label'] }}</td>
+<td class="whitespace-nowrap">{{ $reservation['shop_name'] }}</td>
+<td class="whitespace-nowrap">{{ $reservation['staff_name'] }}</td>
 <td>{{ $reservation['menu'] }}</td>
 <td>{!! nl2br(e($reservation['comment'])) !!}</td>
 </tr>
-
-@empty
-<tr>
-<td colspan="9">現在、予約はありません。</td>
-</tr>
-
-@endforelse
-</table>
-
-</div>
+@endforeach
+</x-ui.table>
+</x-ui.card>

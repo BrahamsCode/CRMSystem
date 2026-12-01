@@ -145,28 +145,17 @@ function change_addr(data) {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}</p>
+<x-ui.card :title="$pageTitle">
+<x-slot:actions><p class="text-sm text-muted"><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p></x-slot:actions>
 
-<p><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.clientes.confirm') }}">
+<form method="post" name="form1" id="form1" action="{{ route('admin.clientes.confirm') }}">
 @csrf
 
-<fieldset>
-<legend>顧客情報</legend>
-<table class="tableBox">
-	<colgroup>
-		<col style='width:7em;'>
-		<col style='width:7em;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-	</colgroup>
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 
-	<tr>
-@php
+	@php
     if (count($shops) == 1) {
         $columns = ' colspan="3"';
         $dispClass = ' class="displayNone"';
@@ -176,13 +165,18 @@ function change_addr(data) {
     }
     $memberId = sprintf('%06d', (int) $v('id'));
 @endphp
-		<th scope="col"><label for="id">会員番号</label></th>
-		<td{!! $columns !!} scope="col">{{ $memberId }}<input type="hidden" name="id" id="id" class="inputM" value="{{ $memberId }}" /></td>
-		<th><label for="kanri_id">管理番号</label></th>
-		<td><input type="text" name="kanri_id" id="kanri_id" class="inputM" value="{{ $v('kanri_id') }}" style="ime-mode: disabled;" /></td>
-		<th{!! $dispClass !!}><label for="tb_shop_cd">登録店舗<em>※</em></label></th>
-		<td{!! $dispClass !!}{!! $ng('tb_shop_cd') !!}>
-@if ($isMaster)
+		
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="id">会員番号</label></div>
+		<div>{{ $memberId }}<input type="hidden" name="id" id="id" class="inputM" value="{{ $memberId }}" /></div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kanri_id">管理番号</label></div>
+		<div><input type="text" name="kanri_id" id="kanri_id" class="inputM" value="{{ $v('kanri_id') }}" /></div>
+	</div>
+	<div{!! $dispClass !!}>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_shop_cd">登録店舗<em>※</em></label></div>
+		<div{!! $dispClass !!}{!! $ng('tb_shop_cd') !!}>@if ($isMaster)
 		<select name="tb_shop_cd" id="tb_shop_cd">
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected((string) $shop->cd === (string) $v('tb_shop_cd')) >{{ $shop->kaishamei }}</option>
@@ -193,127 +187,113 @@ function change_addr(data) {
 		<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $currentShopCd }}" />
 
 @endif
-		@error('tb_shop_cd')<p class="m0">{{ $message }}</p>@enderror
-		</td>
+		@error('tb_shop_cd')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
 
-	</tr>
-	<tr>
-
-		<th><label for="type1">個人・法人<em>※</em></label></th>
-		<td colspan="5"{!! $ng('type') !!}>
-			<ul class="textBox">
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="type1">個人・法人<em>※</em></label></div>
+		<div{!! $ng('type') !!}><ul class="textBox">
 			<li><input type="radio" name="type" id="type1" class="checkBtn" value="個人"@if ($v('type') == '個人' || $v('type') == '') checked="checked"@endif /><label for="type1">個人</label></li>
 			<li><input type="radio" name="type" id="type2" class="checkBtn" value="法人"@if ($v('type') == '法人') checked="checked"@endif /><label for="type2">法人</label></li>
-			</ul>@error('type')<p class="m0">{{ $message }}</p>@enderror</td>
-	</tr>
+			</ul>@error('type')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
 
 	{{-- ◆2012.09.21【大野】名前入力についてフラグ制御で姓と名の入力を分ける仕様 (contents_master name_input_mode_flg) --}}
-	<tr>
-		<th><label for="name_kana"><small>名前(カナ)</small></label></th>
-		<td colspan="5"{!! $ng('name_kana') !!}>@if ($nameInputMode != '1')<input type="text" name="name_kana" id="name_kana" class="writeArea inputSmall" value="{{ $v('name_kana') }}" />@else【姓】<input type="text" name="name_kana_sei" id="name_kana_sei" class="writeArea inputM" value="{{ $v('name_kana_sei') }}" />&nbsp;【名】<input type="text" name="name_kana_mei" id="name_kana_mei" class="writeArea inputM" value="{{ $v('name_kana_mei') }}" />@endif
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="name_kana"><small>名前(カナ)</small></label></div>
+		<div{!! $ng('name_kana') !!}>@if ($nameInputMode != '1')<input type="text" name="name_kana" id="name_kana" class="writeArea inputSmall" value="{{ $v('name_kana') }}" />@else【姓】<input type="text" name="name_kana_sei" id="name_kana_sei" class="writeArea inputM" value="{{ $v('name_kana_sei') }}" />&nbsp;【名】<input type="text" name="name_kana_mei" id="name_kana_mei" class="writeArea inputM" value="{{ $v('name_kana_mei') }}" />@endif
 
 		@include('admin.clientes.partials.tooltip', ['n' => 8])
-		@error('name_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="name">名前</label></th>
-		<td colspan="5"{!! $ng('name') !!}>@if ($nameInputMode != '1')<input type="text" name="name" id="name" class="writeArea" value="{{ $v('name') }}" />@else【姓】<input type="text" name="name_sei" id="name_sei" class="writeArea inputM" value="{{ $v('name_sei') }}" />&nbsp;【名】<input type="text" name="name_mei" id="name_mei" class="writeArea inputM" value="{{ $v('name_mei') }}" />@endif
+		@error('name_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="name">名前</label></div>
+		<div{!! $ng('name') !!}>@if ($nameInputMode != '1')<input type="text" name="name" id="name" class="writeArea" value="{{ $v('name') }}" />@else【姓】<input type="text" name="name_sei" id="name_sei" class="writeArea inputM" value="{{ $v('name_sei') }}" />&nbsp;【名】<input type="text" name="name_mei" id="name_mei" class="writeArea inputM" value="{{ $v('name_mei') }}" />@endif
 
 		@include('admin.clientes.partials.tooltip', ['n' => 7])
-		@error('name')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th rowspan="7">住所</th>
-		<th><label for="zip">郵便番号</label></th>
-		<td colspan="4"{!! $ng('zip') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 9, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'zip', 'value' => $v('zip'), 'class' => 'inputS', 'style' => 'ime-mode: disabled;'])
+		@error('name')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<p class="col-span-full mt-2 border-b border-line pb-1 font-heading text-sm font-semibold text-ink">住所</p>
+	<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="zip">郵便番号</label></div>
+		<div{!! $ng('zip') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 9, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'zip', 'value' => $v('zip'), 'class' => 'inputS'])
 		@can('kengen', [9, 1])&nbsp;<input type="button" name="zip_search" id="zip_search" value="住所検索" />@endcan
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('zip')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th>都道府県</th>
-		<td colspan="4">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 10, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'pref', 'names' => $prefNames, 'values' => $prefValues, 'selected' => $v('pref')])
+		@error('zip')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
 
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_kana"><small>市区町村(カナ)</small></label></th>
-		<td colspan="4"{!! $ng('add_kana') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 11, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_kana', 'value' => $v('add_kana'), 'class' => 'writeArea inputSmall'])
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted">都道府県</div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 10, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'pref', 'names' => $prefNames, 'values' => $prefValues, 'selected' => $v('pref')])</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="add_kana"><small>市区町村(カナ)</small></label></div>
+		<div{!! $ng('add_kana') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 11, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_kana', 'value' => $v('add_kana'), 'class' => 'writeArea inputSmall'])
 		@include('admin.clientes.partials.tooltip', ['n' => 41])
-		@error('add_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add">市区町村</label></th>
-		<td colspan="4">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 14, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add', 'value' => $v('add'), 'class' => 'writeArea'])
-		@include('admin.clientes.partials.tooltip', ['n' => 40])
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_number">丁目・番地</label></th>
-		<td colspan="4">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 15, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_number', 'value' => $v('add_number'), 'class' => 'inputL'])
-		@include('admin.clientes.partials.tooltip', ['n' => 2])
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_build_kana"><small>マンション・ビル名(カナ)</small></label></th>
-		<td colspan="4"{!! $ng('add_build_kana') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 12, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_build_kana', 'value' => $v('add_build_kana'), 'class' => 'writeArea inputSmall'])
+		@error('add_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="add">市区町村</label></div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 14, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add', 'value' => $v('add'), 'class' => 'writeArea'])
+		@include('admin.clientes.partials.tooltip', ['n' => 40])</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="add_number">丁目・番地</label></div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 15, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_number', 'value' => $v('add_number'), 'class' => 'inputL'])
+		@include('admin.clientes.partials.tooltip', ['n' => 2])</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="add_build_kana"><small>マンション・ビル名(カナ)</small></label></div>
+		<div{!! $ng('add_build_kana') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 12, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_build_kana', 'value' => $v('add_build_kana'), 'class' => 'writeArea inputSmall'])
 		@include('admin.clientes.partials.tooltip', ['n' => 11])
-		@error('add_build_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_build">マンション・ビル名</label></th>
-		<td colspan="4">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 13, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_build', 'value' => $v('add_build'), 'class' => 'writeArea'])
-		@include('admin.clientes.partials.tooltip', ['n' => 10])
-		</td>
-	</tr>
-	<tr>
-		<th rowspan="3">連絡先</th>
-		<th><label for="tel">電話番号</label></th>
-		<td colspan="2" style="width: 150px;"{!! $ng('tel') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 18, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'tel', 'value' => $v('tel'), 'class' => 'inputM', 'style' => 'ime-mode: disabled;'])
+		@error('add_build_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="add_build">マンション・ビル名</label></div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 13, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'add_build', 'value' => $v('add_build'), 'class' => 'writeArea'])
+		@include('admin.clientes.partials.tooltip', ['n' => 10])</div>
+	</div>
+
+		<p class="col-span-full mt-2 border-b border-line pb-1 font-heading text-sm font-semibold text-ink">連絡先</p>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tel">電話番号</label></div>
+		<div{!! $ng('tel') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 18, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'tel', 'value' => $v('tel'), 'class' => 'inputM'])
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('tel')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-		<th><label for="fax">FAX番号</label></th>
-		<td colspan="2"{!! $ng('fax') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 19, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'fax', 'value' => $v('fax'), 'class' => 'inputM', 'style' => 'ime-mode: disabled;'])
+		@error('tel')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="fax">FAX番号</label></div>
+		<div{!! $ng('fax') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 19, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'fax', 'value' => $v('fax'), 'class' => 'inputM'])
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('fax')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="email1">メールアドレス1</label></th>
-		<td colspan="4"{!! $ng('email1') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 20, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'email1', 'value' => $v('email1'), 'class' => 'inputL', 'style' => 'ime-mode: disabled;'])
-		@error('email1')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="email2">メールアドレス2</label></th>
-		<td colspan="4"{!! $ng('email2') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 21, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'email2', 'value' => $v('email2'), 'class' => 'inputL', 'style' => 'ime-mode: disabled;'])
-		@error('email2')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
+		@error('fax')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="email1">メールアドレス1</label></div>
+		<div{!! $ng('email1') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 20, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'email1', 'value' => $v('email1'), 'class' => 'inputL'])
+		@error('email1')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="email2">メールアドレス2</label></div>
+		<div{!! $ng('email2') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 21, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'email2', 'value' => $v('email2'), 'class' => 'inputL'])
+		@error('email2')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
 
 @if ($staffEnabled)
 	{{-- 2010.03.10 マルティン 指名担当者を選択する --}}
-	<tr>
-		<th><label for="tb_staff_cd">指名担当者</label></th>
-		<td colspan="5">
-			<select name="tb_staff_cd" id="tb_staff_cd">
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_staff_cd">指名担当者</label></div>
+		<div><select name="tb_staff_cd" id="tb_staff_cd">
 @if (count($staffs) > 0)
 <option value="">▼担当者選択</option>
 @php $tempShopCd = ''; @endphp
@@ -333,22 +313,21 @@ function change_addr(data) {
 @else
 <option value="">&nbsp;</option>
 @endif
-			</select>
-		</td>
-	</tr>
+			</select></div>
+	</div>
+
 @endif
 
 	{{-- 2012.05.05 マルティン 紹介者を追加 --}}
-	<tr>
-		<th><label for="shoukai_tb_customer_cd">紹介者</label></th>
-		<td colspan="5">
-			<span id="searchKaiin_nameDisp"></span>
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="shoukai_tb_customer_cd">紹介者</label></div>
+		<div><span id="searchKaiin_nameDisp"></span>
 			<input type="button" id="searchKaiin_btn" value="会員検索" />
 			<input type="hidden" id="searchKaiin_cd" name="searchKaiin_cd" value="" />
-			<input type="hidden" id="searchKaiin_name" name="searchKaiin_name" value="" />
-		</td>
-	</tr>
-</table>
+			<input type="hidden" id="searchKaiin_name" name="searchKaiin_name" value="" /></div>
+	</div>
+
+</div>
 </fieldset>
 
 
@@ -359,114 +338,94 @@ function change_addr(data) {
 <!--個人用追加入力table start-->
 <div id="kojinOption">
 
-<fieldset>
-<legend>個人情報</legend>
-<table class="tableBox">
-	<colgroup>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-	</colgroup>
-	<tr>
-		<th><label for="kojin_birth">生年月日</label></th>
-		<td{!! $ng('kojin_birth') !!}>
-			西暦@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_y', 'value' => $v('kojin_birth_y'), 'class' => 'input2S', 'other' => ' style="ime-mode: disabled;" size="4" maxlength="4"'])年
-			@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_m', 'value' => $v('kojin_birth_m'), 'class' => 'input3S', 'other' => ' style="ime-mode: disabled;" size="2" maxlength="2"'])月
-			@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_d', 'value' => $v('kojin_birth_d'), 'class' => 'input3S', 'other' => ' style="ime-mode: disabled;" size="2" maxlength="2"'])日
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">個人情報</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kojin_birth">生年月日</label></div>
+		<div{!! $ng('kojin_birth') !!}>西暦@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_y', 'value' => $v('kojin_birth_y'), 'class' => 'input2S', 'other' => ' size="4" maxlength="4"'])年
+			@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_m', 'value' => $v('kojin_birth_m'), 'class' => 'input3S', 'other' => ' size="2" maxlength="2"'])月
+			@include('admin.clientes.partials.kaiin_field', ['kengen' => 23, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_birth_d', 'value' => $v('kojin_birth_d'), 'class' => 'input3S', 'other' => ' size="2" maxlength="2"'])日
 
 			{{-- 2012.05.30 大野 生年月日から年齢を自動計算して出力する仕様を追加 --}}
 			<span id="ageDisplay"></span>
-			@error('kojin_birth')<p class="m0">{{ $message }}</p>@enderror
-
-		</td>
-
-		<th><label for="kojin_sex1">性別</label></th>
-		<td>
-			<ul class="textBox">
+			@error('kojin_birth')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kojin_sex1">性別</label></div>
+		<div><ul class="textBox">
 			<li>@include('admin.clientes.partials.kaiin_field', ['kengen' => 24, 'upType' => $koumokuUpFlg, 'type' => 'radio', 'name' => 'kojin_sex', 'idSuffix' => '1', 'value' => '男性', 'class' => 'checkBtn', 'checked' => $v('kojin_sex') == '男性'])</li>
 			<li>@include('admin.clientes.partials.kaiin_field', ['kengen' => 24, 'upType' => $koumokuUpFlg, 'type' => 'radio', 'name' => 'kojin_sex', 'idSuffix' => '2', 'value' => '女性', 'class' => 'checkBtn', 'checked' => $v('kojin_sex') == '女性'])</li>
-			</ul>
-		</td>
+			</ul></div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">血液型</div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 25, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'kojin_bloodtype', 'names' => ['', 'A', 'B', 'O', 'AB'], 'values' => ['', 'A', 'B', 'O', 'AB'], 'selected' => $v('kojin_bloodtype')])</div>
+	</div>
 
-		<th>血液型</th>
-		<td>
-			@include('admin.clientes.partials.kaiin_field', ['kengen' => 25, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'kojin_bloodtype', 'names' => ['', 'A', 'B', 'O', 'AB'], 'values' => ['', 'A', 'B', 'O', 'AB'], 'selected' => $v('kojin_bloodtype')])
-		</td>
-	</tr>
 
-	<tr>
-		<th><label for="kojin_mobile">携帯電話番号</label></th>
-		<td colspan="5"{!! $ng('kojin_mobile') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 26, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_mobile', 'value' => $v('kojin_mobile'), 'class' => 'inputM', 'style' => 'ime-mode: disabled;'])
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kojin_mobile">携帯電話番号</label></div>
+		<div{!! $ng('kojin_mobile') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 26, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_mobile', 'value' => $v('kojin_mobile'), 'class' => 'inputM'])
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('kojin_mobile')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
+		@error('kojin_mobile')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
 
 @if ($imeiEnabled)
-	<tr>
-		<th><label for="imei">IMEI</label></th>
-		<td colspan="5"{!! $ng('imei') !!}>
-			@include('admin.clientes.partials.kaiin_field', ['kengen' => 51, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'imei', 'value' => $v('imei'), 'class' => 'inputL', 'style' => 'ime-mode: disabled;'])
-			@error('imei')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="imei">IMEI</label></div>
+		<div{!! $ng('imei') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 51, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'imei', 'value' => $v('imei'), 'class' => 'inputL'])
+			@error('imei')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
 @endif
 
-	<tr>
-		<th><label for="kojin_mail">個人メールアドレス</label></th>
-		<td colspan="5"{!! $ng('kojin_mail') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 27, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_mail', 'value' => $v('kojin_mail'), 'class' => 'inputL', 'style' => 'ime-mode: disabled;', 'other' => ' size="40"'])
-		@error('kojin_mail')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kojin_mail">個人メールアドレス</label></div>
+		<div{!! $ng('kojin_mail') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 27, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kojin_mail', 'value' => $v('kojin_mail'), 'class' => 'inputL', 'other' => ' size="40"'])
+		@error('kojin_mail')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
 
-	<tr>
-		<th><label for="job">職業</label></th>
-		<td colspan="5">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 28, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'job', 'names' => array_merge(['▼職業選択'], array_values($jobs)), 'values' => array_merge([''], array_values($jobs)), 'selected' => $v('job')])
-		</td>
-	</tr>
 
-	<tr>
-		<th><label for="kinmusaki_name_kana"><small>勤務先 名前(カナ)</small></label></th>
-		<td colspan="5"{!! $ng('kinmusaki_name_kana') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 29, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_name_kana', 'value' => $v('kinmusaki_name_kana'), 'class' => 'writeArea inputSmall', 'other' => ' size="70"'])
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="job">職業</label></div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 28, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'job', 'names' => array_merge(['▼職業選択'], array_values($jobs)), 'values' => array_merge([''], array_values($jobs)), 'selected' => $v('job')])</div>
+	</div>
+
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kinmusaki_name_kana"><small>勤務先 名前(カナ)</small></label></div>
+		<div{!! $ng('kinmusaki_name_kana') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 29, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_name_kana', 'value' => $v('kinmusaki_name_kana'), 'class' => 'writeArea inputSmall', 'other' => ' size="70"'])
 		@include('admin.clientes.partials.tooltip', ['n' => 6])
-		@error('kinmusaki_name_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-		<tr>
-		<th><label for="kinmusaki_name">勤務先 名前</label></th>
-		<td colspan="5">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 30, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_name', 'value' => $v('kinmusaki_name'), 'class' => 'writeArea', 'other' => ' size="70"'])
-		@include('admin.clientes.partials.tooltip', ['n' => 5])
-		</td>
-	</tr>
-	<tr>
-		<th>勤務先 業種</th>
-		<td colspan="5">
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 31, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'kinmusaki_gyoushu', 'names' => array_merge(['▼業種選択'], $gyoushuList), 'values' => array_merge([''], $gyoushuList), 'selected' => $v('kinmusaki_gyoushu')])
-		</td>
-	</tr>
-	<tr>
-		<th><label for="kinmusaki_tel">勤務先 電話番号</label></th>
-		<td{!! $ng('kinmusaki_tel') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 32, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_tel', 'value' => $v('kinmusaki_tel'), 'class' => 'inputM', 'style' => 'ime-mode: disabled;', 'other' => ' size="20"'])
+		@error('kinmusaki_name_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+			<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kinmusaki_name">勤務先 名前</label></div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 30, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_name', 'value' => $v('kinmusaki_name'), 'class' => 'writeArea', 'other' => ' size="70"'])
+		@include('admin.clientes.partials.tooltip', ['n' => 5])</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted">勤務先 業種</div>
+		<div>@include('admin.clientes.partials.kaiin_field', ['kengen' => 31, 'upType' => $koumokuUpFlg, 'type' => 'select', 'name' => 'kinmusaki_gyoushu', 'names' => array_merge(['▼業種選択'], $gyoushuList), 'values' => array_merge([''], $gyoushuList), 'selected' => $v('kinmusaki_gyoushu')])</div>
+	</div>
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kinmusaki_tel">勤務先 電話番号</label></div>
+		<div{!! $ng('kinmusaki_tel') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 32, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_tel', 'value' => $v('kinmusaki_tel'), 'class' => 'inputM', 'other' => ' size="20"'])
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('kinmusaki_tel')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-		<th><label for="kinmusaki_fax">勤務先 ファックス番号</label></th>
-		<td colspan="3"{!! $ng('kinmusaki_fax') !!}>
-		@include('admin.clientes.partials.kaiin_field', ['kengen' => 33, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_fax', 'value' => $v('kinmusaki_fax'), 'class' => 'inputM', 'style' => 'ime-mode: disabled;', 'other' => ' size="20"'])
+		@error('kinmusaki_tel')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="kinmusaki_fax">勤務先 ファックス番号</label></div>
+		<div{!! $ng('kinmusaki_fax') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 33, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'kinmusaki_fax', 'value' => $v('kinmusaki_fax'), 'class' => 'inputM', 'other' => ' size="20"'])
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('kinmusaki_fax')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-</table>
+		@error('kinmusaki_fax')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+</div>
 </fieldset>
 </div>
 <!--個人用追加入力table end-->
@@ -479,178 +438,163 @@ function change_addr(data) {
 <!--法人用追加入力table start-->
 <div id="houjinOption">
 
-<fieldset>
-<legend>法人情報</legend>
-<table class="tableBox">
-	<colgroup>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-	</colgroup>
-	<tr>
-		<th><label for="houjin_setsuritsu">設立年月日</label></th>
-		<td{!! $ng('houjin_setsuritsu') !!}>
-			西暦<input type="text" name="houjin_setsuritsu_y" id="houjin_setsuritsu_y" size="4" maxlength="4" value="{{ $v('houjin_setsuritsu_y') }}" class="inputS" style="ime-mode: disabled;" />年
-			<input type="text" name="houjin_setsuritsu_m" id="houjin_setsuritsu_m" size="2" maxlength="2" value="{{ $v('houjin_setsuritsu_m') }}" class="input2S" style="ime-mode: disabled;" />月
-			<input type="text" name="houjin_setsuritsu_d" id="houjin_setsuritsu_d" size="2" maxlength="2" value="{{ $v('houjin_setsuritsu_d') }}" class="input2S" style="ime-mode: disabled;" />日
-			@error('houjin_setsuritsu')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-
-		<th><label for="houjin_shihon">資本金</label></th>
-		<td{!! $ng('houjin_shihon') !!}><input type="text" name="houjin_shihon" id="houjin_shihon" class="inputS" value="{{ $v('houjin_shihon') }}" style="ime-mode: disabled;" />円
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">法人情報</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="houjin_setsuritsu">設立年月日</label></div>
+		<div{!! $ng('houjin_setsuritsu') !!}>西暦<input type="text" name="houjin_setsuritsu_y" id="houjin_setsuritsu_y" size="4" maxlength="4" value="{{ $v('houjin_setsuritsu_y') }}" class="inputS" />年
+			<input type="text" name="houjin_setsuritsu_m" id="houjin_setsuritsu_m" size="2" maxlength="2" value="{{ $v('houjin_setsuritsu_m') }}" class="input2S" />月
+			<input type="text" name="houjin_setsuritsu_d" id="houjin_setsuritsu_d" size="2" maxlength="2" value="{{ $v('houjin_setsuritsu_d') }}" class="input2S" />日
+			@error('houjin_setsuritsu')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="houjin_shihon">資本金</label></div>
+		<div{!! $ng('houjin_shihon') !!}><input type="text" name="houjin_shihon" id="houjin_shihon" class="inputS" value="{{ $v('houjin_shihon') }}" />円
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('houjin_shihon')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="daihyousha_name_kana"><small>代表者 名前(カナ)</small></label></th>
-		<td colspan="3"{!! $ng('daihyousha_name_kana') !!}><input type="text" name="daihyousha_name_kana" id="daihyousha_name_kana" class="inputL inputSmall" value="{{ $v('daihyousha_name_kana') }}" />
+		@error('houjin_shihon')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="daihyousha_name_kana"><small>代表者 名前(カナ)</small></label></div>
+		<div{!! $ng('daihyousha_name_kana') !!}><input type="text" name="daihyousha_name_kana" id="daihyousha_name_kana" class="inputL inputSmall" value="{{ $v('daihyousha_name_kana') }}" />
 		@include('admin.clientes.partials.tooltip', ['n' => 4])
-		@error('daihyousha_name_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="daihyousha_name">代表者 名前</label></th>
-		<td colspan="3"><input type="text" name="daihyousha_name" id="daihyousha_name" class="inputL" value="{{ $v('daihyousha_name') }}" />
-		@include('admin.clientes.partials.tooltip', ['n' => 3])
-		</td>
-	</tr>
-	<tr>
-		<th><label for="daihyousha_birth">代表者 生年月日</label></th>
-		<td{!! $ng('daihyousha_birth') !!}>
-			西暦<input type="text" name="daihyousha_birth_y" id="daihyousha_birth_y" size="4" maxlength="4" value="{{ $v('daihyousha_birth_y') }}" class="inputS" style="ime-mode: disabled;" />年
-			<input type="text" name="daihyousha_birth_m" id="daihyousha_birth_m" size="2" maxlength="2" value="{{ $v('daihyousha_birth_m') }}" class="input2S" style="ime-mode: disabled;" />月
-			<input type="text" name="daihyousha_birth_d" id="daihyousha_birth_d" size="2" maxlength="2" value="{{ $v('daihyousha_birth_d') }}" class="input2S" style="ime-mode: disabled;" />日
-			@error('daihyousha_birth')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-		<th>代表者 性別</th>
-		<td>
-			<ul class="textBox">
+		@error('daihyousha_name_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="daihyousha_name">代表者 名前</label></div>
+		<div><input type="text" name="daihyousha_name" id="daihyousha_name" class="inputL" value="{{ $v('daihyousha_name') }}" />
+		@include('admin.clientes.partials.tooltip', ['n' => 3])</div>
+	</div>
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="daihyousha_birth">代表者 生年月日</label></div>
+		<div{!! $ng('daihyousha_birth') !!}>西暦<input type="text" name="daihyousha_birth_y" id="daihyousha_birth_y" size="4" maxlength="4" value="{{ $v('daihyousha_birth_y') }}" class="inputS" />年
+			<input type="text" name="daihyousha_birth_m" id="daihyousha_birth_m" size="2" maxlength="2" value="{{ $v('daihyousha_birth_m') }}" class="input2S" />月
+			<input type="text" name="daihyousha_birth_d" id="daihyousha_birth_d" size="2" maxlength="2" value="{{ $v('daihyousha_birth_d') }}" class="input2S" />日
+			@error('daihyousha_birth')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">代表者 性別</div>
+		<div><ul class="textBox">
 				<li><input type="radio" name="daihyousha_sex" id="daihyousha_sex1" class="checkBtn" value="男性" @if ($v('daihyousha_sex') == '男性')checked="checked"@endif /><label for="daihyousha_sex1">男性</label></li>
 				<li><input type="radio" name="daihyousha_sex" id="daihyousha_sex2" class="checkBtn" value="女性" @if ($v('daihyousha_sex') == '女性')checked="checked"@endif /><label for="kojin_sex2">女性</label></li>
-			</ul>
-		</td>
-	</tr>
-	<tr>
-		<th>業種</th>
-		<td colspan="3"><select name="houjin_gyoushu" id="houjin_gyoushu" class="selectBox">
+			</ul></div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted">業種</div>
+		<div><select name="houjin_gyoushu" id="houjin_gyoushu" class="selectBox">
 			<option value="">▼業種選択</option>
 @foreach ($gyoushuList as $gyoushu)
 <option value="{{ $gyoushu }}" @selected($v('houjin_gyoushu') == $gyoushu)>{{ $gyoushu }}</option>
 @endforeach
-		</select></td>
-	</tr>
-	<tr>
-		<th><label for="houjin_busho">部署</label></th>
-		<td colspan="3"><input type="text" name="houjin_busho" id="houjin_busho" class="inputD" size="60" value="{{ $v('houjin_busho') }}" /></td>
-	</tr>
-	<tr>
-		<th><label for="tantou_name_kana"><small>担当者 名前(カナ)</small></label></th>
-		<td colspan="3"{!! $ng('tantou_name_kana') !!}><input type="text" name="tantou_name_kana" id="tantou_name_kana" class="inputD inputSmall" size="40" value="{{ $v('tantou_name_kana') }}" />
-		@include('admin.clientes.partials.tooltip', ['n' => 4])
-		@error('tantou_name_kana')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-	<tr>
-		<th><label for="tantou_name">担当者 名前</label></th>
-		<td colspan="3"><input type="text" name="tantou_name" id="tantou_name" class="inputD" size="40" value="{{ $v('tantou_name') }}" />
-		@include('admin.clientes.partials.tooltip', ['n' => 3])
-		</td>
-	</tr>
-	<tr>
-		<th><label for="tantou_tel">担当者 電話番号</label></th>
-		<td{!! $ng('tantou_tel') !!}><input type="text" name="tantou_tel" id="tantou_tel" class="inputD" value="{{ $v('tantou_tel') }}" style="ime-mode: disabled;" />
-		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('tantou_tel')<p class="m0">{{ $message }}</p>@enderror
-		</td>
+		</select></div>
+	</div>
 
-		<th><label for="tantou_fax">担当者 ファックス番号</label></th>
-		<td{!! $ng('tantou_fax') !!}><input type="text" name="tantou_fax" id="tantou_fax" class="inputD" value="{{ $v('tantou_fax') }}" style="ime-mode: disabled;" />
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="houjin_busho">部署</label></div>
+		<div><input type="text" name="houjin_busho" id="houjin_busho" class="inputD" size="60" value="{{ $v('houjin_busho') }}" /></div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tantou_name_kana"><small>担当者 名前(カナ)</small></label></div>
+		<div{!! $ng('tantou_name_kana') !!}><input type="text" name="tantou_name_kana" id="tantou_name_kana" class="inputD inputSmall" size="40" value="{{ $v('tantou_name_kana') }}" />
+		@include('admin.clientes.partials.tooltip', ['n' => 4])
+		@error('tantou_name_kana')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tantou_name">担当者 名前</label></div>
+		<div><input type="text" name="tantou_name" id="tantou_name" class="inputD" size="40" value="{{ $v('tantou_name') }}" />
+		@include('admin.clientes.partials.tooltip', ['n' => 3])</div>
+	</div>
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tantou_tel">担当者 電話番号</label></div>
+		<div{!! $ng('tantou_tel') !!}><input type="text" name="tantou_tel" id="tantou_tel" class="inputD" value="{{ $v('tantou_tel') }}" />
 		@include('admin.clientes.partials.tooltip', ['n' => 0])
-		@error('tantou_fax')<p class="m0">{{ $message }}</p>@enderror
-		</td>
-	</tr>
-		<tr>
-		<th><label for="tantou_mail">担当者 メールアドレス</label></th>
-		<td colspan="3"{!! $ng('tantou_mail') !!}><input type="text" name="tantou_mail" id="tantou_mail" class="inputD" size="40" value="{{ $v('tantou_mail') }}" style="ime-mode: disabled;" />@error('tantou_mail')<p class="m0">{{ $message }}</p>@enderror</td>
-	</tr>
-</table>
+		@error('tantou_tel')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tantou_fax">担当者 ファックス番号</label></div>
+		<div{!! $ng('tantou_fax') !!}><input type="text" name="tantou_fax" id="tantou_fax" class="inputD" value="{{ $v('tantou_fax') }}" />
+		@include('admin.clientes.partials.tooltip', ['n' => 0])
+		@error('tantou_fax')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+			<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tantou_mail">担当者 メールアドレス</label></div>
+		<div{!! $ng('tantou_mail') !!}><input type="text" name="tantou_mail" id="tantou_mail" class="inputD" size="40" value="{{ $v('tantou_mail') }}" />@error('tantou_mail')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+</div>
 </fieldset>
 </div>
 <!--法人用追加入力table end-->
 
 <!--販促用情報table start-->
-<fieldset>
-<legend>販促用情報</legend>
-<table class="tableBox">
-	<colgroup>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-	</colgroup>
-	<tr>
-		<th><label for="mailmaga_flg1">メルマガ配信</label></th>
-		<td>
-			<ul class="textBox">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">販促用情報</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="mailmaga_flg1">メルマガ配信</label></div>
+		<div><ul class="textBox">
 			<li><input type="radio" name="mailmaga_flg" id="mailmaga_flg1" class="checkBtn" value="1"@if ($v('mailmaga_flg') == '' || $v('mailmaga_flg') == '1') checked="checked"@endif /><label for="mailmaga_flg1">配信する</label></li>
 			<li><input type="radio" name="mailmaga_flg" id="mailmaga_flg2" class="checkBtn" value="0"@if ((string) $v('mailmaga_flg') === '0') checked="checked"@endif /><label for="mailmaga_flg2">配信しない</label></li>
 			<li><input type="radio" name="mailmaga_flg" id="mailmaga_flg3" class="checkBtn" value="9"@if ($v('mailmaga_flg') == '9') checked="checked"@endif /><label for="mailmaga_flg3">不達配信</label></li>
-			</ul>
-		</td>
-
-		<th>アドレス区分</th>
-		<td>
-			<select name="mailmaga_email_type" id="mailmaga_email_type">
+			</ul></div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">アドレス区分</div>
+		<div><select name="mailmaga_email_type" id="mailmaga_email_type">
 			<option value="{{ $v('mailmaga_email_type') }}" selected="selected">{{ $v('mailmaga_email_type') }}</option>
 			<option value="パソコン">パソコン</option>
 			<option value="DoCoMo">DoCoMo</option>
 			<option value="AU">AU</option>
 			<option value="Softbank">Softbank</option>
 			<option value="その他">その他</option>
-			</select>
-		</td>
-	</tr>
+			</select></div>
+	</div>
+
 
 @if ($reminderEnabled)
-	<tr>
-		<th><label for="stop_yoyaku_reminder_mail_flg">予約リマインダーメール</label></th>
-		<td colspan="3">
-			<li><input type="radio" name="stop_yoyaku_reminder_mail_flg" id="stop_yoyaku_reminder_mail_flg1" class="checkBtn" value=""@if ($v('stop_yoyaku_reminder_mail_flg') == '') checked="checked"@endif /><label for="stop_yoyaku_reminder_mail_flg1">配信する</label></li>
-			<li><input type="radio" name="stop_yoyaku_reminder_mail_flg" id="stop_yoyaku_reminder_mail_flg2" class="checkBtn" value="1"@if ($v('stop_yoyaku_reminder_mail_flg') == '1') checked="checked"@endif /><label for="stop_yoyaku_reminder_mail_flg2">配信しない</label></li>
-		</td>
-	</tr>
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="stop_yoyaku_reminder_mail_flg">予約リマインダーメール</label></div>
+		<div><li><input type="radio" name="stop_yoyaku_reminder_mail_flg" id="stop_yoyaku_reminder_mail_flg1" class="checkBtn" value=""@if ($v('stop_yoyaku_reminder_mail_flg') == '') checked="checked"@endif /><label for="stop_yoyaku_reminder_mail_flg1">配信する</label></li>
+			<li><input type="radio" name="stop_yoyaku_reminder_mail_flg" id="stop_yoyaku_reminder_mail_flg2" class="checkBtn" value="1"@if ($v('stop_yoyaku_reminder_mail_flg') == '1') checked="checked"@endif /><label for="stop_yoyaku_reminder_mail_flg2">配信しない</label></li></div>
+	</div>
+
 @endif
 
-	<tr>
-		<th>顧客グループ</th>
-		<td>
-			<select name="tb_customer_group_cd" id="tb_customer_group_cd">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">顧客グループ</div>
+		<div><select name="tb_customer_group_cd" id="tb_customer_group_cd">
 			<option value="">&nbsp;</option>
 @foreach ($customerGroups as $group)
 <option value="{{ $group->cd }}" @selected((string) $v('tb_customer_group_cd') === (string) $group->cd)>{{ $group->name }}</option>
 @endforeach
-			</select>
-		</td>
-
-		<th><label for="tb_raiten_douki_master_cd">新規来店動機</label></th>
-		<td>
-			<select name="tb_raiten_douki_master_cd" id="tb_raiten_douki_master_cd">
+			</select></div>
+	</div>
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_raiten_douki_master_cd">新規来店動機</label></div>
+		<div><select name="tb_raiten_douki_master_cd" id="tb_raiten_douki_master_cd">
 				<option value="">&nbsp;</option>
 @foreach ($raitenDoukis as $douki)
 <option value="{{ $douki->cd }}" @selected((string) $v('tb_raiten_douki_master_cd') === (string) $douki->cd)>{{ $douki->name }}</option>
 @endforeach
-			</select>
-		</td>
-	</tr>
+			</select></div>
+	</div>
 
-	<tr>
-		<th><label for="bikou">備考</label></th>
-		<td colspan="3"><textarea name="bikou" id="bikou" rows="4" cols="40" class="writeArea">{{ $v('bikou') }}</textarea></td>
-	</tr>
 
-</table>
+		<div class="col-span-full">
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="bikou">備考</label></div>
+		<div><textarea name="bikou" id="bikou" rows="4" cols="40" class="writeArea">{{ $v('bikou') }}</textarea></div>
+	</div>
+
+
+</div>
 </fieldset>
 
 
@@ -661,31 +605,23 @@ function change_addr(data) {
 @include('admin.clientes.partials.custom_fields', ['categories' => $customCategories, 'values' => $customValuesResolved, 'mode' => 'input', 'menuItems' => $menuItems ?? []])
 
 
-<fieldset>
-<legend>ログイン</legend>
-<table class="tableBox">
-	<colgroup>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-		<col style='width:7em;'>
-		<col style='width:auto;'>
-	</colgroup>
-	<tr>
-	<th>ID</th>
-	<td>
-	@can('kengen', [1, 1]){{ $v('id') }}@else**********@endcan
-	<input type="hidden" name="login_id" id="login_id" class="inputM" value="{{ $v('id') }}" />
-	</td>
-	</tr>
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">ログイン</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">ID</div>
+		<div>@can('kengen', [1, 1]){{ $v('id') }}@else**********@endcan
+	<input type="hidden" name="login_id" id="login_id" class="inputM" value="{{ $v('id') }}" /></div>
+	</div>
 
-	<tr>
-	<th><label for="bikou">パスワード<em>※</em></label></th>
-	<td{!! $ng('login_pass') !!}>
-	@include('admin.clientes.partials.kaiin_field', ['kengen' => 2, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'login_pass', 'value' => $v('login_pass'), 'class' => 'inputL', 'style' => 'ime-mode: disabled;'])
-	@error('login_pass')<p class="m0">{{ $message }}</p>@enderror
-	</td>
-	</tr>
-</table>
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="bikou">パスワード<em>※</em></label></div>
+		<div{!! $ng('login_pass') !!}>@include('admin.clientes.partials.kaiin_field', ['kengen' => 2, 'upType' => $koumokuUpFlg, 'type' => 'text', 'name' => 'login_pass', 'value' => $v('login_pass'), 'class' => 'inputL'])
+	@error('login_pass')<p class="m0">{{ $message }}</p>@enderror</div>
+	</div>
+
+</div>
 </fieldset>
 
 
@@ -693,16 +629,15 @@ function change_addr(data) {
 
 
 
-<div class="btnBox">
+<div class="flex justify-center pt-2">
 
 <input type="hidden" name="touroku_kubun" value="2">
 <input type="hidden" name="customer_cd" id="customer_cd" value="{{ $customer?->cd }}">
 <input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer?->cd }}">
 <input type="hidden" name="act" value="{{ $act }}">
-<input type="submit" name="enter" id="enter" class="btn btnStyleM" value="この内容で確認する">
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="この内容で確認する" icon="check">この内容で確認する</x-ui.button>
 </div>
 
 </form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

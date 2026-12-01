@@ -118,9 +118,7 @@
 
 		</div>
 
-		<ul class="btnBox2">
 		@include('admin.clientes.partials.page-control', ['paginator' => $customRecords, 'params' => $addParams + ($fukusuGroupCd != '' ? ['fukusu_group_cd' => $fukusuGroupCd] : [])])
-		</ul>
 @endif
 
 <!-- / div.innerTabRight END --></div>

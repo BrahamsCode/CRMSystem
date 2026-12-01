@@ -25,19 +25,11 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
 @if ($mode === 'delete')
-<p class="h2Title">■顧客情報 削除</p>
-<div class="center"><p><img src="/system/img/loading.gif" alt="削除中です。" />
-<br />削除中です。</p></div>
+@include('admin.clientes.partials.processing-card', ['title' => '顧客情報 削除', 'message' => '削除中です。'])
 @elseif ($mode === 'recover')
-<p class="h2Title">■顧客情報 復元</p>
-<div class="center"><p><img src="/system/img/loading.gif" alt="復元中です。" />
-<br />復元中です。</p></div>
+@include('admin.clientes.partials.processing-card', ['title' => '顧客情報 復元', 'message' => '復元中です。'])
 @else
-<p class="h2Title">■顧客登録情報 UID関連付け解除</p>
-<div class="center"><p><img src="/system/img/loading.gif" alt="解除中です。" />
-<br />解除中です。</p></div>
+@include('admin.clientes.partials.processing-card', ['title' => '顧客登録情報 UID関連付け解除', 'message' => '解除中です。'])
 @endif
-<!-- / .contents --></div>
 @endsection

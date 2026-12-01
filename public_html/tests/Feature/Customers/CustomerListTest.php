@@ -37,10 +37,10 @@ it('carga el buscador vacío sin resultados', function () {
     $this->get(route('admin.clientes.index'))
         ->assertOk()
         ->assertSee('顧客一覧・検索', false)
-        ->assertSee('■顧客検索条件')
+        ->assertSee('顧客検索条件')
         ->assertSee('この条件で検索する')
         ->assertSee('検索条件クリア')
-        ->assertDontSee('■顧客一覧')
+        ->assertDontSee('id="customerSearchList"', false)
         ->assertDontSee('件見つかりました');
 });
 
@@ -122,7 +122,7 @@ it('responde en la URL del legacy, también con act=up por GET (ctiWindow.php)',
 
     $this->get('/system/category1/customer/customer_list.php')
         ->assertOk()
-        ->assertSee('■顧客検索条件')
+        ->assertSee('顧客検索条件')
         ->assertDontSee('件見つかりました');
 
     $this->get('/system/category1/customer/customer_list.php?tel=0312345678&kojin_mobile=0312345678&search_method1_type=2&act=up&kensu=10&se_flg=1')

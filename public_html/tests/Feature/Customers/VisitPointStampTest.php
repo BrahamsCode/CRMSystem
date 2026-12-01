@@ -33,8 +33,8 @@ function clientesKanrenConfig(string $packType): void
 // ---------------------------------------------------------------- 来店処理
 
 it('carga 来店処理 con los textos del legacy (también en su URL)', function () {
-    $this->get(route('admin.clientes.visits'))->assertOk()->assertSee('■来店処理')->assertSee('会員番号')->assertSee('value="登録"', false);
-    $this->get('/system/category1/customer/customer_search.php')->assertOk()->assertSee('■来店処理');
+    $this->get(route('admin.clientes.visits'))->assertOk()->assertSee('来店処理')->assertSee('会員番号')->assertSee('value="登録"', false);
+    $this->get('/system/category1/customer/customer_search.php')->assertOk()->assertSee('来店処理');
 });
 
 it('来店処理: valida el número, registra la visita y respeta el intervalo de la tienda', function () {
@@ -136,7 +136,7 @@ it('carga el formulario 来店履歴の追加・修正 con los textos del legacy
     $customer = Customer::factory()->create(['name' => '佐藤 一郎']);
 
     $this->post(route('admin.clientes.visit-records.create'), ['kaiin_cd' => $customer->cd, 'tab' => '9', 'act' => 'new'])->assertOk()
-        ->assertSee('■顧客登録情報')->assertSee('佐藤 一郎')->assertSee('来店日時')->assertSee('現時刻で新規来店とする')
+        ->assertSee('顧客登録情報')->assertSee('佐藤 一郎')->assertSee('来店日時')->assertSee('現時刻で新規来店とする')
         ->assertSee('既に取得済みの来店履歴から流用する')->assertSee('ポイント管理')->assertSee('施術記録')->assertSee('メニュー名')
         ->assertSee('この内容で登録する')->assertSee('/system/category1/inc/ajax_shop_point_config.php', false);
 });

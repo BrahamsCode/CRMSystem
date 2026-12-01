@@ -24,6 +24,10 @@ Plan: `Doc/planificacion/fase-pruebas-aleatorias.md` (fila S5).
   - Aviso a S0: los móviles con guiones en los datos de S2 no los encuentra el CTI.
 - **Fase de UI moderna (S0, 2026-11-30; plan en `Doc/planificacion/fase-ui-moderna.md`):**
   - Inventario hecho, sin tocar vistas ni CSS: `Doc/qa/ui-operaciones.md`. Son 65 vistas de `admin/operaciones` y `admin/base`, con los riesgos para S1 y el orden de tandas.
+  - Decisiones de S0 (2026-11-30):
+    - `admin/base` es de S1 (CONVENCIONES §3), y `index` y `bookmarks/*` se quedan con S1. El resto de `admin/base` lo migra S5 en préstamo en el paso 1.
+    - Pointer Events: sí. En el paso 1, añadir el arrastre táctil a `add.shift.js`, con el mismo resultado que con ratón y con su prueba.
+    - Los riesgos de §2 de `ui-operaciones.md` ya están pasados a S1 para el layout.
   - **Ahora:** esperar la base de S1 (paso 0) para empezar el paso 1.
 - **Fase anterior (endurecimiento):** cerrada. Informes en `Doc/qa/seguridad-operaciones.md` y `rendimiento-operaciones.md`, y revisiones cruzadas en `Doc/qa/revision-cruzada-*.md`.
 

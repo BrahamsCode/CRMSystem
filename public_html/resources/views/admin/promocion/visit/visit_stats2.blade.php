@@ -4,6 +4,8 @@
 	$kensu, $page, $selectedDay, $startTime, $endTime, $dispTitle, $titleStr, $data, $total, $widthMultiply,
 	$graph, $ages, $jobs, $ratios, $modoruDisp, $modoruKikan, $list, $submitted
 	Sin el botón Flash (AdobeAIR) ni el gráfico vertical (el legacy fija $type = "horizontal").
+	UI moderna (paso 1): x-ui.card / table / pager. Se conservan form_search, form_change_page (ChangePage, kensuSet,
+	ChangeKikan de las barras), #kensu_act, #graph, .graBar y los canvas #total, #nendai_betsu, #shokugyo_betsu (circle.js).
 --}}
 @extends('layouts.legacy')
 
@@ -12,43 +14,23 @@
 @section('title', '来店履歴一覧 - ' . $siteName)
 
 @section('css')
-<link href="{{ asset('legacy/system/css/popupwindow.css') }}" rel="stylesheet" type="text/css" media="all" />
-<style type="text/css"><!--
-.graLink {
-	text-decoration: none!important;
-}
-
-.graBar {
-	display: block;
-	width: 10px;
-	height: 10px;
-	margin: 0 auto;
-	border: 1px solid #2F8EFF;
-	background: #5FA8FF;
-}
-
-.graLink:hover .graBar {
-	border: 1px solid #336699;
-	background: #3B67EF;
-}
-
-.graKensu {
-	display: block;
-	text-align: center;
-}
-
-.graphCanvas {
-	font-size: small;
-}
-
-.graphCanvas h1 {
-	font-size: large;
-}
-
-.graphCanvas h2 {
-	font-size: medium;
-}
---></style>
+<style>
+/* 来店履歴 (UI moderna): barras de 来店者数 y leyendas de los círculos. Colores = tokens, salvo los de cada serie (los que dibuja circle.js) */
+.vs-hl { color: var(--crm-accent-soft-fg); font-size: 1.15em; font-weight: 800; }
+.vs-breakdown li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.vs-swatch { display: inline-block; width: 12px; height: 12px; flex-shrink: 0; border-radius: 3px; background: var(--c); }
+.vs-chart { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.vs-canvas { flex-shrink: 0; } /* circle.js fija este contenedor a 200×200 (position: relative) y pone encima las etiquetas */
+.vs-legend { font-size: 12.5px; color: var(--crm-muted); }
+.vs-legend li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.vs-bars { border-collapse: collapse; width: 100%; }
+.vs-bars th { width: 1%; padding: 3px 12px 3px 0; color: var(--crm-muted); font-size: 12.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+.vs-bars td { padding: 3px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.graLink { text-decoration: none !important; }
+.graBar { display: inline-block; max-width: calc(100% - 4em); height: 12px; margin-right: 6px; vertical-align: middle; border-radius: 3px; background: var(--crm-accent); }
+.graLink:hover .graBar { background: var(--crm-accent-hover); }
+#graph { overflow-x: auto; }
+</style>
 @endsection
 
 @section('js')
@@ -137,119 +119,99 @@ window.onload = function() {
 
 @section('content')
 @php
-	$legend = function (array $items) {
-		$html = '<div style="width:120px;float:right;text-align:left;padding:5px;font-size:12px;">'."\n".'<br>'."\n".'<ul>'."\n";
+	$self = route('admin.promocion.visit.stats');
+	$legend = function (array $items): string {
+		$html = '<ul class="vs-legend">';
 		foreach ($items as $label => $color) {
-			$html .= '<li><span style="background-color:'.$color.';width:22px;height:12px;">&nbsp;&nbsp;&nbsp;</span>&nbsp;'.e($label).'</li>'."\n";
+			$html .= '<li><span class="vs-swatch" style="--c:'.e($color).'"></span>'.e($label).'</li>';
 		}
 
-		return $html.'</ul>'."\n".'</div>';
+		return $html.'</ul>';
 	};
-	$self = route('admin.promocion.visit.stats');
+	// La misma URL que enviaba ChangePage() (form_change_page, GET)
+	$pageUrl = fn ($p) => $self.'?'.http_build_query(['shop_cd' => $shopCd, 'kikan' => $kikan, 'udate' => $udate, 'type' => 'horizontal', 'disp' => $disp, 'kensu' => $kensu, 'page' => $p]).'#result';
 @endphp
-<div class="contents">
-<p class="h2Title">■来店履歴抽出</p>
 
-<form method="post" name="form_search" id="form_search" class="form" action="{{ $self }}">
-
+<x-ui.card title="来店履歴抽出">
+<form method="post" name="form_search" id="form_search" class="flex flex-wrap items-end gap-3" action="{{ $self }}">
 @if ($isMaster)
-<select name="shop_cd"@if ($shops->count() < 2) class="displayNone"@endif>
+<x-ui.field label="店舗" for="vs_shop_cd" :class="'mb-0 min-w-[200px] flex-1' . ($shops->count() < 2 ? ' displayNone' : '')">
+<select name="shop_cd" id="vs_shop_cd" class="ui-select">
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}"@selected((int) $shop->cd === $shopCd)>{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
-
+</x-ui.field>
 @else
-{{ $shops->first()->kaishamei }}
+<x-ui.field label="店舗" class="mb-0 min-w-[200px] flex-1"><p class="py-2 font-semibold">{{ $shops->first()->kaishamei }}</p></x-ui.field>
 <input type="hidden" name="shop_cd" value="{{ $shops->first()->cd }}">
 @endif
-
-<select name="kikan">
+<x-ui.field label="期間" for="vs_kikan" class="mb-0 min-w-[140px]">
+<select name="kikan" id="vs_kikan" class="ui-select">
 @foreach ($periods as $i => $label)
 <option value="{{ $i }}"@selected($kikan === $i)>{{ $label }}</option>
 @endforeach
 </select>
-
-<input type="submit" name="sbm" class="btnStyle" value="表示" />
+</x-ui.field>
+<x-ui.button variant="primary" type="submit" name="sbm" value="表示" icon="search">表示</x-ui.button>
 </form>
-
-<!-- / .contents --></div>
-
-
-<div class="contents">
+</x-ui.card>
 
 @if ($total > 0)
 
-<!-- 解析テーブル 開始 -->
-<p class="h2Title">■解析</p>
-<table class="tableBox" style="width:700px" cellpadding="4" cellspacing="1" >
-	<tr height="250px">
-		<td style="vertical-align:middle;width:50%">
-		<span style="font-size:120%;font-weight:bold; color: #336699;">{{ $dispTitle }}</span>来店人数は<span style="font-size:120%;font-weight:bold; color: #336699;">{{ $total }}人</span>。<br />
-	【内訳】
-	<ul>
-		<li>■ 男性： <strong>{{ $graph['otoko_total'] }}人</strong>来店(<strong>{{ $ratios['otoko'] }}%</strong>)</li>
-		<li>■ 女性： <strong>{{ $graph['onna_total'] }}人</strong>来店(<strong>{{ $ratios['onna'] }}%</strong>)</li>
-		<li>■ 不明： <strong>{{ $graph['fumei_total'] }}人</strong>来店(<strong>{{ $ratios['fumei'] }}%</strong>)</li>
-		<li>
+<x-ui.card title="解析">
+<div class="grid gap-6 lg:grid-cols-2">
+	<div>
+		<p class="mb-3 text-[15px]"><strong class="vs-hl">{{ $dispTitle }}</strong>来店人数は<strong class="vs-hl">{{ $total }}人</strong>。</p>
+		<p class="mb-1 font-semibold text-muted">【内訳】</p>
+		<ul class="vs-breakdown mb-4">
+			<li><span class="vs-swatch" style="--c:#1829CE"></span>男性： <strong>{{ $graph['otoko_total'] }}人</strong>来店(<strong>{{ $ratios['otoko'] }}%</strong>)</li>
+			<li><span class="vs-swatch" style="--c:#D60000"></span>女性： <strong>{{ $graph['onna_total'] }}人</strong>来店(<strong>{{ $ratios['onna'] }}%</strong>)</li>
+			<li><span class="vs-swatch" style="--c:#333333"></span>不明： <strong>{{ $graph['fumei_total'] }}人</strong>来店(<strong>{{ $ratios['fumei'] }}%</strong>)</li>
+		</ul>
 @if ($isMaster)
-			<form method="post" action="{{ route('admin.promocion.visit.csv') }}">
-				<input name="start_time" type="hidden" value="{{ $startTime }}" />
-				<input name="end_time" type="hidden" value="{{ $endTime }}" />
-				<input name="selected_day" type="hidden" value="{{ $selectedDay }}" />
-				<input name="kikan" type="hidden" value="{{ $kikan }}" />
-				<input name="shop_cd" type="hidden" value="{{ $shopCd }}" />
-				<input type="submit" name="enter" value="CSV出力する" />
-			</form>
+		<form method="post" action="{{ route('admin.promocion.visit.csv') }}">
+			<input name="start_time" type="hidden" value="{{ $startTime }}" />
+			<input name="end_time" type="hidden" value="{{ $endTime }}" />
+			<input name="selected_day" type="hidden" value="{{ $selectedDay }}" />
+			<input name="kikan" type="hidden" value="{{ $kikan }}" />
+			<input name="shop_cd" type="hidden" value="{{ $shopCd }}" />
+			<x-ui.button type="submit" name="enter" value="CSV出力する" icon="download">CSV出力する</x-ui.button>
+		</form>
 @endif
-		</li>
-	</ul>
+	</div>
+	<figure>
+		<figcaption class="graphTitleS mb-2 font-bold">性別</figcaption>
+		<div class="vs-chart"><div class="vs-canvas"><canvas width="200" height="200" id="total"></canvas></div>{!! $legend(['男性' => '#1829CE', '女性' => '#D60000', '不明' => '#333333']) !!}</div>
+	</figure>
+	<figure>
+		<figcaption class="graphTitleS mb-2 font-bold">年代別</figcaption>
+		<div class="vs-chart"><div class="vs-canvas"><canvas width="200" height="200" id="nendai_betsu"></canvas></div>{!! $legend(['19歳以下' => '#1829CE', '20代' => '#C60094', '30代' => '#D60000', '40代' => '#FF9C00', '50代' => '#219C00', '60代' => '#840000', '70歳以上' => '#5FA8FF', 'その他' => '#CCCCCC']) !!}</div>
+	</figure>
+	<figure>
+		<figcaption class="graphTitleS mb-2 font-bold">職業別</figcaption>
+		<div class="vs-chart"><div class="vs-canvas"><canvas width="200" height="200" id="shokugyo_betsu"></canvas></div>{!! $legend(\App\Services\Promotions\VisitStatsService::JOB_COLORS) !!}</div>
+	</figure>
+</div>
+</x-ui.card>
 
-		</td>
-		<td style="vertical-align:top;width:50%">
-			<p class="graphTitleS">性別</p>
-			{!! $legend(['男性' => '#1829CE', '女性' => '#D60000', '不明' => '#333333']) !!}
-			<div style="float:left"><canvas width="200" height="200" id="total"></canvas></div>
-		</td>
-	</tr>
-	<tr height="250px">
-		<td style="vertical-align:top;width:50%">
-			<p class="graphTitleS">年代別</p>
-			{!! $legend(['19歳以下' => '#1829CE', '20代' => '#C60094', '30代' => '#D60000', '40代' => '#FF9C00', '50代' => '#219C00', '60代' => '#840000', '70歳以上' => '#5FA8FF', 'その他' => '#CCCCCC']) !!}
-			<div style="float:left"><canvas width="200" height="200" id="nendai_betsu"></canvas></div>
-		</td>
-		<td style="vertical-align:top;width:50%">
-			<p class="graphTitleS">職業別</p>
-			{!! $legend(\App\Services\Promotions\VisitStatsService::JOB_COLORS) !!}
-			<div style="float:left"><canvas width="200" height="200" id="shokugyo_betsu"></canvas></div>
-		</td>
-	</tr>
-</table>
-<!-- 解析テーブル 終了 -->
-
-
-<p class="h2Title">■来店者数</p>
-
-
-<span style="font-weight:bold; font-size:130%; color:#336699;">{!! $titleStr !!}</span>
+<x-ui.card title="来店者数">
+<p class="mb-3 font-bold text-accent-fg">{!! $titleStr !!}</p>
 <div id="graph">
-
-<table class="tableBox4" style="text-align:center;">
+<table class="vs-bars">
 @foreach ($data as $row)
-	  <tr>
-	    <th style="border:none;">{{ $row['title'] }}</th>
-		<td style="text-align: left; border:none;">
-			@if ($row['count'] > 0)<a href ="javascript:;" onclick="{{ $row['onclick'] }}"><span class="graBar" style="width: {{ $row['count'] * $widthMultiply }}px;display:inline-block;"></span></a>@endif
-			{{ $row['count'] }}
-		</td>
-	  </tr>
+	<tr>
+		<th scope="row">{{ $row['title'] }}</th>
+		<td>@if ($row['count'] > 0)<a class="graLink" href="javascript:;" onclick="{{ $row['onclick'] }}"><span class="graBar" style="width: {{ $row['count'] * $widthMultiply }}px;"></span></a>@endif{{ $row['count'] }}</td>
+	</tr>
 @endforeach
 </table>
-@if ($modoruDisp !== '')
-&nbsp;<a href="{{ $self }}?shop_cd={{ rawurlencode((string) $shopCd) }}&amp;kikan={{ $modoruKikan }}&amp;udate={{ $selectedDay }}&amp;type=horizontal">{{ $modoruDisp }}</a>
-@endif
 </div>
-<br/>
+@if ($modoruDisp !== '')
+<div class="mt-4"><x-ui.button size="sm" icon="chevron-left" :href="$self . '?shop_cd=' . rawurlencode((string) $shopCd) . '&kikan=' . $modoruKikan . '&udate=' . $selectedDay . '&type=horizontal'">{{ $modoruDisp }}</x-ui.button></div>
+@endif
+</x-ui.card>
+
 <form name="form_change_page" action="{{ $self }}#result" method="get">
 <input type="hidden" name="shop_cd" value="{{ $shopCd }}">
 <input type="hidden" name="kikan" value="{{ $kikan }}">
@@ -259,65 +221,35 @@ window.onload = function() {
 <input type="hidden" name="kensu" value="{{ $kensu }}">
 <input type="hidden" name="page" value="{{ $page }}">
 </form>
+
 @if ($list !== null)
-<div class="contents" id="result">
-<div id="form"><p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<x-ui.card id="result" :title="'来客一覧 (' . $list['dispDate'] . ')'" :description="($list['from'] + 1) . '件～' . $list['last'] . '件目/' . $list['count'] . '件中'" flush>
+<x-slot:actions>
+<label for="kensu_act" class="text-[13px] text-muted">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="ui-select w-auto" onchange="kensuSet(this)">
 @for ($i = 1; $i <= 5; $i++)
 <option value="{{ $i * 10 }}" @selected($kensu === $i * 10)>{{ $i * 10 }}</option>
 @endfor
-</select></p></div>
-
-<p><span class="attention">{{ $list['from'] + 1 }}件～{{ $list['last'] }}件目/{{ $list['count'] }}件中</span>
-
-<p class="h2Title clearBoth">■来客一覧 ({{ $list['dispDate'] }})</p>
-
-<table class="tableBox2" style="text-align:center;">
-  <tr>
-    <th>顧客ID</th>
-    <th>管理番号</th>
-    <th>氏名</th>
-    <th>最新来店</th>
-    <th>来店回数</th>
-    <th></th>
-  </tr>
-@foreach ($list['rows'] as $n => $row)
-  <tr @if ($n % 2 != 0) class="tableBg" @endif>
-    <td>
-    {{ $row->user_id }}
-    </td>
-    <td>{{ $row->kanri_id }}</td>
-    <td>{{ $row->name }}</td>
-    <td>{{ \App\Services\Promotions\VisitStatsService::date((int) $row->last_raiten)->format('Y/m/d H:i:s') }}</td>
-    <td>{{ $row->count }}</td>
-    <td><input type="button" class="btnStyle" value="詳細" onclick="javascript:window.open('/system/category1/inc/customer_detail.php?kaiin_cd={{ (int) $row->user_cd }}&wintype=no_headers', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" /></td>
-  </tr>
+</select>
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head><tr><th scope="col">顧客ID</th><th scope="col">管理番号</th><th scope="col">氏名</th><th scope="col">最新来店</th><th scope="col" class="is-num">来店回数</th><th scope="col"><span class="sr-only">詳細</span></th></tr></x-slot:head>
+@foreach ($list['rows'] as $row)
+<tr>
+	<td>{{ $row->user_id }}</td>
+	<td>{{ $row->kanri_id }}</td>
+	<td class="font-semibold whitespace-nowrap">{{ $row->name }}</td>
+	<td class="whitespace-nowrap">{{ \App\Services\Promotions\VisitStatsService::date((int) $row->last_raiten)->format('Y/m/d H:i:s') }}</td>
+	<td class="is-num">{{ $row->count }}</td>
+	<td class="text-right"><x-ui.button size="sm" value="詳細" onclick="javascript:window.open('/system/category1/inc/customer_detail.php?kaiin_cd={{ (int) $row->user_cd }}&wintype=no_headers', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');">詳細</x-ui.button></td>
+</tr>
 @endforeach
-</table>
-
-<ul class="btnBox2">
-@if ($page != 1 && $kensu < $list['count'])
-<li class="btn"><a href="#" onclick="ChangePage({{ $page - 1 }})"><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="前へ" /></a></li>
-@endif
-@if ($list['maxPage'] > 1)
-@for ($l = max(1, $page - 5); $l <= min($list['maxPage'], $page + 5); $l++)
-@if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
-@else
-<li><a href="#" onclick="ChangePage({{ $l }})">{{ $l }}</a></li>
-@endif
-@endfor
-@endif
-@if ($page < $list['maxPage'])
-<li class="btn"><a href="#" onclick="ChangePage({{ $page + 1 }})"><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-</div>
+</x-ui.table>
+<x-slot:footer><x-ui.pager :page="$page" :last="$list['maxPage']" :url="$pageUrl" class="m-0" /></x-slot:footer>
+</x-ui.card>
 @endif
 
 @elseif ($submitted)
-現在データはありません。
+<x-ui.card><x-ui.empty icon="inbox" title="現在データはありません。" /></x-ui.card>
 @endif
-
-
-<!-- / .contents --></div>
 @endsection

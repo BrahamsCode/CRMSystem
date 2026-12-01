@@ -32,8 +32,8 @@ it('abre el formulario desde la お問合せ de la cabecera; master elige entre 
 
     $this->get('/system/select.php')->assertSee("/system/contact/?wintype=no_headers", false);
     $this->get('/system/contact/?wintype=no_headers')->assertOk()
-        ->assertSee('■要望・お問い合わせ')
-        ->assertSee('<select name="tb_shop_cd" id="tb_shop_cd">', false)
+        ->assertSee('<h2 class="ui-card__title">要望・お問い合わせ</h2>', false) // UI moderna: el ■ pasa a título de tarjeta
+        ->assertSee('<select name="tb_shop_cd" id="tb_shop_cd" class="ui-select">', false)
         ->assertSee('梅田店')->assertDontSee('閉店した店')
         ->assertSee('id="type1" class="checkBtn" value="要望" checked="checked"', false)
         ->assertSee('value="閉じる"', false)
