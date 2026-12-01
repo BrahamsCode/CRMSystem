@@ -1,5 +1,7 @@
 {{-- Tabla de solo lectura de una tienda (shop_detail / shop_new_confirm / shop_new_complete).
-     $variant: detail | confirm | complete. $d = columnas de tb_shop (o datos del formulario), $areaName, $categories, $admin, $extShop --}}
+     $variant: detail | confirm | complete. $d = columnas de tb_shop (o datos del formulario), $areaName, $categories, $admin, $extShop
+     UI moderna (2026-12-01; S5 en préstamo): tarjeta con lista de definición .op-dl; las filas ocultas con $hide
+     (tienda externa) siguen ocultas en cada elemento. --}}
 @php
     $hide = $extShop ? " style='display: none'" : '';
     $isNew = (int) ($d['is_new_store'] ?? 0) === 1;
@@ -8,39 +10,18 @@
     $category = isset($d['shop_category_cd'], $categories[$d['shop_category_cd']]) ? $categories[$d['shop_category_cd']] : '';
     $beacon = fn ($v) => (int) $v > 0 ? ((int) $v / 100) . 'm以内' : '至近距離';
 @endphp
-<fieldset>
-<legend>{{ $variant === 'detail' ? '店舗・営業所 情報' : '店舗情報' }}</legend>
-<table class="tableBox">
+<x-ui.card :title="$variant === 'detail' ? '店舗・営業所 情報' : '店舗情報'" class="mb-5">
+<dl class="op-dl">
 	@if ($variant === 'detail')
-	<tr>
-		<th style="width: 210px;"><label for="kaishamei_kana"><small>会社名/屋号(カナ)</small></label></th>
-		<td colspan="3"><small>{{ $d['kaishamei_kana'] ?? '' }}</small></td>
-	</tr>
-	<tr>
-		<th><label for="kaishamei">会社名/屋号</label></th>
-		<td colspan="3">{{ $d['kaishamei'] ?? '' }}</td>
-	</tr>
+	<div><dt>会社名/屋号(カナ)</dt><dd><small>{{ $d['kaishamei_kana'] ?? '' }}</small></dd></div>
+	<div><dt>会社名/屋号</dt><dd>{{ $d['kaishamei'] ?? '' }}</dd></div>
 	@else
-	<tr>
-		<th style="width: 210px;">会社名/屋号</th>
-		<td colspan="3">{{ $d['kaishamei'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><small>会社名/屋号（カナ）</small></th>
-		<td colspan="3"><small>{{ $d['kaishamei_kana'] ?? '' }}</small></td>
-	</tr>
+	<div><dt>会社名/屋号</dt><dd>{{ $d['kaishamei'] ?? '' }}</dd></div>
+	<div><dt>会社名/屋号（カナ）</dt><dd><small>{{ $d['kaishamei_kana'] ?? '' }}</small></dd></div>
 	@endif
-	<tr>
-		<th><label for="zip">@if ($variant === 'detail')<small>店舗グループ</small>@else店舗グループ@endif</label></th>
-		<td colspan="3">@if ($variant === 'detail')<small>{{ $category }}</small>@else{{ $category }}@endif</td>
-	</tr>
-	<tr>
-		<th><label for="zip">エリア情報</label></th>
-		<td colspan="3">{{ $areaName ?? ($variant === 'confirm' ? '' : '---') }}</td>
-	</tr>
-	<tr>
-		<th><label for="zip">ステイタス</label></th>
-		<td colspan="3">
+	<div><dt>店舗グループ</dt><dd>@if ($variant === 'detail')<small>{{ $category }}</small>@else{{ $category }}@endif</dd></div>
+	<div><dt>エリア情報</dt><dd>{{ $areaName ?? ($variant === 'confirm' ? '' : '---') }}</dd></div>
+	<div class="is-wide"><dt>ステイタス</dt><dd>
 			<div style="display: inline-block; margin-right: 20px;">
 				@if ((int) ($d['is_closed'] ?? 0) === 1)
 					閉店済み
@@ -61,99 +42,39 @@
 					設定無し
 				@endif
 			@endif
-		</td>
-	</tr>
-	<tr>
-		<th><label for="zip">郵便番号</label></th>
-		<td colspan="3">{{ $d['zip'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="pref">都道府県</label></th>
-		<td colspan="3">{{ $d['pref'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="add_kana"><small>市区町村(カナ)</small></label></th>
-		<td colspan="3"><small>{{ $d['add_kana'] ?? '' }}</small></td>
-	</tr>
-	<tr>
-		<th><label for="add">市区町村</label></th>
-		<td colspan="3">{{ $d['add'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="add_number">番地</label></th>
-		<td colspan="3">{{ $d['add_number'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="add_build_kana"><small>マンション・ビル名(カナ)</small></label></th>
-		<td colspan="3"><small>{{ $d['add_build_kana'] ?? '' }}</small></td>
-	</tr>
-	<tr>
-		<th><label for="add_build">マンション・ビル名</label></th>
-		<td colspan="3">{{ $d['add_build'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="tel">電話番号</label></th>
-		<td>{{ $d['tel'] ?? '' }}</td>
+		</dd></div>
+	<div><dt>郵便番号</dt><dd>{{ $d['zip'] ?? '' }}</dd></div>
+	<div><dt>都道府県</dt><dd>{{ $d['pref'] ?? '' }}</dd></div>
+	<div><dt>市区町村(カナ)</dt><dd><small>{{ $d['add_kana'] ?? '' }}</small></dd></div>
+	<div><dt>市区町村</dt><dd>{{ $d['add'] ?? '' }}</dd></div>
+	<div><dt>番地</dt><dd>{{ $d['add_number'] ?? '' }}</dd></div>
+	<div><dt>マンション・ビル名(カナ)</dt><dd><small>{{ $d['add_build_kana'] ?? '' }}</small></dd></div>
+	<div><dt>マンション・ビル名</dt><dd>{{ $d['add_build'] ?? '' }}</dd></div>
+	<div><dt>電話番号</dt><dd>{{ $d['tel'] ?? '' }}</dd></div>
 
-		<th><label for="fax">{{ $variant === 'detail' ? 'ファックス番号' : 'ファックス' }}</label></th>
-		<td>{{ $d['fax'] ?? '' }}</td>
-	</tr>
+		<div><dt>{{ $variant === 'detail' ? 'ファックス番号' : 'ファックス' }}</dt><dd>{{ $d['fax'] ?? '' }}</dd></div>
 	@if ((string) $admin->application_use_flg === '1')
-	<tr>
-		<th><label for="mycolle_tel">マイコレ検索用電話番号</label></th>
-		<td colspan="3">{{ $d['mycolle_tel'] ?? '' }}</td>
-	</tr>
+	<div><dt>マイコレ検索用電話番号</dt><dd>{{ $d['mycolle_tel'] ?? '' }}</dd></div>
 	@endif
-	<tr>
-		<th><label for="shop_url">店舗ホームページアドレス</label></th>
-		<td colspan="3">{{ $d['shop_url'] ?? '' }}</td>
-	</tr>
-	<tr>
-		<th><label for="email">お問い合わせ用メールアドレス</label></th>
-		<td colspan="3">{{ $d['email'] ?? '' }}</td>
-	</tr>
-	<tr{!! $hide !!}>
-		<th><label for="tantou_kana"><small>責任者(カナ)</small></label></th>
-		<td colspan="3"><small>{{ $d['tantou_kana'] ?? '' }}</small></td>
-	</tr>
-	<tr{!! $hide !!}>
-		<th><label for="tantou">責任者</label></th>
-		<td colspan="3">{{ $d['tantou'] ?? '' }}</td>
-	</tr>
-	<tr{!! $hide !!}>
-	<th><label for="kyuyo_marume">給与丸め</label></th>
-	<td colspan="3">{{ $d['kyuyo_marume'] ?? '' }}分</td>
-	</tr>
-	<tr{!! $hide !!}>
-	 <th>始業時間</th>
-	 @if ($variant === 'detail')
-	 <td>{{ ($d['start_work_time1'] ?? '') !== '' && $d['start_work_time1'] !== '0' ? $d['start_work_time1'] . '時 ' : '' }}{{ ($d['start_work_time2'] ?? '') !== '' && $d['start_work_time2'] !== '0' ? $d['start_work_time2'] . '分' : '' }}</td>
+	<div><dt>店舗ホームページアドレス</dt><dd>{{ $d['shop_url'] ?? '' }}</dd></div>
+	<div><dt>お問い合わせ用メールアドレス</dt><dd>{{ $d['email'] ?? '' }}</dd></div>
+	<div{!! $hide !!}><dt>責任者(カナ)</dt><dd><small>{{ $d['tantou_kana'] ?? '' }}</small></dd></div>
+	<div{!! $hide !!}><dt>責任者</dt><dd>{{ $d['tantou'] ?? '' }}</dd></div>
+	<div{!! $hide !!}><dt>給与丸め</dt><dd>{{ $d['kyuyo_marume'] ?? '' }}分</dd></div>
+	<div{!! $hide !!}><dt>始業時間</dt>@if ($variant === 'detail')
+	 <dd>{{ ($d['start_work_time1'] ?? '') !== '' && $d['start_work_time1'] !== '0' ? $d['start_work_time1'] . '時 ' : '' }}{{ ($d['start_work_time2'] ?? '') !== '' && $d['start_work_time2'] !== '0' ? $d['start_work_time2'] . '分' : '' }}</dd>
 	 @else
-	 <td>{{ $d['start_work_time1'] ?? '' }}時&nbsp;{{ $d['start_work_time2'] ?? '' }}分</td>
-	 @endif
+	 <dd>{{ $d['start_work_time1'] ?? '' }}時&nbsp;{{ $d['start_work_time2'] ?? '' }}分</dd>
+	 @endif</div>
 
-	 <th>休憩時間</th>
-	 <td>{{ ($d['break_time'] ?? '') !== '' ? $d['break_time'] . '分' : '' }}</td>
-	</tr>
-	<tr{!! $hide !!}>
-		<th>仕入れID</th>
-		<td>{{ $d['shiire_id'] ?? '' }}</td>
-		<th>仕入れパスワード</th>
-		<td>{{ $d['shiire_pass'] ?? '' }}</td>
-	</tr>
-	<tr{!! $hide !!}>
-		<th>緯度</th>
-		<td>{{ $d['latitude'] ?? '' }}</td>
-		<th>経度</th>
-		<td>{{ $d['longitude'] ?? '' }}</td>
-	</tr>
+	 <div{!! $hide !!}><dt>休憩時間</dt><dd>{{ ($d['break_time'] ?? '') !== '' ? $d['break_time'] . '分' : '' }}</dd></div>
+	<div{!! $hide !!}><dt>仕入れID</dt><dd>{{ $d['shiire_id'] ?? '' }}</dd></div>
+		<div{!! $hide !!}><dt>仕入れパスワード</dt><dd>{{ $d['shiire_pass'] ?? '' }}</dd></div>
+	<div{!! $hide !!}><dt>緯度</dt><dd>{{ $d['latitude'] ?? '' }}</dd></div>
+		<div{!! $hide !!}><dt>経度</dt><dd>{{ $d['longitude'] ?? '' }}</dd></div>
 	@if ((string) $admin->application_use_flg === '1' && (string) $admin->beacon_use_flg === '1')
-	<tr>
-		<th><label for="beacon_visiting_area">来店用ビーコン距離</label></th>
-		<td>{{ $beacon($d['beacon_visiting_area'] ?? 0) }}</td>
-		<th><label for="beacon_accounting_area">会計用ビーコン距離</label></th>
-		<td>{{ $beacon($d['beacon_accounting_area'] ?? 0) }}</td>
-	</tr>
+	<div><dt>来店用ビーコン距離</dt><dd>{{ $beacon($d['beacon_visiting_area'] ?? 0) }}</dd></div>
+		<div><dt>会計用ビーコン距離</dt><dd>{{ $beacon($d['beacon_accounting_area'] ?? 0) }}</dd></div>
 	@endif
-</table>
-</fieldset>
+</dl>
+</x-ui.card>

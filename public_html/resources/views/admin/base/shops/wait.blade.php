@@ -1,4 +1,5 @@
-{{-- Pantalla intermedia del legacy (*_register.php): "登録中です" / "削除中です" y refresco a los 2 s --}}
+{{-- Pantalla intermedia del legacy (*_register.php): "登録中です" / "削除中です" y refresco a los 2 s
+     UI moderna (2026-12-01; S5 en préstamo): mismo mensaje y refresco en una tarjeta; el ■ del título lo quita la cabecera. --}}
 @extends('layouts.legacy')
 
 @section('title', $title)
@@ -18,17 +19,12 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">{{ $heading }}</p>
+<x-ui.page-header :title="preg_replace('/^■/u', '', $heading)" />
 
-
-@if ($class === 'center')
-<div class="center"><p><img src="../../img/loading.gif" alt="{{ $message }}" />
-<br />{{ $message }}</p></div>
-@else
-<p class="{{ $class }}"><img src="../../img/loading.gif" alt="{{ $message }}" /><br />{{ $message }}</p>
-@endif
-
-
-<!-- / .contents --></div>
+<x-ui.card>
+<div @class(['flex flex-col items-center gap-3 py-6 text-center' => $class === 'center', 'flex items-center gap-3' => $class !== 'center', $class])>
+<img src="../../img/loading.gif" alt="{{ $message }}" />
+<p class="m-0 font-bold">{{ $message }}</p>
+</div>
+</x-ui.card>
 @endsection

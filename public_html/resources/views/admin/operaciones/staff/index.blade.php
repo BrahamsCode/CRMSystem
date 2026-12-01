@@ -1,4 +1,5 @@
 {{-- Legacy: system/category5/staff/staff_list.php (スタッフ一覧) con inc/search_set1.php.
+     UI moderna (x-ui.*, 2026-12-01): mismos formularios (form_search, form_change_page), campos y páginas; 前へ/次へ como texto.
      Variables:
        $act         '' (solo formulario) | 'up' | 'return'
        $kensu       表示件数
@@ -34,77 +35,76 @@ function ChangePage(page){
 @endsection
 
 @section('content')
-<div class="contents">
-
 <form method="get" name="form_change_page" id="form_change_page" action="{{ route('admin.operaciones.staff.index') }}#result">
 <input type="hidden" name="act" value="{{ $act }}">
 <input type="hidden" name="kensu" value="{{ $kensu }}">
 <input type="hidden" name="page" id="page" value="{{ $page }}" />
 </form>
 
-<p class="h2Title">■スタッフ検索</p>
+<x-ui.page-header title="スタッフ一覧" />
 
 <form method="post" name="form_search" id="form_search" class="form" action="{{ route('admin.operaciones.staff.search') }}">
 @csrf
+<x-ui.card title="スタッフ検索" class="mb-5">
 @include('admin.operaciones.staff.partials.search-fields')
-<div class="btnBox">
+<x-slot:footer>
+<div class="btnBox flex flex-wrap items-center justify-end gap-3">
 <input type="hidden" name="act" value="up" />
 <input type="hidden" name="kensu" id="kensu" value="{{ $kensu }}" />
 <input type="hidden" name="se_flg" value="1" />
-<input type="submit" name="search_staff" class="btnStyleM" value="この条件で抽出する" />
+<a href="{{ route('admin.operaciones.staff.index') }}" class="ui-btn ui-btn--ghost">検索条件クリア</a>
+<input type="submit" name="search_staff" class="ui-btn ui-btn--primary" value="この条件で抽出する" />
 </div>
-　<a href="{{ route('admin.operaciones.staff.index') }}">検索条件クリア</a>
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<div class="btnBox">
+<div id="result">
+<x-ui.card title="スタッフ一覧" flush>
 @if ($list !== null)
-<table class="tableBox7">
-<thead>
-<tr>
-<th colspan="10"><span class="text3L attention">{{ $list['total'] }}</span>件見つかりました。
+<x-slot:actions>
+<p class="m-0 text-sm"><span class="text3L attention">{{ $list['total'] }}</span>件見つかりました。</p>
 @can('nucleo.master')
 <form action="{{ route('admin.operaciones.staff.csv') }}" method="post">
 @csrf
 <input type="hidden" name="titleflg" value="1" />
-<input type="submit" name="enter" id="enter" class="btnStyleM" value="この条件でCSV出力する" />
+<x-ui.button type="submit" name="enter" id="enter" value="この条件でCSV出力する" icon="download" size="sm">この条件でCSV出力する</x-ui.button>
 </form>
 @endcan
-</th>
-</tr>
-</thead>
-</table>
+</x-slot:actions>
 @endif
-</div>
-
-<!-- / .contents --></div>
-
-<div class="contents" id="result">
-<p class="h2Title">■スタッフ一覧</p>
 <div class="form">
 @if (($list['total'] ?? 0) > 0)
-<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<div class="flex flex-wrap items-end justify-between gap-3 px-5 py-4">
+<x-ui.field label="表示件数" for="kensu_act" class="maxListLength mb-0">
+<select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">
 @for ($i = 1; $i <= 5; $i++)
 <option value="{{ $i * 10 }}" @selected($kensu === $i * 10)>{{ $i * 10 }}</option>
 @endfor
-</select></p>
+</select>
+</x-ui.field>
+<p class="m-0 text-sm"><span class="attention">{{ $list['from'] + 1 }}件～{{ $list['from'] + $list['rows']->count() }}件目/{{ $list['total'] }}件中</span></p>
+</div>
 
-<p><span class="attention">{{ $list['from'] + 1 }}件～{{ $list['from'] + $list['rows']->count() }}件目/{{ $list['total'] }}件中</span></p>
-
-<table class="tableBox2">
+<div class="ui-table-wrap rounded-none border-x-0 border-b-0 shadow-none">
+<table class="ui-table">
+<thead>
   <tr>
-    <th style="width: 7em;">スタッフID</th>
-    <th>名前</th>
-    <th style="width: 3em;">&nbsp;</th>
+    <th scope="col">スタッフID</th>
+    <th scope="col">名前</th>
+    <th scope="col"><span class="sr-only">詳細</span></th>
   </tr>
+</thead>
+<tbody>
 @foreach ($list['rows'] as $staff)
-  <tr @class(['tableBg' => $loop->index % 2 != 0])>
+  <tr>
     {{-- tb_staff se guarda con get_form2 (ya escapado): se pinta tal cual, como el legacy --}}
     <td>{!! $staff->id !!}</td>
-    <td><span title="{!! $staff->name_kana !!}">{!! $staff->name !!}</span></td>
-    <td align="center">
+    <td class="font-bold"><span title="{!! $staff->name_kana !!}">{!! $staff->name !!}</span></td>
+    <td class="text-right">
 	@can('kengen.1024.1')
 	<form method="get" name="staff_detail{{ $loop->index }}" action="{{ route('admin.operaciones.staff.show', $staff->cd) }}">
-		<input type="submit" class="btnStyle" value="詳細" />
+		<input type="submit" class="ui-btn ui-btn--sm" value="詳細" />
 		<input type="hidden" name="act" value="{{ $act }}" />
 		<input type="hidden" name="page" value="{{ $page }}" />
 		<input type="hidden" name="kensu" value="{{ $kensu }}" />
@@ -113,29 +113,31 @@ function ChangePage(page){
 	</td>
   </tr>
 @endforeach
+</tbody>
 </table>
+</div>
 
-<ul class="btnBox2">
+<nav class="ui-pager mb-5" aria-label="ページ">
 @if ($page != 1 && $kensu < $list['total'])
-<li class="btn"><a href="#" onclick="ChangePage({{ $page - 1 }})"><img src="/system/img/btn_back_off.gif" width="92" height="32" alt="前へ" /></a></li>
+<a href="#" rel="prev" onclick="ChangePage({{ $page - 1 }}); return false;"><x-ui.icon name="chevron-left" :size="16" />前へ</a>
 @endif
 @if ($list['maxPage'] > 1)
 @for ($l = max(1, $page - 5); $l <= min($list['maxPage'], $page + 5); $l++)
 @if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
+<span aria-current="page">{{ $l }}</span>
 @else
-<li><a href="#" onclick="ChangePage({{ $l }})">{{ $l }}</a></li>
+<a href="#" onclick="ChangePage({{ $l }}); return false;">{{ $l }}</a>
 @endif
 @endfor
 @endif
 @if ($page < $list['maxPage'])
-<li class="btn"><a href="#" onclick="ChangePage({{ $page + 1 }})"><img src="/system/img/btn_next_off.gif" width="92" height="32" alt="次へ" /></a></li>
+<a href="#" rel="next" onclick="ChangePage({{ $page + 1 }}); return false;">次へ<x-ui.icon name="chevron-right" :size="16" /></a>
 @endif
-</ul>
+</nav>
 @else
-検索条件に合ったスタッフは、見つかりませんでした。再度検索してください
+<x-ui.empty icon="search" title="検索条件に合ったスタッフは、見つかりませんでした。再度検索してください" />
 @endif
 </div>
-
-<!-- / .contents --></div>
+</x-ui.card>
+</div>
 @endsection

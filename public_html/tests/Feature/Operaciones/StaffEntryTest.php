@@ -34,10 +34,10 @@ it('スタッフ新規登録: formulario con スタッフID provisional (createI
     $this->get('/admin/operaciones/staff/create')
         ->assertOk()
         ->assertSee('<title>スタッフ新規登録 - shop</title>', false)
-        ->assertSee('■スタッフ新規登録')
+        ->assertSee('スタッフ新規登録</h1>', false) // UI moderna (antes ■スタッフ新規登録)
         ->assertSee('<input type="hidden" name="id" id="id" class="inputS" value="1100002"', false) // tienda 1 + '1' + 00002
         ->assertSee('<option value="ホール" >ホール</option>', false)
-        ->assertSee("<th>ログインID</th>\n\t<td>1100002</td>", false) // ログインID = スタッフID
+        ->assertSee('<span class="ui-field__label">ログインID</span><div class="op-form__ctl">1100002</div>', false) // ログインID = スタッフID
         ->assertSee('<option value="5" >早番</option>', false)
         ->assertSee('<option value="">▼都道府県選択</option>', false)
         ->assertSee('スタッフ新規登録'); // menú
@@ -49,8 +49,8 @@ it('この内容で確認する: con errores vuelve al formulario con class="Ng"
 
     $this->post('/admin/operaciones/staff/confirm', staffEntryInput(['name' => '', 'name_kana' => 'やまだ', 'age' => 'x', 'login_pass' => 'パス']))
         ->assertOk()
-        ->assertSee('■スタッフ新規登録 確認')
-        ->assertSee('<td colspan="3" class="Ng"><input type="text" name="name"', false)
+        ->assertSee('スタッフ新規登録 確認</h1>', false)
+        ->assertSee('<div class="Ng"><div class="op-form__ctl"><input type="text" name="name"', false)
         ->assertSee('※必須入力項目です。')
         ->assertSee('※全角カタカナで入力して下さい。')
         ->assertSee('※半角英数字で入力して下さい。')
@@ -70,10 +70,10 @@ it('alta completa: confirmación, registro con createHatsuban/createID, 所属�
 
     $this->post('/admin/operaciones/staff/confirm', $input)
         ->assertOk()
-        ->assertSee('■スタッフ新規登録 確認')
-        ->assertSee('<td>0612345678</td>', false) // replace_tel
+        ->assertSee('スタッフ新規登録 確認</h1>', false)
+        ->assertSee('<dd>0612345678</dd>', false) // replace_tel
         // ログインID = スタッフID (regresión: «管理者用ID@else» no compilaba la directiva y la celda salía vacía)
-        ->assertSee("<th>ログインID</th>\n\t<td>0110002</td>", false)
+        ->assertSee('<dt>ログインID</dt><dd>0110002</dd>', false)
         ->assertSee('&lt;b&gt;注意&lt;/b&gt;', false)
         ->assertSee('value="書き直す"', false)
         ->assertSee('value="この内容で登録する"', false);
@@ -99,9 +99,9 @@ it('alta completa: confirmación, registro con createHatsuban/createID, 所属�
 
     $this->get("/admin/operaciones/staff/{$staff->cd}/complete")
         ->assertOk()
-        ->assertSee('■スタッフ登録情報')
+        ->assertSee('スタッフ登録情報</h1>', false)
         ->assertSee('続けて新規登録する')
-        ->assertSee('<td colspan="3">本店</td>', false)
+        ->assertSee('<dt>店舗</dt><dd>本店</dd>', false)
         ->assertSee('&lt;b&gt;注意&lt;/b&gt;', false)
         ->assertSee('キッチン');
 });
@@ -123,7 +123,7 @@ it('修正: carga tb_staff des-escapado, conserva el ID y actualiza sin tocar la
 
     $this->get('/admin/operaciones/staff/2/edit')
         ->assertOk()
-        ->assertSee('■スタッフ登録情報 修正')
+        ->assertSee('スタッフ登録情報 修正</h1>', false)
         ->assertSee('<textarea name="remarks" id="remarks" class="writeArea" rows="3" onkeyup="resize_textarea(event)">&lt;i&gt;</textarea>', false);
 
     $this->post('/admin/operaciones/staff/store', staffEntryInput(['act' => 'up', 'cd' => '2', 'id' => '999999', 'name' => '鈴木 一郎', 'remarks' => '<i>', 'age' => '']))
@@ -198,7 +198,7 @@ it('alta y 修正: los cuatro teléfonos se guardan sin guiones como replace_tel
     $clean = ['tel' => '0612345678', 'fax' => '0612345679', 'mtel1' => '09011112222', 'mtel2' => '08033334444'];
 
     // La confirmación ya los enseña limpios
-    $this->post('/admin/operaciones/staff/confirm', staffEntryInput($phones))->assertOk()->assertSee('<td>09011112222</td>', false);
+    $this->post('/admin/operaciones/staff/confirm', staffEntryInput($phones))->assertOk()->assertSee('<dd>09011112222</dd>', false);
     $this->post('/admin/operaciones/staff/store', staffEntryInput($phones))->assertRedirect();
     $staff = DB::table('tb_staff')->where('name', '山田 太郎')->first();
     expect(collect((array) $staff)->only(array_keys($clean))->all())->toBe($clean);

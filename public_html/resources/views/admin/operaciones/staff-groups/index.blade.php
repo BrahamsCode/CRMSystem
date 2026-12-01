@@ -1,5 +1,6 @@
 {{-- Legacy: system/category5/staff/staff_group.php + staff_group_frm.php (スタッフグループ設定).
      Una sola pantalla: formulario de alta/edición arriba y lista con 修正・削除 y ▲▼ abajo.
+     UI moderna (x-ui.*, 2026-12-01): alta/edición en tarjeta y lista en tabla; mismos formularios (form1, form_<n>) y confirmaciones.
      Variables:
        $group    StaffGroup|null  el grupo en edición (?cd=), o null en alta
        $groups   colección de StaffGroup activos en orden (rank)
@@ -42,67 +43,55 @@ function submitChk2 (val) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }} 登録</p>
+<x-ui.page-header :title="$pageTitle . '管理'" />
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $group ? route('admin.operaciones.staff-groups.update', $group->cd) : route('admin.operaciones.staff-groups.store') }}" onsubmit="return submitChk()">
 @csrf
 @if ($group)
 @method('PUT')
 @endif
-
-<fieldset>
-<legend>{{ $pageTitle }}情報</legend>
-
-<table class="tableBox">
-
-<tr>
-<th>{{ $pageTitle }}名</th>
-<td>
-<input type="text" name="name" id="name" class="writeArea" value="{{ old('name', $group?->name) }}" />
-</td>
-</tr>
-
-</table>
-
-</fieldset>
-
+<x-ui.card :title="$pageTitle . ' 登録'" class="mb-5">
+<div class="ui-grid op-form">
+<div class="ui-field"><label class="ui-field__label" for="name">{{ $pageTitle }}名</label><div class="op-form__ctl">
+<input type="text" name="name" id="name" class="writeArea ui-input" value="{{ old('name', $group?->name) }}" />
+</div></div>
+</div>
+<x-slot:footer>
 <div class="btnBox">
 @if ($group)
-<input type="submit" name="enter" id="revise" class="btnStyleM" value="この内容で修正する" />
+<input type="submit" name="enter" id="revise" class="ui-btn ui-btn--primary" value="この内容で修正する" />
 <input type="hidden" name="cd" value="{{ $group->cd }}" />
 @else
-<input type="submit" name="enter" id="reivse" class="btnStyleM" value="この内容で登録する" />
+<input type="submit" name="enter" id="reivse" class="ui-btn ui-btn--primary" value="この内容で登録する" />
 @endif
 </div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
+<x-ui.card :title="$pageTitle . '一覧'" flush>
 <div class="form">
 @if ($groups->isNotEmpty())
-
-<p class="textCenter">{{ $groups->count() }}件</span>の該当結果を表示しています。</p>
-
-<table class="tableBox2">
+<p class="m-0 px-5 pt-4 text-sm text-muted">{{ $groups->count() }}件</span>の該当結果を表示しています。</p>
+<div class="ui-table-wrap mt-3 rounded-none border-x-0 border-b-0 shadow-none">
+<table class="ui-table">
+<thead>
 	<tr>
-		<th>{{ $pageTitle }}名</th>
-		<th>修正・削除</th>
-		<th>並び</th>
+		<th scope="col">{{ $pageTitle }}名</th>
+		<th scope="col">修正・削除</th>
+		<th scope="col">並び</th>
 	</tr>
-
+</thead>
+<tbody>
 @foreach ($groups as $row)
 @php($memCnt = $loop->iteration)
-	<tr @class(['tableBg' => $loop->index % 2 != 0])>
+	<tr>
 	<td>{{ $row->name }}</td>
-	<td class="textCenter" width="100">
-	<a href="{{ route('admin.operaciones.staff-groups.index', ['cd' => $row->cd]) }}" class="btnStyle">修正</a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;" class="btnStyle">削除</a>
-
+	<td class="whitespace-nowrap">
+	<span class="inline-flex gap-2">
+	<a href="{{ route('admin.operaciones.staff-groups.index', ['cd' => $row->cd]) }}" class="ui-btn ui-btn--sm">修正</a>
+	<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;" class="ui-btn ui-btn--sm ui-btn--danger">削除</a>
+	</span>
 	<form method="post" name="form_{{ $memCnt }}" id="form_{{ $memCnt }}" class="displayNone" action="{{ route('admin.operaciones.staff-groups.destroy', $row->cd) }}">
 	@csrf
 	@method('DELETE')
@@ -110,31 +99,25 @@ function submitChk2 (val) {
 	<input type="submit" name="delete" class="btn" value="削除する">
 	</form>
 	</td>
-
-	<td style="width: 3em;">{{ $loop->iteration }}
-	<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
+	<td class="whitespace-nowrap">
+	<span class="op-sort">
+	<span class="op-sort__n">{{ $loop->iteration }}</span>
 @unless ($loop->first)
-	<li><a href="{{ route('admin.operaciones.staff-groups.sort', ['thisCd' => $row->cd, 'kind' => 'up']) }}">▲</a></li>
-@else
-	&nbsp;
+	<a href="{{ route('admin.operaciones.staff-groups.sort', ['thisCd' => $row->cd, 'kind' => 'up']) }}" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="上へ">▲</a>
 @endunless
 @unless ($loop->last)
-	<li><a href="{{ route('admin.operaciones.staff-groups.sort', ['thisCd' => $row->cd, 'kind' => 'down']) }}">▼</a></li>
+	<a href="{{ route('admin.operaciones.staff-groups.sort', ['thisCd' => $row->cd, 'kind' => 'down']) }}" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="下へ">▼</a>
 @endunless
-	</ul>
+	</span>
 	</td>
   </tr>
 @endforeach
-
+</tbody>
 </table>
-@else
-{{ $pageTitle }}は登録されていません。
-@endif
-
-<ul class="btnBox2">
-</ul>
-
 </div>
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="inbox" :title="$pageTitle . 'は登録されていません。'" />
+@endif
+</div>
+</x-ui.card>
 @endsection

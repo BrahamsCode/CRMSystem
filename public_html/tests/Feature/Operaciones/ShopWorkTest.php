@@ -29,10 +29,10 @@ it('営業日設定: calendario del mes, 休日 marcados y guardado por tienda',
     $this->get('/admin/operaciones/shop-work?year=2026&mon=2')
         ->assertOk()
         ->assertSee('<title>営業日設定 - shop</title>', false)
-        ->assertSee('<span class="text3L bold">2026年2月</span>', false)
+        ->assertSee('<span class="text3L bold text-lg">2026年2月</span>', false)
         ->assertSee('&lt;&lt;&nbsp;2026年1月へ', false)
         ->assertSee('2026年3月へ&nbsp;&gt;&gt;', false)
-        ->assertSee('<td><span class="holiday"><label for="11">11</label></span>', false) // 建国記念日
+        ->assertSee('<span class="holiday"><label for="11">11</label></span>', false) // 建国記念日
         ->assertSee('営業日数：28／28')
         ->assertSee('営業日設定'); // menú 初期設定管理
 
@@ -47,7 +47,7 @@ it('営業日設定: calendario del mes, 休日 marcados y guardado por tienda',
         ->and(DB::table('tb_shop_work')->where('cd', 7)->value('syukkin_time_2'))->toBeNull();
 
     $this->get('/admin/operaciones/shop-work?year=2026&mon=2')
-        ->assertSee('<td class="holidaySet">', false)
+        ->assertSee('<div class="op-cal__cell holidaySet" role="cell">', false)
         ->assertSee('営業日数：26／28');
 
     // Mes inválido: el actual

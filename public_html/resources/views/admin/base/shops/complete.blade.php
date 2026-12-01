@@ -1,4 +1,5 @@
-{{-- 店舗登録情報 (完了): system/category0/shop/shop_new_complete.php --}}
+{{-- 店舗登録情報 (完了): system/category0/shop/shop_new_complete.php
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): ficha _display en tarjeta. --}}
 @extends('layouts.legacy')
 
 @section('title', '店舗登録情報 - ' . $siteName)
@@ -14,20 +15,11 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■店舗登録情報</p>
-
-
-<p>登録情報は以下の通りです。</p>
+<x-ui.page-header title="店舗登録情報" description="登録情報は以下の通りです。" />
 
 <div class="form">
 
 @include('admin.base.shops._display', ['variant' => 'complete'])
 
-
 </div>
-
-
-
-<!-- / .contents --></div>
 @endsection

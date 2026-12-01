@@ -3,7 +3,9 @@
      (`$1113` apunta a él, sin jquery-1.3.2); el master puede elegir cualquier tienda (el legacy siempre volvía a la
      primera); solo se ven los empleados de la tienda elegida.
      Variables: $ym ('Y/m'), $shops, $shop, $staff, $staffCd, $days [día => day, w, color, attendance, return_office],
-       $totals (minutos) --}}
+       $totals (minutos)
+     UI moderna (2026-12-01): sin Bootstrap 3 ni sus modales (no se usaban); queda bootstrap-datepicker en #datetimepicker1
+     (mismo ym yyyy/mm). Filtros en tarjeta, días en dos tablas x-ui y totales en x-ui.stat. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'operaciones')
@@ -14,17 +16,10 @@
 @php($hm = fn ($m) => \App\Services\Operaciones\Working\WorkingReport::hourMin($m))
 
 @section('css')
-{{-- スタッフスケジュール管理用 --}}
-<link rel="stylesheet" href="/system/category5/schedule/css/bootstrap.min.css" />
-<link rel="stylesheet" href="/system/category5/schedule/css/bootstrap-modal-bs3patch.css" />
-<link rel="stylesheet" href="/system/category5/schedule/css/bootstrap-modal.css" />
 <link rel="stylesheet" href="/system/category5/schedule/css/datepicker.css" />
 @endsection
 
 @section('js')
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap.min.js"></script>
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap-modalmanager.js"></script>
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap-modal.js"></script>
 <script type="text/javascript" src="/system/category5/schedule/js/bootstrap-datepicker.js"></script>
 <script type="text/javascript" src="/system/category5/schedule/js/bootstrap-datepicker.ja.min.js"></script>
 <script>
@@ -47,68 +42,53 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■帳票管理</p>
+<x-ui.page-header title="帳票管理" />
 
-<form action="{{ route('admin.operaciones.working.report') }}" style="margin-bottom: 20px; overflow: hidden;">
-	<div class="form-group" style=" overflow: hidden;">
-
-		<label for="staffName" class="col-xs-2 text-center margin">日付: </label>
-		<div class="col-xs-3">
-			<input class="form-control date" id="datetimepicker1" name="ym" value="{{ $ym }}" />
-		</div>
-
-		<label for="staffName" class="col-xs-3 text-center">店舗名: </label>
-		<div class="col-xs-3">
-
+<form action="{{ route('admin.operaciones.working.report') }}">
+<x-ui.card class="mb-5">
+<div class="flex flex-wrap items-end gap-x-6 gap-y-4">
+<x-ui.field label="日付" for="datetimepicker1" class="mb-0">
+<input class="form-control date ui-input w-40" id="datetimepicker1" name="ym" value="{{ $ym }}" autocomplete="off" />
+</x-ui.field>
+<x-ui.field label="店舗名" :for="auth('admin')->user()?->can('nucleo.master') ? 'shop_cd' : null" class="mb-0">
 @can('nucleo.master')
-				<select id="shop_cd" class="form-control" name="shop_cd">
+				<select id="shop_cd" class="form-control ui-select w-auto min-w-48" name="shop_cd">
 					<option value="">未選択</option>
 @foreach ($shops as $s)
 <option value="{{ $s->cd }}" @selected($s->cd === $shop?->cd) >{!! e($s->kaishamei, false) !!}</option>
 @endforeach
 				</select>
 @else
-				{!! e($shop?->kaishamei, false) !!}
+				<p class="m-0 py-2 font-bold">{!! e($shop?->kaishamei, false) !!}</p>
 				<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shop?->cd }}" />
 @endcan
-
-		</div>
-
-	</div>
-
-	<div class="form-group" style=" overflow: hidden;">
-
-		<label for="staffName" class="col-xs-2 text-center">スタッフ名: </label>
-		<div class="col-xs-3">
-			<select id="staff_cd" class="form-control" name="staff_cd">
+</x-ui.field>
+<x-ui.field label="スタッフ名" for="staff_cd" class="mb-0">
+			<select id="staff_cd" class="form-control ui-select w-auto min-w-48" name="staff_cd">
 				<option value="">未選択</option>
 @foreach ($staff as $member)
 						<option value="{{ $member->cd }}" @selected($member->cd === $staffCd)>{!! e($member->name, false) !!}</option>
 @endforeach
 			</select>
-		</div>
-
-		<div class="col-xs-6 text-right">
-			<input type="submit" class="btn btn-primary" value="確認する">
-		</div>
-
-	</div>
-
+</x-ui.field>
+<input type="submit" class="ui-btn ui-btn--primary" value="確認する">
+</div>
+</x-ui.card>
 </form>
 
-<hr>
-
-<div class="row">
+<div class="mb-5 grid gap-5 lg:grid-cols-2">
 @foreach ([0, 1] as $col)
-		<div class="col-xs-6">
-			<table class="table table-striped table-bordered table-hover text-center">
+<div class="ui-table-wrap">
+<table class="ui-table op-center">
+<thead>
 				<tr>
-					<th style="width:50px" class="text-center">日</th>
-					<th style="width:50px" class="text-center">曜日</th>
-					<th class="text-center">出社</th>
-					<th class="text-center">退社</th>
+					<th scope="col" class="text-center">日</th>
+					<th scope="col" class="text-center">曜日</th>
+					<th scope="col" class="text-center">出社</th>
+					<th scope="col" class="text-center">退社</th>
 				</tr>
+</thead>
+<tbody>
 @foreach (range(1, $returnDay) as $v)
 @php($sDate = $days[$v + $returnDay * $col] ?? null)
 @if ($sDate === null)
@@ -124,45 +104,18 @@ $(document).ready(function() {
 						</tr>
 @endif
 @endforeach
-			</table>
-		</div>
+</tbody>
+</table>
+</div>
 @endforeach
 </div>
 
-<hr>
-
-<div class="row">
-	<div class="col-xs-6">
-		<table class="table table-bordered text-center">
-			<tr>
-				<th class="text-center active">就業時間合計</th>
-				<th class="text-center active">時間外合計</th>
-				<th class="text-center active">休出勤合計</th>
-			</tr>
-			<tr>
-				<td>{{ $hm($totals['working']) }}</td>
-				<td>{{ $hm($totals['overtime']) }}</td>
-				<td>{{ $hm($totals['holiday']) }}</td>
-			</tr>
-		</table>
-	</div>
-	<div class="col-xs-6">
-		<table class="table table-bordered text-center">
-			<tr>
-				<th class="text-center active" style="width:200px">出勤日数</th>
-				<td>{{ number_format($totals['attendances']) }}</td>
-			</tr>
-			<tr>
-				<th class="text-center active">欠勤時間</th>
-				<td>{{ $hm($totals['absenteeism']) }}</td>
-			</tr>
-			<tr>
-				<th class="text-center active">有給利用日数</th>
-				<td>{{ number_format($totals['paidUseDays']) }}</td>
-			</tr>
-		</table>
-	</div>
-</div>
-
-<!-- / .contents --></div>
+<x-ui.stats>
+<x-ui.stat label="就業時間合計" :value="$hm($totals['working'])" icon="clock" />
+<x-ui.stat label="時間外合計" :value="$hm($totals['overtime'])" icon="clock" />
+<x-ui.stat label="休出勤合計" :value="$hm($totals['holiday'])" icon="calendar" />
+<x-ui.stat label="出勤日数" :value="number_format($totals['attendances'])" icon="calendar" />
+<x-ui.stat label="欠勤時間" :value="$hm($totals['absenteeism'])" icon="clock" />
+<x-ui.stat label="有給利用日数" :value="number_format($totals['paidUseDays'])" icon="calendar" />
+</x-ui.stats>
 @endsection

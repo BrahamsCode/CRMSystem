@@ -13,11 +13,11 @@ beforeEach(function () {
 });
 
 it('da de alta áreas raíz e hijas con confirmación y las muestra en el árbol', function () {
-    $this->get('/system/category0/config/area.php')->assertOk()->assertSee('■エリア管理')->assertSee('登録されているデータはありません');
+    $this->get('/system/category0/config/area.php')->assertOk()->assertSee('エリア管理</h1>', false)->assertSee('登録されているデータはありません');
 
     $this->post('/system/category0/config/area_edit.php', ['upflg' => 'new', 'name' => ''])->assertSee('※エリア名は必須入力項目です。');
     $this->post('/system/category0/config/area_edit.php', ['upflg' => 'new', 'name' => '関西', 'comment' => 'x'])
-        ->assertSee('■エリア新規登録 確認')->assertSee('value="この内容で登録する"', false);
+        ->assertSee('エリア新規登録 確認</h1>', false)->assertSee('value="この内容で登録する"', false);
 
     $this->post('/system/category0/config/area_register.php', ['upflg' => 'new', 'name' => '関西', 'comment' => ''])->assertSee('URL=area.php?pid=', false);
     $this->post('/system/category0/config/area_register.php', ['upflg' => 'new', 'name' => '大阪', 'pid' => 1]);
@@ -45,7 +45,7 @@ it('ordena, cambia 表示 y borra subiendo a los hijos', function () {
     $this->post('/system/category0/config/area.php', ['update' => 'update', 'update_max' => 2, 'cd0' => 2, 'narabi0' => 1, 'flg0' => '1', 'cd1' => 1, 'narabi1' => 2]);
     expect(DB::table('tb_area')->where('cd', 1)->value('flg'))->toBe('');
 
-    $this->get('/system/category0/config/area_confirm.php?del_cd=2')->assertSee('■エリア情報削除 確認')->assertSee('value="削除する"', false);
+    $this->get('/system/category0/config/area_confirm.php?del_cd=2')->assertSee('エリア情報削除 確認</h1>', false)->assertSee('value="削除する"', false);
     $this->post('/system/category0/config/area_register.php', ['upflg' => 'del', 'del_cd' => 2])->assertSee('情報削除中です。');
 
     expect(DB::table('tb_area')->where('cd', 2)->value('disp_flg'))->toBe('9')
@@ -55,7 +55,7 @@ it('ordena, cambia 表示 y borra subiendo a los hijos', function () {
 it('edita un área existente', function () {
     DB::table('tb_area')->insert(['cd' => 7, 'pid' => null, 'name' => '関東', 'comment' => 'c', 'row_lis' => 1, 'flg' => '1', 'disp_flg' => '1']);
 
-    $this->get('/system/category0/config/area_edit.php?area_cd=7')->assertSee('■エリア情報更新')->assertSee('value="関東"', false);
+    $this->get('/system/category0/config/area_edit.php?area_cd=7')->assertSee('エリア情報更新</h1>', false)->assertSee('value="関東"', false);
     $this->post('/system/category0/config/area_register.php', ['upflg' => 'update', 'area_cd' => 7, 'name' => '首都圏', 'comment' => '']);
 
     expect(DB::table('tb_area')->where('cd', 7)->value('name'))->toBe('首都圏');

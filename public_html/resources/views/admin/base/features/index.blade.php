@@ -1,4 +1,6 @@
-{{-- 機能設定: system/category0/config/features_config.php (cada bloque es un formulario con su act) --}}
+{{-- 機能設定: system/category0/config/features_config.php (cada bloque es un formulario con su act)
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): cada fieldset es una tarjeta y cada ajuste una fila .op-row
+     (etiqueta | control); 業務用端末設定 y SMTP設定 como secciones. Mismos formularios, act, nombres, ids y textos. --}}
 @extends('layouts.legacy')
 
 @section('title', '機能設定 -総合業務管理システム-')
@@ -80,34 +82,24 @@ $(document).ready(function() {
 @endphp
 
 @section('content')
-<div class="contents MB50">
-<p class="h2Title">■機能設定</p>
+<x-ui.page-header title="機能設定" />
 
-<fieldset class="form">
-<legend>顧客管理</legend>
+<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">顧客管理</h2></div></header><div class="ui-card__body">
 
 <form method="post" class="form" id="name_input_mode_flg_form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-	<tr>
-		<th><label for="name_input_mode_flg1"><small>名前の入力形式</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label for="name_input_mode_flg1">名前の入力形式</label></div>
+	<div class="op-row__ctl">
 
 		<input type="radio" name="name_input_mode_flg" id="name_input_mode_flg1" value=""{!! $checked($nameInputModeFlg != '1') !!} />
 		<label for="name_input_mode_flg1">名前で入力</label><br />
 		<input type="radio" name="name_input_mode_flg" id="name_input_mode_flg2" value="1"{!! $checked($nameInputModeFlg == '1') !!} />
 		<label for="name_input_mode_flg2">姓＋名で入力</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+		<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_name_input_mode_flg" />
 
@@ -115,48 +107,32 @@ $(document).ready(function() {
 
 <form method="post" class="form" id="reserve_button_position_form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-	<tr>
-		<th><label for="reserve_button_position1"><small>予約ボタン表示位置</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label for="reserve_button_position1">予約ボタン表示位置</label></div>
+	<div class="op-row__ctl">
 
 		<input type="radio" name="reserve_button_position" id="reserve_button_position1" value=""{!! $checked($reserveButtonPosition != '1') !!} />
 		<label for="reserve_button_position1">下部</label><br />
 		<input type="radio" name="reserve_button_position" id="reserve_button_position2" value="1"{!! $checked($reserveButtonPosition == '1') !!} />
 		<label for="reserve_button_position2">上部</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+		<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_reserve_button_position" />
 
 </form>
 
-</fieldset>
+</div></section>
 
-
-<fieldset class="form">
-<legend>端末音声管理</legend>
+<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">端末音声管理</h2></div></header><div class="ui-card__body">
 
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>端末音声</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label>端末音声</label></div>
+	<div class="op-row__ctl">
 			@foreach (['新規登録', '来店'] as $n => $label)
 			{{ $label }}：&nbsp;
 			<select name="sound_select[{{ $n }}]" id="sound_select{{ $n + 1 }}">
@@ -168,41 +144,29 @@ $(document).ready(function() {
 			<br/>
 			@endforeach
 			<input type="hidden" name="sound_select[2]" value="4" />
-			<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
-		</td>
-	</tr>
-
-</table>
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_terminal_sound" />
 
 </form>
 
-</fieldset>
+</div></section>
 
-
-<fieldset class="form">
-<legend>メルマガ管理</legend>
+<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">メルマガ管理</h2></div></header><div class="ui-card__body">
 
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>メールフッター</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label>メールフッター</label></div>
+	<div class="op-row__ctl">
 			@foreach (\App\Services\Base\FeatureSettingsService::MAIL_FOOTERS as $i => $footer)
 			<input type="checkbox" name="mail_footer[{{ $i }}]" value="1"@if (($mailFooter[$i] ?? '') === '') checked @endif />{{ $footer }}<br/>
 			@endforeach
-			<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
-		</td>
-	</tr>
-
-</table>
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_mail_footer" />
 
@@ -211,23 +175,15 @@ $(document).ready(function() {
 @if ($showShuki)
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>最終来店日から来店周期日数後のフォローメール</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label>最終来店日から来店周期日数後のフォローメール</label></div>
+	<div class="op-row__ctl">
 			平均周期日数：&nbsp;
 			<input type="text" name="shuki_limit1" id="shuki_limit1" class="input2S" value="{{ $shuki1 }}" maxlength="3" style="ime-mode:disabled;" {!! $numberAttrs !!} />&nbsp;～&nbsp;
 			<input type="text" name="shuki_limit2" id="shuki_limit2" class="input2S" value="{{ $shuki2 }}" maxlength="3" style="ime-mode:disabled;" {!! $numberAttrs !!} />&nbsp;日<br/>
-			<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
-		</td>
-	</tr>
-
-</table>
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_shuki_limit" />
 
@@ -236,21 +192,13 @@ $(document).ready(function() {
 
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>メール配信フィルター</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label>メール配信フィルター</label></div>
+	<div class="op-row__ctl">
 			<input type="checkbox" name="mail_send_filter" id="mail_send_filter" value="1"@if (($admin['mail_send_filter'] ?? '') == '1') checked @endif  />&nbsp;フィルターを無効にする<br/>
-			<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
-		</td>
-	</tr>
-
-</table>
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_mail_send_filter" />
 
@@ -258,21 +206,13 @@ $(document).ready(function() {
 
 <form method="post"  class="form" action="" onsubmit="return(checkSend());">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>不達配信数のリセット</small></label></th>
-		<td style="text-align:left;">
-			<input type="submit" name="enter" class="btn" style="color:red" value="不達配信数をリセットする" />
+<div class="op-row">
+	<div class="op-row__label"><label>不達配信数のリセット</label></div>
+	<div class="op-row__ctl">
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="不達配信数をリセットする" />
 			<br />※同時に<span class="bold">メルマガ区分</span>が「<span class="attention">不達配信</span>」の場合は「<span class="attention">配信あり</span>」に変更されます。
-		</td>
-	</tr>
-
-</table>
+	</div>
+</div>
 
 <input type="hidden" name="act" value="reset_error_send_cnt" />
 
@@ -281,15 +221,9 @@ $(document).ready(function() {
 @if ($isDevelop)
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label><small>メルマガ配信時のログ</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label>メルマガ配信時のログ</label></div>
+	<div class="op-row__ctl">
 			<input type="radio" name="sendedLogFlg" id="sendedLogFlg1" value=""{!! $checked($sendedLogFlg != '1') !!} />
 			<label for="sendedLogFlg1">無効</label>&emsp;
 			<input type="radio" name="sendedLogFlg" id="sendedLogFlg2" value="1"{!! $checked($sendedLogFlg == '1') !!} />
@@ -297,33 +231,23 @@ $(document).ready(function() {
 
 			最大件数：<input type="text" name="maxSendedLog" id="maxSendedLog" class="input2S" value="{{ $maxSendedLog }}" maxlength="5" style="ime-mode:disabled;" {!! $numberAttrs !!} />&nbsp;件&emsp;<span class="attention">※最大件数は「1500」件まで。</span><br/>
 
-			<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+			<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_sended_log" />
 
 </form>
 @endif
-</fieldset>
+</div></section>
 
-
-<fieldset class="form">
-<legend>店舗の表示形式を店舗グループに従うかどうか</legend>
+<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">店舗の表示形式を店舗グループに従うかどうか</h2></div></header><div class="ui-card__body">
 
 <form method="post" class="form" id="shop_category_flg_form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-	<tr>
-		<th><label for="shop_category_flg1"><small>グループ設定</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label for="shop_category_flg1">グループ設定</label></div>
+	<div class="op-row__ctl">
 
 		<input type="radio" name="shop_category_flg" id="shop_category_flg1" value="1"{!! $checked(($admin['shop_category_flg'] ?? null) == '1') !!} />
 		<label for="shop_category_flg1">店舗グループに従う</label><br />
@@ -331,96 +255,65 @@ $(document).ready(function() {
 		<label for="shop_category_flg2">店舗グループに従わない</label><br />
 		<span class="attention">携帯での会員登録時、情報変更時、携帯での店舗情報閲覧時、WEB予約時の情報が同じカテゴリに属する店舗のものしか見れないようになります</span><br/>
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+		<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_shop_category_flg" />
 
 </form>
 
-</fieldset>
+</div></section>
 
-
-	<fieldset class="form">
-		<legend>プライバシーポリシー</legend>
+	<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">プライバシーポリシー</h2></div></header><div class="ui-card__body">
 
 		<form method="post" class="form" id="privacy_policy_form" action="">
-			<table class="tableBox">
-				<colgroup>
-					<col style="width:14em;">
-					<col style="width:auto;">
-				</colgroup>
-				<tr>
-					<th>
-						<label for="">プライバシーポリシー文面</label>
-					</th>
-					<td style="text-align:left;">
+			<div class="op-row">
+	<div class="op-row__label"><label>プライバシーポリシー文面</label></div>
+	<div class="op-row__ctl">
 						<textarea name="privacy_policy_text">{{ $privacyPolicyText }}</textarea>
 
 						<div class="attention">
 							設定値が空の場合は、デフォルトの内容が採用されます。
 						</div>
 
-						<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-					</td>
-				</tr>
-			</table>
+						<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 			<input type="hidden" name="act" value="privacy_policy_flg" />
 		</form>
-	</fieldset>
-
+	</div></section>
 
 	@foreach (array_filter([
 		['予約情報更新時のメール配信', 'mail_send_status', $mailSendStatus],
 		$showPushTitle ? ['マイコレ プッシュ配信時にタイトルへの店舗名表示', 'disabled_push_title_flg', $disabledPushTitleFlg] : null,
 	]) as [$legend, $name, $value])
-	<fieldset class="form">
-		<legend>{{ $legend }}</legend>
+	<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">{{ $legend }}</h2></div></header><div class="ui-card__body">
 
 		<form method="post" class="form" id="{{ $name }}" action="">
-			<table class="tableBox">
-				<colgroup>
-					<col style="width:14em;">
-					<col style="width:auto;">
-				</colgroup>
-				<tr>
-					<th>
-						<label for="">設定</label>
-					</th>
-					<td style="text-align:left;">
+			<div class="op-row">
+	<div class="op-row__label"><label>設定</label></div>
+	<div class="op-row__ctl">
 						<input type="radio" name="{{ $name }}" value="2"{!! $checked($value != 1) !!}> 有効
 						<input type="radio" name="{{ $name }}" value="1"{!! $checked($value == 1) !!}> 無効
-						<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-					</td>
-				</tr>
-			</table>
+						<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 			<input type="hidden" name="act" value="{{ $name }}" />
 		</form>
-	</fieldset>
+	</div></section>
 	@endforeach
 
 	@if ($mobileshopShops !== null)
-		<fieldset class="form">
-			<legend>モバイルショップ向け設定</legend>
+		<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">モバイルショップ向け設定</h2></div></header><div class="ui-card__body">
 			<form method="post" class="form" id="mobileshop_auth_passcode" action="">
-				<table class="tableBox">
-					<colgroup>
-						<col style="width:14em;">
-						<col style="width:auto;">
-					</colgroup>
-					<tr>
-						<th>
-							<label for="">モバイルショップ店舗確認パスコード</label>
-						</th>
-						<td style="text-align:left;">
-						<table style="border: hidden;"> <colgroup> <col style="width:250px;"> <col style="width:250px;"> </colgroup>
-						<tr> <td></td> <td style="text-align:center; border: hidden;">
-						<input type="text" id="allPasscode" name="" style="width:100px;"/>
-						<input type="button" name="" onclick="changePasscode();" value="一括設定する"/></td> </tr></table>
+				<div class="op-row">
+					<div class="op-row__label"><label for="allPasscode">モバイルショップ店舗確認パスコード</label></div>
+					<div class="op-row__ctl">
+						<div class="flex flex-wrap items-center gap-2">
+						<input type="text" id="allPasscode" name="" class="w-40"/>
+						<input type="button" name="" class="ui-btn ui-btn--sm" onclick="changePasscode();" value="一括設定する"/>
+						</div>
 						<script>
 							function changePasscode(){
 								var passcode = document.querySelectorAll("#passcode");
@@ -430,54 +323,44 @@ $(document).ready(function() {
 							}
 						</script>
 						@if ($mobileshopShops)
-						<table> <colgroup> <col style="width:250px;"> <col style="width:250px;"> </colgroup>
-						<tr> <th><center>店舗名</th> <th><center>パスコード</th> </tr>
+						<div class="ui-table-wrap mt-3">
+						<table class="ui-table">
+						<thead><tr> <th scope="col">店舗名</th> <th scope="col">パスコード</th> </tr></thead>
+						<tbody>
 						@foreach ($mobileshopShops as $shop)
-						<tr> <th>{{ $shop->kaishamei }}</th> <td><center>
+						<tr> <th scope="row">{{ $shop->kaishamei }}</th> <td>
 						{{-- la パスコード se guarda con htmlspecialchars (como el legacy): se imprime tal cual --}}
-						<input type="text" name="mobileshop_auth_passcode[]" id="passcode" style="width:200px;" value="{!! $shop->mobileshop_auth_passcode !!}" />
-						</td> </tr>
+						<input type="text" name="mobileshop_auth_passcode[]" id="passcode" class="w-full max-w-52" value="{!! $shop->mobileshop_auth_passcode !!}" aria-label="パスコード" />
 						<input type="hidden" name="shop_cd[]" value="{{ $shop->cd }}"/>
+						</td> </tr>
 						@endforeach
+						</tbody>
 						</table>
+						</div>
 						@endif
-						<table style="border: hidden;"><tr><td width="500px" style="text-align:center; border: hidden;">
-						<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" /></td></tr></table>
+						<div class="mt-3"><input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" /></div>
 						<input type="hidden" name="act" value="mobileshop_auth_passcode" />
-						</td>
-					</tr>
-				</table>
+					</div>
+				</div>
 			</form>
-		</fieldset>
+		</div></section>
 	@endif
-<!-- / .contents --></div>
 
 @if ($showTerminal)
-<div class="contents">
-<p class="h2Title">■業務用端末設定</p>
+<x-ui.section title="業務用端末設定" class="mt-8">
 
-<fieldset class="form">
-<legend>共通設定</legend>
+<section class="ui-card mb-5"><header class="ui-card__head"><div><h2 class="ui-card__title">共通設定</h2></div></header><div class="ui-card__body">
 
 <form method="post"  class="form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label for="terminal_logout_time"><small>自動ログアウトするまでの時間</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label for="terminal_logout_time">自動ログアウトするまでの時間</label></div>
+	<div class="op-row__ctl">
 
 		<input type="text" name="terminal_logout_time" id="terminal_logout_time" class="input2S" value="{{ $terminalLogoutTime }}" maxlength="4" style="ime-mode:disabled;" {!! $numberAttrs !!} />分<br />
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+		<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_terminal_logout_time" />
 
@@ -485,66 +368,44 @@ $(document).ready(function() {
 
 <form method="post" class="form" id="id_raiten_type_form" action="">
 
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
-
-	<tr>
-		<th><label for="id_raiten_type1"><small>ID入力来店処理の入力タイプ</small></label></th>
-		<td style="text-align:left;">
+<div class="op-row">
+	<div class="op-row__label"><label for="id_raiten_type1">ID入力来店処理の入力タイプ</label></div>
+	<div class="op-row__ctl">
 
 		<input type="radio" name="id_raiten_type" id="id_raiten_type1" value=""{!! $checked(($admin['id_raiten_type'] ?? '') != '1') !!} />
 		<label for="id_raiten_type1">会員番号</label><br />
 		<input type="radio" name="id_raiten_type" id="id_raiten_type2" value="1"{!! $checked(($admin['id_raiten_type'] ?? '') == '1') !!} />
 		<label for="id_raiten_type2">管理番号</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
+		<input type="submit" name="enter" class="btn ui-btn ui-btn--sm ui-btn--primary" value="変更" />
+	</div>
+</div>
 
 <input type="hidden" name="act" value="change_id_raiten_type" />
 
 </form>
 
-</fieldset>
+</div></section>
 
-<!-- / .contents --></div>
+</x-ui.section>
 @endif
 
-<br><br><br>
-
-<div class="contents">
-<p class="h2Title">■SMTP設定</p>
-
+<x-ui.section title="SMTP設定" class="mt-8">
 <form method="post" class="form" id="smtp_form" action="">
-
-<table class="tableBox">
-	<colgroup>
-		<col style="width:14em;">
-		<col style="width:auto;">
-	</colgroup>
+<x-ui.card>
+<div class="ui-grid op-form">
 	@foreach (['smtp_domain' => 'ドメイン', 'smtp_port' => 'ポート', 'smtp_login_id' => 'ログインID', 'smtp_login_pass' => 'ログインパスワード'] as $key => $label)
-	<tr>
-		<th>
-			<label for="{{ $key }}"><small>{{ $label }}</small></label>
-		</th>
-		<td style="text-align:left;">
-			<input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ $admin[$key] ?? '' }}" />
-		</td>
-	</tr>
+	<div class="ui-field">
+		<label class="ui-field__label" for="{{ $key }}">{{ $label }}</label>
+		<input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ $admin[$key] ?? '' }}" />
+	</div>
 	@endforeach
-</table>
-
-<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-
+</div>
+<x-slot:footer>
+<input type="submit" name="enter" class="btn ui-btn ui-btn--primary" value="変更" />
 <input type="hidden" name="act" value="change_id_smtp" />
-
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-<!-- / .contents --></div>
+</x-ui.section>
 @endsection

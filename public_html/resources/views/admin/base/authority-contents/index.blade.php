@@ -1,4 +1,6 @@
-{{-- 権限項目管理 (lista): system/category0/config/authority_contents_list.php --}}
+{{-- 権限項目管理 (lista): system/category0/config/authority_contents_list.php
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): lista en tarjeta con ui-table; mismo popup popInline
+     (authority_contents.php), mismo formulario hyouji_flg y textos. --}}
 @extends('layouts.legacy')
 
 @section('title', '権限項目管理 - ' . $siteName)
@@ -22,55 +24,65 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-	<div class="contents">
-		<p class="h2Title">■権限項目一覧</p>
-		<p><a href="javascript:openPopWindow('authority_contents.php', '600', '500');">新規登録</a></p>
+<x-ui.page-header title="権限項目一覧">
+<x-slot:actions>
+<a href="javascript:openPopWindow('authority_contents.php', '600', '500');" class="ui-btn ui-btn--primary"><x-ui.icon name="plus" :size="16" />新規登録</a>
+</x-slot:actions>
+</x-ui.page-header>
+
+<x-ui.card title="権限項目一覧" flush>
 		@if ($rows->isNotEmpty())
 		<div class="form">
 			<form name="hyouji_flg" method="post" action="/system/category0/config/authority_contents_list.php">
-				<table class="tableBox2">
+				<div class="ui-table-wrap rounded-none border-0 shadow-none">
+				<table class="ui-table">
+				<thead>
 					<tr>
-						<th>No</th>
-						<th>項目名</th>
-						<th>大カテゴリー</th>
-						<th>説明</th>
-						<th width="50px">表示</th>
-						<th>修正</th>
+						<th scope="col">No</th>
+						<th scope="col">項目名</th>
+						<th scope="col">大カテゴリー</th>
+						<th scope="col">説明</th>
+						<th scope="col" class="text-center">表示</th>
+						<th scope="col" class="text-center">修正</th>
 					</tr>
+				</thead>
+				<tbody>
 					@foreach ($rows as $i => $row)
-					<tr{!! $i % 2 !== 0 ? ' class="tableBg"' : '' !!}>
-						<td align="top">{{ $row->cd }}</td>
+					<tr>
+						<td class="text-muted">{{ $row->cd }}</td>
 
-						<td align="top">
+						<td class="font-bold">
 							{{ $row->name }}
 						</td>
 
-						<td align="top">{{ $baseSystems[$row->tb_base_system_cd] ?? '' }}</td>
+						<td>{{ $baseSystems[$row->tb_base_system_cd] ?? '' }}</td>
 
-						<td align="top" style="line-height: 1.1em;">
+						<td class="text-sm">
 							{!! nl2br(e((string) $row->comment)) !!}
 						</td>
 
-						<td align="center">
-							<input type="checkbox" name="hyouji_flg_array[{{ $row->cd }}]" value="1" {!! $row->hyouji_flg === '1' ? ' checked="checked"' : '' !!} />
+						<td class="text-center">
+							<input type="checkbox" name="hyouji_flg_array[{{ $row->cd }}]" value="1" {!! $row->hyouji_flg === '1' ? ' checked="checked"' : '' !!} aria-label="表示" />
 							<input type="hidden" name="update_cd[]" value="{{ $row->cd }}" />
 						</td>
 
-						<td align="top" class="textCenter" width="100">
-							<a href="javascript:openPopWindow('authority_contents.php?cd={{ $row->cd }}', '600', '');"><img src="/system/img/btn_revise_off.gif" width="40" height="20" alt="修正" /></a>
+						<td class="text-center">
+							<a href="javascript:openPopWindow('authority_contents.php?cd={{ $row->cd }}', '600', '');" class="ui-btn ui-btn--sm">修正</a>
 						</td>
 					</tr>
 					@endforeach
+				</tbody>
 				</table>
-				<div style="text-align:right;padding-right:90px;">
-					<input type="submit" value="表示情報を更新"/>
+				</div>
+				<div class="flex justify-end border-t border-line px-5 py-4">
+					<input type="submit" class="ui-btn ui-btn--primary" value="表示情報を更新"/>
 				</div>
 
 				<input type="hidden" name="update_hyouji_flg" id="update_hyouji_flg" value="update" />
 			</form>
 		<!--/.form--></div>
 		@else
-		<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>データがありません。<br/><br/></p>
+		<x-ui.empty icon="inbox" title="データがありません。" />
 		@endif
-	<!-- / .contents --></div>
+</x-ui.card>
 @endsection

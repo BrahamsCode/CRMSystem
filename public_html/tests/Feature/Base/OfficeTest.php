@@ -22,7 +22,7 @@ it('edita los datos de la empresa sin tocar la clave de master', function () {
     seedNucleo();
     loginAs('master', 'secreto1');
 
-    $this->get('/system/category0/config/config.php')->assertOk()->assertSee('■基本情報確認・変更')->assertSee('value="テスト株式会社"', false);
+    $this->get('/system/category0/config/config.php')->assertOk()->assertSee('基本情報確認・変更</h1>', false)->assertSee('value="テスト株式会社"', false);
 
     $this->post('/system/category0/config/config_confirm.php', officeForm(['kaishamei' => '', 'pass' => 'ñ!', 'toukibi' => '2020/1/1']))
         ->assertOk()
@@ -56,7 +56,7 @@ it('manda al asistente de primer acceso si la empresa no tiene nombre, y allí f
 
     loginAs('master', 'secreto1')->assertRedirect('/system/config.php');
 
-    $this->get('/system/config.php')->assertOk()->assertSee('■基本情報登録')->assertDontSee('ホームページ情報')->assertDontSee('<p class="loginName0">', false);
+    $this->get('/system/config.php')->assertOk()->assertSee('基本情報登録</h1>', false)->assertDontSee('ホームページ情報')->assertDontSee('<p class="loginName0">', false);
 
     $this->post('/system/config_register.php', officeForm(['act' => 'up', 'kaishamei' => '新会社', 'pass' => 'nueva1']))
         ->assertOk()->assertSee('URL=/system/select.php', false);

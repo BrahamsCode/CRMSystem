@@ -14,7 +14,7 @@ it('シフト区分管理: alta al final con color, edición, ▲▼ y baja; sol
 
     $this->get('/admin/operaciones/shift-kinds')
         ->assertOk()
-        ->assertSee('■シフト区分管理 登録')
+        ->assertSee('シフト区分管理 登録</h2>', false) // título de la tarjeta (UI moderna)
         ->assertSee('/system/category5/kintai/js/colorpicker.js', false)
         ->assertSee('シフト区分管理は登録されていません。');
 
@@ -27,8 +27,8 @@ it('シフト区分管理: alta al final con color, edición, ▲▼ y baja; sol
         ->and($early->disp_flg)->toBe('1');
 
     $this->get('/admin/operaciones/shift-kinds')
-        ->assertSee('background-color: #ff0000;border', false)
-        ->assertSee('<td>遅番</td>', false);
+        ->assertSee('<span class="op-swatch" style="background-color: #ff0000;"></span>', false) // muestra de color (UI moderna)
+        ->assertSee('<td class="font-bold">遅番</td>', false);
 
     $this->put("/admin/operaciones/shift-kinds/{$early->cd}", ['name' => '早番', 'color' => '#00ff00']);
     $this->get('/admin/operaciones/shift-kinds/sort?thisCd='.$early->cd.'&kind=down');

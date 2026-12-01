@@ -1,6 +1,7 @@
 {{-- Legacy: system/inc/staff_search_set1.php (formulario de búsqueda de working_list / working_total_list).
      Cinco campos por fila; el valor elegido se repite como primera opción de cada select, como el legacy.
-     Variables: $fields (tb_koumoku), $words (valores guardados en la sesión), $shops, $belongposts --}}
+     Variables: $fields (tb_koumoku), $words (valores guardados en la sesión), $shops, $belongposts
+     UI moderna (2026-12-01): rejilla de .ui-field (antes 5 th por fila); mismos nombres y opciones. --}}
 @php
     $word = fn (string $key) => (string) ($words[$key] ?? '');
     $prefs = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県',
@@ -13,22 +14,19 @@
         .collect($values)->map(fn ($v) => '<option value="'.e($v).'">'.e($v).'</option>')->implode("\n");
     $count = $fields->count();
 @endphp
-<fieldset>
-<legend>スタッフ情報項目</legend>
+<fieldset class="m-0 border-0 p-0">
+<legend class="ui-field__label mb-3">スタッフ情報項目</legend>
 
-<table class="tableBox">
+<div class="ui-grid op-form">
 @foreach ($fields->values() as $x => $field)
 @php($key = $field->tb_koumoku)
 @php($name = $field->tb_koumoku_name)
-@if (($x + 1) % 5 === 1)
-	<tr>
-@endif
-	<th>
+	<div class="ui-field"><div class="op-form__ctl">
 @switch($name)
 @case('登録店舗')
 @if ($shops->count() > 1)
-		<small>{{ $name }}</small><br />
-		<select size="1" name="{{ $key }}">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+		<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 @if ($word($key) !== '' && ($saved = $shops->firstWhere('cd', (int) $word($key))))
 		<option value="{{ $saved->cd }}">{!! e($saved->kaishamei, false) !!}</option>
 @endif
@@ -41,29 +39,29 @@
 @break
 
 @case('都道府県')
-		<small>{{ $name }}</small><br />
-		<select size="1" name="{{ $key }}" class="selectBox">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+		<select size="1" name="{{ $key }}" class="selectBox ui-select" aria-label="{{ $name }}">
 		{!! $simple($key, $prefs) !!}
 		</select>
 @break
 
 @case('個人・法人')
-		<small>{{ $name }}</small><br />
-<select size="1" name="{{ $key }}">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 {!! $simple($key, ['個人', '法人']) !!}
 </select>
 @break
 
 @case('性別')
-		<small>{{ $name }}</small><br />
-<select size="1" name="{{ $key }}">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 {!! $simple($key, ['男性', '女性']) !!}
 </select>
 @break
 
 @case('生年月日')
-<small>{{ $name }}(生まれ月)</small><br />
-<select size="1" name="{{ $key }}">
+<span class="ui-field__label basis-full">{{ $name }}(生まれ月)</span>
+<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 {!! $current($key, str_replace('/', '', $word($key)).'月') !!}
                         <option value=""></option>
 @for ($m = 1; $m <= 12; $m++)
@@ -73,28 +71,28 @@
 @break
 
 @case('血液型')
-		<small>{{ $name }}</small><br />
-<select size="1" name="{{ $key }}">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 {!! $simple($key, ['A', 'B', 'O', 'AB']) !!}
 </select>
 @break
 
 @case('入社日')
 @case('退社日')
-		<small>{{ $name }}</small><br />
+		<span class="ui-field__label basis-full">{{ $name }}</span>
 			<input type="text" name="{{ $key }}_1" value="{{ $word($key.'_1') }}" class="input2S" /> ～ <input type="text" name="{{ $key }}_2" value="{{ $word($key.'_2') }}" class="input2S" />
-<br />2009/01/01～2009/12/31
+<span class="ui-field__help basis-full">2009/01/01～2009/12/31</span>
 @break
 
 @case('情報変更日')
-		<small>{{ $name }}</small><br />
+		<span class="ui-field__label basis-full">{{ $name }}</span>
 			<input type="text" size="5" name="{{ $key }}_1" value="{{ $word($key.'_1') }}" /> ～ <input type="text" size="5" name="{{ $key }}_2" value="{{ $word($key.'_2') }}" />
-<br />2009/01/01～2009/12/31
+<span class="ui-field__help basis-full">2009/01/01～2009/12/31</span>
 @break
 
 @case('登録区分')
-		<small>{{ $name }}</small><br />
-<select size="1" name="{{ $key }}">
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+<select size="1" name="{{ $key }}" class="ui-select" aria-label="{{ $name }}">
 {!! $current($key) !!}
                         <option value="登録済">登録済</option>
                         <option value="削除済">削除済</option>
@@ -102,13 +100,13 @@
 @break
 
 @case('年齢')
-		<small>{{ $name }}</small><br />
+		<span class="ui-field__label basis-full">{{ $name }}</span>
 			<input type="text" size="5" name="{{ $key }}_1" value="{{ $word($key.'_1') }}" />歳 ～ <input type="text" size="5" name="{{ $key }}_2" value="{{ $word($key.'_2') }}" />歳
 @break
 
 @case('所属部署')
-	<small>{{ $name }}</small><br />
-	<select name="{{ $key }}" id="{{ $key }}" class="selectBox">
+	<span class="ui-field__label basis-full">{{ $name }}</span>
+	<select name="{{ $key }}" id="{{ $key }}" class="selectBox ui-select" aria-label="{{ $name }}">
 	<option value="">▼所属部署選択</option>
 @foreach ($belongposts as $post)
 	<option value="{{ $post }}" @selected($word($key) === (string) $post)>{{ $post }}</option>
@@ -117,20 +115,11 @@
 @break
 
 @default
-		<small>{{ $name }}</small><br />
-			<input type="text" name="{{ $key }}" value="{{ $word($key) }}" class="inputM" />
+		<span class="ui-field__label basis-full">{{ $name }}</span>
+			<input type="text" name="{{ $key }}" value="{{ $word($key) }}" class="inputM ui-input" aria-label="{{ $name }}" />
 @endswitch
-@if (($x + 1) % 5 === 0)
-	</th>
-	</tr>
-@else
-	</th>
-@if ($x === $count - 1)
-	<th colspan="{{ 5 - ($count % 5) }}"></th>
-@endif
-@endif
+	</div></div>
 @endforeach
-
-</table>
+</div>
 </fieldset>
 <!--基本情報table end-->

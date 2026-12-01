@@ -1,4 +1,6 @@
-{{-- エリア管理: system/category0/config/area.php --}}
+{{-- エリア管理: system/category0/config/area.php
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): árbol dTree en tarjeta a la izquierda (arriba en móvil) y el
+     contenido en otra; mismos formularios, nombres, URL del legacy (area*.php) y textos. --}}
 @extends('layouts.legacy')
 
 @section('title', 'エリア管理一覧 - ' . $siteName)
@@ -22,130 +24,107 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-	<div class="contents">
-		<p class="h2Title">■エリア管理</p>
+<x-ui.page-header title="エリア管理" />
+
+<div class="op-area m-0">
 		@include('admin.base.areas._tree', ['treeUrl' => 'area.php'])
-		<div style="width: 70%; float: right;">
+		<x-ui.card class="min-w-0">
 			@if ($above && $above->name)
-			<h5>
-				<a href="area.php?pid={{ $above->pid }}">
+			<x-slot:actions>
+				<a href="area.php?pid={{ $above->pid }}" class="ui-btn ui-btn--sm ui-btn--ghost" title="上の階層へ">
 					<img src="/system/category0/config/img/folderopen.gif" alt="" border="0" style="vertical-align:middle">
 				</a>
-				{{ $above->name }}
-				<br />
-				<br />
-			</h5>
+			</x-slot:actions>
 			@endif
-			<a href="area_edit.php?pid={{ $pid ?: '' }}">この階層にエリアを追加する</a><br /><br />
+			@if ($above && $above->name)
+			<h3 class="m-0 mb-3 text-base font-bold">{{ $above->name }}</h3>
+			@endif
+			<p class="m-0 mb-4"><a href="area_edit.php?pid={{ $pid ?: '' }}" class="ui-btn ui-btn--primary"><x-ui.icon name="plus" :size="16" />この階層にエリアを追加する</a></p>
 			@if ($max > 0)
 			<!-- フォーム -->
 			<div class="btnBox">
 				<form action="area.php" method="post" class="form">
-					<table class="tableBox">
-						<tbody>
-							<tr align="center">
-								<th width="50">ID</th>
-								<th width="220" align="left">エリア名</th>
-								<th width="50">更新</th>
-								<th width="80">並び</th>
-								<th width="50">削除</th>
-								<th width="50">表示</th>
+					<div class="ui-table-wrap">
+					<table class="ui-table">
+						<thead>
+							<tr>
+								<th scope="col" class="text-center">ID</th>
+								<th scope="col">エリア名</th>
+								<th scope="col" class="text-center">更新</th>
+								<th scope="col" class="text-center">並び</th>
+								<th scope="col" class="text-center">削除</th>
+								<th scope="col" class="text-center">表示</th>
 							</tr>
+						</thead>
+						<tbody>
 							@foreach ($rows as $i => $row)
-							<tr align="center">
-								<td width="50">{{ $row->cd }}</td>
-								<td width="220" style="text-align:left">
-									<div class="tTip" id="cloud1" title="「{{ $row->name }}」に登録されているカテゴリ一覧へ">
+							<tr @class(['op-off' => (string) $row->flg !== '1'])>
+								<td class="text-center text-muted">{{ $row->cd }}</td>
+								<td>
+									<div class="tTip inline-flex items-center gap-2" id="cloud1" title="「{{ $row->name }}」に登録されているカテゴリ一覧へ">
 										<img src="/system/category0/config/img/folder.gif" alt="">
-										<a href="area.php?pid={{ $row->cd }}">{{ $row->name }}</a>
+										<a href="area.php?pid={{ $row->cd }}" class="font-bold">{{ $row->name }}</a>
 									</div>
 								</td>
-								<td width="50">
-									<a href="area_edit.php?area_cd={{ $row->cd }}&page={{ $page }}&pid={{ $pid ?: '' }}">
-										<input type="button" class="btn" value="詳細" complete="complete" />
-									</a>
+								<td class="text-center">
+									<a href="area_edit.php?area_cd={{ $row->cd }}&page={{ $page }}&pid={{ $pid ?: '' }}" class="ui-btn ui-btn--sm">詳細</a>
 								</td>
-								<td width="80">
-									<input type="text" name="narabi{{ $i }}" class="input3S" value="{{ $row->row_lis }}" />
-									<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
+								<td class="whitespace-nowrap text-center">
+									<span class="op-sort">
+									<input type="text" name="narabi{{ $i }}" class="input3S ui-input w-14 text-center" value="{{ $row->row_lis }}" aria-label="並び" />
 										@if ($i > 0 || $page !== 1)
-										<li>
-											<a href="#" onclick="location.href='area.php?page={{ $page }}&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->row_lis }}&kind=up&page={{ $page }}&pid={{ $pid ?: '' }}'">▲</a>
-										</li>
-										@else
-&nbsp;
+											<a href="#" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="上へ" onclick="location.href='area.php?page={{ $page }}&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->row_lis }}&kind=up&page={{ $page }}&pid={{ $pid ?: '' }}'; return false;">▲</a>
 										@endif
 										@if ($page !== $maxpage || $i < $rows->count() - 1)
-										<li>
-											<a href="#" onclick="location.href='area.php?page={{ $page }}&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->row_lis }}&kind=down&page={{ $page }}&pid={{ $pid ?: '' }}'">▼</a>
-										</li>
+											<a href="#" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="下へ" onclick="location.href='area.php?page={{ $page }}&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->row_lis }}&kind=down&page={{ $page }}&pid={{ $pid ?: '' }}'; return false;">▼</a>
 										@endif
-									</ul>
+									</span>
 								</td>
-								<td width="50">
-									<a href="area_confirm.php?del_cd={{ $row->cd }}&page={{ $page }}&pid={{ $pid ?: '' }}">
-										<input type="button" class="btn" value="削除" complete="complete" />
-									</a>
+								<td class="text-center">
+									<a href="area_confirm.php?del_cd={{ $row->cd }}&page={{ $page }}&pid={{ $pid ?: '' }}" class="ui-btn ui-btn--sm ui-btn--danger">削除</a>
 								</td>
-								<td width="50" bgcolor="{{ (string) $row->flg === '1' ? '#F6F6F6' : '#666666' }}">
-									<input type="checkbox" name="flg{{ $i }}" value="1"@if ((string) $row->flg === '1') checked @endif>
+								<td class="text-center">
+									<input type="checkbox" name="flg{{ $i }}" value="1"@if ((string) $row->flg === '1') checked @endif aria-label="表示">
 									<input type="hidden" name="cd{{ $i }}" value="{{ $row->cd }}" >
 								</td>
 							</tr>
 							@endforeach
 						</tbody>
 					</table>
+					</div>
 					<input type="hidden" name="pid" value="{{ $pid ?: '' }}" >
 					<input type="hidden" name="page" value="{{ $page }}" >
 					<input type="hidden" name="update" value="update" >
 					<input type="hidden" name="update_max" value="{{ $rows->count() }}" >
-					<br />
-					<input type="submit" value="更新する" class="tTip" id="cloud1" title="「並び順」と「表示」(ホームページ)を更新します。" />
+					<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+					<div class="flex flex-wrap items-center gap-3">
+					@if ($page !== 1 || $page !== $maxpage)
+					<nav class="ui-pager" aria-label="ページ">
+						@if ($page !== 1)
+						<a href="area.php?page={{ $page - 1 }}" rel="prev"><x-ui.icon name="chevron-left" :size="16" />前へ</a>
+						@endif
+						@if ($page !== $maxpage)
+						<a href="area.php?page={{ $page + 1 }}" rel="next">次へ<x-ui.icon name="chevron-right" :size="16" /></a>
+						@endif
+					</nav>
+					@endif
+					<strong class="text-sm text-muted">{{ $max }}件ヒット {{ $from + 1 }}件目～{{ $from + $rows->count() }}件目表示</strong>
+					</div>
+					<input type="submit" value="更新する" class="tTip ui-btn ui-btn--primary" id="cloud1" title="「並び順」と「表示」(ホームページ)を更新します。" />
+					</div>
 				</form>
 			</div>
-			<br />
-			@if ($pid > 0)
-			<form action="area.php" method="post" enctype="multipart/form-data">
-				<input type="hidden" name="pid" value="{{ $above?->pid }}" />
-				<input type="submit" value="上の階層へ" />
-			</form>
-			@endif
-			<!--　ネクストバック　-->
-			<table style="width:440px;font-size:12px;text-align:center">
-				<tr>
-					<td style="border:0" align="right">
-						@if ($page !== 1)
-						<a href="area.php?page={{ $page - 1 }}" style="color:#346699;">前へ</a>
-						@endif
-					</td>
-					<td style="border:0" style="color:#346699;text-align:center">
-						<strong>{{ $max }}件ヒット {{ $from + 1 }}件目～{{ $from + $rows->count() }}件目表示</strong>
-					</td>
-					<td style="border:0" align="left">
-						@if ($page !== $maxpage)
-						<a href="area.php?page={{ $page + 1 }}" class="f14" style="color:#346699;">次へ</a>
-						@endif
-					</td>
-				</tr>
-			</table>
 			@else
-			<table style="font-size:12px;width:440px">
-				<tbody>
-					<tr>
-						<td align="center">
-							登録されているデータはありません
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<br />
+			<x-ui.empty icon="inbox" title="登録されているデータはありません" />
+			@endif
 			@if ($pid > 0)
+			<x-slot:footer>
 			<form action="area.php" method="post" enctype="multipart/form-data">
 				<input type="hidden" name="pid" value="{{ $above?->pid }}" />
-				<input type="submit" value="上の階層へ" />
+				<input type="submit" class="ui-btn" value="上の階層へ" />
 			</form>
+			</x-slot:footer>
 			@endif
-			@endif
-		</div>
-	<!-- / .contents --></div>
+		</x-ui.card>
+</div>
 @endsection

@@ -20,7 +20,7 @@ beforeEach(function () {
 
 it('muestra los grupos activos y la matriz del grupo por AJAX', function () {
     $this->get('/system/category0/config/authority.php')
-        ->assertOk()->assertSee('■権限一覧')->assertSee('店長')->assertDontSee('>旧<', false);
+        ->assertOk()->assertSee('権限一覧</h1>', false)->assertSee('店長')->assertDontSee('>旧<', false);
 
     // 1005 es de un módulo inactivo (販売管理, system_flg 0): no sale
     $this->get('/system/category0/config/ajax_group_authority.php?gcd=5')

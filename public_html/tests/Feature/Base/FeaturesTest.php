@@ -17,13 +17,13 @@ beforeEach(function () {
 it('pinta los bloques con los valores por defecto del legacy', function () {
     $this->get(FEATURES_URL)->assertOk()
         ->assertSee('<title>機能設定 -総合業務管理システム-</title>', false)
-        ->assertSee('■機能設定')
+        ->assertSee('機能設定</h1>', false)
         ->assertSee('id="name_input_mode_flg1" value="" checked="checked"', false)
         ->assertSee('<option value="2" selected >sound3</option>', false)
-        ->assertSee('■SMTP設定')
+        ->assertSee('SMTP設定</h2>', false)
         ->assertDontSee('クーポンのご利用ありがとうございます')
         ->assertDontSee('最終来店日から来店周期日数後のフォローメール')
-        ->assertDontSee('■業務用端末設定')
+        ->assertDontSee('業務用端末設定')
         ->assertDontSee('モバイルショップ向け設定')
         ->assertDontSee('マイコレ プッシュ配信時');
 });

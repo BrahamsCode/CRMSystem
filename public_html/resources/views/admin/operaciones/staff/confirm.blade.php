@@ -1,6 +1,7 @@
 {{-- Legacy: system/category5/staff/staff_entry_confirm.php sin errores: ficha + 書き直す / この内容で登録する.
      Los dos formularios reenvían los datos en crudo (hidden escapados).
-     Variables: $data, $act, $staff, $isAdminAccount, $imageUrl, $shopNames, $groups, $hasHomepage --}}
+     Variables: $data, $act, $staff, $isAdminAccount, $imageUrl, $shopNames, $groups, $hasHomepage
+     UI moderna (2026-12-01): cabecera x-ui.page-header, ficha en tarjetas (partials/summary) y botones ui-btn. --}}
 @extends('layouts.legacy')
 
 @php($pageTitle = $act === 'new' ? 'スタッフ新規登録' : 'スタッフ登録情報 修正')
@@ -18,15 +19,13 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }} 確認</p>
+<x-ui.page-header :title="$pageTitle . ' 確認'" />
 
 <div class="form">
 @include('admin.operaciones.staff.partials.summary', ['groupNames' => $groups])
 
-<div class="btnBox">
-@foreach (['rewrite' => ['modoru', '書き直す'], 'store' => ['enter', 'この内容で登録する']] as $action => [$button, $label])
+<div class="btnBox flex flex-wrap justify-end gap-2">
+@foreach (['rewrite' => ['modoru', '書き直す', 'ui-btn'], 'store' => ['enter', 'この内容で登録する', 'ui-btn ui-btn--primary']] as $action => [$button, $label, $btnClass])
 <form method="post" action="{{ route('admin.operaciones.staff.'.$action) }}">
 @csrf
 @foreach ($data as $name => $value)
@@ -34,12 +33,10 @@ $(document).ready(function() {
 @endforeach
 <input type="hidden" name="cd" value="{{ $staff?->cd }}">
 <input type="hidden" name="act" value="{{ $act }}">
-<input type="submit" name="{{ $button }}" value="{{ $label }}" class="existBtn btnStyleM" />
+<input type="submit" name="{{ $button }}" value="{{ $label }}" class="existBtn {{ $btnClass }}" />
 </form>
 @endforeach
 </div>
 
 <!-- / .form --></div>
-
-<!-- / .contents --></div>
 @endsection

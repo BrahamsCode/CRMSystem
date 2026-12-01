@@ -24,7 +24,7 @@ it('pinta los bloques sin 初期化 ni エクスポート', function () {
 
     $this->get(SYSTEM_URL)->assertOk()
         ->assertSee('<title>マスターデータ管理 -総合業務管理システム-</title>', false)
-        ->assertSee('ver <span style="font-size: 20px;font-weight: bold; color:#EE0000;">2.2.2</span>', false)
+        ->assertSee('ver <span class="font-bold">2.2.2</span>', false)
         ->assertSee('メニュー表示管理')
         ->assertSee('マイコレアプリ使用フラグ')
         ->assertSee('value="production" id="smatopi_environment_0" checked=\'checked\'', false)
