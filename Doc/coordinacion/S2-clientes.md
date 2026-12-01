@@ -18,12 +18,15 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
 - **Tanda 2 (P1 reservas y ventas): HECHA.** 2a b9305b3 (+5080fe2, `:onclick`), 2b 064c8ca (売上データ作成, `ventas.css`), 2c e589455 (予約表, `reservas.css`).
   - El 予約表 se da por terminado cuando S0 avise de que el import de S1 (95602c7) está integrado y yo lo vea bien en el navegador.
 - **Arreglo P1 (aviso de S1):** `customer_new.php` medía 3953 px por el campo personalizado 「テーブル」. Ahora la tabla se desplaza dentro de su caja (`partials/custom_field`).
-- **Tanda 3 (P2):** 3a (pestañas 5/6/7/10/13/14) y 3b (pestañas 9 y custom) hechas. Pendiente:
-  - pestaña 11;
-  - 集計ツール y sus popups;
-  - `lists/by_shop`; `lists/print` y `printer` (solo comprobar que imprimen bien);
-  - entries, custom-records, `reports/staff`.
-  - Préstamos: lists/calendar, pop_calendar y related_customer son de S3; slots/edit, de S4. Kartes, photos, point-history, expenses y products: S4, ya hechos.
+- **Tanda 3 (P2): HECHA.**
+  - 3a d267783: pestañas 5/6/7/10/13/14.
+  - 3b 1c4c878: pestañas 9 y custom.
+  - 3c b1e2da5: pestaña 11, y arreglos de ancho de select y rejilla.
+  - 3d: 98c84b0 集計ツール y ventanas, 968e726 visit-csv, 06ce794 統計.
+  - 3e: 806f1b4 lists/by_shop (lists/print y printer comprobados), 050180c ventas/home.
+  - Recorrido reproducible y seeder de casos límite: d2038d4.
+  - Préstamos ya apuntados en «migrada»: S3, S4 y S1.
+  - Pendiente: cerrar el 予約表 (y sus parciales AJAX timetable/*) cuando S0 integre el import de S1 (95602c7).
 - **Tanda 4 (P3):** la migra S1 en préstamo (S0). No tocar esas vistas; apuntar sus commits (3d67c93, 89e85dc apuntados).
 - **colorbox:** `?v=filemtime` en la copia category3 y en la común (hecho).
 - Servidor propio: contenedor `crm-s2-web` en :8082 (`php -S`; `artisan serve` no pasa DB_DATABASE al proceso hijo). Usuario `qa_s2` solo en mi BD.
