@@ -208,6 +208,60 @@ Se mantienen tal cual, sin tema nuevo.
 **Para el entorno de trabajo:** `php artisan serve` no pasa al proceso hijo el `DB_DATABASE` del contenedor y usa el del `.env` (`crmsystem2`). Para mirar un worktree en el navegador hay que usar `php -S … server.php` desde `public/`.
 - **Incidente:** un primer intento escribió así en `crmsystem2` una オススメ `QA-contenido UI` (cd 60). Se borró enseguida desde la pantalla (`disp_flg` 9), como los demás registros QA.
 
+## Préstamo a S2
+
+### P2 (terminado)
+
+| vista | commit |
+|---|---|
+| `admin/clientes/kartes/*` (カルテ) | 8f38869 |
+| `admin/clientes/photos/*` (フォトアルバム) | d5b047d |
+| `admin/clientes/point-history/index` (ポイント利用一覧) | 1c8d445 |
+| `admin/ventas/expenses` (経費) | 87041d7 |
+| `admin/ventas/products/*` (商品) | ef5cf76 |
+
+### P3, partes 3/4 y 4/4 (inventario; falta que S0 confirme qué deja S1)
+
+**Origen:** `Doc/qa/ui-clientes.md` en `origin/l13/clientes` (d267783), filas P3 sin commit en «migrada».
+**Ya hechas por S1:** la parte 1/4 (3d67c93) y la 2/4 (89e85dc), es decir config, custom-*, masters, ranks y service-categories.
+
+| vista | pantalla | layout | líneas | JS del legacy a conservar | pruebas con ■ |
+|---|---|---|---|---|---|
+| `admin/clientes/entries/calendar` | 営業日設定 (h2: ■入退室一覧) | legacy | 101 | — (rejilla 7 col) | `CustomerConfigEntranceTest:147,166` |
+| `admin/clientes/field-settings/index` | 表示・検索・CSV項目設定 | legacy | 155 | — (12 col) | — |
+| `admin/clientes/settings/processing` | 表示・検索・CSV項目設定 (resultado) | legacy | 35 | — | — |
+| `admin/clientes/import/create` | CSVインポート | legacy | 127 | — | `CustomerImportTest:59,63` |
+| `admin/clientes/table-export/index` | CSVエクスポート | legacy | 39 | — | `CustomerImportTest:173` |
+| `admin/clientes/point-settings/index` | ポイント設定管理 | legacy | 425 | #picMainUploadBtn #sort_form #uploadDialog, .addMainImage .deleteMainPic; dialog | — |
+| `admin/reservas/facilities` | 設備管理 | legacy-popup | 200 | jquery.alerts, ajaxupload; #shop .popCloseBtn form1 | — |
+| `admin/reservas/free_yoyaku` | フリー予約設定 | legacy-popup | 198 | ajaxupload; #shop .popCloseBtn .tableDisp form1; jConfirm | — |
+| `admin/reservas/menu_categories` | 予約項目カテゴリ管理 | legacy-popup | 122 | #name .tableDisp; popInline | `ReservationMenuCategoryTest:21` |
+| `admin/reservas/menus` | 予約項目管理 | legacy-popup | 425 | ajaxupload; #alertDialog #confirmDialog #koumokuDeleteDialog #menu_end_time_* #revise #shop; dialog, jAlert | — |
+| `admin/reservas/model_changes` | 予約機種一覧 | legacy | 124 | #checkAll .delCheckbox (9 col) | `SimpleReservationTest:310` |
+| `admin/reservas/settings/comment` | 予約設定: 注釈設定 | legacy-popup | 92 | ajaxupload; #mess; window.open | — |
+| `admin/reservas/settings/features` | 予約設定: 機能設定 | legacy-popup | 101 | ajaxupload; #mess .tsuchiArea | — |
+| `admin/reservas/settings/form` | 予約設定: 予約フォーム設定 | legacy-popup | 142 | ajaxupload; #mess; window.open | — |
+| `admin/reservas/settings/shop` | 予約設定: 各店舗設定 | legacy-popup | 286 | ajaxupload; #automail* #end_time* #mess #setsubi_capacity #shimekiri* .hideSection | — |
+| `admin/reservas/simple/categories` | 予約カテゴリー管理 | legacy | 171 | form1 form_ | — |
+| `admin/reservas/simple/config` | 予約項目設定 | legacy | 62 | — | `SimpleReservationTest:288` |
+| `admin/reservas/slots/bulk` | 受付日設定 (一括) | legacy-popup | 77 | parciales `slots/partials/form_js`, `time_rows` | `ReservationSlotTest:43,142` |
+| `admin/reservas/slots/deleted` | 予約受付削除 (resultado) | legacy-popup | 62 | #mess; window.open | — |
+| `admin/reservas/staff_works` | スタッフ施術管理 | legacy-popup | 147 | ajaxupload; #menu #mess #shop #staff | — |
+| `admin/ventas/discounts` (+ `discounts_list`, AJAX) | 割引管理 | legacy | 176 + 57 | ajaxupload; #shop .tableDisp form1 form_; parciales de ventas (`numbersonly`, `shop_options`) | `KaruteMenuTest:47` |
+| `admin/ventas/menus` (+ `menus_list`, AJAX) | メニュー管理 | legacy | 171 + 56 | igual que discounts | `KaruteMenuTest:45` |
+
+**Total:** 24 vistas (22 pantallas y 2 parciales AJAX), unas 3 550 líneas.
+
+**Notas:**
+- **Popups:** 12 van en `layouts.legacy-popup`, que con `CRM_UI=moderna` ya pinta `layouts/moderna/popup`. Hay que mirarlos dentro de su ventana o iframe (popInline) y a 390 px.
+- **CSS:** de S2, en `reservas.css` y `ventas.css` (existen en `l13/clientes`), solo si es imprescindible y avisando. S1 95602c7 importa ya el CSS de todos los módulos en orden fijo: hay que traerlo antes de empezar.
+- **Botones de jquery.alerts:** responden a `mouseup`, no a `click` (útil para probarlos con Playwright).
+- **Orden propuesto:**
+  1. ventas (割引, メニュー);
+  2. clientes (CSV, 表示項目, 営業日, ポイント設定);
+  3. reservas simple y model_changes;
+  4. popups de reservas (settings/*, menus, facilities, free_yoyaku, staff_works, slots).
+
 ## マイページ pública del cliente final (paso 3)
 
 La マイページ que ve el socio es la **WebView de la app**, `appview/*.php`. No es una vista de S4:
