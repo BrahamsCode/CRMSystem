@@ -16,8 +16,10 @@
         padding: 0;
         font-style: normal;
     }
+    /* Centrado solo horizontal: el margin: auto del legacy (base.css) en vertical no hace nada en flujo normal,
+       pero dentro de una rejilla o un flex centraba los items en vertical (aviso de S2) */
     .crm-legacy :where(div, table) {
-        margin: auto;
+        margin-inline: auto;
         text-align: left;
     }
     .crm-legacy :where(table) {
@@ -43,6 +45,10 @@
     /* El fieldset del navegador no baja de min-content: una tabla ancha dentro (customer_new) ensanchaba toda la página en móvil */
     .crm-legacy :where(fieldset) {
         min-width: 0;
+    }
+    /* Un <select> con una opción larga (nombre de tienda de 255 caracteres) ensanchaba la página en móvil (aviso de S3) */
+    .crm-legacy :where(select, input, textarea) {
+        max-width: 100%;
     }
     .crm-legacy :where(address, caption, cite, code, dfn, em, var) {
         font-style: normal;
@@ -699,7 +705,7 @@
     .crm-legacy .textS { font-size: 85%; }
     .crm-legacy .text2S { font-size: 70%; }
     .crm-legacy .bold { font-weight: 700; }
-    .crm-legacy .center { margin: auto; text-align: center; }
+    .crm-legacy .center { margin-inline: auto; text-align: center; }
     .crm-legacy .textCenter,
     .crm-legacy .text-center { text-align: center; }
     .crm-legacy .left { text-align: left; }
@@ -943,4 +949,187 @@
             padding: 0;
         }
     }
+}
+
+/*
+ * jQuery UI datepicker (#ui-datepicker-div, colgado de <body>, fuera de .crm-legacy). Las vistas migradas ya no
+ * cargan el CSS de jQuery UI y salía sin fondo (aviso de S2); las que aún lo cargan lo pintaban blanco y con
+ * degradados también en modo oscuro. Sin capa y con el id delante, para ganar al tema de jQuery UI en ambos casos.
+ * Posición y display los pone el JS en línea.
+ */
+:is(#ui-datepicker-div, .ui-datepicker-inline) {
+    z-index: 1000 !important;
+    box-sizing: border-box;
+    width: 272px;
+    padding: 10px;
+    border: 1px solid var(--crm-line);
+    border-radius: var(--crm-radius-card);
+    background: var(--crm-surface);
+    color: var(--crm-ink);
+    box-shadow: var(--crm-shadow-lg);
+    font-family: var(--crm-font-sans);
+    font-size: 13px;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-header {
+    position: relative;
+    border: 0;
+    background: none;
+    color: var(--crm-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    margin-bottom: 6px;
+    padding: 0 36px;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-title {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-weight: 800;
+    line-height: 32px;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-title select {
+    height: 28px;
+    padding: 0 4px;
+    border: 1px solid var(--crm-line);
+    border-radius: var(--crm-radius-ctl);
+    background: var(--crm-surface);
+    color: var(--crm-ink);
+    font-size: 13px;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-prev,
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next {
+    position: absolute;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--crm-radius-ctl);
+    border: 0;
+    background: none;
+    color: var(--crm-muted);
+    cursor: pointer;
+    text-decoration: none;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-prev { left: 0; }
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next { right: 0; }
+:is(#ui-datepicker-div, .ui-datepicker-inline) :is(.ui-datepicker-prev, .ui-datepicker-next):is(:hover, .ui-state-hover) {
+    background: var(--crm-surface-2);
+    color: var(--crm-ink);
+}
+/* El texto (前へ/次へ) se cambia por una flecha; sigue en el HTML para lectores de pantalla */
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-prev span,
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-prev::before,
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    transform: translateX(2px) rotate(45deg);
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next::before {
+    transform: translateX(-2px) rotate(-135deg);
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-prev.ui-state-disabled,
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-next.ui-state-disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) table.ui-datepicker-calendar {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar th {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--crm-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td {
+    padding: 1px;
+    border: 0;
+    background: none;
+    text-align: center;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td :is(a, span) {
+    display: block;
+    height: 32px;
+    border-radius: var(--crm-radius-ctl);
+    color: var(--crm-ink);
+    line-height: 32px;
+    text-align: center;
+    border: 0;
+    background: none;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td a:is(:hover, .ui-state-hover) {
+    background: var(--crm-surface-2);
+}
+/* 日 en rojo y 土 en azul, como el legacy (ui.datepicker-ja: la semana empieza en domingo). Con :where para no
+   ganar a hoy ni al día elegido */
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar th:where(.ui-datepicker-week-end:first-child),
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td:where(.ui-datepicker-week-end:first-child) :is(a, span) {
+    color: var(--crm-danger);
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar th:where(.ui-datepicker-week-end:last-child),
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td:where(.ui-datepicker-week-end:last-child) :is(a, span) {
+    color: var(--crm-info);
+}
+/* Hoy (ui-state-highlight) y el día elegido (ui-state-active) */
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td a.ui-state-highlight {
+    background: var(--crm-accent-soft);
+    color: var(--crm-accent-soft-fg);
+    font-weight: 800;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar td a.ui-state-active {
+    background: var(--crm-accent);
+    color: var(--crm-on-accent);
+    font-weight: 800;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar .ui-datepicker-other-month :is(a, span),
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-calendar .ui-state-disabled {
+    color: var(--crm-faint);
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-buttonpane {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border: 0;
+    border-top: 1px solid var(--crm-line);
+    background: none;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-buttonpane button {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--crm-line);
+    border-radius: var(--crm-radius-ctl);
+    background: var(--crm-surface);
+    color: var(--crm-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+:is(#ui-datepicker-div, .ui-datepicker-inline) .ui-datepicker-buttonpane button.ui-priority-primary {
+    border-color: var(--crm-accent);
+    background: var(--crm-accent);
+    color: var(--crm-on-accent);
 }

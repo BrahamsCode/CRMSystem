@@ -95,7 +95,7 @@ Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`
 
 `ui/puente.css`, capa `puente` (por debajo de `components` y `utilities`; el CSS propio de cada página, sin capa, gana siempre). Actúa solo dentro de `.crm-legacy`:
 
-- Reproduce el reset de `base.css` del legacy (márgenes 0, `div`/`table` centrados, listas sin viñeta) y **deja `content-box`** (geometría en px de `add.shift.js`, `dtree`, popups).
+- Reproduce el reset de `base.css` del legacy (márgenes 0, `div`/`table` centrados **solo en horizontal** (`margin-inline: auto`: en vertical centraba los items de una rejilla o un flex), listas sin viñeta, `fieldset` con `min-width: 0`, `select`/`input`/`textarea` con `max-width: 100%`) y **deja `content-box`** (geometría en px de `add.shift.js`, `dtree`, popups).
 - `.contents` → tarjeta; `.h2Title`/`.h2TitleLeft`/`.h3Title`/`.h4Title` → títulos con barra de acento (el ■ inicial se envuelve en `<span class="crm-mark">` y se oculta, `ui/legacy.js`; el texto sigue en el HTML).
 - Tablas `tableBox*`, `tablebox`, `calenderTable`, `tableDisp`, `table.table`: bordes, cabecera gris, hover en listas. En móvil, las listas hacen scroll dentro de la tabla y los formularios en tabla (`th` + `td`, sin `thead`) se apilan.
 - Campos (`input`, `select`, `textarea`, anchos `input3S…inputL`, `writeArea`), `.Ng` (error de `LegacyCheck`), `#errorCom`, `.error_area`, `.success_area`.
@@ -103,7 +103,8 @@ Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`
 - Paginador de `LegacyHtml::pager` (`ul.btnBox2`, `li.now b`, GIF de 戻る/次へ sustituidos por texto), `.pagination` de Bootstrap.
 - Pestañas `.tabHeadline`/`.tabBody` (activa = `.now/.active/.selected/.on` o sin `style` en línea, que es como marca el legacy las inactivas).
 - Utilidades del legacy (`m0`, `mB10`, `textCenter`, `bold`, `text2L`, `WD200`, `floatLeft`…) y las que ocultan (`displayNone`, `dl.toolTip .toolTipBody`, `.couponDispChild`, `#printImg`, `#popWindow`, `#popFormWrap`, `#newYoyakuList`): las usan los JS.
-- Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog.
+- Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog y **datepicker** (`#ui-datepicker-div`: fondo, borde, sombra, hoy = acento suave, elegido = acento, 日 rojo y 土 azul, modo oscuro). El datepicker va **sin capa** y con el id delante, para ganar también al tema de jQuery UI que aún enlazan algunas vistas sin migrar.
+- Fuera del puente, `base.css` limita también `select`/`input`/`textarea` a `max-width: 100%` en todo el layout moderno.
 
 No cubre lo que el JS pinta con estilos en línea (`creatForm()`, `dtree.js`, `#appendArea`/`#popwindow`, `.reserve` de `add.shift.js`): se estiliza por id/clase en el paso 1 (ui-operaciones.md §2.8).
 

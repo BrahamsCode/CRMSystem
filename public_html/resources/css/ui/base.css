@@ -24,6 +24,11 @@
         -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Ningún campo más ancho que su caja en el layout moderno (opciones de <select> muy largas; aviso de S3) */
+    :root[data-ui='moderna'] :where(select, input, textarea) {
+        max-width: 100%;
+    }
+
     :focus-visible {
         outline: 2px solid var(--crm-accent);
         outline-offset: 2px;
