@@ -107,7 +107,7 @@ $(function(){
           'downUrl' => $loop->index < $rowCount - 1 ? route('admin.terminales.felica-terminals.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $terminal->cd, 'thisRow' => $terminal->rank, 'kind' => 'down']) : null,
       ])
     </td>
-    <td><x-ui.button variant="danger" size="sm" type="submit" delcd="{{ $terminal->cd }}" class="delcheck" value="削除する">削除する</x-ui.button></td>
+    <td><x-ui.button variant="danger" size="sm" type="submit" :delcd="$terminal->cd" class="delcheck" value="削除する">削除する</x-ui.button></td>
   </tr>
 @endforeach
 </x-ui.table>

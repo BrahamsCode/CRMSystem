@@ -9,7 +9,8 @@
        $alt       string alt del gif
        $boxClass  'textCenter' (<p class="textCenter">, reserve_new_register) | 'center' (<div class="center"><p>)
        $seconds   int segundos del meta Refresh
-       $url       string destino --}}
+       $url       string destino
+     UI moderna (S4 en préstamo de S2): tarjeta de processing-card con el spinner del tema; mismo meta Refresh ($seconds, $url). --}}
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -29,5 +30,6 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
+{{-- Spinner del tema (admin.clientes.partials.processing-card) en lugar de loading.gif; $alt y $boxClass ya no se usan --}}
 @include('admin.clientes.partials.processing-card', ['title' => $heading, 'message' => $message])
 @endsection

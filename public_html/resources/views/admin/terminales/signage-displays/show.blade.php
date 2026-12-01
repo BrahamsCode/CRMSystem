@@ -78,7 +78,7 @@ function delChk () {
 		<div class="cnt-inline">
 		<span>{{ $program?->name }}</span>
 @if ($display->tb_c7_movie_program_cds != '')
-		<x-ui.button size="sm" icon="monitor" class="cnt-preview" data-preview-src="{{ $previewUrl }}">プレビュー</x-ui.button>
+		<x-ui.button size="sm" icon="monitor" class="cnt-preview" :data-preview-src="$previewUrl">プレビュー</x-ui.button>
 @endif
 		</div>
 	</dd></div>

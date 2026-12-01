@@ -19,7 +19,7 @@ it('pinta la ホーム con un iframe por terminal activo', function () {
     $this->get(route('admin.senalizacion.index'))
         ->assertOk()
         ->assertSee('<title>管理画面</title>', false)
-        ->assertSee('/signage/css/base.css', false)
+        ->assertSee('crm-app--simple', false) // layouts.moderno-simple (antes /signage/css/base.css)
         ->assertSee('サイネージ管理画面')
         ->assertSee('現在表示中のサイネージ')
         ->assertSee('端末番号 : '.$f['terminal']->cd)

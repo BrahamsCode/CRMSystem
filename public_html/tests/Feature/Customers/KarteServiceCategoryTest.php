@@ -38,7 +38,7 @@ it('カルテ: la pestaña 5 enlaza al alta, que carga con los textos del legacy
         ->assertSee(route('admin.clientes.kartes.create', $customer->cd), false);
 
     $this->get(route('admin.clientes.kartes.create', [$customer->cd, 'kaiin_cd' => $customer->cd, 'tab' => 5]))->assertOk()
-        ->assertSee('■カルテ 新規登録')->assertSee('1100777')->assertSee('佐藤花子')
+        ->assertSee('カルテ 新規登録')->assertSee('1100777')->assertSee('佐藤花子')
         ->assertSee('value="2026/05/20"', false)->assertSee('▼店舗選択')->assertSee('支店')
         ->assertSee('value="この内容で登録する"', false)
         ->assertSee('system/category1/inc/ajax_category.php', false)
@@ -127,9 +127,9 @@ it('カルテ詳細 (biyou/karute_detail.php) muestra la カルテ, también en 
         'uketsuke_date' => Carbon::parse('2026-03-03', 'Asia/Tokyo')->getTimestamp(), 'disp_flg' => '1']);
 
     $this->get(route('admin.clientes.kartes.show', 9))->assertOk()
-        ->assertSee('■カルテ 詳細')->assertSee('1100888')->assertSee('鈴木一郎')->assertSee('支店')
+        ->assertSee('カルテ 詳細')->assertSee('1100888')->assertSee('鈴木一郎')->assertSee('支店')
         ->assertSee('2026/03/03')->assertSee('支店ヘッドスパ')->assertSee('一行目<br />', false)->assertSee('&lt;b&gt;二行目', false);
-    $this->get('/system/category1/biyou/karute_detail.php?cd=9')->assertOk()->assertSee('■カルテ 詳細');
+    $this->get('/system/category1/biyou/karute_detail.php?cd=9')->assertOk()->assertSee('カルテ 詳細');
     $this->get(route('admin.clientes.kartes.show', 99))->assertNotFound();
 });
 

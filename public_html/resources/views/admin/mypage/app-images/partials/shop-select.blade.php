@@ -4,12 +4,15 @@
     áreas de Area::createAreaCheckUi() + tiendas sin área.
     Recibe: $checkKey ('cover'|'banner'), $slot, $filled (el legacy: !empty($dispImage)).
     Las marcas solo se pintan si el hueco tiene contenido ($filled), igual que el legacy.
+    UI moderna (paso 1, S4): recuadro .cnt-shopbox; mismos name/id de las casillas (las lee scripts/shop-select).
 --}}
-<div style="margin-top: 5px; border: 1px solid #E2E2E2; padding: 2px; font-size: 12px; margin-bottom: 5px;">
-	<small style="font-size: 11px;">表示店舗</small><br>
-	<label for="mypage_config_{{ $checkKey }}_{{ $slot['index'] }}_0" style="display:inline-block;float: left; margin-top: -3px;">
+<div class="cnt-shopbox">
+	<div class="cnt-shopbox__title">
+	<label for="mypage_config_{{ $checkKey }}_{{ $slot['index'] }}_0" title="全店舗">
 		<input type="checkbox" name="mypage_config[{{ $checkKey }}][{{ $slot['index'] }}][0]" id="mypage_config_{{ $checkKey }}_{{ $slot['index'] }}_0" value="1" @if ($filled && $slot['allShops']) checked='checked' @endif>
 	</label>
+	<span>表示店舗</span>
+	</div>
 
 	@include('admin.mypage.app-images.partials.area-check-ui', [
 		'areas' => $areaTree,

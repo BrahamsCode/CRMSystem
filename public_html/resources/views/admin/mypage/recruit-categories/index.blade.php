@@ -135,7 +135,7 @@ function submitChk2 (val) {
     <div class="cnt-actions">
     	<x-ui.button size="sm" icon="pencil" :href="route('admin.mypage.recruit-categories.index', ['cd' => $row->cd, 'kensu' => $pager['kensu'], 'page' => $pager['page']])">修正</x-ui.button>
 @if (! $service->inUse($row))
-		<x-ui.button size="sm" variant="danger" icon="trash" onclick="submitChk2({{ $memCnt }}); return false;">削除</x-ui.button>
+		<x-ui.button size="sm" variant="danger" icon="trash" :onclick="'submitChk2(' . $memCnt . '); return false;'">削除</x-ui.button>
 
 <form method="post" name="form_{{ $memCnt }}" id="form_{{ $memCnt }}" class="displayNone" action="{{ route('admin.mypage.recruit-categories.destroy') }}">
 @csrf

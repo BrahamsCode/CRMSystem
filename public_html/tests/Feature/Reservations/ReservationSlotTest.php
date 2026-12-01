@@ -40,7 +40,7 @@ function slotInput(array $overrides = []): array
 it('carga el alta de un día con el horario de la tienda', function () {
     $this->get(route('admin.reservas.slots.edit', ['staff' => 10, 'yoyaku_date' => '202611261000']))
         ->assertOk()
-        ->assertSee('■受付日設定')
+        ->assertSee('受付日設定')
         ->assertSee('受付日登録情報')
         ->assertSee('山田')
         ->assertSee('2026年11月26日(木)')
@@ -115,7 +115,7 @@ it('lista las reservas de la franja y no deja borrarla mientras las tenga', func
 
     $this->get(route('admin.reservas.slots.edit', ['cd' => $slot->cd]))
         ->assertOk()
-        ->assertSee('■予約者一覧')
+        ->assertSee('予約者一覧')
         ->assertSeeInOrder(['佐藤花子', '090-0000-0000', '11:00', '12:00', '1人', '非会員太郎', '00:30', '01:00', '2人'])
         ->assertDontSee('予約受付を削除する');
 
@@ -139,7 +139,7 @@ it('carga el alta de varios días y la guarda (crea los nuevos y sobrescribe los
 
     $this->get(route('admin.reservas.slots.bulk', ['shop' => 1, 'staff' => 10, 'd' => '20261101', 'days' => ['2026/11/26', '2026/11/27']]))
         ->assertOk()
-        ->assertSee('■受付日設定')
+        ->assertSee('受付日設定')
         ->assertSee('2026/11/26(木)', false)
         ->assertSee('2026/11/27(金)', false)
         ->assertSee('name="days[]" value="2026/11/27"', false);

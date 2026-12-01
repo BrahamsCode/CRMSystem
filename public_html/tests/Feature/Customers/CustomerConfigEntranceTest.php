@@ -144,7 +144,7 @@ it('入退室一覧: calendario con 休日 de la tienda y botón 表示 de cada 
     DB::table('tb_shop_work')->insert(['cd' => 1, 'shop_cd' => 1, 'syukkinbi' => '2026/5', 'syukkin_time_10' => '0']);
 
     $this->get('/system/category1/entrance/working_calendar.php?year=2026&mon=5')->assertOk()
-        ->assertSee('■入退室一覧')->assertSee('2026年5月')->assertSee('2026年4月へ', false)->assertSee('2026年6月へ', false)
+        ->assertSee('入退室一覧')->assertSee('2026年5月')->assertSee('2026年4月へ', false)->assertSee('2026年6月へ', false)
         ->assertSee('<td class="holidaySet"><span class="holiday">10</span>', false)
         ->assertSee('<span class="nowday">20</span>', false)
         ->assertSee('value="2026/5/31"', false)->assertSee('営業日数：30／31');

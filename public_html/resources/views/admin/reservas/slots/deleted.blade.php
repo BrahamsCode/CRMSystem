@@ -1,21 +1,10 @@
 {{--
     Legacy: system/category9/yoyaku/yoyaku_uketsuke_delete.php (予約受付削除: mensaje y recarga del 予約表). Sin variables.
+    UI moderna (S4 en préstamo de S2): #mess con tokens; sin import.css ni el min-width de 500 px.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '予約受付削除')
-
-@section('css')
-<link href="{{ asset('legacy/system/css/import.css') }}" rel="stylesheet" type="text/css" media="all" />
-
-<style type="text/css">
-
-#container {
-	min-width: 500px;
-}
-
-</style>
-@endsection
 
 @section('js')
 <script type="text/javascript" src="{{ asset('legacy/system/js/scrollsmoothly.js') }}"></script>
@@ -52,11 +41,5 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
-
-
-<!-- / .contents --></div>
+<div id="mess" class="mb-3 rounded-ctl bg-warning-soft px-3 py-2 text-center font-semibold text-warning" style="display:none;" role="status"></div>
 @endsection

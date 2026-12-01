@@ -42,9 +42,9 @@ it('carga メニュー管理 y 割引管理 con el formulario y la lista AJAX', 
     ventasDiscount();
 
     $this->get(route('admin.ventas.menus.index', ['shop' => 1]))->assertOk()
-        ->assertSee('■メニュー管理')->assertSee('メニュー登録情報')->assertSee('■本店')->assertSee('この内容で登録する');
+        ->assertSee('メニュー管理')->assertSee('メニュー登録情報')->assertSee('本店')->assertSee('この内容で登録する');
     $this->get('/system/category1/karute_menu/karute_waribiki.php?shop=1')->assertOk()
-        ->assertSee('■割引管理')->assertSee('割引額を歩合に含む');
+        ->assertSee('割引管理')->assertSee('割引額を歩合に含む');
 
     $this->post(route('legacy.ventas.menu-list'), ['shop_cd' => 1])->assertOk()
         ->assertSee('カット')->assertSee('5,000')->assertSee('技術')->assertSee('▲', false);
@@ -213,7 +213,7 @@ it('lista y borra ventas (karute_delete_list.php / karute_delete_register.php)',
 
 it('da de alta, edita y borra 経費 (keihi*.php)', function () {
     $this->get('/system/category1/karute_menu/keihi.php')->assertOk()
-        ->assertSee('■経費管理')->assertSee('■経費一覧')->assertSee('データがありません。');
+        ->assertSee('経費管理')->assertSee('経費一覧')->assertSee('データがありません。');
 
     $this->post(route('admin.ventas.expenses.store'), ['shop' => '1', 'date1' => '2026/11/10', 'mokuteki' => '消耗品', 'price' => '1200', 'act' => 'new'])
         ->assertRedirect(route('admin.ventas.expenses.index', ['status' => 'saved']));
@@ -271,7 +271,7 @@ it('obliga a la tienda de la sesión al personal que no es master', function () 
     loginAs('staff10', 'x');
 
     $this->get(route('admin.ventas.menus.index', ['shop' => 2]))->assertOk()
-        ->assertSee('■本店')->assertDontSee('※登録・閲覧したい店舗を選択してください。');
+        ->assertSee('本店')->assertDontSee('※登録・閲覧したい店舗を選択してください。');
     $this->post(route('legacy.ventas.menu-list'), ['shop_cd' => 2])->assertOk()
         ->assertSee('本店メニュー')->assertDontSee('支店メニュー');
 

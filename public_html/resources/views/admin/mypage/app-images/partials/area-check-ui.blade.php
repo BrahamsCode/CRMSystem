@@ -7,7 +7,7 @@
 @foreach ($areas as $area)
 	<div class="areaCheckWrap" data-area-code="{{ $area['cd'] }}">
 		{!! str_repeat('&emsp;', $level - 1) !!}{{ $level > 1 ? '└ ' : '' }}
-			<a class="areaBtn" data-area-code="{{ $area['cd'] }}" style="color: #336699; cursor: pointer;">
+			<a class="areaBtn" data-area-code="{{ $area['cd'] }}">
 				{{ $area['name'] }}
 			</a>
 			<br>

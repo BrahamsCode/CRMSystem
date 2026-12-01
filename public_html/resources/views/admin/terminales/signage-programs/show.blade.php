@@ -86,7 +86,7 @@ function delChk () {
 		<div class="cnt-inline">
 		<span>{{ $program->name }}</span>
 @if ($previewDisplayCd ?? null)
-		<x-ui.button size="sm" icon="monitor" class="cnt-preview" data-preview-src="{{ url('digitalsignage/index2.php') }}?shop_cd={{ $shopCd ?? '' }}&display_cd={{ $previewDisplayCd }}">プレビュー</x-ui.button>
+		<x-ui.button size="sm" icon="monitor" class="cnt-preview" :data-preview-src="url('digitalsignage/index2.php') . '?shop_cd=' . ($shopCd ?? '') . '&display_cd=' . $previewDisplayCd">プレビュー</x-ui.button>
 @endif
 		</div>
 	</dd></div>

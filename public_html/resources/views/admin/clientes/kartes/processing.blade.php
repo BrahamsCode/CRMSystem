@@ -25,16 +25,5 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■カルテ 新規登録</p>
-
-
-
-<p class="center"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
-<br />登録中です。</p>
-
-
-
-
-<!-- / .contents --></div>
+@include('admin.clientes.partials.processing-card', ['title' => 'カルテ 新規登録', 'message' => '登録中です。'])
 @endsection

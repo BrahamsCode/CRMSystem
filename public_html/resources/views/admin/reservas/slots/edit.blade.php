@@ -13,20 +13,12 @@
       $isIpad        bool              User-Agent con iPad
       $reservations  ?LengthAwarePaginator<Reservation>  予約者一覧 (con customer_name); null en el alta
       $pageQuery     array             parámetros de la petición sin page/kensu (para la paginación)
+    UI moderna (S4 en préstamo de S2): x-ui.card/field/table/empty; sin el min-width de 500 px del #container; mismos
+    form1/form2, names, #mess, #revise (submitChk), delbtn (submitChk2) y #ipad_window_close.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '予約項目管理')
-
-@section('css')
-<style type="text/css">
-
-#container {
-	min-width: 500px;
-}
-
-</style>
-@endsection
 
 @section('js')
 @include('admin.reservas.slots.partials.form_js')
@@ -66,122 +58,89 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+<div id="mess" class="mb-3 rounded-ctl bg-warning-soft px-3 py-2 text-center font-semibold text-warning" style="display:none;" role="status"></div>
 
 @if ($isIpad)
-<style>#ipad_window_close { cursor: pointer; }</style>
-<div style="text-align:right;margin-bottom:15px">
-	<button id="ipad_window_close" ontouchstart="window.opener.location.reload();window.close();">閉じる</button>
+<div class="mb-3 text-right">
+	<button type="button" id="ipad_window_close" class="ui-btn ui-btn--sm" ontouchstart="window.opener.location.reload();window.close();">閉じる</button>
 </div>
-@endif
-
-<p class="h2Title">■受付日設定</p>
-
-@if ($getData !== null)
-@if (Route::has('admin.reservas.calendar-select'))<a href="{{ route('admin.reservas.calendar-select') }}?{{ $getData }}">&lt;&lt;時間設定に戻る</a>@endif
 @endif
 
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.reservas.slots.store') }}">
 @csrf
+<x-ui.card title="受付日設定" description="受付日登録情報">
+@if ($getData !== null && Route::has('admin.reservas.calendar-select'))
+<x-slot:actions>
+<a href="{{ route('admin.reservas.calendar-select') }}?{{ $getData }}" class="ui-btn ui-btn--ghost ui-btn--sm">&lt;&lt;時間設定に戻る</a>
+</x-slot:actions>
+@endif
 
-<fieldset>
-<legend>受付日登録情報</legend>
-
-<table class="tableBox">
-
-	<tr>
-	<th>{{ $staffLabel }}</th>
-	<td>
-	{{ $staffName }}
-	</td>
-	<tr>
-	<th>予約日</th>
-	<td>
-	{{ $displayDate }}
-	</td>
-	</tr>
+<dl class="mb-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+	<dt class="text-muted">{{ $staffLabel }}</dt><dd>{{ $staffName }}</dd>
+	<dt class="text-muted">予約日</dt><dd class="tnum">{{ $displayDate }}</dd>
+</dl>
 
 @include('admin.reservas.slots.partials.time_rows', ['isNew' => ! filled(request('cd')), 'people' => $slot?->people])
 
-</table>
-
-</fieldset>
-
-<div class="btnBox">
-@if (filled(request('cd')))
-<input type="button" name="enter" id="revise" value="この内容で修正する" onclick="submitChk();" />
-<input type="hidden" name="act" id="act" value="up" />
-<input type="hidden" name="cd" id="cd" value="{{ $slot?->cd }}" />
-@else
-<input type="button" name="enter" id="revise" value="この内容で登録する" onclick="submitChk();" />
-<input type="hidden" name="act" id="act" value="new" />
-@endif
+<x-slot:footer>
 <input type="hidden" name="shop" value="{{ $shopCd }}" />
 <input type="hidden" name="staff" value="{{ $staffCd }}" />
 <input type="hidden" name="menu" value="{{ is_scalar(request('menu')) ? request('menu') : '' }}" />
-
 @if (request()->has('kijun_time'))
 <input type="hidden" name="kijun_time" value="{{ request('kijun_time') }}" />
 <input type="hidden" name="getData" value="{{ $getData }}" />
 @endif
-
 @if (request()->has('yoyaku_date'))
 <input type="hidden" name="yoyaku_date" value="{{ request('yoyaku_date') }}" />
 @endif
-</div>
-
+@if (filled(request('cd')))
+<input type="hidden" name="act" id="act" value="up" />
+<input type="hidden" name="cd" id="cd" value="{{ $slot?->cd }}" />
+<x-ui.button variant="primary" name="enter" id="revise" value="この内容で修正する" onclick="submitChk();">この内容で修正する</x-ui.button>
+@else
+<input type="hidden" name="act" id="act" value="new" />
+<x-ui.button variant="primary" name="enter" id="revise" value="この内容で登録する" onclick="submitChk();">この内容で登録する</x-ui.button>
+@endif
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
 @if ($slot !== null)
 @if ($reservations->total() > 0)
-<p class="h2Title">■予約者一覧</p>
-
-<div class="form">
-	<table class="tableBox2">
-		<tr>
-			<th>名前</th>
-			<th>電話番号</th>
-			<th style="width: 5em">開始時間</th>
-			<th style="width: 5em">終了時間</th>
-			<th style="width: 5em">受付人数</th>
-		</tr>
+<x-ui.card title="予約者一覧" flush>
+<x-ui.table>
+	<x-slot:head><tr>
+		<th scope="col">名前</th>
+		<th scope="col">電話番号</th>
+		<th scope="col" class="w-20">開始時間</th>
+		<th scope="col" class="w-20">終了時間</th>
+		<th scope="col" class="is-num w-20">受付人数</th>
+	</tr></x-slot:head>
 @foreach ($reservations as $row)
-		<tr{!! $loop->index % 2 != 0 ? ' class="tableBg"' : '' !!}>
-			<td>{{ $row->customer_name }}</td>
-			<td>{{ $row->tel }}</td>
-			<td>{{ \App\Services\Reservations\ReservationSlotService::clock($row->start_time) }}</td>
-			<td>{{ \App\Services\Reservations\ReservationSlotService::clock($row->end_time) }}</td>
-			<td>{{ $row->people }}人</td>
-		</tr>
+	<tr>
+		<td class="whitespace-nowrap">{{ $row->customer_name }}</td>
+		<td class="tnum whitespace-nowrap">{{ $row->tel }}</td>
+		<td class="tnum">{{ \App\Services\Reservations\ReservationSlotService::clock($row->start_time) }}</td>
+		<td class="tnum">{{ \App\Services\Reservations\ReservationSlotService::clock($row->end_time) }}</td>
+		<td class="is-num tnum whitespace-nowrap">{{ $row->people }}人</td>
+	</tr>
 @endforeach
-	</table>
-<!--/.form--></div>
+</x-ui.table>
+</x-ui.card>
 
-<ul class="btnBox2">
 @include('admin.reservas.slots.partials.page_control', ['paginator' => $reservations, 'params' => $pageQuery])
-</ul>
 @else
-<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/>現在登録データがありません。<br/></p>
-<p style="text-align:left;">
+<x-ui.card>
+<x-ui.empty title="現在登録データがありません。">
 <form method="post" name="form2" id="form2" class="form" action="{{ route('admin.reservas.slots.destroy', $slot->cd) }}">
 @csrf
 @method('DELETE')
-<input type="button" name="delbtn" value="予約受付を削除する" style="background:#EE0000;color:#FFFFFF;" onclick="return submitChk2();" />
 <input type="hidden" name="act" value="delete" />
 <input type="hidden" name="cd" value="{{ $slot->cd }}" />
+<x-ui.button variant="danger" icon="trash" name="delbtn" value="予約受付を削除する" onclick="return submitChk2();">予約受付を削除する</x-ui.button>
 </form>
-</p>
+</x-ui.empty>
+</x-ui.card>
 @endif
 @endif
-
-
-<!-- / .contents --></div>
 @endsection

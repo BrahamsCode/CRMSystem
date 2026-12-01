@@ -264,7 +264,7 @@ it('ajax_category / ajax_staff: <option> de la tienda', function () {
 
 it('category_entry / register / delete: 予約カテゴリー por tienda y 全店舗', function () {
     $html = $this->get('/system/category3/reservation/category_entry.php')->assertOk()->getContent();
-    expect($html)->toContain('■予約カテゴリー登録')->toContain('■予約カテゴリー一覧')
+    expect($html)->toContain('予約カテゴリー登録')->toContain('予約カテゴリー一覧')
         ->toContain('<option value="-1" >全店舗</option>')
         ->toContain('最新から3件')
         ->not->toContain('削除済');
@@ -285,7 +285,7 @@ it('category_entry / register / delete: 予約カテゴリー por tienda y 全�
 
 it('config / config_register: 予約項目設定 en tb_koumoku', function () {
     $this->get('/system/category3/reservation/config.php')->assertOk()
-        ->assertSee('■予約項目設定')->assertSee('予約人数')->assertSee('担当者指名')
+        ->assertSee('予約項目設定')->assertSee('予約人数')->assertSee('担当者指名')
         ->assertSee('name="item_cd1_1" id="item_cd1_1" value="1" checked', false);
 
     $this->post('/system/category3/reservation/config_register.php', [
@@ -307,7 +307,7 @@ it('model_reservation: 予約機種一覧 y su CSV', function () {
     DB::table('tb_change_model')->insert(['cd' => 1, 'next_model' => 'iPhone 18', 'resevation_type' => '３カ月後に予約したい', 'tb_customer_cd' => '700', 'disp_flg' => '1', 'touroku_date' => (string) $applied]);
 
     $this->get('/system/category3/reservation/model_reservation.php')->assertOk()
-        ->assertSee('■予約機種一覧')->assertSee('L700')->assertSee('機種 太郎')->assertSee('本店')
+        ->assertSee('予約機種一覧')->assertSee('L700')->assertSee('機種 太郎')->assertSee('本店')
         ->assertSee('2026年11月01日')->assertSee('2027年01月30日')->assertSee('iPhone 18')->assertSee('1,200 pt')
         ->assertSee('1件～1件目/1件中');
 

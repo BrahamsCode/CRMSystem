@@ -305,8 +305,8 @@ it('ポイント利用一覧: carga, filtra y descarga el CSV en SJIS-win', func
     ]);
 
     $this->get(route('admin.clientes.point-history'))->assertOk()
-        ->assertSee('■ポイント利用検索')->assertSee('利用前ポイント数')->assertSee('田中 太郎')->assertSee('鈴木 花子')->assertSee('1件～3件目/3件中');
-    $this->get('/system/category1/customer/point_history.php')->assertOk()->assertSee('■ポイント利用検索');
+        ->assertSee('ポイント利用検索')->assertSee('利用前ポイント数')->assertSee('田中 太郎')->assertSee('鈴木 花子')->assertSee('1件～3件目/3件中');
+    $this->get('/system/category1/customer/point_history.php')->assertOk()->assertSee('ポイント利用検索');
 
     $this->post(route('admin.clientes.point-history'), ['search_type' => '1', 'texto' => '消費', 'from_point_year' => '2026', 'from_point_month' => '05'])
         ->assertOk()->assertSee('鈴木 花子')->assertDontSee('田中 太郎')->assertSee('1件～1件目/1件中');

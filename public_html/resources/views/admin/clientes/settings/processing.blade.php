@@ -7,7 +7,8 @@
        $message      '登録中です。' | '削除中です。'
        $redirectUrl  URL de vuelta (lista)
        $navLinks     (opcional) [[url, texto], …]: enlaces 新規追加 / 登録一覧 de encima de .contents
-       $refresh      (opcional) segundos del Refresh (por defecto 2) --}}
+       $refresh      (opcional) segundos del Refresh (por defecto 2)
+     UI moderna (S4 en préstamo de S2): la tarjeta de admin.clientes.partials.processing-card (título sin ■). --}}
 @extends('layouts.legacy')
 
 @section('menu', 'clientes')
@@ -19,17 +20,10 @@
 
 @section('content')
 @if (! empty($navLinks))
-@foreach ($navLinks as [$url, $text])<a href="{{ $url }}">{{ $text }}</a>@if (! $loop->last) / @endif @endforeach
-
+<nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="{{ preg_replace('/^■\s*/u', '', $heading) }}">
+@foreach ($navLinks as [$url, $text])<a href="{{ $url }}" class="ui-btn ui-btn--ghost ui-btn--sm">{{ $text }}</a>@endforeach
+</nav>
 @endif
 
-<div class="contents">
-<p class="h2Title">{{ $heading }}</p>
-
-
-<div class="center"><p><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $message }}" />
-<br />{{ $message }}</p></div>
-
-
-<!-- / .contents --></div>
+@include('admin.clientes.partials.processing-card', ['title' => preg_replace('/^■\s*/u', '', $heading), 'message' => $message])
 @endsection

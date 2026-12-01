@@ -8,6 +8,8 @@
                    (días o epoch), prizes [ダイヤ|ゴールド|シルバー|ブロンズ => [rate ?float, num ?int]],
                    miss_rate float (ハズレ, 100 si no hay fila)
         $siteName  string (núcleo)
+    UI moderna (paso 1, S4): una tarjeta por formulario; mismos act=, campos, ids (#kujibiki_limit_flg,
+    #time_limit_type1/2, #time_limit, #kujibiki_rate_form, #kujibiki_rate_enter, #kujibiki_*_rate) y el datepicker.
 --}}
 @extends('layouts.legacy')
 
@@ -173,158 +175,95 @@ $(document).ready(function() {
     $numberEvents = 'onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)"';
     $prizeRows = ['ダイヤ' => 'dia', 'ゴールド' => 'gold', 'シルバー' => 'silver', 'ブロンズ' => 'bronze'];
 @endphp
-<div class="contents">
-<p class="h2Title">■各種設定</p>
+<div class="cnt-page">
+<x-ui.page-header title="各種設定" description="ガチャリン管理" />
 
-
-
-
-
+<div class="cnt-settings">
 <form method="post" class="form" action="{{ $updateUrl }}">
 @csrf
-
-<table class="tableBox">
-
-	<tr>
-		<th><label for="kujibiki_disp_flg1"><small>利用設定</small></label></th>
-		<td style="text-align:left;">
-
-		<input type="radio" name="kujibiki_disp_flg" id="kujibiki_disp_flg1" value="9"@if (! $enabled) checked="checked"@endif />
-		<label for="kujibiki_disp_flg1">ガチャリンを使用しない</label><br />
-		<input type="radio" name="kujibiki_disp_flg" id="kujibiki_disp_flg2" value="1"@if ($enabled) checked="checked"@endif />
-		<label for="kujibiki_disp_flg2">ガチャリンを使用する</label><br />
-
-		<input type="submit" name="enter" id="kujibiki_disp_flg_enter" class="btn" style="color:red" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
-
+<x-ui.card title="利用設定">
+<div class="cnt-options cnt-options--stack">
+	<x-ui.radio name="kujibiki_disp_flg" id="kujibiki_disp_flg1" value="9" label="ガチャリンを使用しない" :checked="! $enabled" />
+	<x-ui.radio name="kujibiki_disp_flg" id="kujibiki_disp_flg2" value="1" label="ガチャリンを使用する" :checked="$enabled" />
+</div>
 <input type="hidden" name="act" value="change_kujibiki_disp_flg" />
-
+<x-slot:footer>
+<x-ui.button variant="primary" type="submit" name="enter" id="kujibiki_disp_flg_enter" value="変更">変更</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-
-
-
 
 <form method="post" class="form" action="{{ $updateUrl }}">
 @csrf
-
-<table class="tableBox">
-
-	<tr>
-		<th><label for="kujibiki_max"><small>1日の利用可能回数</small></label></th>
-		<td style="text-align:left;">
-
-		1日に&nbsp;<input type="text" name="kujibiki_max" id="kujibiki_max" class="input2S" value="{{ $config['max'] }}" maxlength="4" style="ime-mode:disabled;" {!! $numberEvents !!} />回<br />
-		<input type="submit" name="enter" id="kujibiki_max_enter" class="btn" style="color:red" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
-
+<x-ui.card title="1日の利用可能回数">
+<div class="cnt-inline">
+	<label for="kujibiki_max">1日に</label>
+	<input type="text" name="kujibiki_max" id="kujibiki_max" class="ui-input cnt-w-num" value="{{ $config['max'] }}" maxlength="4" inputmode="numeric" {!! $numberEvents !!} />回
+</div>
 <input type="hidden" name="act" value="change_kujibiki_max" />
-
+<x-slot:footer>
+<x-ui.button variant="primary" type="submit" name="enter" id="kujibiki_max_enter" value="変更">変更</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-
-
-
 
 <form method="post" class="form" id="kujibiki_limit_flg_form" action="{{ $updateUrl }}">
 @csrf
-
-<table class="tableBox">
-
-	<tr>
-		<th><label for="kujibiki_limit_flg"><small>クーポンとの交換期限</small></label></th>
-		<td style="text-align:left;">
-
-		<select name="kujibiki_limit_flg" id="kujibiki_limit_flg" style="margin-right:10px;">
-		@foreach ($limitOptions as $i => $label)
+<x-ui.card title="クーポンとの交換期限">
+<div class="cnt-inline">
+	<select name="kujibiki_limit_flg" id="kujibiki_limit_flg" class="ui-select" aria-label="クーポンとの交換期限">
+	@foreach ($limitOptions as $i => $label)
 <option value="{{ $i }}"{{ (float) $limitFlg == $i ? ' selected' : '' }}>{{ $label }}</option>
-		@endforeach
-		</select>
+	@endforeach
+	</select>
 
-		<span id="time_limit_span">
-
-			<span id="time_limit_type1"@if ($limitFlg !== '4') style="display:none;"@endif>
-			日数：<input type="text" name="time_limit_val1" maxlength="3" size="3" value="{{ $timeLimitDays }}" {!! $numberEvents !!} style="ime-mode:disabled;" />&nbsp;日
-			</span>
-
-			<span id="time_limit_type2"@if ($limitFlg !== '5') style="display:none;"@endif>
-			日付：<input type="text" name="time_limit_val2" maxlength="10" size="12" value="{{ $timeLimitDate }}" style="ime-mode:disabled;" />&nbsp; (例: 2009/12/01)
-			</span>
-
+	<span id="time_limit_span" class="cnt-inline">
+		<span id="time_limit_type1" class="cnt-inline"@if ($limitFlg !== '4') style="display:none;"@endif>
+		<label for="time_limit_val1">日数</label><input type="text" name="time_limit_val1" id="time_limit_val1" class="ui-input cnt-w-num" maxlength="3" value="{{ $timeLimitDays }}" inputmode="numeric" {!! $numberEvents !!} />日
 		</span>
-		<input type="hidden" name="time_limit" id="time_limit" value="{{ $timeLimit }}" /><br />
-
-		<input type="submit" name="enter" id="kujibiki_limit_flg_enter" class="btn" style="color:red" value="変更" />
-
-		</td>
-	</tr>
-
-</table>
-
+		<span id="time_limit_type2" class="cnt-inline"@if ($limitFlg !== '5') style="display:none;"@endif>
+		<label for="time_limit_val2">日付</label><input type="text" name="time_limit_val2" id="time_limit_val2" class="ui-input cnt-w-date" maxlength="10" value="{{ $timeLimitDate }}" /><span class="cnt-muted">(例: 2009/12/01)</span>
+		</span>
+	</span>
+</div>
+<input type="hidden" name="time_limit" id="time_limit" value="{{ $timeLimit }}" />
 <input type="hidden" name="act" value="change_kujibiki_limit_flg" />
-
+<x-slot:footer>
+<x-ui.button variant="primary" type="submit" name="enter" id="kujibiki_limit_flg_enter" value="変更">変更</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-
-
-
+</div>
 
 <form method="post" class="form" id="kujibiki_rate_form" action="{{ $updateUrl }}">
 @csrf
-
-<table class="tableBox">
-
+<x-ui.card title="抽選設定" description="※抽選確率(％)はハズレ以外の4項目の合計が100以内になるように入力してください。" flush>
+<x-ui.table>
+<x-slot:head>
 	<tr>
-		<th><label for="kujibiki_dia_rate"><small>抽選設定</small></label></th>
-		<td style="text-align:left;">
-
-		※抽選確率(％)はハズレ以外の4項目の合計が100以内になるように入力してください。<br />
-		<table>
-
-			<tr class="textS">
-			<th align="center" valign="middle">&nbsp;</th>
-			<th align="center" valign="middle">抽選確率(％)</th>
-			<th align="center" valign="middle">1日の当選本数</th>
-			</tr>
-
-			@foreach ($prizeRows as $name => $prefix)
-			<tr>
-			<td align="center" valign="middle">{{ $name }}</td>
-			<td align="center" valign="middle"><input type="text" name="kujibiki_{{ $prefix }}_rate" id="kujibiki_{{ $prefix }}_rate" class="input2S" value="{{ $config['prizes'][$name]['rate'] }}" maxlength="3" style="ime-mode:disabled;" {!! $numberEvents !!} />％</td>
-			<td align="center" valign="middle"><input type="text" name="kujibiki_{{ $prefix }}_num" id="kujibiki_{{ $prefix }}_num" class="input2S" value="{{ $config['prizes'][$name]['num'] }}" maxlength="5" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event, 2)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" />本</td>
-			</tr>
-
-			@endforeach
-			<tr>
-			<td align="center" valign="middle">ハズレ</td>
-			<td align="center" valign="middle">{{ $config['miss_rate'] }}&nbsp;％</td>
-			<td align="center" valign="middle">無制限</td>
-			</tr>
-
-		</table>
-
-		<input type="button" name="enter" id="kujibiki_rate_enter" class="btn" style="color:red" value="変更" />
-
-		</td>
+	<th scope="col"></th>
+	<th scope="col">抽選確率(％)</th>
+	<th scope="col">1日の当選本数</th>
 	</tr>
-
-</table>
-
+</x-slot:head>
+@foreach ($prizeRows as $name => $prefix)
+	<tr>
+	<th scope="row">{{ $name }}</th>
+	<td><span class="cnt-inline"><input type="text" name="kujibiki_{{ $prefix }}_rate" id="kujibiki_{{ $prefix }}_rate" class="ui-input cnt-w-num" value="{{ $config['prizes'][$name]['rate'] }}" maxlength="3" inputmode="decimal" aria-label="{{ $name }} 抽選確率(％)" {!! $numberEvents !!} />％</span></td>
+	<td><span class="cnt-inline"><input type="text" name="kujibiki_{{ $prefix }}_num" id="kujibiki_{{ $prefix }}_num" class="ui-input cnt-w-num" value="{{ $config['prizes'][$name]['num'] }}" maxlength="5" inputmode="numeric" aria-label="{{ $name }} 1日の当選本数" onKeyPress="return numbersonly(this, event, 2)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" />本</span></td>
+	</tr>
+@endforeach
+	<tr>
+	<th scope="row">ハズレ</th>
+	<td>{{ $config['miss_rate'] }}&nbsp;％</td>
+	<td>無制限</td>
+	</tr>
+</x-ui.table>
 <input type="hidden" name="act" value="change_kujibiki_rate" />
-
+<x-slot:footer>
+<x-ui.button variant="primary" name="enter" id="kujibiki_rate_enter" value="変更">変更</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-
-
-
-
-<!-- / .contents --></div>
+</div>
 @endsection

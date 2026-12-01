@@ -36,7 +36,7 @@ it('lista y busca productos (list.php)', function () {
     app(ProductService::class)->save(new SalesItem, ventasProductData(['name' => 'リンス', 'available_shop_cds' => ['2'], 'hyouji_flg' => '0']), null, false);
 
     $this->get('/system/category2/item/list.php')->assertOk()
-        ->assertSee('■商品検索')->assertSee('■商品一覧')->assertSee('シャンプー')->assertSee('リンス')->assertSee('本店')->assertSee('支店');
+        ->assertSee('商品検索')->assertSee('商品一覧')->assertSee('シャンプー')->assertSee('リンス')->assertSee('本店')->assertSee('支店');
     $this->get(route('admin.ventas.products.index', ['name' => 'シャン　ベビー']))->assertOk()
         ->assertSee('検索条件に合った商品は、見つかりませんでした。再度検索してください');
     $this->get(route('admin.ventas.products.index', ['name' => 'シャン', 'act' => 'search']))->assertOk()
@@ -59,7 +59,7 @@ it('valida como ajax_edit.php con los mensajes del legacy', function () {
 });
 
 it('da de alta un producto con imagen 800/320 y lo edita (edit.php)', function () {
-    $this->get('/system/category2/item/edit.php')->assertOk()->assertSee('■商品新規登録')->assertSee('ckeditor.js')->assertSee('使用可能な店舗');
+    $this->get('/system/category2/item/edit.php')->assertOk()->assertSee('商品新規登録')->assertSee('ckeditor.js')->assertSee('使用可能な店舗');
 
     $this->post('/system/category2/item/edit.php', ventasProductData([
         'act' => 'add', 'myImage' => UploadedFile::fake()->image('item.jpg', 1000, 750),
@@ -76,7 +76,7 @@ it('da de alta un producto con imagen 800/320 y lo edita (edit.php)', function (
         ->and(getimagesizefromstring(Storage::disk('public')->get($dir.'/'.$item->cd.'_small.jpg'))[0])->toBe(320);
 
     $this->get('/system/category2/item/edit.php?cd='.$item->cd)->assertOk()
-        ->assertSee('■商品編集')->assertSee($item->cd.'_big.jpg', false)->assertSee('value="register"', false);
+        ->assertSee('商品編集')->assertSee($item->cd.'_big.jpg', false)->assertSee('value="register"', false);
 
     // Edición: sin intercambio (ポイント交換数 se conserva), una tienda y borrado de imagen
     $this->post(route('admin.ventas.products.update', $item->cd), ventasProductData([
