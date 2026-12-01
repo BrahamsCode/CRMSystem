@@ -8,6 +8,7 @@
        $isMaster     bool: $_SESSION['rank'] == 'master'
      El legacy borraba la マイクーポン desde el propio template (GET ?coupon_cd=). Aquí deleteMyCoupon() envía un POST
      con @csrf a admin.clientes.coupons.destroy, que vuelve a esta pestaña. --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $baseParams = ['tab' => request('tab'), 'kaiin_cd' => $customer->cd];
     if ($couponUsed) {
@@ -81,7 +82,7 @@ function deleteMyCoupon( cd ) {
 	@foreach ($couponList as $mycoupon)
 			<tr>
 			@if ($isMaster ?? false)
-				<td>{{ $mycoupon->shop_name }}</td>
+				<td>{{ LegacyPlain::text($mycoupon->shop_name) }}</td>
 			@endif
 				<td class="tnum whitespace-nowrap">{{ $couponUsed ? $epochDisp($mycoupon->used_date, 'Y/m/d H:i') : $epochDisp($mycoupon->time_limit, 'Y/m/d') }}</td>
 				<td>{{ $mycoupon->title }}</td>

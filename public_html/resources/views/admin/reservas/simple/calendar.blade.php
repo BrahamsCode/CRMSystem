@@ -6,6 +6,7 @@
        $weeks                  semanas de ReservationListService::simpleCalendar() (null = fuera del mes; si no day, dayClass,
                                closed (休日 de tb_shop_work), count (reservas del día: todas las tiendas si hay varias), dd 'Y/n/j')
        $siteName               nombre del sitio --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -52,7 +53,7 @@ $(document).ready(function() {
 @else
 <td{!! $cell['closed'] ? ' class="holidaySet"' : '' !!}><span class="{{ $cell['dayClass'] }}">{{ $cell['day'] }}</span><form action="{{ route('admin.reservas.simple.index') }}" method="post" class="mt-1 grid gap-1">@csrf
 @if ($shops->count() > 1)
-<select name="shop_cd" class="w-full"><option value="">全店舗</option>@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>@endforeach</select>@if ($cell['count'] > 0)<span class="rounded-ctl bg-warning-soft px-1 text-xs">全<strong class="text-danger tnum">{{ $cell['count'] }}</strong>件</span>@else<span>&nbsp;</span>@endif
+<select name="shop_cd" class="w-full"><option value="">全店舗</option>@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{{ LegacyPlain::text($shop->kaishamei) }}</option>@endforeach</select>@if ($cell['count'] > 0)<span class="rounded-ctl bg-warning-soft px-1 text-xs">全<strong class="text-danger tnum">{{ $cell['count'] }}</strong>件</span>@else<span>&nbsp;</span>@endif
 @else
 <span class="text-xs text-muted tnum">({{ $cell['count'] }}件)</span><input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />
 @endif

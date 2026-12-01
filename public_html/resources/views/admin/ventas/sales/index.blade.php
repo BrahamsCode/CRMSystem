@@ -9,6 +9,7 @@
       $filters       array{date1:string, date2:string, staff:string}  condiciones de búsqueda
       $paginator     ?LengthAwarePaginator    filas 合計 con staff_name, id y name del cliente (null sin tienda)
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', '売上追加・修正・削除')
@@ -114,7 +115,7 @@ function deleteHandler( customerCD, innerGroup ) {
 <select name="staff" id="staff">
 <option value="">▼スタッフ選択</option>
 @foreach ($staffOptions as $staff)
-<option value="{{ $staff->cd }}"@if ((string) $staff->cd === $filters['staff']) selected="selected"@endif>{{ $staff->name }}</option>
+<option value="{{ $staff->cd }}"@if ((string) $staff->cd === $filters['staff']) selected="selected"@endif>{{ LegacyPlain::text($staff->name) }}</option>
 @endforeach
 </select>
 </x-ui.field>
@@ -148,7 +149,7 @@ function deleteHandler( customerCD, innerGroup ) {
 <td class="tnum">{{ $row->id }}</td>
 <td>{{ $row->name }}</td>
 <td class="is-num tnum whitespace-nowrap">{{ number_format((float) $row->float_data) }}円</td>
-<td>{{ $row->staff_name }}</td>
+<td>{{ LegacyPlain::text($row->staff_name) }}</td>
 <td class="text-right">
 <x-ui.button size="sm" variant="danger" icon="trash" value="削除" :onclick="$deleteJs">削除</x-ui.button></td>
 </tr>

@@ -15,6 +15,7 @@
       $day          array    AvailabilityService::day(): slot (?ReservationSlot), rows (n, time, hhmm, plus, status, people, error)
       $slotEditUrl  string   受付日設定 (admin.reservas.slots.edit) con cd= si hay franja (新規設定を行う si no)
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'トップ -総合業務管理システム-')
@@ -81,7 +82,7 @@ $(document).ready(function() {
 
 <dl class="choiceMenu wordBreakAll mx-auto my-4 grid max-w-xl grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-card border border-line bg-surface2 p-4 text-sm">
 	<dt class="font-medium text-muted">お店 / 指名</dt>
-	<dd>{{ $shopName }} / {{ $staffName }}</dd>
+	<dd>{{ LegacyPlain::text($shopName) }} / {{ LegacyPlain::text($staffName) }}</dd>
 	<dt class="font-medium text-muted">選択メニュー</dt>
 	<dd>@foreach ($menus as $menu)【{{ $menu->name }}<span class="text-muted">&nbsp;({{ $menu->shoyou_time }}分)</span>】<br />@endforeach</dd>
 	<dt class="font-medium text-muted">受付人数</dt>

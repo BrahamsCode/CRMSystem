@@ -16,6 +16,7 @@
     UI moderna (S4 en préstamo de S2): x-ui.card/field/table/empty; sin el min-width de 500 px del #container; mismos
     form1/form2, names, #mess, #revise (submitChk), delbtn (submitChk2) y #ipad_window_close.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '予約項目管理')
@@ -76,7 +77,7 @@ $(document).ready(function() {
 @endif
 
 <dl class="mb-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-	<dt class="text-muted">{{ $staffLabel }}</dt><dd>{{ $staffName }}</dd>
+	<dt class="text-muted">{{ $staffLabel }}</dt><dd>{{ LegacyPlain::text($staffName) }}</dd>
 	<dt class="text-muted">予約日</dt><dd class="tnum">{{ $displayDate }}</dd>
 </dl>
 

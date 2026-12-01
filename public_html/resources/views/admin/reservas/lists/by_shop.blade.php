@@ -12,6 +12,7 @@
       $isIos      bool    iPhone/iPad/iPod (CSS de iOS).
       $isTablet, $staffWord, $yoyakuSetsubiFlg, $freeYoyakuFlg: los de partials/yoyaku_navi.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '予約一覧 - ' . $siteName)
@@ -62,7 +63,7 @@ $(document).ready(function() {
 @foreach ($shops as $cd => $kaishamei)
 @php $bg = $loop->index % 2 == 1 ? 'bg' : ''; @endphp
 <tr>
-<th class="viewShopTh2 sticky left-0 z-10 max-w-48 truncate px-3 py-2 text-left font-medium {{ $bg }}" title="{{ $kaishamei }}">{{ $kaishamei }}</th>
+<th class="viewShopTh2 sticky left-0 z-10 max-w-48 truncate px-3 py-2 text-left font-medium {{ $bg }}" title="{{ LegacyPlain::text($kaishamei) }}">{{ LegacyPlain::text($kaishamei) }}</th>
 @foreach ($days as $day)
 @php
     $dayKey = $month->format('Y/m/') . sprintf('%02d', $day['day']);

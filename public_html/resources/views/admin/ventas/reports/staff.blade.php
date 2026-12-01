@@ -8,6 +8,7 @@
     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/button; sin stafftotal.css (sus reglas, .staffShuukei con
     floats, pasan a una rejilla con tokens). Mismos #shop, #staff, #date1, #date2, #enter y #result.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', 'スタッフ別集計 - ' . $siteName)
@@ -115,7 +116,7 @@ function searchStaffTotal() {
 <x-ui.field label="集計を行うスタッフ" for="staff" class="mb-0">
 <div class="flex flex-wrap items-center gap-2">
 @if (! $isMaster)
-			<span class="font-semibold">{{ $sessionShopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+			<span class="font-semibold">{{ LegacyPlain::text($sessionShopName) }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
 			<select name="shop" id="shop" class="ui-select w-auto max-w-full" aria-label="店舗">
 			@include('admin.ventas.partials.shop_options', ['selected' => null])

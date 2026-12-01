@@ -17,6 +17,7 @@
       $kijunTime       mixed     día del 予約表 (epoch) para 時間選択
       $isIpad          bool      User-Agent con iPad
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', $staffWorkWord . '管理 - ' . $siteName)
@@ -319,12 +320,12 @@ function selectCheckBox(){
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">{{ $staffWord }}を選択</div>
 		<div>@if (! $isMaster)
-			{{ $sessionShopName }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+			{{ LegacyPlain::text($sessionShopName) }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
 			<select class="max-w-full" name="shop" id="shop">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}">{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 			</select>
 @endif

@@ -7,6 +7,7 @@
       $staffLabel string  manageWord('スタッフ名', 'c9_yoyaku[スタッフ]').
       $isTablet   bool    abre la ficha con roid.popUp().
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @if ($rows->isNotEmpty())
 @if ($toast)
 <script>$.toast("新しいリストをロードしました。",{top:190});</script>
@@ -38,7 +39,7 @@
 </a>
 @endif
 </td>
-<td>{{ $row->staff_name }}</td>
+<td>{{ LegacyPlain::text($row->staff_name) }}</td>
 <td>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d H:i:s') }}</td>
 </tr>
 

@@ -105,12 +105,12 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/reservas/simple/options/staff` | <option> de スタッフ (AJAX) | parcial (AJAX) | — | no | P1 | sin cambios (solo option) |
 | `admin/reservas/simple/processing` | 予約 削除 / 更新 (resultado) | formulario (resultado) | — | no | P1 | b9305b3 (+5080fe2) |
 | `admin/reservas/simple/register_error` | 予約新規登録 確認 (error) | formulario (resultado) | — | no | P1 | b9305b3 (+5080fe2) |
-| `admin/reservas/timetable` | 予約表 (タイムテーブル) | lista (rejilla horaria) | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; `toast.js` → #toast; inline: #calAreaControl_calendar #calAreaControl_ichiran #calAreaControl_raitenList #calAreaControl_yoyakuList #calendarControl #clearCtiMode #ichiranButtons #ichiranCalendar #ichiranControl #ichiranMonth (+8); .contents .date-header .timeZone; popInline, window.open | sí: rejilla horas × スタッフ/設備 (ancho variable) | P1 | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/timetable` | 予約表 (タイムテーブル) | lista (rejilla horaria) | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; `toast.js` → #toast; inline: #calAreaControl_calendar #calAreaControl_ichiran #calAreaControl_raitenList #calAreaControl_yoyakuList #calendarControl #clearCtiMode #ichiranButtons #ichiranCalendar #ichiranControl #ichiranMonth (+8); .contents .date-header .timeZone; popInline, window.open | sí: rejilla horas × スタッフ/設備 (ancho variable) | P1 | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/reservas/timetable/data` | 予約表: rejilla (AJAX) | parcial (AJAX) | inline: #popFormWrap #yoyakuCustomerPopCloseBtn; .reserveStaffEditArea; window.open | sí: rejilla horas × スタッフ/設備 (ancho variable) | P1 |  |
 | `admin/reservas/timetable/datetime_form` | 予約表: 日時変更フォーム (AJAX) | parcial (AJAX) | — | no | P1 |  |
 | `admin/reservas/timetable/recent` | 予約表: 新着予約一覧 (AJAX) | parcial (AJAX) | window.open | no | P1 |  |
 | `admin/reservas/timetable/visits` | 予約表: 新着来店一覧 (AJAX) | parcial (AJAX) | window.open | no | P1 |  |
-| `admin/reservas/timetable_staff` | 予約表 スタッフ別 | lista (rejilla horaria) | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; inline: #shop #status_flg_; .contents .day .day_check; popInline | sí: rejilla horas × スタッフ/設備 (ancho variable) | P1 | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/timetable_staff` | 予約表 スタッフ別 | lista (rejilla horaria) | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; inline: #shop #status_flg_; .contents .day .day_check; popInline | sí: rejilla horas × スタッフ/設備 (ancho variable) | P1 | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/ventas/options/customers` | <option> de 会員 (AJAX) | parcial (AJAX) | window.open | no | P1 | 064c8ca |
 | `admin/ventas/options/staff` | <option> de スタッフ (AJAX) | parcial (AJAX) | — | no | P1 | sin cambios (solo option) |
 | `admin/ventas/reports/period` | 日報・週報・月報 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop; datepicker | no | P1 | b9305b3 (+5080fe2) |
@@ -235,20 +235,20 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/statistics/partials/cell` | admin/clientes/statistics/index | — | no || tanda 3d |
 | `admin/clientes/statistics/partials/sex-bar` | admin/clientes/statistics/index, admin/clientes/statistics/partials/cell | — | no || tanda 3d |
 | `admin/clientes/tabs/_custom-fields` | admin/clientes/tabs/custom, admin/clientes/tabs/tab9 | — | no || tanda 3b |
-| `admin/reservas/partials/customer_bar` | admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/partials/customer_bar` | admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/reservas/partials/free_yoyaku_rank` | AJAX en admin/reservas/free_yoyaku | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/menu_category_list` | AJAX (.load) en admin/reservas/menu_categories | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/menu_list` | AJAX (.load) en admin/reservas/menus | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/menu_list_table` | admin/reservas/partials/menu_list | — | sí: 7 col |  |
 | `admin/reservas/partials/search_kaiin` | AJAX de search_kaiin.js en admin/reservas/create, customer_select | window.open | no | b9305b3 (+5080fe2) |
-| `admin/reservas/partials/small_calendar` | admin/reservas/partials/yoyaku_control | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/partials/small_calendar` | admin/reservas/partials/yoyaku_control | — | no | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/reservas/partials/staff_options` | AJAX en admin/reservas/create | — | no | sin cambios (solo option) |
 | `admin/reservas/partials/staff_works_menu` | AJAX en admin/reservas/staff_works | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/timetable_ipad_css` | admin/reservas/timetable | — | no |  |
 | `admin/reservas/partials/timetable_js` | admin/reservas/timetable, admin/reservas/timetable_staff | inline: #basicContainer #comment #container #customerCd #edit_moushikomi_date #endTime #end_hour #end_min #free_koumoku_ #iPadContext (+30); .base_menu_cd .customerInfo .free_field .main1 .option_menu_cd .reserveStaffEditArea; jConfirm, window.open | no |  |
-| `admin/reservas/partials/yoyaku_control` | admin/reservas/timetable | window.open | no | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/partials/yoyaku_control` | admin/reservas/timetable | window.open | no | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/reservas/partials/yoyaku_menu` | AJAX en admin/reservas/create | — | no | b9305b3 (+5080fe2) |
-| `admin/reservas/partials/yoyaku_navi` | admin/reservas/lists/by_shop, admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
+| `admin/reservas/partials/yoyaku_navi` | admin/reservas/lists/by_shop, admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css importado por S1; comprobado en 1440/390, claro y oscuro, tras f6ced44e) |
 | `admin/reservas/slots/partials/form_js` | admin/reservas/slots/bulk, admin/reservas/slots/edit | inline: #selectBreakTime #shop_end_time #shop_start_time; .timeSelect; document.form1; jAlert, jConfirm | no | S4 (préstamo): b88a0b3 |
 | `admin/reservas/slots/partials/page_control` | admin/reservas/slots/edit | — | no | S4 (préstamo): b88a0b3 |
 | `admin/reservas/slots/partials/time_rows` | admin/reservas/slots/bulk, admin/reservas/slots/edit | — | no | S4 (préstamo): b88a0b3 |

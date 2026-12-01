@@ -9,6 +9,7 @@
     UI moderna (S4 en préstamo de S2): x-ui.card/field/table; mismos names e ids, form1/shop_select/form_<cd>,
     submitChk/submitChk2/statusControl y .tableDisp (lista por AJAX).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', 'メニュー管理 - ' . $siteName)
@@ -93,7 +94,7 @@ function statusControl(shop_cd, type, target_cd, vl) {
 @section('content')
 <x-ui.card title="メニュー管理" :description="$isMaster ? '※登録・閲覧したい店舗を選択してください。' : null" class="max-w-3xl">
 @if (! $isMaster)
-<p>{{ $shopName }}</p>
+<p>{{ LegacyPlain::text($shopName) }}</p>
 @else
 <form action="{{ route('admin.ventas.menus.index') }}" method="get" name="shop_select">
 <x-ui.field label="店舗" for="shop" class="mb-0">

@@ -7,6 +7,7 @@
        $categoryName  ?string 予約内容 (con entidades)
        $canSeeMail    bool permiso 20-1 o master
        $siteName      nombre del sitio --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -42,7 +43,7 @@ $(document).ready(function() {
 @endif
 
 	
-	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ $shopName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ LegacyPlain::text($shopName) }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">名前</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_name !!}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">携帯電話番号</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_tel !!}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">メールアドレス</dt><dd class="mt-0.5 break-words text-ink">{!! $canSeeMail ? $reservation->user_mail : '**********' !!}</dd></div>

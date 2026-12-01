@@ -8,6 +8,7 @@
                       'now' => nombre de la ランク actual, 'pre' => nombre de la anterior]. null/vacío = sin módulo de ランク.
        + las de tabs/tab2 y tabs/tab3.
      Los campos enmascarados usan el permiso legacy $kengen->myKengen[N][1] → @can('kengen', [N, 1]) (master incluido en el Gate). --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     // 誕生日設定
     $kojinBirth = (string) ($customer->kojin_birth ?? '');
@@ -39,7 +40,7 @@
 <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 	<div><dt class="{{ $dt }}">会員番号@if ($customer->type)({{ $customer->type }})@endif</dt><dd class="{{ $dd }} tnum">{{ $customer->id }}</dd></div>
 	<div><dt class="{{ $dt }}">管理番号</dt><dd class="{{ $dd }}">{{ $customer->kanri_id }}</dd></div>
-	<div><dt class="{{ $dt }}">登録店舗</dt><dd class="{{ $dd }}">{{ $shopList[$customer->tb_shop_cd ?? ''] ?? '' }}</dd></div>
+	<div><dt class="{{ $dt }}">登録店舗</dt><dd class="{{ $dd }}">{{ LegacyPlain::text($shopList[$customer->tb_shop_cd ?? ''] ?? '') }}</dd></div>
 
 	<div class="sm:col-span-2 lg:col-span-3"><dt class="{{ $dt }}">住所</dt><dd class="{{ $dd }}">@can('kengen', [9, 1]){{ $customer->zip }}@else*******@endcan<br />
 		@can('kengen', [10, 1]){{ $customer->pref }}@else****@endcan
@@ -68,7 +69,7 @@
 
 {{-- 指名担当者 (módulo スタッフ管理) --}}
 @if ($staffEnabled ?? false)
-	<div><dt class="{{ $dt }}">指名担当者</dt><dd class="{{ $dd }}">@if (($staffName ?? '') != ''){{ $staffName }}@else&nbsp;@endif</dd></div>
+	<div><dt class="{{ $dt }}">指名担当者</dt><dd class="{{ $dd }}">@if (($staffName ?? '') != ''){{ LegacyPlain::text($staffName) }}@else&nbsp;@endif</dd></div>
 @endif
 
 	<div class="sm:col-span-2"><dt class="{{ $dt }}">紹介者</dt><dd class="{{ $dd }}">{{ $customer->shoukaisha_name }}</dd></div>

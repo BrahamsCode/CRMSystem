@@ -10,6 +10,7 @@
        $relatedFeaturesConfig  array (ver show.blade.php)
      El registro y el borrado los hacen raiten_submitChk()/raiten_delete() de show.blade.php por $.get a
      /system/category1/inc/raiten_register.php (URL legacy, se conserva). --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $now = \Illuminate\Support\Carbon::now('Asia/Tokyo');
     $youbi = ['日', '月', '火', '水', '木', '金', '土'];
@@ -52,7 +53,7 @@
 			@if ($isMaster ?? false)
 			<select name="raiten_shop_cd" id="raiten_shop_cd">
 			@foreach ($shopList as $shopCd => $shopName)
-			<option value="{{ $shopCd }}" >{{ $shopName }}</option>
+			<option value="{{ $shopCd }}" >{{ LegacyPlain::text($shopName) }}</option>
 			@endforeach
 			</select>
 			@else
@@ -83,7 +84,7 @@
 			@php $raitenTime = is_numeric($raiten->raiten_time) ? \Illuminate\Support\Carbon::createFromTimestamp($raiten->raiten_time, 'Asia/Tokyo') : null; @endphp
 			<tr>
 				<td class="tnum whitespace-nowrap">@if ($raitenTime){{ $raitenTime->format('Y/m/d H:i') }}&nbsp;({{ $youbi[$raitenTime->dayOfWeek] }})@endif</td>
-				<td>{{ $raiten->kaishamei }}</td>
+				<td>{{ LegacyPlain::text($raiten->kaishamei) }}</td>
 				<td class="whitespace-nowrap text-right">
 				@if ($raiten->tb_search_cate_cd != '')<x-ui.badge variant="warning">関連済</x-ui.badge>@endif
 				@if ($raiten->manual_flg == '1')<x-ui.button size="sm" variant="ghost" icon="trash" :onclick="'raiten_delete(' . \Illuminate\Support\Js::from((string) $raiten->cd) . '); return false;'">削除</x-ui.button>@endif

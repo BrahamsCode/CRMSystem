@@ -9,6 +9,7 @@
       $junRieki     float    純利益 = 売上 - (割引 + その他の割引 + 経費)
       $araRieki     float    粗利 = 純利益 - スタッフ歩合
 --}}
+@use('App\Services\Customers\LegacyPlain')
 <x-ui.card :title="($shopName ?? '全店舗') . '　' . $periodLabel . 'の集計'" class="mt-4">
 
 @if (count($days) > 0)
@@ -90,7 +91,7 @@
 
 @foreach ($staff as $name => $staffData)
   <tr>
-    <td>{{ $name }}</td>
+    <td>{{ LegacyPlain::text($name) }}</td>
     <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['price_total'] ?? 0) }}円</td>
     <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['discount'] ?? 0) }}円</td>
     <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['other_discount'] ?? 0) }}円</td>

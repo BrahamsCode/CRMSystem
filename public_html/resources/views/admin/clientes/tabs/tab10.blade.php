@@ -11,6 +11,7 @@
        $karuteLabel            (string: manageWord('カルテ', 'c1_customer_detail[カルテ]'))
        $relatedFeaturesConfig  (array: explode('<>', admin_master.related_features), lo define la ficha)
      JS usados de la ficha: stamp_submitChk2(), numbersonly(), replace_value(), send_tab(), $.fn.myFlexSelect. --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     // Fecha epoch del legacy → Carbon en hora de Japón (null si no hay fecha: no se muestra 1970)
     $toDate = fn ($epoch) => ($epoch !== null && $epoch !== '') ? \Illuminate\Support\Carbon::createFromTimestamp((int) $epoch, 'Asia/Tokyo') : null;
@@ -120,7 +121,7 @@
 <td class="tnum whitespace-nowrap">{{ (int) $stampLog['shori_mae_stamp'] }}<small>スタンプ</small></td>
 <td class="whitespace-nowrap">{{ ((float) $stampLog['raiten_shori'] == 1) ? '処理済' : '未' }}</td>
 <td class="whitespace-nowrap">{{ $stampLog['tb_terminal_cd'] == '-1' ? '管理画面' : $stampLog['terminal_no'] }}</td>
-<td class="whitespace-nowrap">{{ $stampLog['staff_name'] }}</td>
+<td class="whitespace-nowrap">{{ LegacyPlain::text($stampLog['staff_name']) }}</td>
 </tr>
 @endforeach
 </x-ui.table>

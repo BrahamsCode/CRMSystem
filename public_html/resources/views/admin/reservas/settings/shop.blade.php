@@ -12,6 +12,7 @@
     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card con la navegación de 予約設定 (settings/_nav) y estilos comunes
     (settings/_estilos, tabla apilada en móvil); mismos form1, #mess, .hideSection, ids y JS.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '予約設定 - ' . ($siteName ?? config('app.name')))
@@ -147,12 +148,12 @@ function submitChk () {
 		<th>店舗選択</th>
 		<td>
 @if (! $isMaster)
-			{{ $shopName }}<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
+			{{ LegacyPlain::text($shopName) }}<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
 @else
 			<select name="shop_cd" id="shop_cd" class="ui-select">
 			<option value="">▼店舗選択</option>
 			@foreach ($shops as $shop)
-			<option value="{{ $shop->cd }}" @selected((string) old('shop_cd', $shopCd) === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
+			<option value="{{ $shop->cd }}" @selected((string) old('shop_cd', $shopCd) === (string) $shop->cd)>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 			@endforeach
 			</select>
 @endif

@@ -11,6 +11,7 @@
                          menu             (nombres de tb_yoyaku_koumoku_master (base + option) vía tb_staff_works, con
                                            mb_convert_kana(name, 'k') y separados por espacio, como el legacy)
                          comment          (tb_yoyaku.comment)) --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $youbi = ['日', '月', '火', '水', '木', '金', '土'];
 @endphp
@@ -33,8 +34,8 @@
 <tr>
 <td class="tnum whitespace-nowrap">{{ $moushikomiDate->format('Y年m月d日') }}({{ $youbi[$moushikomiDate->dayOfWeek] }})</td>
 <td class="tnum whitespace-nowrap">{{ $reservation['start_label'] }}&nbsp;～&nbsp;{{ $reservation['end_label'] }}</td>
-<td class="whitespace-nowrap">{{ $reservation['shop_name'] }}</td>
-<td class="whitespace-nowrap">{{ $reservation['staff_name'] }}</td>
+<td class="whitespace-nowrap">{{ LegacyPlain::text($reservation['shop_name']) }}</td>
+<td class="whitespace-nowrap">{{ LegacyPlain::text($reservation['staff_name']) }}</td>
 <td>{{ $reservation['menu'] }}</td>
 <td>{!! nl2br(e($reservation['comment'])) !!}</td>
 </tr>

@@ -14,6 +14,7 @@
        $fieldErrors  array [campo => texto] (shopcd, name, tel, email, hiduke, ninsuu); vacío en reserve_new.php
        $isConfirm    bool: pintado desde reserve_new_confirm.php
        $siteName     nombre del sitio --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -91,13 +92,13 @@ $(document).ready(function() {
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_shop_cd">店舗<em>※</em></label></div>
 		<div{!! $err('shopcd') !!}>@if ($shops->count() == 1)
-{{ $shops->first()->kaishamei }}
+{{ LegacyPlain::text($shops->first()->kaishamei) }}
 <input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $shops->first()->cd }}">
 @else
 			<select class="max-w-full" name="tb_shop_cd" id="tb_shop_cd">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}" @selected($shopCd === (int) $shop->cd)>{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}" @selected($shopCd === (int) $shop->cd)>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 			</select>
 @endif
@@ -193,7 +194,7 @@ $(document).ready(function() {
 @else
 <option value="">選択して下さい</option>
 @foreach ($staffList as $member)
-<option value="{{ $member->cd }}" @selected($data['staff_cd'] === (string) $member->cd)>{{ $member->name }}</option>
+<option value="{{ $member->cd }}" @selected($data['staff_cd'] === (string) $member->cd)>{{ LegacyPlain::text($member->name) }}</option>
 @endforeach
 @endif
 			</select></div>

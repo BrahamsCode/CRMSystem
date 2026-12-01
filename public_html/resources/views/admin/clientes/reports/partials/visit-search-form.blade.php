@@ -3,6 +3,7 @@
      Variables: $in (array, parámetros GET), $shops (cd => kaishamei), $isMaster, $staffShopCd, $staffShopName,
        $selfUrl (action: la misma URL), $years (años del selector, del actual al primer 来店),
        $formCd (?int: hidden f de model1/model2; null en point1/stamp1) --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $types = \App\Services\Customers\Reports\CustomerReportService::TYPES;
     $cond = (string) ($in['cond'] ?? '');
@@ -32,7 +33,7 @@
 		@endforeach
 		</select>
 		@else
-		{{ $staffShopName }}
+		{{ LegacyPlain::text($staffShopName) }}
 		<input type="hidden" name="touroku_shop_cd" value="{{ $staffShopCd }}">
 		@endif
 	</div>

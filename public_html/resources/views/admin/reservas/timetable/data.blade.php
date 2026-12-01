@@ -20,6 +20,7 @@
       $isIpad, $isTablet bool.
     Permisos: myKengen[1001][1] o master → @can('kengen', [1001, 1]) (botones 顧客詳細 / カルテ).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     // fnc_popup_script(): abre la URL en otra ventana (roid.popUp en tablet) y cierra el popup
     $popupScript = fn (string $url) => $isTablet
@@ -189,7 +190,7 @@
 									$(this).addClass('reserveStaffEditSelected');
 								"
 							>
-							{{ $member->name }}
+							{{ LegacyPlain::text($member->name) }}
 						</li>
 @endforeach
 </ul>

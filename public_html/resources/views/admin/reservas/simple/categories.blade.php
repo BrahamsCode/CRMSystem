@@ -8,6 +8,7 @@
        $categories    Collection categorías activas (todas o las de la tienda de la sesión), ORDER BY cd DESC
        $siteName      nombre del sitio
      UI moderna (S4 en préstamo de S2): x-ui.card/field/table/empty; mismos names e ids (form1, shop_cd, #cate_name, form_N, submitChk/submitChk2). --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -63,13 +64,13 @@ function submitChk2 (val) {
 <x-ui.card title="予約カテゴリー登録" description="予約カテゴリー情報" class="max-w-3xl">
 <x-ui.field label="店舗" for="shop_cd">
 @if ($shops->count() == 1 || ! $isMaster)
-<p class="py-2">{{ $shops->first()?->kaishamei }}</p>
+<p class="py-2">{{ LegacyPlain::text($shops->first()?->kaishamei) }}</p>
 <input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}">
 @else
 <select name="shop_cd" id="shop_cd" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}" @selected($selectedShop === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}" @selected($selectedShop === (string) $shop->cd)>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 <option value="-1" @selected($selectedShop === '-1')>全店舗</option>
 </select>
@@ -108,7 +109,7 @@ function submitChk2 (val) {
 <tr>
 	<td class="tnum">{{ $category->cd }}</td>
 	<td>{!! $category->reserve_cate_name !!}</td>
-	<td>{{ $category->tb_shop_cd === null ? '全店舗' : ($shopNames[$category->tb_shop_cd] ?? '') }}</td>
+	<td>{{ LegacyPlain::text($category->tb_shop_cd === null ? '全店舗' : ($shopNames[$category->tb_shop_cd] ?? '')) }}</td>
 	<td class="text-center whitespace-nowrap">
 		<div class="inline-flex items-center gap-2">
 		<x-ui.button size="sm" icon="pencil" :href="route('admin.reservas.simple-categories.index', ['cd' => $category->cd])">修正</x-ui.button>
