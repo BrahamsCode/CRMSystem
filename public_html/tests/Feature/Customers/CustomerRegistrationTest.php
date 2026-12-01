@@ -210,3 +210,29 @@ it('ajax_search_kaiin devuelve la tabla del legacy para 紹介者', function () 
     $this->post('/system/category1/inc/ajax_search_kaiin.php', ['w' => 'zzz'])
         ->assertOk()->assertSee('データが見つかりませんでした');
 });
+
+it('pinta el nombre de la tienda guardado con entidades (get_form2) escapado una sola vez', function () {
+    // tb_shop.kaishamei llega de get_form2(): 「S&T <"本店">」 queda con entidades en la BD
+    DB::table('tb_shop')->where('cd', 1)->update(['kaishamei' => 'S&amp;T &lt;&quot;本店&quot;&gt;']);
+    $once = 'S&amp;T &lt;&quot;本店&quot;&gt;';
+
+    // master: selector 登録店舗
+    $this->get(route('admin.clientes.create'))->assertOk()
+        ->assertSee('>' . $once . '</option>', false)
+        ->assertDontSee('&amp;amp;', false)->assertDontSee('&amp;lt;', false);
+
+    // 確認: nombre de la tienda elegida
+    $this->post(route('admin.clientes.confirm'), clientesAltaPost())->assertOk()
+        ->assertSee($once, false)->assertDontSee('&amp;amp;', false);
+
+    // personal de tienda (grupo con 新規 en 顧客管理): la tienda de la sesión en texto
+    DB::table('tb_staff_group')->insert(['cd' => 5, 'name' => '一般', 'disp_flg' => '1']);
+    DB::table('tb_kengen_contents')->insert(['cd' => 1001, 'name' => '顧客管理', 'hyouji_flg' => '1']);
+    DB::table('tb_kengen')->insert(['cd' => 1, 'tb_staff_group_cd' => 5, 'tb_kengen_contents_cd' => 1001, 'etsuran_flg' => '1', 'shinki_flg' => '1', 'shusei_flg' => '1', 'sakujo_flg' => '1']);
+    DB::table('tb_staff')->where('cd', 10)->update(['tb_staff_group_cd' => 5]);
+    $this->get('/system/logout.php');
+    loginAs('staff10', 'x');
+    $this->get(route('admin.clientes.create'))->assertOk()
+        ->assertSee($once, false)
+        ->assertDontSee('&amp;amp;', false)->assertDontSee('&amp;quot;', false);
+});

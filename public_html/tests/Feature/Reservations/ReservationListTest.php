@@ -206,3 +206,11 @@ it('la navegación del 予約表 enlaza a 店舗毎予約数, 年間カレンダ
         ->toContain('<iframe src="' . route('admin.reservas.printer') . '"')
         ->toContain('pop-calendar');
 });
+
+it('view_shop: el nombre de la tienda guardado con entidades (get_form2) sale escapado una sola vez', function () {
+    DB::table('tb_shop')->where('cd', 1)->update(['kaishamei' => 'S&amp;T &lt;&quot;本店&quot;&gt;']);
+
+    $this->get(route('admin.reservas.by-shop', ['d' => '20261215']))->assertOk()
+        ->assertSee('title="S&amp;T &lt;&quot;本店&quot;&gt;">S&amp;T &lt;&quot;本店&quot;&gt;</th>', false)
+        ->assertDontSee('&amp;amp;', false)->assertDontSee('&amp;lt;', false);
+});

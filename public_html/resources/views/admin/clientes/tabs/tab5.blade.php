@@ -6,6 +6,7 @@
                         (ORDER BY uketsuke_date DESC, cd DESC): cd, tb_shop_cd, uketsuke_date (epoch), sejutsu_name, comment
        $karuteList      LengthAwarePaginator (kensu por defecto 20) de tb_karute JOIN tb_sejutsu_cate del cliente
                         (ORDER BY uketsuke_date DESC, cd DESC): cd, tb_shop_cd, uketsuke_date, sejutsu_name --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $dateDisp = fn ($v) => is_numeric($v) && $v > 0
         ? \Illuminate\Support\Carbon::createFromTimestamp($v, 'Asia/Tokyo')->format('Y/m/d')
@@ -18,7 +19,7 @@
 @if ($karuteSelected)
 <x-ui.card :title="'カルテ番号：　' . $karuteSelected->cd">
 <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5">{{ $shopList[$karuteSelected->tb_shop_cd] ?? '' }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5">{{ LegacyPlain::text($shopList[$karuteSelected->tb_shop_cd] ?? '') }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">受付年月日</dt><dd class="mt-0.5 tnum">{{ $dateDisp($karuteSelected->uketsuke_date) }}</dd></div>
 	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">施術</dt><dd class="mt-0.5">{!! $karuteSelected->sejutsu_name !!}</dd></div>{{-- tb_sejutsu_cate.name se guarda con get_form2() --}}
 	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">備考</dt><dd class="mt-0.5">{!! nl2br(e($karuteSelected->comment)) !!}</dd></div>
@@ -68,7 +69,7 @@
 @foreach ($karuteList as $karute)
 <tr @if ($karuteSelected && $karute->cd == $karuteSelected->cd) class="bg-accent-soft"@endif>
 <td class="tnum">{{ $karute->cd }}</td>
-<td>{{ $shopList[$karute->tb_shop_cd] ?? '' }}</td>
+<td>{{ LegacyPlain::text($shopList[$karute->tb_shop_cd] ?? '') }}</td>
 <td class="tnum whitespace-nowrap">{{ $dateDisp($karute->uketsuke_date) }}</td>
 <td>{!! $karute->sejutsu_name !!}</td>
 <td class="text-right">

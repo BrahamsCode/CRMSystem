@@ -7,6 +7,7 @@
       $query      array                            parámetros GET actuales (para la paginación y el enlace 編集)
     UI moderna (S4 en préstamo de S2): x-ui.card/field/table; mismos names, .delete + #cdN (índice de fila) y .error del JS.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', '商品管理 - ' . $siteName)
@@ -94,7 +95,7 @@
         <td>{{ $value->name }}</td>
         <td>{{ $value->is_exchangeable_of_point == 1 ? 'する' : 'しない' }}</td>
         <td>
-            @foreach ($value->availableShopCds() as $shopCd){{ $shopNames[$shopCd] ?? '' }}<br>@endforeach
+            @foreach ($value->availableShopCds() as $shopCd){{ LegacyPlain::text($shopNames[$shopCd] ?? '') }}<br>@endforeach
         </td>
         <td>{{ $value->hyouji_flg == 1 ? 'する' : 'しない' }}</td>
         <td>

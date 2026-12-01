@@ -6,6 +6,7 @@
       $sessionShopCd    ?int              tienda de la sesión (no master)
       $sessionShopName  ?string           su kaishamei
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', '日報・週報・月報 - ' . $siteName)
@@ -86,7 +87,7 @@ function getResults() {
 <x-ui.toolbar>
 <x-ui.field label="集計を行うスタッフ" for="shop">
 @if (! $isMaster)
-	<span>{{ $sessionShopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+	<span>{{ LegacyPlain::text($sessionShopName) }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
 	<select name="shop" id="shop">
 	@include('admin.ventas.partials.shop_options', ['selected' => -1, 'allShops' => true])

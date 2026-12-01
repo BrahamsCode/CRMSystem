@@ -10,6 +10,7 @@
                               vacía si no hay campo configurado o no hay filas)
      Selección inicial de tb_customer_sub_cd: request('tb_customer_sub_cd') (enlace 購買履歴 de la pestaña de categoría).
      JS: jQuery UI dialog (#popUpDialog), jAlert (jquery.alerts.js) que carga la ficha. --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $posShops = collect($posShops ?? []);
     $posKoubaiOptions = collect($posKoubaiOptions ?? []);
@@ -27,7 +28,7 @@
 <label for="pos_tenpo" class="sr-only">店舗</label>
 <select name="pos_tenpo" id="pos_tenpo" class="max-w-full">
 @foreach ($posShops as $posShop)
-<option cd="{{ $posShop['cd'] }}" value="{{ $posShop['pos_domain'] }}">{{ $posShop['kaishamei'] }}</option>
+<option cd="{{ $posShop['cd'] }}" value="{{ $posShop['pos_domain'] }}">{{ LegacyPlain::text($posShop['kaishamei']) }}</option>
 @endforeach
 </select>
 </div>

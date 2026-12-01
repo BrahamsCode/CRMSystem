@@ -11,6 +11,7 @@
       $history       Collection<object>           履歴: filas 合計 del 営業日 con id y name del cliente
       $historyTotal  int                          suma de float_data de $history (当日売上金額)
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '売上データ作成 - ' . $siteName)
@@ -750,7 +751,7 @@ function numbersonly(myfield, e, dec)
 <table>
 @forelse ($staffList as $staff)
 <tr id="staffData_{{ $staff->cd }}">
-<th>{{ $staff->name }}</th>
+<th>{{ LegacyPlain::text($staff->name) }}</th>
 <td>
 	<x-ui.button size="sm" :name="'staff_' . $staff->cd" :id="'staff_' . $staff->cd" class="addStaff" value="　選択　">選択</x-ui.button>
 	<input type="hidden" name="staff_kihon" class="staff_kihon" value="{{ $staff->kingaku_kihon }}" />

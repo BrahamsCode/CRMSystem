@@ -11,6 +11,7 @@
     UI moderna (S4 en préstamo de S2): x-ui.card/field/table; mismos names e ids (#shop #date1 #mokuteki #price, form1,
     form_delete, submitChk/submitChk2 con jAlert/jConfirm y el datepicker). Ya no carga stafftotal.css (solo .staffShuukei).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('title', '経費管理 - ' . $siteName)
@@ -117,7 +118,7 @@ function submitChk2(val) {
 
 <x-ui.field label="集計を行うスタッフ" for="shop">
 @if (! $isMaster)
-	<p class="py-2">{{ $sessionShopName }}</p><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+	<p class="py-2">{{ LegacyPlain::text($sessionShopName) }}</p><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
 	<select name="shop" id="shop" class="ui-select">
 	@include('admin.ventas.partials.shop_options', ['selected' => old('shop', $expense->int_data ?? null)])

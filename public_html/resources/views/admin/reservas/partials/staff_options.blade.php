@@ -5,8 +5,9 @@
       $staffWord  string      manageWord('スタッフ', 'c9_yoyaku[スタッフ]')
     Sin empleados el controlador responde <option value="">登録されていません</option>.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 <option value="">▼{{ $staffWord }}選択</option>
 
 @foreach ($staff as $row)
-<option value="{{ $row->cd }}">{{ $row->name }}</option>
+<option value="{{ $row->cd }}">{{ LegacyPlain::text($row->name) }}</option>
 @endforeach

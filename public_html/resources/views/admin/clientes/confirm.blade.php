@@ -16,6 +16,7 @@
        $customCategories  categorías de campos personalizados (ver partials/custom_fields)
        $menuItems         filas de tb_yoyaku_koumoku_master para campos 'メニュー項目' (opcional)
        $siteName          nombre del sitio para el <title> --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @php
@@ -150,7 +151,7 @@ function change_addr(data) {
 	</div>
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">登録店舗</div>
-		<div>{{ $shopNames[$d('tb_shop_cd')] ?? '' }}</div>
+		<div>{{ LegacyPlain::text($shopNames[$d('tb_shop_cd')] ?? '') }}</div>
 	</div>
 
 	<!--		
@@ -235,7 +236,7 @@ function change_addr(data) {
 	{{-- 2010.03.10 マルティン 指名担当者 --}}
 		<div class="col-span-full">
 		<div class="mb-1 block text-xs font-medium text-muted">指名担当者</div>
-		<div>@if ($d('tb_staff_cd') != ''){{ $staffName }}@else&nbsp;@endif</div>
+		<div>@if ($d('tb_staff_cd') != ''){{ LegacyPlain::text($staffName) }}@else&nbsp;@endif</div>
 	</div>
 
 @endif

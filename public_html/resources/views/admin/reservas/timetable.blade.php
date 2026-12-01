@@ -59,6 +59,7 @@
       $freeKoumokuLabels    array   tb_koumoku_name de los free_koumoku_N con koumoku_disp == '1' (popup).
       $openYoyakuCd, $openShopCd, $openD ?string parámetros GET open_* (iPad).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'トップ -総合業務管理システム-')
@@ -379,12 +380,12 @@ $(document).ready(function() {
 <span class="tt-legend tt-legend--hikaiin">非会員</span>
 
 @if (! $isMaster)
-			{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
+			{{ LegacyPlain::text($shopName) }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
 @else
 			<select name="shop" id="shop">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-			<option value="{{ $shop->cd }}" @if ($shop->cd == $shopCd) selected="selected" @endif>{{ $shop->kaishamei }}</option>
+			<option value="{{ $shop->cd }}" @if ($shop->cd == $shopCd) selected="selected" @endif>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 			</select>
 @endif
@@ -437,7 +438,7 @@ $(document).ready(function() {
 @php
     $slot = $row['slot'];
     $bgStyle = $row['bg'];
-    $staffName = $row['name'];
+    $staffName = \App\Services\Customers\LegacyPlain::text($row['name']);
     $staffNameShort = mb_strwidth($staffName) > 16 ? mb_strimwidth($staffName, 0, 16, '...') : $staffName;
 @endphp
 

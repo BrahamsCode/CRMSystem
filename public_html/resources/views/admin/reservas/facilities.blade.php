@@ -10,6 +10,7 @@
     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/table/button; mismos shop_select (#shop), form1 (submitChk),
     deleteChk y facilitiesDeleteForm.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '設備管理')
@@ -91,7 +92,7 @@ function deleteChk (cd) {
 <select name="shop" id="shop" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 </select>
 </x-ui.field>

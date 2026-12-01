@@ -16,6 +16,7 @@
       $registerVerify  int      marca del anti doble envío (time())
     Sesión: 'reservationError' (aforo superado al registrar; texto nuevo, el legacy no lo comprobaba).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'トップ -総合業務管理システム-')
@@ -207,13 +208,13 @@ $(document).ready(function() {
 <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">店舗</div>
-		<div>{{ $shopName }}</div>
+		<div>{{ LegacyPlain::text($shopName) }}</div>
 	</div>
 
 
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">{{ $staffLabel }}</div>
-		<div>{{ $staffName }}</div>
+		<div>{{ LegacyPlain::text($staffName) }}</div>
 	</div>
 
 

@@ -5,6 +5,7 @@
        $categoryName  予約内容 elegido (con entidades: {!! !!})
        $staffName     指名 elegido
        $hidden        campos que reenvían «書き直す» (a reserve_new.php) y «この内容で予約する» (al registro) --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -31,7 +32,7 @@ $(document).ready(function() {
 	@endif
 
 		
-	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ $shopName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ LegacyPlain::text($shopName) }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">名前</dt><dd class="mt-0.5 break-words text-ink">{{ $data['name'] }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">携帯電話番号</dt><dd class="mt-0.5 break-words text-ink">{{ $data['tel_display'] ?? $data['tel'] }}</dd></div>
 	<div><dt class="text-xs font-medium text-muted">メールアドレス</dt><dd class="mt-0.5 break-words text-ink">{{ $canSeeMail ? $data['email'] : '**********' }}</dd></div>
@@ -49,7 +50,7 @@ $(document).ready(function() {
 
 	@if ($shimeiFlg && $data['staff_cd'] !== '')
 		
-	<div><dt class="text-xs font-medium text-muted">指名</dt><dd class="mt-0.5 break-words text-ink">{{ $staffName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">指名</dt><dd class="mt-0.5 break-words text-ink">{{ LegacyPlain::text($staffName) }}</dd></div>
 	@endif
 
 	

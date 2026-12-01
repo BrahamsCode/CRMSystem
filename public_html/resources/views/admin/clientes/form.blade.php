@@ -30,6 +30,7 @@
        email1, email2, kojin_birth, kojin_mobile, imei, kojin_mail, kinmusaki_name_kana, kinmusaki_tel, kinmusaki_fax,
        houjin_setsuritsu, houjin_shihon, daihyousha_name_kana, daihyousha_birth, tantou_name_kana, tantou_tel, tantou_fax,
        tantou_mail, login_pass, form{cd}); el mensaje es el texto legacy (p. ej. "※必須入力項目です。"). --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @php
@@ -179,11 +180,11 @@ function change_addr(data) {
 		<div{!! $dispClass !!}{!! $ng('tb_shop_cd') !!}>@if ($isMaster)
 		<select class="max-w-full" name="tb_shop_cd" id="tb_shop_cd">
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}" @selected((string) $shop->cd === (string) $v('tb_shop_cd')) >{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}" @selected((string) $shop->cd === (string) $v('tb_shop_cd')) >{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 		</select>
 @else
-		{{ $currentShopName }}
+		{{ LegacyPlain::text($currentShopName) }}
 		<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $currentShopCd }}" />
 
 @endif
@@ -302,10 +303,10 @@ function change_addr(data) {
 @if (! $loop->first)
 </optgroup>
 @endif
-<optgroup label="{{ $shopNames[$staff->shop_cd] ?? '' }}">
+<optgroup label="{{ LegacyPlain::text($shopNames[$staff->shop_cd] ?? '') }}">
 @php $tempShopCd = $staff->shop_cd; @endphp
 @endif
-<option value="{{ $staff->cd }}" @selected((string) $staff->cd === (string) $v('tb_staff_cd')) >{{ $staff->name }}</option>
+<option value="{{ $staff->cd }}" @selected((string) $staff->cd === (string) $v('tb_staff_cd')) >{{ LegacyPlain::text($staff->name) }}</option>
 @endforeach
 @if ($isMaster)
 </optgroup>

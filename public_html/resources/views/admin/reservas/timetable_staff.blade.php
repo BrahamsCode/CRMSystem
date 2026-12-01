@@ -17,6 +17,7 @@
                               valid (>= hoy) y slot (null o la misma forma que `slot` de timetable.blade.php).
       $freeKoumokuLabels list<string> campos libres visibles (popup).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'トップ -総合業務管理システム-')
@@ -148,12 +149,12 @@ function wopen_config(cd){
 <form action="{{ route('admin.reservas.timetable') }}" method="get" name="shop_select" class="tt-shop-select">
 
 @if (! $isMaster)
-			{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
+			{{ LegacyPlain::text($shopName) }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
 @else
 			<select name="shop" id="shop">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-			<option value="{{ $shop->cd }}" @if ($shop->cd == $shopCd) selected="selected" @endif>{{ $shop->kaishamei }}</option>
+			<option value="{{ $shop->cd }}" @if ($shop->cd == $shopCd) selected="selected" @endif>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 			</select>
 @endif
@@ -176,7 +177,7 @@ function wopen_config(cd){
 <div class="mb-2 text-left"><a class="tsukiNaviBtn" href="{{ $timetableAt(['shop' => $shopCd, 'd' => $backDay], 'st'.$staffRequest) }}">　戻る　</a></div>
 <a class="tsukiNaviBtn" href="{{ route('admin.reservas.timetable.staff', ['shop' => $shopCd, 'staff' => $staffRequest, 'd' => $prevMonth, 'bd' => $backDay]) }}">&lt;&lt;前月</a>
 
-<span class="hyoujiDate">[{{ $month->format('Y') }}<small>年</small>{{ $month->format('m') }}<small>月</small>] {{ $staffName }} <small>予約状況</small></span>
+<span class="hyoujiDate">[{{ $month->format('Y') }}<small>年</small>{{ $month->format('m') }}<small>月</small>] {{ LegacyPlain::text($staffName) }} <small>予約状況</small></span>
 <a class="tsukiNaviBtn" href="{{ route('admin.reservas.timetable.staff', ['shop' => $shopCd, 'staff' => $staffRequest, 'd' => $nextMonth, 'bd' => $backDay]) }}">次月&gt;&gt;</a>
 </div>
 

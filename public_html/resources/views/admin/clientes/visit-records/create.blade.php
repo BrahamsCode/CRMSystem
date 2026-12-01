@@ -18,6 +18,7 @@
        $fieldErrors        array: errores del legacy (raiten => fecha, form{cd} => createform_errorcheck)
        $hidden             array: add_record, kaiin_cd, tab, act, related_features_cd, raiten_cd, page
        $verifyToken        string: add_record_verify (time(), evita el doble envío) --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends(($popup ?? false) ? 'layouts.legacy-popup' : 'layouts.legacy')
 
 @section('menu', 'clientes')
@@ -307,11 +308,11 @@ $(document).ready(function() {
 		<div>@if ($isMaster)
 				<select class="max-w-full" name="selected_shop_cd" id="selected_shop_cd">
 				@foreach ($shops as $shopCd => $shopName)
-				<option value="{{ $shopCd }}" @selected((string) $selectedShopCd === (string) $shopCd) >{{ $shopName }}</option>
+				<option value="{{ $shopCd }}" @selected((string) $selectedShopCd === (string) $shopCd) >{{ LegacyPlain::text($shopName) }}</option>
 				@endforeach
 				</select>
 			@else
-				{{ $shops[$sessionShopCd] ?? '' }}
+				{{ LegacyPlain::text($shops[$sessionShopCd] ?? '') }}
 				<input type="hidden" name="selected_shop_cd" id="selected_shop_cd" value="{{ $sessionShopCd }}" />
 			@endif</div>
 	</div>
@@ -379,7 +380,7 @@ $(document).ready(function() {
 			<td class="tnum whitespace-nowrap">{{ number_format($pastUnits) . $logUnit }}</td>
 			<td class="whitespace-nowrap">{{ ((float) ($log['meisai_mail'] ?? 0) == 1) ? '通知済' : '未' }}</td>
 			<td class="whitespace-nowrap">{{ (($log['tb_terminal_cd'] ?? '') == '-1') ? '管理画面' : ($log['tb_terminal_cd'] ?? '') }}</td>
-			<td class="whitespace-nowrap">{{ $log['staff_name'] ?? '' }}</td>
+			<td class="whitespace-nowrap">{{ LegacyPlain::text($log['staff_name'] ?? '') }}</td>
 		</tr>
 	</x-ui.table>
 @else

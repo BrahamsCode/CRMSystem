@@ -281,3 +281,19 @@ it('obliga a la tienda de la sesión al personal que no es master', function () 
     $this->post(route('admin.ventas.expenses.store'), ['shop' => '2', 'date1' => '2026/11/10', 'mokuteki' => 'x', 'price' => '100'])->assertRedirect();
     expect(DB::table('tb_customer_sub')->where('tb_search_form_cd', -10)->value('int_data'))->toBe(1);
 });
+
+it('pinta el nombre de staff guardado con entidades (get_form2) escapado una sola vez', function () {
+    // tb_staff.name llega de get_form2(): 「S&T <"山田">」 queda con entidades en la BD
+    DB::table('tb_staff')->where('cd', 10)->update(['name' => 'S&amp;T &lt;&quot;山田&quot;&gt;']);
+    $once = 'S&amp;T &lt;&quot;山田&quot;&gt;';
+    $customer = Customer::factory()->create(['tb_shop_cd' => 1]);
+    ventasSale($customer->cd, ['menu_cd' => [ventasMenu()->cd]]);
+    $today = Carbon::now('Asia/Tokyo')->format('Y/m/d');
+
+    // スタッフ別集計 (ajax_staff.php), 売上データ作成 y 売上データ一覧
+    $this->post(route('legacy.ventas.staff-options'), ['shop_cd' => 1])->assertOk()
+        ->assertSee('<option value="10">' . $once . '</option>', false);
+    $this->get(route('admin.ventas.sales.form', ['shop' => 1]))->assertOk()->assertSee($once, false)->assertDontSee('&amp;amp;', false);
+    $this->post(route('admin.ventas.sales.index'), ['shop' => 1, 'date1' => $today, 'date2' => $today])->assertOk()
+        ->assertSee($once, false)->assertDontSee('&amp;amp;', false)->assertDontSee('&amp;lt;', false);
+});

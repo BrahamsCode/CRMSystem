@@ -12,6 +12,7 @@
     legacy era relativa) y los menús de route('admin.reservas.staff-works.menu') (antes ajax_menu.php).
     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field; mismos shop_select, #shop, #staff, #mess y #menu (ajax_menu).
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'スタッフ施術管理')
@@ -108,12 +109,12 @@ function hideMess() {
 <x-ui.field :label="$staffWord . 'を選択'" for="staff" class="mb-0">
 <div class="flex flex-wrap items-center gap-2">
 @if (! $isMaster)
-			<span class="font-semibold">{{ $shopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
+			<span class="font-semibold">{{ LegacyPlain::text($shopName) }}</span><input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
 @else
 			<select name="shop" id="shop" class="ui-select w-auto max-w-full" aria-label="店舗">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
-			<option value="{{ $shop->cd }}" >{{ $shop->kaishamei }}</option>
+			<option value="{{ $shop->cd }}" >{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 			</select>
 @endif

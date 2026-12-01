@@ -18,6 +18,7 @@
        $nameInputModeFlg   bool: contents_master name_input_mode_flg = '1' (姓＋名)
        $applicationUseFlg  bool: checkApplicationUseFlg() (muestra 位置情報)
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $cellTag = $cellTag ?? 'th';
     $hiddenSearchMenus = $hiddenSearchMenus ?? [];
@@ -100,7 +101,7 @@ $(document).ready(function() {
 					{!! $areaCheckUi !!}
 				</div>
 			@else
-			{{ $shopName }}
+			{{ LegacyPlain::text($shopName) }}
 			<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $shopCd }}" />
 			@endif
 		@elseif (! $isMaster)
@@ -329,10 +330,10 @@ $(document).ready(function() {
 						@if (! $loop->first)
 </optgroup>
 						@endif
-<optgroup label="{{ $staff['shop_kaishamei'] }}">
+<optgroup label="{{ LegacyPlain::text($staff['shop_kaishamei']) }}">
 						@php $tempShopCd = $staff['shop_cd']; @endphp
 					@endif
-<option value="{{ $staff['cd'] }}" @selected((string) $staff['cd'] === (string) $v($field))>{{ $staff['name'] }}</option>
+<option value="{{ $staff['cd'] }}" @selected((string) $staff['cd'] === (string) $v($field))>{{ LegacyPlain::text($staff['name']) }}</option>
 				@endforeach
 				@if ($isMaster)
 </optgroup>
@@ -420,12 +421,12 @@ $(document).ready(function() {
 		<select class="max-w-full" name="distance_shop_cd">
 			<option value="">&nbsp;</option>
 		@foreach ($shops as $shop)
-				<option value="{{ $shop['cd'] }}" @selected($selectedShopCd == $shop['cd'])>{{ $shop['kaishamei'] }}</option>
+				<option value="{{ $shop['cd'] }}" @selected($selectedShopCd == $shop['cd'])>{{ LegacyPlain::text($shop['kaishamei']) }}</option>
 		@endforeach
 		</select>
 		<span>から</span>
 	@else
-		{{ $shopName }}
+		{{ LegacyPlain::text($shopName) }}
 		<input type="hidden" name="distance_shop_cd" id="distance_shop_cd" value="{{ $shopCd }}" />
 	@endif
 

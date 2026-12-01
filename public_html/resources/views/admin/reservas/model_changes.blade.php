@@ -7,6 +7,7 @@
        $siteName  nombre del sitio
      El texto sin datos usa $tool_name['mail_tool_name'] (kihon.php → getMailmagazineName): お知らせ con la app activa, si no メール (PromocionMenu::tool de S3).
      UI moderna (S4 en préstamo de S2): x-ui.card/table/empty y nav.ui-pager; mismos CSV (csv_print), #kensu_act y kensuSet. --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -72,7 +73,7 @@ function kensuSet(parts){
 			<td class="tnum whitespace-nowrap">{{ $row['customer_cd'] }}</td>
 			<td class="whitespace-nowrap">{{ $row['customer_name'] }}</td>
 			<td class="tnum whitespace-nowrap">{{ $row['customer_tel'] }}</td>
-			<td>{{ $row['shop_name'] }}</td>
+			<td>{{ LegacyPlain::text($row['shop_name']) }}</td>
 			<td class="tnum whitespace-nowrap">{{ $row['touroku'] }}</td>
 			<td>{{ $row['resevation_type'] }}</td>
 			<td class="tnum whitespace-nowrap">{{ $row['resevation'] }}</td>

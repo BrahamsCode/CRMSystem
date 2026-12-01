@@ -343,3 +343,11 @@ it('publica ajax_menu.php y ajax_yoyaku_koumoku_category.php en sus URL del lega
     $this->post('/system/category9/yoyaku/ajax_yoyaku_koumoku_category.php', ['send_type' => 'del', 'send_targetCd' => 1, 'send_vl' => 1])->assertOk()->assertDontSee('ヘア');
     expect(DB::table('tb_yoyaku_koumoku_category')->where('cd', 1)->value('disp_flg'))->toBe('9');
 });
+
+it('ajax_staff.php (予約登録 y スタッフ施術管理) pinta el nombre guardado con entidades escapado una sola vez', function () {
+    DB::table('tb_staff')->where('cd', 10)->update(['name' => 'S&amp;T &lt;&quot;山田&quot;&gt;']);
+
+    $this->post('/system/category9/yoyaku/ajax_staff.php', ['shop_cd' => 1])->assertOk()
+        ->assertSee('<option value="10">S&amp;T &lt;&quot;山田&quot;&gt;</option>', false)
+        ->assertDontSee('&amp;amp;', false);
+});

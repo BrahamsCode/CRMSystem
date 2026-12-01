@@ -11,6 +11,7 @@
                                  meisai_mail, raiten_shori, action_flg, staff_name, terminal_no, kaishamei, use_point)
        $relatedFeaturesConfig   (array: explode('<>', admin_master.related_features), lo define la ficha)
      JS usados de la ficha: point_submitChk(), numbersonly(), replace_value(), send_tab(), $.fn.myFlexSelect. --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     // Fecha epoch del legacy → Carbon en hora de Japón (vacío si no hay fecha: no se muestra 1970)
     $toDate = fn ($epoch) => ($epoch !== null && $epoch !== '') ? \Illuminate\Support\Carbon::createFromTimestamp((int) $epoch, 'Asia/Tokyo') : null;
@@ -71,13 +72,13 @@
 <tr>
 <td class="tnum whitespace-nowrap">{{ $tourokuDate?->format('Y/m/d') }}<br/>{{ $tourokuDate?->format('H:i') }}</td>
 @if ($actionFlg == 'api:point_use')
-<td colspan="6">API連携によって<span class="kyouchouRed font-bold text-danger tnum">{{ number_format((int) $pointLog['shouhi_point']) }}</span>ポイント消費。交換店舗名:{{ $pointLog['kaishamei'] }}</td>
+<td colspan="6">API連携によって<span class="kyouchouRed font-bold text-danger tnum">{{ number_format((int) $pointLog['shouhi_point']) }}</span>ポイント消費。交換店舗名:{{ LegacyPlain::text($pointLog['kaishamei']) }}</td>
 @elseif (str_starts_with($actionFlg, 'exchangeSalesItem:'))
 @php
     // action_flg = exchangeSalesItem:<sales_items_cd>:<sales_items_name>
     [, , $salesItemsName] = array_pad(explode(':', $actionFlg), 3, null);
 @endphp
-<td colspan="6">API連携によって商品交換されました。<span class="kyouchouRed font-bold text-danger tnum">{{ number_format((int) $pointLog['shouhi_point']) }}</span>ポイント消費。交換商品名:{{ $salesItemsName }}。交換店舗名:{{ $pointLog['kaishamei'] }}</td>
+<td colspan="6">API連携によって商品交換されました。<span class="kyouchouRed font-bold text-danger tnum">{{ number_format((int) $pointLog['shouhi_point']) }}</span>ポイント消費。交換商品名:{{ $salesItemsName }}。交換店舗名:{{ LegacyPlain::text($pointLog['kaishamei']) }}</td>
 @elseif (str_starts_with($actionFlg, 'mycolle:'))
 @php
     // 2016.08.26 マイコレでポイント獲得を追加
@@ -122,7 +123,7 @@
 {{ $pointLog['tb_terminal_cd'] == '-1' ? '管理画面' : $pointLog['terminal_no'] }}
 </td>
 @endif
-<td class="whitespace-nowrap">{{ $staffName }}</td>
+<td class="whitespace-nowrap">{{ LegacyPlain::text($staffName) }}</td>
 </tr>
 @endforeach
 </x-ui.table>

@@ -14,6 +14,7 @@
        $timeline               (LengthAwarePaginator, 15 por página: filas del UNION legacy con claves cd, shori_time, tb_shop_cd,
                                 data1, data2, data3, data4, cate ('raiten'|'point'|'stamp'|'karute'))
      JS usados de la ficha: send_tab(), submitChk(). --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $youbi = ['日', '月', '火', '水', '木', '金', '土'];
     // Fecha epoch del legacy → Carbon en hora de Japón (null si no hay fecha: no se muestra 1970)
@@ -53,7 +54,7 @@
 			<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
 				<div><dt class="text-xs font-medium text-muted">顧客ID</dt><dd class="mt-0.5 tnum">{{ $customer->id }}</dd></div>
 				<div><dt class="text-xs font-medium text-muted">顧客名</dt><dd class="mt-0.5">{{ $customer->name }}</dd></div>
-				<div><dt class="text-xs font-medium text-muted">処理店舗</dt><dd class="mt-0.5">{{ $shopList[$relatedFeature['shop_cd']] ?? '' }}</dd></div>
+				<div><dt class="text-xs font-medium text-muted">処理店舗</dt><dd class="mt-0.5">{{ LegacyPlain::text($shopList[$relatedFeature['shop_cd']] ?? '') }}</dd></div>
 			</dl>
 		</x-ui.card>
 
@@ -118,7 +119,7 @@
 						<dt class="text-muted">処理前{{ $logType }}</dt><dd class="tnum">{{ number_format($pastUnits) . $logUnit }}</dd>
 						<dt class="text-muted">明細通知</dt><dd>{{ ((float) $relatedLog['meisai_mail'] == 1) ? '通知済' : '未' }}</dd>
 						<dt class="text-muted">端末No</dt><dd>{{ ($relatedLog['tb_terminal_cd'] == '-1') ? '管理画面' : $relatedLog['tb_terminal_cd'] }}</dd>
-						<dt class="text-muted">処理スタッフ</dt><dd>{{ $relatedLog['staff_name'] }}</dd>
+						<dt class="text-muted">処理スタッフ</dt><dd>{{ LegacyPlain::text($relatedLog['staff_name']) }}</dd>
 					</dl>
 				</div>
 			</div>
@@ -156,7 +157,7 @@
 		<td>
 		@switch ($timelineRow['cate'])
 			@case ('raiten')
-				「{{ $shopList[$timelineRow['tb_shop_cd']] ?? '' }}」の{{ $karuteLabel }}
+				「{{ LegacyPlain::text($shopList[$timelineRow['tb_shop_cd']] ?? '') }}」の{{ $karuteLabel }}
 				@break
 			@case ('point')
 			@case ('stamp')

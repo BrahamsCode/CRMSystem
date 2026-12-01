@@ -4,6 +4,7 @@
        $result (CustomerReportService::point2: rirekiTitle, rirekiType, th, unit, min, max,
          shops [nombre => [periods [periodo 2 cifras o año => members, visits, given [合計, 最大, 最小], used [...]], total [...]]]).
      El legacy imprimía el aviso de error de mes/año, que nunca salía (siempre pone el actual): se omite. --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', 'トップ -総合業務管理システム-')
@@ -63,7 +64,7 @@ $(document).ready(function() {
 		@endforeach
 		</select>
 		@else
-		{{ $staffShopName }}
+		{{ LegacyPlain::text($staffShopName) }}
 		<input type="hidden" name="touroku_shop_cd" value="{{ $staffShopCd }}">
 		@endif
 	</div>

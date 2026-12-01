@@ -15,6 +15,7 @@
     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/alert/button; mismos shop_select (#shop), form1 y sus campos,
     #menu_end_time_* y .tableDisp (ajax_yoyaku_koumoku_new); los diálogos del JS no cambian.
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @extends('layouts.legacy-popup')
 
 @section('title', '予約項目管理')
@@ -240,7 +241,7 @@ function statusControl(shop_cd, type, target_cd, vl){
 <option value="">▼店舗選択</option>
 <option value="-1" @selected((string) $shopCd === '-1')>全店舗</option>
 @foreach ($shops as $shop)
-<option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
+<option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ LegacyPlain::text($shop->kaishamei) }}</option>
 @endforeach
 </select>
 <p class="rs-note mt-1">※登録・閲覧したい店舗を選択してください。</p>

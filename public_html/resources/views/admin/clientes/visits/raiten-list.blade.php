@@ -2,6 +2,7 @@
      Variables:
        $visits  LengthAwarePaginator (10 por página) de tb_raiten_rireki JOIN tb_shop: cd, raiten_time (epoch), shop_cd, kaishamei
      JS usados de la página: showRaitenDialog(), setRaitenTimeSelect(), setRaiten(). --}}
+@use('App\Services\Customers\LegacyPlain')
 @php
     $youbi = ['日', '月', '火', '水', '木', '金', '土'];
     $page = $visits->currentPage();
@@ -22,7 +23,7 @@
 	{{-- $sendJs: fechas numéricas generadas aquí --}}
 	<tr class="cursor-pointer" onclick="setRaitenTimeSelect({!! $sendJs !!});setRaiten({{ (int) $row->cd }}, {{ (int) $row->shop_cd }});">
 		<td class="tnum whitespace-nowrap">{{ $time?->format('Y/m/d H:i') }}&nbsp;({{ $time ? $youbi[$time->dayOfWeek] : '' }})</td>
-		<td>{{ $row->kaishamei }}</td>
+		<td>{{ LegacyPlain::text($row->kaishamei) }}</td>
 	</tr>
 @endforeach
 </x-ui.table>

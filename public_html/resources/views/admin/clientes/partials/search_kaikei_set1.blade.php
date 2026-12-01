@@ -5,6 +5,7 @@
        $shops           tiendas tb_shop (disp_flg <> '9', orden cd): 'cd', 'kaishamei'
        $filters, $hiddenSearchMenus, $cellTag
 --}}
+@use('App\Services\Customers\LegacyPlain')
 @if (! empty($kaikeiResource))
 @php
     $cellTag = $cellTag ?? 'th';
@@ -24,7 +25,7 @@
 			<select class="max-w-full" name="search_kaikei_shop_cd" id="search_kaikei_shop_cd">
 			<option value="">&nbsp;</option>
 			@foreach ($shops as $shop)
-<option value="{{ $shop['cd'] }}"@if ($v('search_kaikei_shop_cd') == $shop['cd']) selected @endif>{{ $shop['kaishamei'] }}</option>
+<option value="{{ $shop['cd'] }}"@if ($v('search_kaikei_shop_cd') == $shop['cd']) selected @endif>{{ LegacyPlain::text($shop['kaishamei']) }}</option>
 			@endforeach
 			</select>
 		</div>
