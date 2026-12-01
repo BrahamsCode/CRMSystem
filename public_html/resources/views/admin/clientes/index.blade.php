@@ -34,44 +34,11 @@
 <link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
-<style>
-.leftNavi dd {
-	width: 100%;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-}
 
-.leftNavi dt {
-    border: none !important;
-}
-
-.leftNavi dt .ui-icon {
-    display: none !important;
-}
-
-
-/* ダイアログ */
-.ui-widget-header {
-	background: #17c1c0;
-	background-color: #17c1c0;
-	font-weight: bold;
-	border: 1px solid #17c1c0;
-	border-radius: 5px !important;
-}
-
-.ui-dialog-buttonset button {
-	border-radius: 5px !important;
-}
-
-.ui-accordion .ui-accordion-icons {
-    padding-left: 0.8em !important;
-}
-</style>
 @endsection
 
 @section('js')
-<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/category3/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker-ja.js') }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/plugin/ui-datepicker/gcalendar-holidays.js') }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.js') }}"></script>
@@ -103,10 +70,8 @@ function kensuSet(parts){
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■顧客検索条件</p>
-
-<form method="post" name="form_search" id="form_search" class="form" action="{{ route('admin.clientes.search') }}">
+<x-ui.card title="顧客検索条件">
+<form method="post" name="form_search" id="form_search" action="{{ route('admin.clientes.search') }}">
 @csrf
 
 @include('admin.clientes.partials.search_set1')
@@ -121,229 +86,148 @@ function kensuSet(parts){
 
 @include('admin.clientes.partials.search_method_set1')
 
-<div class="btnBox">
+<div class="flex flex-wrap items-center justify-center gap-3 pt-2">
 <input type="hidden" name="item_max_no" value="{{ $itemMaxNo }}" />
 <input type="hidden" name="act" value="up" id="act" />
 <input type="hidden" name="kensu" id="kensu" value="{{ $kensu }}" />
 <input type="hidden" name="se_flg" value="1" />
 <input type="hidden" name="coupon_cd" value="{{ $filters['coupon_cd'] ?? '' }}" />
 <input type="hidden" name="search_uniqid" value="{{ $searchUniqid }}" />
-<input type="submit" name="enter" class="btn btnStyleM" value="この条件で検索する" />
+<x-ui.button variant="primary" type="submit" name="enter" value="この条件で検索する" icon="search">この条件で検索する</x-ui.button>
+<x-ui.button variant="ghost" :href="route('admin.clientes.index')">検索条件クリア</x-ui.button>
 </div>
 
 </form>
-　<a href="{{ route('admin.clientes.index') }}">検索条件クリア</a>
 @if ($searched)
 @php
     $exportParams = ['search_uniqid' => $searchUniqid] + ($searchQuery ?? []);
 @endphp
 
-<div class="btnBox">
-
-<table class="tableBox7">
-
-<tr>
-<th colspan="10"><span class="text3L attention">{{ $total }}</span>件見つかりました。
+<div class="mt-5 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface2 p-4">
+<p class="mr-auto"><span class="font-heading text-2xl font-semibold text-accent-fg tnum">{{ $total }}</span>件見つかりました。</p>
 
 {{-- この条件で配信する: pantalla de alta de メール配信 de promoción (legacy category3/mail_mag/mail_new.php) --}}
+@can('kengen', [1005, 2])
 <form action="{{ route('admin.promocion.mail.create') }}" method="get">
 <input type="hidden" name="item_max_no" value="{{ $itemMaxNo }}" />
 <input type="hidden" name="act" value="up" />
 <input type="hidden" name="search_uniqid" value="{{ $searchUniqid }}" />
-@can('kengen', [1005, 2])
-<input type="submit" name="enter" class="btn btnStyleS" value="この条件で配信する" style="height: 32px;" />
-@endcan
+<x-ui.button size="sm" type="submit" name="enter" value="この条件で配信する" icon="mail">この条件で配信する</x-ui.button>
 </form>
+@endcan
 
 @if ($total > 0)
 	{{-- CSV出力の権限 --}}
 	@can('kengen', [1002, 1])
-<input type="button" class="btn btnStyleS" value="この条件でCSV出力する" style="height: 32px;" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'standard'] + $exportParams) }}'" />
+<x-ui.button size="sm" icon="download" value="この条件でCSV出力する" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'standard'] + $exportParams) }}'">この条件でCSV出力する</x-ui.button>
 
 		{{-- 2013.01.09 Aprint連携用CSV出力 (DM用CSV) --}}
 		@if ($aprintCsvEnabled)
-<input type="button" class="btn btnStyleS" value="DM用CSV出力" style="height: 32px;" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'ex02'] + $exportParams) }}'" />
+<x-ui.button size="sm" icon="download" value="DM用CSV出力" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'ex02'] + $exportParams) }}'">DM用CSV出力</x-ui.button>
 			@if ($lineLinkedCustomerCount > 0)
-<input type="button" id="smatopiLineBtn" class="btn btnStyleS" value="LINE配信">
+<x-ui.button size="sm" id="smatopiLineBtn" icon="share" value="LINE配信">LINE配信</x-ui.button>
 			@endif
 		@endif
 	@endcan
 @endif
-
-</th>
-</tr>
-
-</table>
-
-
 </div>
 @endif
+</x-ui.card>
 
 
-<!-- / .contents --></div>
-
-
-{{-- Como el legacy, el bloque ■顧客一覧 solo se pinta tras buscar (se_flg=1 o act=up) --}}
+{{-- Como el legacy, el bloque 顧客一覧 solo se pinta tras buscar (se_flg=1 o act=up) --}}
 @if ($searched)
-<div class="contents">
-<p id="customerSearchList" class="h2Title">■顧客一覧</p>
-
-@if ($total > 0)
 @php
     $from = max(0, ($page - 1) * $kensu);
     $dispLastKen = min($from + $kensu, $total);
+    $maxPage = $kensu ? (int) ceil($total / $kensu) : 0;
 @endphp
-<div id="form"><p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<x-ui.card id="customerSearchList" title="顧客一覧" flush>
+@if ($total > 0)
+<x-slot:actions>
+<label for="kensu_act" class="text-sm text-muted">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
 @for ($i = 1; $i <= 5; $i++)
 <option value="{{ $i * 10 }}" @selected($kensu == $i * 10)>{{ $i * 10 }}</option>
 @endfor
-</select></p></div>
+</select>
+</x-slot:actions>
 
-<p><span class="attention">{{ $from + 1 }}件～{{ $dispLastKen }}件目/{{ $total }}件中</span>
-内訳（
-PC：{{ $carrierCounts['pc'] }}</span>件
-DoCoMo：{{ $carrierCounts['docomo'] }}</span>件
-au：{{ $carrierCounts['au'] }}</span>件
-SoftBank：{{ $carrierCounts['softbank'] }}</span>件
-未判別：{{ $carrierCounts['unknown'] }}</span>件
-）
+<p class="px-5 pt-4 text-sm text-muted"><span class="font-semibold text-ink tnum">{{ $from + 1 }}件～{{ $dispLastKen }}件目/{{ $total }}件中</span>
+内訳（PC：{{ $carrierCounts['pc'] }}件 DoCoMo：{{ $carrierCounts['docomo'] }}件 au：{{ $carrierCounts['au'] }}件 SoftBank：{{ $carrierCounts['softbank'] }}件 未判別：{{ $carrierCounts['unknown'] }}件）</p>
 
-</p>
-
-<div class="form">
-<table class="tableBox2">
-	<tr>
-	<th style="width: 5em;">会員番号</th>
-	<th>管理番号</th>
-	<th>名前</th>
+<x-ui.table empty="該当する顧客がみつかりません。" class="mt-3">
+<x-slot:head><tr>
+	<th scope="col">会員番号</th>
+	<th scope="col">管理番号</th>
+	<th scope="col">名前</th>
 @if ($showRaitenColumns)
-	<th style="width: 7em;">端末登録有無</th>
-	<th style="width: 5em;">来店回数</th>
+	<th scope="col">端末登録有無</th>
+	<x-ui.th numeric>来店回数</x-ui.th>
 @endif
-	<th style="width: 2em;">&nbsp;</th>
-	</tr>
+	<th scope="col"><span class="sr-only">詳細</span></th>
+</tr></x-slot:head>
 @foreach ($customers as $customer)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
-  <tr>
-@endif
-	<td>
-	{{ $customer['id'] }}
-	</td>
-	<td>{{ $customer['kanri_id'] }}</td>
-
-	<td>{{ $customer['name'] }}</td>
-
+<tr>
+	<td class="tnum whitespace-nowrap">{{ $customer['id'] }}</td>
+	<td class="whitespace-nowrap">{{ $customer['kanri_id'] }}</td>
+	<td class="whitespace-nowrap">{{ $customer['name'] }}</td>
 @if ($showRaitenColumns)
-	<td>
-@if ($customer['felica_no'])
-<span style="color: #115599;">端末登録有</span><br />
-@else
-<span style="color: #555555;">端末登録無</span><br />
+	<td class="whitespace-nowrap">@if ($customer['felica_no'])<x-ui.badge variant="info">端末登録有</x-ui.badge>@else<x-ui.badge>端末登録無</x-ui.badge>@endif</td>
+	<td class="is-num tnum whitespace-nowrap">@if (($customer['raiten_count'] ?? 0) > 0){{ $customer['raiten_count'] }} 回@endif</td>
 @endif
-	</td>
-	<td>
-@if (($customer['raiten_count'] ?? 0) > 0)
-{{ $customer['raiten_count'] }} 回
-@endif
-</td>
-@endif
-
-	<td align="center">
+	<td class="text-right">
 @can('kengen', [1001, 1])
 @php
     // 2011.12.1 tablet用にボタンスクリプトを分岐
-    // La ficha (C1-b) puede no estar registrada todavía: entonces la URL del legacy
-    $shousaiUrl = Route::has('admin.clientes.show')
-        ? route('admin.clientes.show', [$customer['cd'], 'wintype' => 'no_headers'])
-        : url('system/category1/inc/customer_detail.php?kaiin_cd=' . $customer['cd'] . '&wintype=no_headers');
+    $shousaiUrl = route('admin.clientes.show', [$customer['cd'], 'wintype' => 'no_headers']);
 @endphp
 @if ($isTablet)
-<input class="btn btnStyle" type="button" value="詳細" onclick="roid.popUp('{{ $shousaiUrl }}')" />
+<x-ui.button size="sm" value="詳細" onclick="roid.popUp('{{ $shousaiUrl }}')">詳細</x-ui.button>
 @else
-<input class="btn btnStyle" type="button" value="詳細" onclick="javascript:window.open('{{ $shousaiUrl }}', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" />
+<x-ui.button size="sm" value="詳細" onclick="javascript:window.open('{{ $shousaiUrl }}', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');">詳細</x-ui.button>
 @endif
 @endcan
 	</td>
-  </tr>
+</tr>
 @endforeach
-</table>
+</x-ui.table>
 
-</div>
-
-@else
-該当する顧客がみつかりません。
+@if ($maxPage > 1)
+<x-slot:footer>
+<x-ui.pager :page="$page" :last="$maxPage" :window="5" :url="fn ($p) => route('admin.clientes.index', ['page' => $p, 'kensu' => $kensu, 'se_flg' => 1, 'search_uniqid' => $searchUniqid])" />
+</x-slot:footer>
 @endif
-
-
-
-<ul class="btnBox2">
-@include('admin.clientes.partials.page_control', ['maxPage' => $kensu ? (int) ceil($total / $kensu) : 0])
-</ul>
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="search" title="該当する顧客がみつかりません。" />
+@endif
+</x-ui.card>
 @endif
 
 {{-- Fuera de #container en el legacy: diálogo LINE配信 (lo maneja smatopiLine.js; envía a /system/category3/smatopi/ajax_smatopiLine.php) --}}
-<div id="smatopiLineDialog" style="display: none;padding:20px;">
-	<form id="smatopiLineForm">
+<div id="smatopiLineDialog" class="hidden p-5">
+	<form id="smatopiLineForm" class="grid gap-4">
 		@csrf {{-- smatopiLine.js envía el formulario completo (FormData): así lleva el token --}}
 		<input type="hidden" id="domainSmatopiId" name="domainSmatopiId" value="{{ $domainSmatopiId ?? '' }}" />
-		<p style="margin-bottom:20px;">
-			<span>店舗:&emsp;</span>
-			<select name="shopCd" id="smatopiLineShopCd" style="width:auto;">
+		<x-ui.field label="店舗" for="smatopiLineShopCd">
+			<select name="shopCd" id="smatopiLineShopCd" class="ui-select">
 				<option value="">選択してください。</option>
 			@foreach ($shops as $shop)
 				<option value="{{ $shop['cd'] }}">{{ ($shop['name'] ?? '') . ' - ' . ($domainSmatopiId ?? '') . sprintf('%02d', $shop['cd']) }}</option>
 			@endforeach
 			</select>
-		</p>
-		<section id="smatopiLineInputSection" style="display: none;">
-			<table class="tableBox" style="border:1px solid #cccccc;">
-				<tr>
-					<th>タイトル</th>
-					<td>
-						<input type="text" name="message_title" value="" style="width: 80%;" placeholder="入力してください">
-						<span style="color:#ee0000;display: block;margin-top: 4px;">※ユーザーには表示されません</span>
-					</td>
-				</tr>
-
-				<tr>
-					<th>メッセージ</th>
-					<td>
-						<textarea name="text" style="width:80%;height:100px;resize:none;" placeholder="入力してください"></textarea>
-					</td>
-				</tr>
-
-				<tr>
-					<th>画像</th>
-					<td>
-						<input type="file" name="image" id="image" />
-					</td>
-				</tr>
-
-				<tr>
-					<th>動画</th>
-					<td>
-						<input type="file" name="movie" id="movie" />
-					</td>
-				</tr>
-
-				<tr>
-					<th>動画サムネイル</th>
-					<td>
-						<input type="file" name="thumbnail" id="thumbnail" />
-					</td>
-				</tr>
-
-				<tr>
-					<th>クーポン</th>
-					<td>
-						<select id="couponId" name="coupon_id" style="width:auto;"></select>
-					</td>
-				</tr>
-			</table>
+		</x-ui.field>
+		<section id="smatopiLineInputSection" class="hidden space-y-4">
+			<x-ui.field label="タイトル" for="smatopiLineTitle" help="※ユーザーには表示されません">
+				<input type="text" name="message_title" id="smatopiLineTitle" value="" class="ui-input" placeholder="入力してください">
+			</x-ui.field>
+			<x-ui.field label="メッセージ" for="smatopiLineText">
+				<textarea name="text" id="smatopiLineText" class="ui-textarea h-[100px] resize-none" placeholder="入力してください"></textarea>
+			</x-ui.field>
+			<x-ui.field label="画像" for="image"><input type="file" name="image" id="image" /></x-ui.field>
+			<x-ui.field label="動画" for="movie"><input type="file" name="movie" id="movie" /></x-ui.field>
+			<x-ui.field label="動画サムネイル" for="thumbnail"><input type="file" name="thumbnail" id="thumbnail" /></x-ui.field>
+			<x-ui.field label="クーポン" for="couponId"><select id="couponId" name="coupon_id" class="ui-select"></select></x-ui.field>
 		</section>
 		<input type="hidden" name="token" value="{{ $searchUniqid }}" />
 		<input type="hidden" name="act" value="sendMessage" />

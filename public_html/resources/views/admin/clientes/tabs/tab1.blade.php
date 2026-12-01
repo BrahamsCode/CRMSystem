@@ -25,32 +25,23 @@
         ? \Illuminate\Support\Carbon::createFromTimestamp($v, 'Asia/Tokyo')->format('Y/m/j H時i分')
         : '';
 @endphp
-<div class="tabBody">
+<div class="space-y-4">
+@php
+    // Clases de la ficha (lista de datos): etiqueta y valor
+    $dt = 'text-xs font-medium text-muted';
+    $dd = 'mt-0.5 break-words text-ink';
+@endphp
 
-<table class="tableBox" style="margin-bottom: 10px;">
+<x-ui.card>
+<p class="text-xs text-muted">{{ $customer->name_kana }}</p>
+<p class="font-heading text-2xl font-semibold text-ink">{{ $customer->name }}</p>
 
-	<tr>
-		<th>会員番号@if ($customer->type)({{ $customer->type }})@endif</th>
-		<td>{{ $customer->id }}</td>
-		<th>管理番号</th>
-		<td>{{ $customer->kanri_id }}</td>
-		<th>登録店舗</th>
-		<td>{{ $shopList[$customer->tb_shop_cd ?? ''] ?? '' }}</td>
-	</tr>
+<dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+	<div><dt class="{{ $dt }}">会員番号@if ($customer->type)({{ $customer->type }})@endif</dt><dd class="{{ $dd }} tnum">{{ $customer->id }}</dd></div>
+	<div><dt class="{{ $dt }}">管理番号</dt><dd class="{{ $dd }}">{{ $customer->kanri_id }}</dd></div>
+	<div><dt class="{{ $dt }}">登録店舗</dt><dd class="{{ $dd }}">{{ $shopList[$customer->tb_shop_cd ?? ''] ?? '' }}</dd></div>
 
-	<tr style="font-size: 8px;">
-		<th style="padding: 0 5px;">カナ</th>
-		<td colspan="5" style="padding: 0 5px;">{{ $customer->name_kana }}</td>
-	</tr>
-
-	<tr>
-		<th>名前</th>
-		<td colspan="5" style="font-size: 18px;">{{ $customer->name }}</td>
-	</tr>
-
-	<tr>
-		<th>住所</th>
-		<td colspan="5">@can('kengen', [9, 1]){{ $customer->zip }}@else*******@endcan<br />
+	<div class="sm:col-span-2 lg:col-span-3"><dt class="{{ $dt }}">住所</dt><dd class="{{ $dd }}">@can('kengen', [9, 1]){{ $customer->zip }}@else*******@endcan<br />
 		@can('kengen', [10, 1]){{ $customer->pref }}@else****@endcan
 		<span title="@can('kengen', [11, 1]){{ $customer->add_kana }}@else**********@endcan">
 		@can('kengen', [14, 1]){{ $customer->add }}@else**********@endcan
@@ -58,103 +49,56 @@
 		@can('kengen', [15, 1]){{ $customer->add_number }}@else*******@endcan
 		<span title="@can('kengen', [12, 1]){{ $customer->add_build_kana }}@else**********@endcan">
 		@can('kengen', [13, 1]){{ $customer->add_build }}@else**********@endcan
-		</span>
-		</td>
-	</tr>
+		</span></dd></div>
 
-	<tr>
-		<th>メールアドレス</th>
-		<td colspan="5">
+	<div class="sm:col-span-2 lg:col-span-3"><dt class="{{ $dt }}">メールアドレス</dt><dd class="{{ $dd }}">
 		@can('kengen', [20, 1]){{ $customer->email1 }}@else**********@endcan
 		@if ($customer->email2)<br />
 		(<small>サブアドレス：</small>@can('kengen', [21, 1]){{ $customer->email2 }})@else**********)@endcan
-		@endif</td>
-	</tr>
+		@endif</dd></div>
 
-	<tr>
-		<th>電話番号</th>
-		<td>@can('kengen', [18, 1]){{ $customer->tel }}@else**********@endcan</td>
-		<th>ファックス番号</th>
-		<td colspan="3">@can('kengen', [19, 1]){{ $customer->fax }}@else**********@endcan</td>
-	</tr>
+	<div><dt class="{{ $dt }}">電話番号</dt><dd class="{{ $dd }} tnum">@can('kengen', [18, 1]){{ $customer->tel }}@else**********@endcan</dd></div>
+	<div class="lg:col-span-2"><dt class="{{ $dt }}">ファックス番号</dt><dd class="{{ $dd }} tnum">@can('kengen', [19, 1]){{ $customer->fax }}@else**********@endcan</dd></div>
 
 @if ($customer->type != '法人')
-	<tr>
-		<th>生年月日</th>
-		<td>@can('kengen', [23, 1]){{ $kojinBirthDisp }}@else****/**/**@endcan</td>
-		<th>性別</th>
-		<td>@can('kengen', [24, 1]){{ $customer->kojin_sex }}@else*****@endcan</td>
-		<th>職業</th>
-		<td>@can('kengen', [28, 1]){{ $customer->job }}@else*****@endcan</td>
-	</tr>
+	<div><dt class="{{ $dt }}">生年月日</dt><dd class="{{ $dd }} tnum">@can('kengen', [23, 1]){{ $kojinBirthDisp }}@else****/**/**@endcan</dd></div>
+	<div><dt class="{{ $dt }}">性別</dt><dd class="{{ $dd }}">@can('kengen', [24, 1]){{ $customer->kojin_sex }}@else*****@endcan</dd></div>
+	<div><dt class="{{ $dt }}">職業</dt><dd class="{{ $dd }}">@can('kengen', [28, 1]){{ $customer->job }}@else*****@endcan</dd></div>
 @endif
 
 {{-- 指名担当者 (módulo スタッフ管理) --}}
 @if ($staffEnabled ?? false)
-	<tr>
-		<th>指名担当者</th>
-		<td colspan="5">@if (($staffName ?? '') != ''){{ $staffName }}@else&nbsp;@endif</td>
-	</tr>
+	<div><dt class="{{ $dt }}">指名担当者</dt><dd class="{{ $dd }}">@if (($staffName ?? '') != ''){{ $staffName }}@else&nbsp;@endif</dd></div>
 @endif
 
-	<tr>
-		<th>紹介者</th>
-		<td colspan="5">{{ $customer->shoukaisha_name }}</td>
-	</tr>
+	<div class="sm:col-span-2"><dt class="{{ $dt }}">紹介者</dt><dd class="{{ $dd }}">{{ $customer->shoukaisha_name }}</dd></div>
 
-
-
-{{-- 顧客ランク (el legacy imprime <th>/<td> sin <tr>; se conserva igual) --}}
+{{-- 顧客ランク: 今回 ← 前回 por tipo de ranking --}}
 @if (! empty($rankRows))
-<th>ランク</th><td colspan="5">
-<table style="display: inline-block;">
-	<tr>
-	<th style="width: auto;">&nbsp;</th>
-	<th style="width: auto;">今回 ← 前回</th>
-	</tr>
+	<div class="sm:col-span-2 lg:col-span-3"><dt class="{{ $dt }}">ランク</dt><dd class="{{ $dd }}">
+	<span class="sr-only">今回 ← 前回</span>
+	<ul class="mt-1 flex flex-wrap gap-2">
 @foreach ($rankRows as $rankRow)
-	<tr>
-	<th style="width: auto;">{{ $rankRow['title'] }}</th>
-	<td><span style="color: #336699; font-weight: bold; font-size: 16px;">{{ $rankRow['now'] }}</span> ← {{ $rankRow['pre'] }}</td>
-	</tr>
+	<li class="rounded-ctl border border-line bg-surface2 px-3 py-1.5 text-sm">{{ $rankRow['title'] }}：<strong class="text-base text-accent-fg">{{ $rankRow['now'] }}</strong> ← {{ $rankRow['pre'] }}</li>
 @endforeach
-</table>
+	</ul></dd></div>
 @endif
-</table>
+</dl>
+</x-ui.card>
 
-
-
-
-<table class="tableBox" style="margin-bottom: 10px;">
-
-	<tr>
-		<th style="width:87px;">登録年月日</th>
-		<td>{{ $epochDisp($customer->touroku_date) }}</td>
-		<th style="width:87px;">最終情報更新日</th>
-		<td>{{ $epochDisp($customer->update_date) }}</td>
-	</tr>
-
-
-	<tr>
-		<th>ログインID</th>
-		<td>
-		@can('kengen', [1, 1]){{ $customer->login_id }}@else**********@endcan
-		</td>
-		<th>パスワード</th>
-		<td>
-		@can('kengen', [2, 1]){{ $customer->login_pass }}@else**********@endcan
-		</td>
-	</tr>
-
-
-	<tr>
-		<th>端末登録</th>
+<x-ui.card>
+<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div><dt class="{{ $dt }}">登録年月日</dt><dd class="{{ $dd }} tnum">{{ $epochDisp($customer->touroku_date) }}</dd></div>
+	<div><dt class="{{ $dt }}">最終情報更新日</dt><dd class="{{ $dd }} tnum">{{ $epochDisp($customer->update_date) }}</dd></div>
+	<div><dt class="{{ $dt }}">ログインID</dt><dd class="{{ $dd }}">@can('kengen', [1, 1]){{ $customer->login_id }}@else**********@endcan</dd></div>
+	<div><dt class="{{ $dt }}">パスワード</dt><dd class="{{ $dd }}">@can('kengen', [2, 1]){{ $customer->login_pass }}@else**********@endcan</dd></div>
+	<div><dt class="{{ $dt }}">端末登録</dt><dd class="{{ $dd }}">
 @if ($customer->felica_no)
-		<td ><span style="color: #115599; font-weight: bold;">端末登録有</span>
-			<form method="post" name="felica_separate" id="felica_separate" class="form" action="{{ route('admin.clientes.felica.destroy', $customer->cd) }}">
+		<x-ui.badge variant="info">端末登録有</x-ui.badge>
+			<form method="post" name="felica_separate" id="felica_separate" class="mt-2" action="{{ route('admin.clientes.felica.destroy', $customer->cd) }}">
 			@csrf
 			@method('DELETE')
-			<input type="button" name="felica_separate_form" id="felica_separate_form" class="btnStyle" value="関連付けを解除する" onclick="submitChk2();" />
+			<x-ui.button size="sm" variant="danger" name="felica_separate_form" id="felica_separate_form" value="関連付けを解除する" onclick="submitChk2();">関連付けを解除する</x-ui.button>
 				{{-- POSTデータを全て返す (como el legacy, para volver a la misma ficha) --}}
 				@foreach (request()->except(['_token', '_method']) as $key => $val)
 				@continue(is_array($val))
@@ -162,16 +106,15 @@
 				@endforeach
 			<input type="hidden" name="separate_flg" id="separate_flg" value="separate" />
 			</form>
-
-		</td>
-		<th>カードUID</th>
-		<td>{{ $customer->felica_no }}</td>
 @else
-		<td colspan="3">端末登録無</td>
+		端末登録無
 @endif
-	</tr>
-
-</table>
+	</dd></div>
+@if ($customer->felica_no)
+	<div><dt class="{{ $dt }}">カードUID</dt><dd class="{{ $dd }} tnum">{{ $customer->felica_no }}</dd></div>
+@endif
+</dl>
+</x-ui.card>
 </div>
 
 @include('admin.clientes.tabs.tab2')

@@ -32,27 +32,19 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents pB20" style="overflow:hidden;">
-
-<p class="h2Title">■来店処理</p>
-
-@php $style = 'padding: 10px; margin-bottom: 10px; font-size: 14px;'; @endphp
+<x-ui.card title="来店処理" class="max-w-xl">
 @if ($errorMsg !== '')
-<div style="{{ $style }}background: #ffcece;  color: #F00; border: 1px solid #F00;">{{ $errorMsg }}</div>
+<x-ui.alert variant="danger" class="mb-4">{{ $errorMsg }}</x-ui.alert>
 @elseif ($registered === true)
-<div style="{{ $style }}background: #ccc6ff;  color: #0002ff; border: 1px solid #5859ff;">来店処理しました。</div>
+<x-ui.alert variant="success" class="mb-4">来店処理しました。</x-ui.alert>
 @elseif ($registered === false)
-<div style="{{ $style }}background: #ffcece;  color: #F00; border: 1px solid #F00;">来店処理できませんでした。インターバルなどをご確認ください。</div>
+<x-ui.alert variant="danger" class="mb-4">来店処理できませんでした。インターバルなどをご確認ください。</x-ui.alert>
 @endif
 
-<form action="{{ route('admin.clientes.visits.store') }}" method="post" class="form">
+<form action="{{ route('admin.clientes.visits.store') }}" method="post" class="flex flex-wrap items-end gap-3">
 	@csrf
-
-	<small>会員番号</small><br>
-	<input type="text" name="regist_id" value="{{ $registId }}" autofocus>
-	<input type="submit" name="regist" value="登録">
-
+	<x-ui.input name="regist_id" id="regist_id" label="会員番号" :value="$registId" autofocus inputmode="numeric" class="w-56" />
+	<x-ui.button variant="primary" type="submit" name="regist" value="登録" icon="check">登録</x-ui.button>
 </form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

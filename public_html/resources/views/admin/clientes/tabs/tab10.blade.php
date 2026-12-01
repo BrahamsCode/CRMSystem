@@ -206,9 +206,7 @@
 @endforeach
 </table>
 
-<ul class="btnBox2">
 @include('admin.clientes.partials.page-control', ['paginator' => $stampLogs, 'params' => ['tab' => '10', 'kaiin_cd' => $customer->cd]])
-</ul>
 @else
 <p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>操作履歴がありません。<br/><br/></p>
 @endif
