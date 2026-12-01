@@ -43,8 +43,16 @@ if ((Test-Path $wt) -and -not (Test-Path $manifiesto)) {
 }
 
 # 3. Contenedor: php -S con el mismo vendor (volumen crmsystem2_vendor), el mismo .env (solo lectura) y la BD crmsystem2
+# La imagen crmsystem2-app trae las etiquetas de compose (proyecto crmsystem2, servicio app): un contenedor creado
+# con docker run las hereda y compose lo trata como suyo (lo para o arranca con el stack). Se sobrescriben con un
+# proyecto propio; un contenedor viejo con las heredadas se recrea.
 $existe = docker ps -a --filter "name=^$contenedor$" --format '{{.Names}}'
 if ($SoloVerificar) { Write-Paso "UI anterior: arrancaria $contenedor en http://127.0.0.1:$puerto"; exit 0 }
+if ($existe) {
+    $etiquetas = docker inspect $contenedor --format '{{json .Config.Labels}}' | ConvertFrom-Json
+    $proyecto = $etiquetas.'com.docker.compose.project'
+    if ($proyecto -ne $contenedor) { docker rm -f $contenedor | Out-Null; $existe = $null }
+}
 if ($existe) {
     docker start $contenedor | Out-Null
 }
@@ -52,6 +60,7 @@ elseif (Test-Path $app) {
     $envPrincipal = Join-Path $repo 'public_html\.env'
     $phpIni = Join-Path $repo 'docker\php.ini'
     docker run -d --name $contenedor --restart unless-stopped --network crmsystem2_default -p "${puerto}:8000" `
+        --label "com.docker.compose.project=$contenedor" --label com.docker.compose.service=ui-legacy `
         --user 1000:1000 -w /var/www/public `
         -e HOME=/tmp -e DB_HOST=db -e DB_PORT=5432 -e DB_DATABASE=crmsystem2 -e MAIL_HOST=mailpit -e MAIL_PORT=1025 `
         -e "APP_URL=http://127.0.0.1:$puerto" -e PHP_CLI_SERVER_WORKERS=4 -e TZ=Asia/Tokyo `
