@@ -104,11 +104,11 @@ Cada sesión pasa **sus** vistas a los componentes, en tandas por prioridad, sig
 
 | Sesión | Vistas |
 |---|---|
-| S1 Nucleo | `admin/nucleo`, layout, login, select, portadas, cabecera, ショートカット, お問い合わせ |
+| S1 Nucleo | `admin/nucleo`, `admin/base/index` y `admin/base/bookmarks` (portada y ショートカット), layout, login, select, portadas, cabecera, お問い合わせ |
 | S2 Clientes | `admin/clientes`, `admin/reservas`, `admin/ventas` |
 | S3 Promocion | `admin/promocion` |
 | S4 Contenido | `admin/mypage`, `admin/senalizacion` (pantallas de gestión, no los reproductores; la gestión de `signage/` sobre `layouts.moderno-simple`), `admin/terminales` |
-| S5 Operaciones | `admin/operaciones`, `admin/base` |
+| S5 Operaciones | `admin/operaciones` y, en préstamo de S1 (dueño según CONVENCIONES §3), el resto de `admin/base` (店舗, エリア, 権限, 機能設定, システム, CRM端末…), que S5 ya inventarió. Se suma el arrastre táctil (Pointer Events) en `add.shift.js`, con el mismo resultado que con ratón |
 
 ## Paso 2 — Cierre del panel
 
