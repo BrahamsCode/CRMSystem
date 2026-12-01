@@ -10,7 +10,9 @@
        $fieldErrors  array form{cd} => mensaje de createform_errorcheck (solo 'error')
        $menuItems    filas de tb_yoyaku_koumoku_master para form_type 'メニュー項目'
        $hidden       array: kaiin_cd, tab, act, search_cate_cd, fukusu_group_cd, page, add_record, wintype (lo que el legacy reenviaba)
-       $verifyToken  string: add_record_verify (time(), evita el doble envío) --}}
+       $verifyToken  string: add_record_verify (time(), evita el doble envío)     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/section/button; misma tabla (colspan por baseCnt) con scroll propio;
+    mismos form1 / form2 (check_error), back_form, ids de los botones y campos del parcial custom_field (S2).
+--}}
 @extends(($popup ?? false) ? 'layouts.legacy-popup' : 'layouts.legacy')
 
 @section('menu', 'clientes')
@@ -24,6 +26,17 @@
     // Vuelta a la ficha (el legacy hacía POST a customer_detail.php con todo lo enviado)
     $detailParams = array_merge([$customer->cd, 'kaiin_cd' => $customer->cd, 'from' => 'reg'], array_intersect_key($hidden, array_flip(['tab', 'search_cate_cd', 'fukusu_group_cd', 'page'])), $wintype);
 @endphp
+
+@section('css')
+<style>
+/* UI moderna: tabla del formulario a ancho completo; con varias columnas por fila (baseCnt) lleva scroll propio */
+.cr-wrap { max-width: 100%; overflow-x: auto; }
+.cr-table { width: 100%; }
+.cr-table th { min-width: 8em; }
+.cr-table td { overflow-wrap: anywhere; }
+.cr-table .cr-error { color: var(--crm-danger); font-weight: 600; }
+</style>
+@endsection
 
 @section('js')
 @if ($mode === 'input')
@@ -57,8 +70,7 @@ function check_error() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■顧客登録情報</p>
+<x-ui.card title="顧客登録情報">
 
 @if ($isInput)
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.clientes.custom-records.confirm') }}">
@@ -71,9 +83,9 @@ function check_error() {
 
 <!--カスタマイズ情報table start-->
 
-<fieldset>
-<legend>{{ $category['name'] }}</legend>
-<table class="tableBox">
+<x-ui.section :title="$category['name']" :level="3">
+<div class="cr-wrap">
+<table class="tableBox cr-table">
 	<tr>
 		<th><label for="user_id">顧客ID</label></th>
 		<td>{{ $customer->id }}</td>
@@ -125,7 +137,7 @@ function check_error() {
 
 <br />{!! $comment !!}
 
-<br /><font color=red>{{ $fieldErrors['form' . $form['cd']] ?? '' }}</font>
+<br /><span class="cr-error">{{ $fieldErrors['form' . $form['cd']] ?? '' }}</span>
 </td>
 @endif
 @if ($isInput && ($form['unit'] ?? ''))
@@ -145,22 +157,20 @@ function check_error() {
 @endforeach
 
 </table>
-</fieldset>
+</div>
+</x-ui.section>
 
 <!--カスタマイズ情報table end-->
 
-<div class="btnBox">
-@if ($mode === 'input')
-<input type="button" name="dummy_back_input" id="dummy_back_input" class="btn backBtnStyle" value="戻る" onclick="document.back_form.submit()" />
-<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="この内容で確認する" />
-@elseif ($mode === 'error')
-<input type="button" name="dummy_back_input" id="dummy_back_input" class="btn" value="戻る" onclick="document.back_form.submit()" />
-<input type="submit" name="enter" id="enter" class="btn" value="この内容で確認する" />
+<div class="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+@if ($mode === 'input' || $mode === 'error')
+<x-ui.button name="dummy_back_input" id="dummy_back_input" value="戻る" onclick="document.back_form.submit()" icon="chevron-left" class="backBtnStyle mr-auto">戻る</x-ui.button>
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="この内容で確認する" icon="arrow-right">この内容で確認する</x-ui.button>
 @else
-<input type="button" name="dummy_back_input" id="dummy_back_input" class="btn backBtnStyle" value="書き直す" onclick="document.back_form.submit()" />
+<x-ui.button name="dummy_back_input" id="dummy_back_input" value="書き直す" onclick="document.back_form.submit()" icon="chevron-left" class="backBtnStyle mr-auto">書き直す</x-ui.button>
 
 @include('admin.clientes.partials.hidden_fields', ['fields' => $hidden + $values])
-<input type="submit" name="enter" id="send_to_register" class="btn btnStyleS" value="この内容で登録する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="send_to_register" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 <input type="hidden" name="add_record_verify" id="add_record_verify" value="{{ $verifyToken }}" />
 @endif
 </div>
@@ -185,5 +195,5 @@ function check_error() {
 </form>
 @endif
 
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

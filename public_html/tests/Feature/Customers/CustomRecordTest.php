@@ -34,8 +34,8 @@ it('add_record_new: formulario con los textos del legacy', function () {
 
     $this->post(route('admin.clientes.custom-records.create'), ['kaiin_cd' => $customer->cd, 'tab' => 'custom', 'act' => 'new', 'search_cate_cd' => 70])
         ->assertOk()
-        ->assertSee('■顧客登録情報')
-        ->assertSee('<legend>施術履歴</legend>', false)
+        ->assertSee('<h2 class="ui-card__title">顧客登録情報</h2>', false)
+        ->assertSee('>施術履歴</h3>', false)
         ->assertSee('佐藤花子')
         ->assertSee('name="form80"', false)
         ->assertSee('name="form81_1"', false)

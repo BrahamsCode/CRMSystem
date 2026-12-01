@@ -5,6 +5,8 @@
       $shops            Collection<Shop>  opciones de make_shop_options() (solo master)
       $sessionShopCd    ?int              tienda de la sesión (no master)
       $sessionShopName  ?string           su kaishamei
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/button; sin stafftotal.css (sus reglas, .staffShuukei con
+    floats, pasan a una rejilla con tokens). Mismos #shop, #staff, #date1, #date2, #enter y #result.
 --}}
 @extends('layouts.legacy')
 
@@ -13,8 +15,15 @@
 @section('menu', 'clientes')
 
 @section('css')
-<link href="{{ asset('legacy/system/category1/karute_menu/css/stafftotal.css') }}" rel="stylesheet" type="text/css" media="all" />
-<link href="{{ asset('legacy/system/css/jquery.alerts.css') }}" rel="stylesheet" type="text/css" media="all" />
+{{-- UI moderna: sin stafftotal.css ni jquery.alerts.css (el puente pinta jAlert); las tres tablas del resultado en rejilla --}}
+<style>
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 16px; }
+.st-grid .ui-table-wrap { margin: 0; }
+.st-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0; }
+.st-sum > div { padding: 10px 14px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.st-sum dt { font-size: 12px; color: var(--crm-muted); }
+.st-sum dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+</style>
 <link href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 
@@ -100,53 +109,39 @@ function searchStaffTotal() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■スタッフ別集計</p>
-
-<form action="{{ route('admin.ventas.reports.staff') }}" method="get" name="form1" class="form">
-
-<div class="staffTotalSearchArea">
-
-<table class="staffTotalSearch tableBox">
-
-	<tr>
-		<th style="width:25%">集計を行うスタッフ</th>
-		<td>
+<x-ui.card title="スタッフ別集計">
+<form action="{{ route('admin.ventas.reports.staff') }}" method="get" name="form1" class="form staffTotalSearchArea">
+<div class="grid gap-4">
+<x-ui.field label="集計を行うスタッフ" for="staff" class="mb-0">
+<div class="flex flex-wrap items-center gap-2">
 @if (! $isMaster)
-			{{ $sessionShopName }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+			<span class="font-semibold">{{ $sessionShopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
-			<select name="shop" id="shop">
+			<select name="shop" id="shop" class="ui-select w-auto max-w-full" aria-label="店舗">
 			@include('admin.ventas.partials.shop_options', ['selected' => null])
 			</select>
 @endif
-			&emsp;&emsp;
-			<select name="staff" id="staff">
+			<select name="staff" id="staff" class="ui-select w-auto max-w-full">
 				<option value="">店舗を選択して下さい</option>
 			</select>
-		</td>
-	</tr>
+</div>
+</x-ui.field>
 
-	<tr>
-		<th><label for="data1">集計期間</label><br/><span class="attention">(最大60日分)</span></th>
-		<td>
-			<input type="text" name="date1" value="" id="date1" class="inputM" />&nbsp;～&nbsp;<input type="text" name="date2" value="" id="date2" class="inputM" />
-			<br />例)2012/01/01～2012/02/29
-		</td>
-	</tr>
+<x-ui.field label="集計期間" for="date1" class="mb-0">
+<div class="flex flex-wrap items-center gap-2">
+	<input type="text" name="date1" value="" id="date1" class="inputM ui-input w-[9em]" autocomplete="off" /><span>～</span><input type="text" name="date2" value="" id="date2" class="inputM ui-input w-[9em]" autocomplete="off" aria-label="終了日" />
+	<span class="attention">(最大60日分)</span>
+</div>
+<p class="mt-1 text-[12px] text-muted">例)2012/01/01～2012/02/29</p>
+</x-ui.field>
+</div>
 
-</table>
-
-<div class="btnBox">
-<input id="enter" class="btn btnStyleM" type="button" value="この条件で検索する" name="enter">
-<!-- /.btnBox --></div>
-
-<!-- /.staffTotalSearchArea --></div>
-
+<div class="mt-5 flex justify-end border-t border-line pt-4">
+<x-ui.button variant="primary" id="enter" name="enter" value="この条件で検索する" icon="search">この条件で検索する</x-ui.button>
+</div>
 </form>
+</x-ui.card>
 
 <div id="result" class="staffTotalResultArea">
 </div>
-
-<!-- / .contents --></div>
 @endsection
