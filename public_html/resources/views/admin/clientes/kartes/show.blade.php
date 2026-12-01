@@ -41,53 +41,14 @@ function delChk () {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■カルテ 詳細</p>
-
-<div class="form">
-
-<fieldset>
-<legend>カルテ</legend>
-
-<table class="tableBox">
-
-	<tr>
-		<th><label for="user_id">顧客ID</label></th>
-		<td>{{ $customer->id }}</td>
-	</tr>
-
-	<tr>
-		<th><label for="user_id">顧客名</label></th>
-		<td>{{ $customer->name }}</td>
-	</tr>
-
-	<tr>
-		<th>店舗</th>
-		<td>{{ $shopName }}</td>
-	</tr>
-
-	<tr>
-		<th>受付年月日</th>
-		<td>{{ $uketsukeDate }}</td>
-	</tr>
-
-	<tr>
-		<th>施術</th>
-		<td>{!! $karte->sejutsu_name !!}</td>{{-- guardado con get_form2() (ya escapado) --}}
-	</tr>
-
-	<tr>
-		<th>備考</th>
-		<td>{!! nl2br(e($karte->comment)) !!}</td>
-	</tr>
-
-</table>
-</fieldset>
-
-
-<!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
+<x-ui.card title="カルテ 詳細" class="max-w-3xl">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
+	<dt class="font-semibold text-muted">顧客ID</dt><dd class="tnum">{{ $customer->id }}</dd>
+	<dt class="font-semibold text-muted">顧客名</dt><dd>{{ $customer->name }}</dd>
+	<dt class="font-semibold text-muted">店舗</dt><dd>{{ $shopName }}</dd>
+	<dt class="font-semibold text-muted">受付年月日</dt><dd class="tnum">{{ $uketsukeDate }}</dd>
+	<dt class="font-semibold text-muted">施術</dt><dd>{!! $karte->sejutsu_name !!}</dd>{{-- guardado con get_form2() (ya escapado) --}}
+	<dt class="font-semibold text-muted">備考</dt><dd class="break-words">{!! nl2br(e($karte->comment)) !!}</dd>
+</dl>
+</x-ui.card>
 @endsection
