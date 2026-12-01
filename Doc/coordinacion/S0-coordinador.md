@@ -5,7 +5,7 @@
 
 ## Próximo paso
 
-1. **Fase de UI moderna** (`Doc/planificacion/fase-ui-moderna.md`), repartida el 2026-11-30 por la noche. S1 hace el paso 0 (base común) y S2–S5 el inventario `Doc/qa/ui-<grupo>.md`. Cuando S1 entregue: integrar, `npm run build` en el contenedor y mandar a S2–S5 al paso 1.
+1. **Fase de UI moderna** (`Doc/planificacion/fase-ui-moderna.md`): el paso 0 está integrado (0f0557a) y los inventarios están hechos. **Paso 1 en curso** en S1–S5. S3 arregla además `PushNewTest`. Después de cada merge con CSS o JS: `bash scripts/en-docker.sh npm run build` en `CRMSystem/` (si `node_modules` es de root, `chown -R 1000:1000` con un `docker run` puntual). Al cerrar: paso 2 (regresión S3 y suite), avisar a Antony con el merge hecho y `l13/ui-legacy` para comparar.
 2. Siguen esperando a Antony: スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3) y el `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
 3. `crmsystem2` (:8081) sigue con los datos aleatorios (`CRM_SEED=20261130`).
 
