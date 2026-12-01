@@ -58,7 +58,7 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<x-ui.card title="自動{{ $toolName }}情報">
+<x-ui.card :title="'自動' . $toolName . '情報'">
 
 <form method="post" name="form1" id="form1" class="form wz" action="{{ route('admin.promocion.auto.rule-confirm') }}" onsubmit="return submitChk()">
 @csrf

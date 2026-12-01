@@ -63,7 +63,7 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<x-ui.card title="フォロー{{ $toolName }}情報 修正">
+<x-ui.card :title="'フォロー' . $toolName . '情報 修正'">
 
 <form method="post" name="form1" id="form1" class="form wz" action="{{ route('admin.promocion.follow.rule-confirm') }}" onsubmit="return submitChk()">
 @csrf

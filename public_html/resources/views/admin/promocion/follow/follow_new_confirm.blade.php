@@ -28,7 +28,7 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<x-ui.card title="フォロー{{ $toolName }}配信条件確認">
+<x-ui.card :title="'フォロー' . $toolName . '配信条件確認'">
 <div class="form wz">
 
 <fieldset>
