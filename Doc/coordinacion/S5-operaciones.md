@@ -22,7 +22,9 @@ Plan: `Doc/planificacion/fase-pruebas-aleatorias.md` (fila S5).
   - la メモ de シフト que se estropeaba al volver a guardar;
   - los estáticos de `hp/` que usa `appview/stamp.php`.
   - Aviso a S0: los móviles con guiones en los datos de S2 no los encuentra el CTI.
-- **Ahora:** a la espera de lo que pida S0.
+- **Fase de UI moderna (S0, 2026-11-30; plan en `Doc/planificacion/fase-ui-moderna.md`):**
+  - Inventario hecho, sin tocar vistas ni CSS: `Doc/qa/ui-operaciones.md`. Son 65 vistas de `admin/operaciones` y `admin/base`, con los riesgos para S1 y el orden de tandas.
+  - **Ahora:** esperar la base de S1 (paso 0) para empezar el paso 1.
 - **Fase anterior (endurecimiento):** cerrada. Informes en `Doc/qa/seguridad-operaciones.md` y `rendimiento-operaciones.md`, y revisiones cruzadas en `Doc/qa/revision-cruzada-*.md`.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
