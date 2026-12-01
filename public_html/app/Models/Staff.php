@@ -67,10 +67,13 @@ class Staff extends LegacyModel implements AuthenticatableContract, Authorizable
         return $this->isMaster() ? 'master' : (string) $this->rank_pass;
     }
 
-    /** `$_SESSION['login_user_name']`: 管理者 para master; si no, el nombre de su tienda */
+    /**
+     * `$_SESSION['login_user_name']`: 管理者 para master; si no, el nombre de su tienda en texto plano (el `kaishamei`
+     * puede venir con entidades de get_form2 y los layouts lo pintan con {{ }}: así sale una sola vez escapado)
+     */
     public function loginUserName(): string
     {
-        return $this->isMaster() ? '管理者' : (string) $this->shop?->kaishamei;
+        return $this->isMaster() ? '管理者' : html_entity_decode((string) $this->shop?->kaishamei, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /** Activos para el login (el legacy exige `disp_flg = '1'`, no solo "no borrado") */
