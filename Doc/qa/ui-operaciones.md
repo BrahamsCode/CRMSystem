@@ -187,6 +187,7 @@ Tanda 3 (シフト), decisiones:
   - Prueba: `ShiftTouchTest`, que ejecuta el `add.shift.js` real en Node.
 - **Arreglado (fallo que ya existía):** 印刷 abría la ventana con `&amp;d=` en la URL (el `{{ }}` estaba dentro del JS) e imprimía el día de hoy, no el elegido. Ahora usa `@json`, con su prueba en `StaffShiftTest`.
 - **Móvil:** la columna de nombres baja a 96 px y la cuadrícula hace scroll dentro de `#printArea` (70vh).
+- **Regresión de S3, fallo 2 (2026-12-01):** a 390 px, 日別 y 月別 tenían scroll de página de 3022 px en :8081. Lo causaba un nombre de tienda de 255 caracteres en el selector, no la cuadrícula. El `select` ensanchaba sus contenedores flex, que tienen `min-width: auto`, y en 月別 pasaba también a 1440 px. Arreglo: `#calendarControl`, `#dateDispArea`, `.shop_select` y su `form` con `min-width: 0` y `max-width: 100%`, y el `select` limitado al ancho disponible con elipsis. Verificado inyectando la opción larga en el navegador: sin scroll a 390 y 1440 px, en claro y oscuro.
 
 Tanda 4, decisiones:
 - **Formulario de staff** (`staff/form`): cada par th/td del legacy es un `.ui-field` de una rejilla `ui-grid`. La marca de error de LegacyCheck (`ng()`, que devuelve ` class="Ng"`) va en un contenedor propio alrededor del control, porque un segundo atributo `class` se ignoraría. Se mantienen los ids, nombres, tooltips, AjaxUpload de la foto, `zip.php` y `deletePic()`.
@@ -196,7 +197,7 @@ Tanda 4, decisiones:
 Tanda 6 (`admin/base`), decisiones:
 - **Mismas URL del legacy** (`/system/category0/...`), formularios, `name`, `act` y textos. Los títulos ■ pasan a `x-ui.page-header` o a título de tarjeta; los `fieldset` son tarjetas.
 - **Ajustes de una fila** (システム管理, 機能設定): `.op-row`/`.op-rows` (etiqueta | control, apiladas en el móvil). Los formularios th/td (基本情報, 店舗) usan la rejilla `.ui-field` de la tanda 4, con `.Ng` en su contenedor. Las fichas (確認, 詳細) usan `.op-dl`; las filas que `_display` oculta con `$hide` siguen ocultas.
-- **エリア**: el árbol dTree (mismo `dtree.js` y `document.write`) va en una tarjeta a la izquierda (arriba en el móvil), con colores de tokens.
+- **エリア**: el árbol dTree (mismo `dtree.js` y `document.write`) va en una tarjeta a la izquierda (arriba en el móvil), con colores de tokens. La lista ya no va dentro de `.btnBox`: el puente pone en `inline-block` los `form` de `.btnBox`, y con filas la tabla ensanchaba la página a 688 px a 390 px. Era el fallo 2 de la regresión de S3; en la primera verificación no se vio porque no había filas.
 - **権限**: el fragmento AJAX pinta las dos tablas en tarjetas, con la lista de スタッフ a la derecha desde 1024 px. El aviso `#mess` es un `ui-alert`. La ayuda de cada 機能 se abre hacia abajo, para que no la corte el scroll de la tabla.
 - **El popup 権限項目** deja de cargar `import.css`: usa el layout moderno de popup.
 - **Estado vacío**: solo se usa `x-ui.empty` donde el legacy ya tenía un texto.
