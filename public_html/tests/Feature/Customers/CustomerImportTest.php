@@ -56,11 +56,11 @@ it('CSVインポート: solo para mantenimiento (desarrollo o support_login)', f
 
     session(['nucleo.support_login' => true]);
     $this->get(route('admin.clientes.import'))->assertOk()
-        ->assertSee('■CSVインポート')
+        ->assertSee('CSVインポート')
         ->assertSee('value="テンプレートファイルをダウンロード"', false)
         ->assertSee('value="インポートを実行する"', false)
         ->assertSee('name="csvFile"', false);
-    $this->get('/system/category1/customer/csv_import.php')->assertOk()->assertSee('■CSVインポート');
+    $this->get('/system/category1/customer/csv_import.php')->assertOk()->assertSee('CSVインポート');
 });
 
 it('descarga la plantilla en SJIS como csv_download_template.php', function () {
@@ -170,7 +170,7 @@ it('CSVエクスポート: vuelca la tabla elegida en SJIS con el escape del leg
     DB::table('tb_customer_group')->insert(['cd' => 5, 'name' => "グループ\"A\"\r\n改行"]);
 
     $this->get('/system/category1/customer/csv_export.php')->assertOk()
-        ->assertSee('■CSVエクスポート')->assertSee('顧客グループマスタ')->assertSee('スタッフグループマスタ');
+        ->assertSee('CSVエクスポート')->assertSee('顧客グループマスタ')->assertSee('スタッフグループマスタ');
 
     $response = $this->post(route('admin.clientes.table-export.download'), ['act' => 'export', 'table' => 'tb_customer_group']);
     $response->assertOk();

@@ -2,79 +2,12 @@
      Variables:
        $result  array|null: resultado del último POST (added, updated: int; error: string), null = sin importar
      Diferencias: el legacy pintaba el resultado en la respuesta del POST; aquí se redirige (PRG) y se pinta igual.
-     El botón Flash (AdobeAIR) de la plantilla no se reproduce; el <title> del legacy no tenía nombre ($title vacío). --}}
+     El botón Flash (AdobeAIR) de la plantilla no se reproduce; el <title> del legacy no tenía nombre ($title vacío).
+     UI moderna (S4 en préstamo de S2): x-ui.card/field/alert; sin el <style> del legacy (.rankTbl… no se usaban aquí). --}}
 @extends('layouts.legacy')
 
 @section('menu', 'clientes')
 @section('title', 'CSVインポート - ' . $siteName)
-
-@section('css')
-<style type="text/css">
-<!--
-
-.ranlListHeader
-{
-	overflow: hidden;
-}
-
-.resultTxt
-{
-	position: absolute;
-	overflow: hidden;
-	color: #FF0000;
-}
-
-.dispFlgTbl,
-.rankListUl
-{
-	margin-top: 2.5em;
-}
-
-.rankListUl li:nth-child(odd) .rankTbl
-{
-	background: #FFFFFF;
-}
-
-.rankListUl li:nth-child(even) .rankTbl
-{
-	background: #EFEFEF;
-}
-
-.rankTbl
-{
-	width: 100%;
-	margin-top: 2px;
-}
-
-.rankTbl th,
-.rankTbl td
-{
-	padding: 10px;
-	border: 1px solid #CCCCCC;
-	font-weight: normal;
-}
-
-.rankTbl .btnStyle
-{
-	display: inline-block;
-	padding: 3px 10px;
-}
-
-.ui-state-highlight
-{
-	height: 5px;
-}
-
-.ui-state-highlight,
-.ui-widget-content .ui-state-highlight
-{
-	border: 1px solid #EFDC77;
-	background: #FBF9EE;
-}
-
--->
-</style>
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -85,43 +18,32 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents pB20" style="overflow:hidden;">
-
-<p class="h2Title">■CSVインポート</p>
-
-<div style="text-align:right;">
-
+<x-ui.card title="CSVインポート" class="max-w-3xl">
+<x-slot:actions>
 <form action="{{ route('legacy.clientes.csv-template') }}" method="post">
 	@csrf
-	<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="テンプレートファイルをダウンロード" style="height: 32px;" />
+	<x-ui.button type="submit" name="enter" id="enter" icon="download" value="テンプレートファイルをダウンロード">テンプレートファイルをダウンロード</x-ui.button>
 </form>
-
-</div>
-
-<form action="{{ route('admin.clientes.import.store') }}" method="post" class="form" enctype="multipart/form-data">
-	@csrf
-	<table class="tableBox dispFlgTbl">
-		<tr>
-			<th>CSVファイル</th>
-			<td>
-				<input type="file" style="font-size: 26px;" name="csvFile">
-			</td>
-		</tr>
-	</table>
-
-	<div class="btnBox">
-		<input type="submit" name="enter" id="reivse" class="btnStyleM" value="インポートを実行する" />
-		<input type="hidden" name="act" id="act" value="import" />
-	</div>
-</form>
+</x-slot:actions>
 
 @if ($result)
-<div style="margin:10px auto;text-align:center;">
-@if ($result['added'] > 0)<span style="display:block;padding:5px;border:2px solid #0000FF;color:#0000FF;background-color:#FFFFFF;">{{ $result['added'] }}件 追加しました。</span>@endif
-@if ($result['updated'] > 0)<span style="display:block;padding:5px;border:2px solid #0000FF;color:#0000FF;background-color:#FFFFFF;">{{ $result['updated'] }}件 更新しました。</span>@endif
-@if ($result['error'] !== '')<span style="display:block;padding:5px;border:2px solid #FF0000;color:#FF0000;background-color:#FFFFFF;">{{ $result['error'] }}</span>@endif
+<div class="mb-4 flex flex-col gap-2">
+@if ($result['added'] > 0)<x-ui.alert variant="info">{{ $result['added'] }}件 追加しました。</x-ui.alert>@endif
+@if ($result['updated'] > 0)<x-ui.alert variant="info">{{ $result['updated'] }}件 更新しました。</x-ui.alert>@endif
+@if ($result['error'] !== '')<x-ui.alert variant="danger">{{ $result['error'] }}</x-ui.alert>@endif
 </div>
 @endif
 
-<!-- / .contents --></div>
+<form action="{{ route('admin.clientes.import.store') }}" method="post" class="form" id="import_form" enctype="multipart/form-data">
+	@csrf
+	<x-ui.field label="CSVファイル" for="csvFile">
+		<input type="file" name="csvFile" id="csvFile" accept=".csv,text/csv" class="block text-sm">
+	</x-ui.field>
+	<input type="hidden" name="act" id="act" value="import" />
+</form>
+
+<x-slot:footer>
+<x-ui.button variant="primary" type="submit" form="import_form" name="enter" id="reivse" value="インポートを実行する">インポートを実行する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 @endsection
