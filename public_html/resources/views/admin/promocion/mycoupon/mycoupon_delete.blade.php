@@ -19,9 +19,8 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■マイクーポン 削除</p>
-<p class="center"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="削除中です。" />
-<br />削除中です。</p>
-</div>
+<x-ui.card title="マイクーポン 削除">
+<p class="flex flex-col items-center gap-2 py-6 text-muted"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="削除中です。" />
+削除中です。</p>
+</x-ui.card>
 @endsection

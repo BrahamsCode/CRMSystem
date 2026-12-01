@@ -163,7 +163,7 @@ it('入退室一覧: lista del día con entrada/salida de tb_play_time y la corr
     ]);
 
     $this->get('/system/category1/entrance/work_list.php?dd=2026/5/7')->assertOk()
-        ->assertSee('■入退室一覧')->assertSee('2026年5月7日')->assertSee('1件～2件目/2件中', false)
+        ->assertSee('<h2 class="ui-card__title">入退室一覧</h2>', false)->assertSee('2026年5月7日')->assertSee('1件～2件目/2件中', false)
         ->assertSee('入室一郎')->assertSee('16:05')->assertSee('18:30')->assertSee('未入室')
         ->assertSee('value="日付選択へ戻る"', false);
 

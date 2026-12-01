@@ -20,7 +20,7 @@ it('crea la fila de cada tienda con 30分 al abrir la pantalla (alta) y muestra 
         ->assertOk()
         ->assertSee('<title>カードリーダ設定 - ', false)
         ->assertSee('カード重複読込時間間隔の設定')
-        ->assertSee('<select id="zen_kankaku">', false)
+        ->assertSee('<select id="zen_kankaku" class="ui-select">', false)
         ->assertSeeInOrder(['本店', 'name="kankaku[1]"', '<option value="1800" selected>30分</option>', '支店', 'name="kankaku[2]"'], false)
         ->assertSee('<option value="86400" >24時間</option>', false);
 
@@ -71,7 +71,7 @@ it('un staff que no es master solo ve y cambia su tienda', function () {
         ->assertOk()
         ->assertSee('name="kankaku[2]"', false)
         ->assertDontSee('name="kankaku[1]"', false)
-        ->assertDontSee('<select id="zen_kankaku">', false);
+        ->assertDontSee('<select id="zen_kankaku" class="ui-select">', false);
 
     $this->post(route('admin.promocion.visit.touch-config.update'), ['kankaku' => [1 => 3600, 2 => 3600], 'send' => '更新'])->assertOk();
     expect(DB::table('tb_touch_mode')->where('tb_shop_cd', 1)->value('interval_time'))->toBe('1800')

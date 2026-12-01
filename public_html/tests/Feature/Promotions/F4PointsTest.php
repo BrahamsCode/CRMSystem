@@ -56,7 +56,7 @@ function f4Csv(string $utf8): UploadedFile
 
 it('abre ポイント集計 y redirige la URL del legacy', function () {
     $this->get(route('admin.promocion.points.aggregate'))->assertOk()
-        ->assertSee('■ポイント集計')->assertSee('/system/category3/point/ajax_point_aggregate.php', false);
+        ->assertSee('<h2 class="ui-card__title">ポイント集計</h2>', false)->assertSee('/system/category3/point/ajax_point_aggregate.php', false);
     $this->get('/system/category3/point/point_aggregate.php')->assertRedirect(route('admin.promocion.points.aggregate'));
 });
 
@@ -109,7 +109,7 @@ it('descarga la ひな形 en SJIS y redirige la URL del legacy', function () {
 
     $this->get('/system/category3/point/csv_grant_points.php?mode=base_csv')
         ->assertRedirect(route('admin.promocion.points.grant-csv', ['mode' => 'base_csv']));
-    $this->get(route('admin.promocion.points.grant-csv'))->assertOk()->assertSee('■ポイント一括付与')->assertDontSee('ポイント付与しました');
+    $this->get(route('admin.promocion.points.grant-csv'))->assertOk()->assertSee('<h2 class="ui-card__title">ポイント一括付与</h2>', false)->assertDontSee('ポイント付与しました');
 });
 
 it('da los puntos del CSV con PointService y lista los que no pudo', function () {

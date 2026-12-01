@@ -1,5 +1,6 @@
 {{--
 	利用者照会 — legacy: system/category3/mycoupon/mycoupon_stats_detail.php
+	UI moderna (paso 1): x-ui.card/table; botón 詳細 con la misma ventana window.open.
 	Variables: $rows (paginador: cd, id, name, last_used, cnt), $times [cd => usos], $mode
 --}}
 @extends('layouts.legacy')
@@ -17,36 +18,37 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $mode }}</p>
 @if ($rows->total() > 0)
-<table class="tableBox2">
+<x-ui.card :title="$mode" flush>
+<x-ui.table>
+<x-slot:head>
 	<tr>
-		<th>会員番号</th>
-		<th>名前</th>
-		<th>使用数</th>
-		<th>使用時間</th>
-		<th style="width: 80px;">会員詳細</th>
+		<th scope="col">会員番号</th>
+		<th scope="col">名前</th>
+		<th scope="col" class="is-num">使用数</th>
+		<th scope="col">使用時間</th>
+		<th scope="col">会員詳細</th>
 	</tr>
+</x-slot:head>
 @foreach ($rows as $i => $row)
 @php
 	$detail = Route::has('admin.clientes.show')
 		? route('admin.clientes.show', ['customer' => $row->cd, 'wintype' => 'no_headers'])
 		: '/system/category1/inc/customer_detail.php?kaiin_cd=' . $row->cd . '&wintype=no_headers';
 @endphp
-	<tr @if ($i % 2 != 0) class="tableBg" @endif>
-		<td>{{ $row->id }}</td>
+	<tr>
+		<td class="text-muted">{{ $row->id }}</td>
 		<td>{{ $row->name }}</td>
-		<td>{{ $row->cnt }}</td>
-		<td>@if ((int) $row->cnt === 1){{ date('Y/m/d H:i', (int) $row->last_used) }}@else @foreach ($times[$row->cd] ?? [] as $t){{ date('Y/m/d H:i', (int) $t) }}<br/>@endforeach @endif</td>
+		<td class="is-num">{{ $row->cnt }}</td>
+		<td class="whitespace-nowrap">@if ((int) $row->cnt === 1){{ date('Y/m/d H:i', (int) $row->last_used) }}@else @foreach ($times[$row->cd] ?? [] as $t){{ date('Y/m/d H:i', (int) $t) }}<br/>@endforeach @endif</td>
 		<td>
-			<input type="button" onclick="javascript:window.open('{{ $detail }}', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" value="詳細" class="btn btnStyle">
+			<x-ui.button size="sm" onclick="javascript:window.open('{{ $detail }}', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" value="詳細">詳細</x-ui.button>
 		</td>
 	</tr>
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 @else
-該当データがありません。
+<x-ui.card :title="$mode"><x-ui.empty icon="users" title="該当データがありません。" /></x-ui.card>
 @endif
-</div>
 @endsection

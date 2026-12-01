@@ -82,7 +82,7 @@ it('da de alta con hatuban, epoch y rangos y modifica', function () {
     expect([$rule->type_flg, (int) $rule->end_time - (int) $rule->start_time, $rule->tb_kingaku_rank_master_cds, $rule->hyouji_flg])->toBe(['5', 86399, null, '1'])
         ->and(DB::table('hatuban')->where('koumoku', 'tb_point_rules')->value('kazu'))->toBe(11);
 
-    $this->get(route('admin.promocion.points.rules.registered', ['mode' => 'update']))->assertSee('■ポイント発行ルール 修正')->assertSee('登録中です。');
+    $this->get(route('admin.promocion.points.rules.registered', ['mode' => 'update']))->assertSee('<h2 class="ui-card__title">ポイント発行ルール 修正</h2>', false)->assertSee('登録中です。');
 });
 
 it('borra físicamente y vuelve a la lista con page y kensu', function () {

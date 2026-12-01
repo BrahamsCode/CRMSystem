@@ -8,82 +8,57 @@
       $byMenu           Collection   menu_name, cnt, price_total
       $salesTotal       float        suma de price_total por día (売上)
       $commissionTotal  float        suma de buai_total (スタッフ歩合)
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card; totales en tarjetas y las tres tablas (売上 / 顧客 / 商品) en
+    rejilla responsive con ui-table, sin floats ni colores sueltos.
 --}}
-<p class="h2Title">■{{ $staff?->name }}&emsp;{{ $periodLabel }}の集計</p>
+<x-ui.card class="mt-4">
+<h3 class="ui-card__title mb-4">{{ $staff?->name }}&emsp;{{ $periodLabel }}の集計</h3>
 
-<table class="tableBox">
+<dl class="st-sum">
+<div><dt>現在の歩合率</dt><dd>{{ number_format((float) ($staff?->kingaku_buai ?? 0)) }}%</dd></div>
+<div><dt>売上</dt><dd>{{ number_format($salesTotal) }}</dd></div>
+<div><dt>スタッフ歩合</dt><dd>{{ number_format($commissionTotal) }}</dd></div>
+</dl>
 
-<tr>
-<th>現在の歩合率</th>
-<td>{{ number_format((float) ($staff?->kingaku_buai ?? 0)) }}%</td>
-</tr>
-
-<tr>
-<th>売上</th>
-<td>{{ number_format($salesTotal) }}</td>
-</tr>
-
-<tr>
-<th>スタッフ歩合</th>
-<td>{{ number_format($commissionTotal) }}</td>
-</tr>
-
-<!-- /.tableBox --></table>
-
-<div class="staffShuukei">
-
-  <div style="width:33%;">
-    <table width="100%" border="0" cellspacing="0" cellpadding="0" class="tableBox2">
-      <tr>
-        <th colspan="3" style="border-bottom:1px solid #87AFAE;">売上</th>
-      </tr>
-      <tr>
-        <th>日付</th>
-        <th>売上</th>
-        <th>スタッフ歩合</th>
-      </tr>
+<div class="staffShuukei st-grid">
+  <section>
+    <h4 class="mb-2 text-[14px] font-bold">売上</h4>
+    <div class="ui-table-wrap"><table class="ui-table">
+      <thead><tr><th scope="col">日付</th><th scope="col" class="is-num">売上</th><th scope="col" class="is-num">スタッフ歩合</th></tr></thead>
+      <tbody>
 @forelse ($byDay as $row)
-<tr><td align="left">{{ $row->business_date }}</td><td align="right">{{ number_format((float) $row->price_total) }}</td><td align="right">{{ number_format((float) $row->buai_total) }}</td></tr>
+<tr><td class="whitespace-nowrap">{{ $row->business_date }}</td><td class="is-num">{{ number_format((float) $row->price_total) }}</td><td class="is-num">{{ number_format((float) $row->buai_total) }}</td></tr>
 @empty
-<tr><td colspan="3" align="center">データがありません。</td></tr>
+<tr><td colspan="3" class="text-center text-muted">データがありません。</td></tr>
 @endforelse
-    </table>
-  </div>
-
-  <div style="width:32%;margin: 0 1%;">
-    <table width="100%" border="0" cellspacing="0" cellpadding="0" class="tableBox2">
-      <tr>
-        <th colspan="3" style="border-bottom:1px solid #87AFAE;">顧客</th>
-      </tr>
-      <tr>
-        <th>顧客</th>
-        <th>件数</th>
-        <th>金額</th>
-      </tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h4 class="mb-2 text-[14px] font-bold">顧客</h4>
+    <div class="ui-table-wrap"><table class="ui-table">
+      <thead><tr><th scope="col">顧客</th><th scope="col" class="is-num">件数</th><th scope="col" class="is-num">金額</th></tr></thead>
+      <tbody>
 @forelse ($byCustomer as $row)
-<tr><td align="left">{{ $row->name }}</td><td align="right">{{ number_format((float) $row->cnt) }}</td><td align="right">{{ number_format((float) $row->price_total) }}</td></tr>
+<tr><td>{{ $row->name }}</td><td class="is-num">{{ number_format((float) $row->cnt) }}</td><td class="is-num">{{ number_format((float) $row->price_total) }}</td></tr>
 @empty
-<tr><td colspan="3" align="center">データがありません。</td></tr>
+<tr><td colspan="3" class="text-center text-muted">データがありません。</td></tr>
 @endforelse
-    </table>
-  </div>
-
-  <div style="width:33%;">
-    <table width="100%" border="0" cellspacing="0" cellpadding="0" class="tableBox2">
-      <tr>
-        <th colspan="3" style="border-bottom:1px solid #87AFAE;">商品</th>
-      </tr>
-      <tr>
-        <th>メニュー</th>
-        <th>件数</th>
-        <th>金額</th>
-      </tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h4 class="mb-2 text-[14px] font-bold">商品</h4>
+    <div class="ui-table-wrap"><table class="ui-table">
+      <thead><tr><th scope="col">メニュー</th><th scope="col" class="is-num">件数</th><th scope="col" class="is-num">金額</th></tr></thead>
+      <tbody>
 @forelse ($byMenu as $row)
-<tr><td align="left">{{ $row->menu_name }}</td><td align="right">{{ number_format((float) $row->cnt) }}</td><td align="right">{{ number_format((float) $row->price_total) }}</td></tr>
+<tr><td>{{ $row->menu_name }}</td><td class="is-num">{{ number_format((float) $row->cnt) }}</td><td class="is-num">{{ number_format((float) $row->price_total) }}</td></tr>
 @empty
-<tr><td colspan="3" align="center">データがありません。</td></tr>
+<tr><td colspan="3" class="text-center text-muted">データがありません。</td></tr>
 @endforelse
-    </table>
-  </div>
-
+      </tbody>
+    </table></div>
+  </section>
 <!-- /.staffShuukei --></div>
+</x-ui.card>

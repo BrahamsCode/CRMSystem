@@ -7,31 +7,15 @@
       $isMaster    bool               rank master: muestra el selector de tiendas
       $shops       Collection<Shop>   opciones de make_shop_options() sin 全店舗 (solo master)
       $facilities  Collection<Facility>  設備 de la tienda (orden cd)
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/table/button; mismos shop_select (#shop), form1 (submitChk),
+    deleteChk y facilitiesDeleteForm.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '設備管理')
 
 @section('css')
-<style type="text/css"><!--
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
-h3 {
-	padding: 0 5px;
-}
-
-.form {
-	margin-bottom: 15px;
-}
-
---></style>
+@include('admin.reservas.settings._estilos')
 @endsection
 
 @section('js')
@@ -100,92 +84,81 @@ function deleteChk (cd) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
 @if ($isMaster)
+<x-ui.card class="mb-4">
 <form action="{{ route('admin.reservas.facilities.index') }}" method="get" name="shop_select">
-<select name="shop" id="shop">
+<x-ui.field label="店舗" for="shop" help="※登録・閲覧したい店舗を選択してください。" class="mb-0">
+<select name="shop" id="shop" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
+</x-ui.field>
 </form>
-<div>※登録・閲覧したい店舗を選択してください。</div>
-
+</x-ui.card>
 @endif
 
 @if ($shopCd)
-
-<p class="h2Title">■{{ $shopName }}</p>
-
+<x-ui.card :title="$shopName" class="mb-4">
 @if ($errors->any())
-<div class="attention">@foreach ($errors->all() as $error){{ $error }}<br />@endforeach</div>
+<x-ui.alert variant="danger" class="mb-4">@foreach ($errors->all() as $error){{ $error }}<br />@endforeach</x-ui.alert>
 @endif
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $facility ? route('admin.reservas.facilities.update', $facility->cd) : route('admin.reservas.facilities.store') }}">
 @csrf
 @if ($facility) @method('PUT') @endif
 
-
-<fieldset>
-<legend>設備登録情報</legend>
-
-<table class="tableBox">
-
+<x-ui.section title="設備登録情報" :level="3">
+<table class="tableBox rs-table is-stack">
 	<tr>
-	<th style="width:20%;">名称<span class="attention">※</span></th>
-	<td><input type="text" name="name" class="inputL" value="{{ old('name', $facility?->name) }}" /></td>
+	<th>名称<span class="attention">※</span></th>
+	<td><input type="text" name="name" class="inputL ui-input" value="{{ old('name', $facility?->name) }}" /></td>
 	</tr>
-
 	<tr>
-	<th style="width:20%;">数量<span class="attention">※</span></th>
-	<td><input type="text" name="quantity" class="inputS" value="{{ old('quantity', $facility?->quantity) }}" style="ime-mode:disabled;" maxlength="5" /><br />
-	※半角数字で入力してください。</td>
+	<th>数量<span class="attention">※</span></th>
+	<td><input type="text" name="quantity" class="inputS ui-input w-[8em]" value="{{ old('quantity', $facility?->quantity) }}" style="ime-mode:disabled;" maxlength="5" />
+	<p class="rs-note mt-1">※半角数字で入力してください。</p></td>
 	</tr>
-
 </table>
+</x-ui.section>
 
-</fieldset>
-
-
-
-<div class="btnBox">
+<div class="rs-actions">
 	<input type="hidden" name="act" id="act" value="register" />
 	<input type="hidden" name="cd" id="cd" value="{{ $facility?->cd }}" />
 	<input type="hidden" name="shop_cd" value="{{ $shopCd }}" />
-	<input type="button" name="enter" id="revise" value="この内容で{{ $facility ? '修正' : '登録' }}する" onclick="submitChk()" />
+	<x-ui.button variant="primary" name="enter" id="revise" :value="'この内容で' . ($facility ? '修正' : '登録') . 'する'" onclick="submitChk()" icon="check">この内容で{{ $facility ? '修正' : '登録' }}する</x-ui.button>
 </div>
-
 </form>
+</x-ui.card>
 
-
-<!-- / .contents --></div>
-
-<div class="contents">
-
+<x-ui.card :title="$shopName . ' 設備一覧'" flush class="mb-0">
 <div class="tableDisp wordBreakAll">
-	<p class="h2Title">■{{ $shopName }} 設備一覧</p>
 @if ($facilities->isNotEmpty())
-	<table class="tableBox8">
+<div class="ui-table-wrap">
+	<table class="ui-table">
+		<thead>
 		<tr>
-			<th>名前</th>
-			<th width="50">数量</th>
-			<th width="50"></th>
-			<th width="50"></th>
+			<th scope="col">名前</th>
+			<th scope="col" class="is-num">数量</th>
+			<th scope="col"><span class="sr-only">修正</span></th>
+			<th scope="col"><span class="sr-only">削除</span></th>
 		</tr>
+		</thead>
+		<tbody>
 @foreach ($facilities as $item)
 		<tr>
 			<td>{{ $item->name }}</td>
-			<td width="50">{{ $item->quantity }}</td>
-			<td width="50"><input type="button" value="修正" onclick="location.href='{{ route('admin.reservas.facilities.index', ['cd' => $item->cd]) }}';" /></td>
-			<td width="50"><input type="button" value="削除" onclick="deleteChk({{ $item->cd }})" /></td>
+			<td class="is-num">{{ $item->quantity }}</td>
+			<td><button type="button" class="ui-btn ui-btn--sm" value="修正" onclick="location.href='{{ route('admin.reservas.facilities.index', ['cd' => $item->cd]) }}';">修正</button></td>
+			<td><button type="button" class="ui-btn ui-btn--sm ui-btn--danger" value="削除" onclick="deleteChk({{ $item->cd }})">削除</button></td>
 		</tr>
 @endforeach
+		</tbody>
 	</table>
+</div>
 @else
-登録データがありません。
+<x-ui.empty icon="inbox" title="登録データがありません。" />
 @endif
 </div>
 
@@ -194,7 +167,6 @@ function deleteChk (cd) {
 @method('DELETE')
 <input type="hidden" name="shop_cd" value="{{ $shopCd }}" />
 </form>
-
+</x-ui.card>
 @endif
-<!-- / .contents --></div>
 @endsection

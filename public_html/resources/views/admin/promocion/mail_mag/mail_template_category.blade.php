@@ -1,18 +1,12 @@
-{{-- テンプレートカテゴリ管理 (popup) — legacy: system/category3/mail_mag/mail_template_category.php --}}
+{{-- テンプレートカテゴリ管理 (popup) — legacy: system/category3/mail_mag/mail_template_category.php
+	UI moderna (paso 1): x-ui.card/input/button; mismos form1 (submitChk), .tableDisp (AJAX) y statusControl / rHref. --}}
 @extends('layouts.legacy-popup')
 
 @section('title', 'テンプレートカテゴリ管理' . ' - ' . $siteName)
 
 @section('css')
-<link href="{{ asset('legacy/system/css/import.css') }}" rel="stylesheet" type="text/css" media="all" />
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
-<style type="text/css"><!--
-
-body {
-	background: #FFFFFF;
-}
-
---></style>
+{{-- UI moderna: sin las hojas import.css ni popInline.css del legacy --}}
+@include('admin.promocion.inc._estilos_rank')
 @endsection
 
 @section('js')
@@ -66,31 +60,20 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■テンプレートカテゴリ管理</p>
+<x-ui.card title="テンプレートカテゴリ管理" class="mb-0">
 
-
-<p class="h3Title">{{ $category ? '編集' : '新規登録' }}</p>
-
-<form action="{{ route('legacy.promocion.mail_mag.mail_template_category_register') }}" method="post" name="form1" id="form1" class="form" onsubmit="return submitChk()">
+<x-ui.section :title="$category ? '編集' : '新規登録'" :level="3">
+<form action="{{ route('legacy.promocion.mail_mag.mail_template_category_register') }}" method="post" name="form1" id="form1" class="form flex flex-wrap items-end gap-3" onsubmit="return submitChk()">
 @csrf
-<table class="tableBox">
-
-<tr>
-<th>名称</th>
-<td><input type="text" name="name" id="name" class="inputL" value="{{ $category?->name }}" /></td>
-</tr>
-
-</table>
-
-<div class="center" style="margin-bottom: 20px;"><input type="submit" class="btnStyleM" value="登録" /></div>
+<x-ui.field label="名称" for="name" class="mb-0 min-w-[200px] flex-1"><input type="text" name="name" id="name" class="inputL ui-input" value="{{ $category?->name }}" /></x-ui.field>
+<x-ui.button variant="primary" type="submit" value="登録" icon="check">登録</x-ui.button>
 @if ($category)
 <input type="hidden" name="cd" value="{{ $category->cd }}" />
 @endif
 </form>
+</x-ui.section>
 
-<div class="tableDisp"></div>
+<div class="tableDisp mt-6"></div>
 
-<!-- / .contents -->
-</div>
+</x-ui.card>
 @endsection

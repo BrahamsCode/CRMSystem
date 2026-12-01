@@ -1,9 +1,14 @@
-{{-- テストメールアドレス管理 — legacy: system/category3/mail_mag/test_mail_address.php --}}
+{{-- テストメールアドレス管理 — legacy: system/category3/mail_mag/test_mail_address.php
+	UI moderna (paso 1): x-ui.card/field/button; mismos shop_select (#shop), form1 (submitChk), .tableDisp (AJAX) y submitChk2. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
 
 @section('title', 'テストメールアドレス管理' . ' - ' . $siteName)
+
+@section('css')
+@include('admin.promocion.inc._estilos_rank')
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -86,61 +91,48 @@ function statusControl(shop_cd, type, target_cd, vl) {
 @endsection
 
 @section('content')
-<div class="contents">
-@if (! $isMaster)
-&nbsp;<br />
-@else
-<form action="{{ route('admin.promocion.test-addresses.index') }}" method="get" name="shop_select">
-<select name="shop" id="shop">
+@if ($isMaster)
+<x-ui.card>
+<form action="{{ route('admin.promocion.test-addresses.index') }}" method="get" name="shop_select" class="form">
+<x-ui.field label="店舗" for="shop" help="※登録・閲覧したい店舗を選択してください。" class="mb-0 max-w-md">
+<select name="shop" id="shop" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
+</x-ui.field>
 </form>
-<div>※登録・閲覧したい店舗を選択してください。</div>
+</x-ui.card>
 @endif
 
 @if ($shopCd)
-
-<p class="h2Title">■{{ $shopName }}</p>
-
+<x-ui.card :title="$shopName">
 <form method="post" name="form1" id="form1" class="form" action="{{ route('legacy.promocion.mail_mag.test_mail_address_register') }}" onsubmit="return submitChk()">
 @csrf
-<fieldset>
-<legend>テストメールアドレス登録情報</legend>
-<table class="tableBox">
-	<tr>
-	<th><label for="name">名前<span class="attention">※</span></label></th>
-	<td><input type="text" name="name" id="name" class="inputL" value="{{ $address?->name }}" /></td>
-	</tr>
-	<tr>
-	<th><label for="email">メールアドレス<span class="attention">※</span></label></th>
-	<td><input type="text" name="email" id="email" class="writeArea" value="{{ $address?->email }}" style="ime-mode: disabled;" />	</td>
-	</tr>
-</table>
-</fieldset>
+<x-ui.section title="テストメールアドレス登録情報" :level="3">
+<div class="grid gap-4 sm:grid-cols-2">
+	<x-ui.field label="名前" for="name" required class="mb-0"><input type="text" name="name" id="name" class="inputL ui-input" value="{{ $address?->name }}" /></x-ui.field>
+	<x-ui.field label="メールアドレス" for="email" required class="mb-0"><input type="text" name="email" id="email" class="writeArea ui-input" value="{{ $address?->email }}" style="ime-mode: disabled;" /></x-ui.field>
+</div>
+</x-ui.section>
 
-<div class="btnBox">
+<div class="mt-5 flex justify-end border-t border-line pt-4">
 <input type="hidden" name="tb_shop_cd" value="{{ $shopCd }}" />
 @if ($address)
-<input type="submit" name="enter" id="revise" value="この内容で修正する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する" icon="check">この内容で修正する</x-ui.button>
 <input type="hidden" name="act" id="act" value="up" />
 <input type="hidden" name="cd" id="cd" value="{{ $address->cd }}" />
 @else
-<input type="submit" name="enter" id="reivse" value="この内容で登録する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 <input type="hidden" name="act" id="act" value="new" />
 @endif
 </div>
 </form>
+</x-ui.card>
 
-<!-- / .contents --></div>
-
-<div class="contents">
-
+<x-ui.card flush>
 <div class="tableDisp"></div>
-
+</x-ui.card>
 @endif
-
-<!-- / .contents --></div>
 @endsection

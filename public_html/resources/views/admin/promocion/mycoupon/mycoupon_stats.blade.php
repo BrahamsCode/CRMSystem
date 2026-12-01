@@ -1,5 +1,6 @@
 {{--
 	クーポン利用数確認 — legacy: system/category3/mycoupon/mycoupon_stats.php
+	UI moderna (paso 1): x-ui.card/field/radio/table/pager; mismos nombres de campo y datepicker.
 	Variables: $rows (paginador), $mode (título del periodo), $shops, $shopCd, $isMaster, $filters, $kubunLabels
 --}}
 @extends('layouts.legacy')
@@ -15,6 +16,7 @@
 
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
+@include('admin.promocion.mycoupon._estilos')
 @endsection
 
 @section('js')
@@ -29,76 +31,71 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■クーポン 抽出</p>
+<x-ui.card title="クーポン 抽出">
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.coupons.stats') }}" autocomplete="off">
 @csrf
-使用店舗：
+<div class="grid gap-4">
 @if ($isMaster)
-<select name="shop_cd" @if ($shops->count() < 2) class="displayNone" @endif>
+<x-ui.field label="使用店舗" for="cs_shop_cd" :class="'mb-0 max-w-md' . ($shops->count() < 2 ? ' displayNone' : '')">
+<select name="shop_cd" id="cs_shop_cd" class="ui-select">
 <option value="-1">全店舗</option>
 @foreach ($shops as $s)
 <option value="{{ $s->cd }}" @selected($shopCd === (string) $s->cd)>{{ $s->kaishamei }}</option>
 @endforeach
 </select>
+</x-ui.field>
 @else
-{{ $shops->first()?->kaishamei }}&nbsp;
+<x-ui.field label="使用店舗" class="mb-0"><p class="py-2 font-semibold">{{ $shops->first()?->kaishamei }}</p></x-ui.field>
 <input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}">
 @endif
-	<p>
-		<input type="radio" name="kikan_option" value="1" @checked($k === '' || $k === '1') />&nbsp;本日分<br/>
-		<input type="radio" name="kikan_option" value="2" @checked($k === '2') />&nbsp;昨日分<br/>
-		<input type="radio" name="kikan_option" value="3" @checked($k === '3') />&nbsp;過去一週間分<br/>
-		<input type="radio" name="kikan_option" value="4" @checked($k === '4') />&nbsp;過去一ヶ月分<br/>
-		<input type="radio" name="kikan_option" value="5" @checked($k === '5') />&nbsp;今月分<br/>
-		<input type="radio" name="kikan_option" value="6" @checked($k === '6') />&nbsp;期間指定&emsp;
-		<input type="text" name="search_start" id="search_start" value="{{ $filters['search_start'] }}" maxlength="10" style="ime-mode:disabled;" />&nbsp;～&nbsp;
-		<input type="text" name="search_end" id="search_end" value="{{ $filters['search_end'] }}" maxlength="10" style="ime-mode:disabled;" />
-	</p>
-<input type="submit" name="submit" class="btnStyle" value="表示" />
+<x-ui.field label="期間" class="mb-0">
+<div class="flex flex-col gap-2">
+	<x-ui.radio name="kikan_option" value="1" :checked="$k === '' || $k === '1'">本日分</x-ui.radio>
+	<x-ui.radio name="kikan_option" value="2" :checked="$k === '2'">昨日分</x-ui.radio>
+	<x-ui.radio name="kikan_option" value="3" :checked="$k === '3'">過去一週間分</x-ui.radio>
+	<x-ui.radio name="kikan_option" value="4" :checked="$k === '4'">過去一ヶ月分</x-ui.radio>
+	<x-ui.radio name="kikan_option" value="5" :checked="$k === '5'">今月分</x-ui.radio>
+	<div class="cp-dates">
+		<x-ui.radio name="kikan_option" value="6" :checked="$k === '6'">期間指定</x-ui.radio>
+		<input type="text" name="search_start" id="search_start" class="ui-input w-[9em]" value="{{ $filters['search_start'] }}" maxlength="10" style="ime-mode:disabled;" aria-label="開始日" /><span>～</span>
+		<input type="text" name="search_end" id="search_end" class="ui-input w-[9em]" value="{{ $filters['search_end'] }}" maxlength="10" style="ime-mode:disabled;" aria-label="終了日" />
+	</div>
+</div>
+</x-ui.field>
+<div><x-ui.button variant="primary" type="submit" name="submit" value="表示" icon="search">表示</x-ui.button></div>
+</div>
 </form>
-<br/>
+</x-ui.card>
 
-<p class="h2Title">■{{ $mode }}</p>
 @if ($rows->total() > 0)
-<p><span class="attention">{{ $rows->total() }}件</span>の該当結果がありました。</p>
-<table class="tableBox2">
+<x-ui.card :title="$mode" :description="$rows->total() . '件の該当結果がありました。'" flush>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th>ID</th>
-    <th>使用区分</th>
-    <th>タイトル</th>
-    <th>使用数</th>
-    <th style="width: 80px;">利用者照会</th>
-    <th style="width: 80px;">利用統計</th>
+    <th scope="col">ID</th>
+    <th scope="col">使用区分</th>
+    <th scope="col">タイトル</th>
+    <th scope="col" class="is-num">使用数</th>
+    <th scope="col">利用者照会</th>
+    <th scope="col">利用統計</th>
   </tr>
+</x-slot:head>
 @foreach ($rows as $i => $row)
-  <tr @if ($i % 2 != 0) class="tableBg" @endif>
-    <td>{{ $row->cd }}</td>
+  <tr>
+    <td class="text-muted">{{ $row->cd }}</td>
     <td>{{ $kubunLabels[(int) $row->coupon_kubun] ?? '' }}</td>
     <td>{{ $row->title }}</td>
-    <td align="center">{{ $row->cnt }}</td>
-    <td align="center"><a href="{{ route('admin.promocion.coupons.stats.show', array_merge($query, ['cd' => $row->cd])) }}" class="btnStyle" >照会</a></td>
-    <td align="center">
-	<ul>
-	<li><a href="{{ route('admin.promocion.coupons.show', array_merge($query, ['cd' => $row->cd])) }}" class="btnStyle">詳細</a></li>
-	</ul>
-    </td>
+    <td class="is-num">{{ $row->cnt }}</td>
+    <td><x-ui.button size="sm" :href="route('admin.promocion.coupons.stats.show', array_merge($query, ['cd' => $row->cd]))">照会</x-ui.button></td>
+    <td><x-ui.button size="sm" :href="route('admin.promocion.coupons.show', array_merge($query, ['cd' => $row->cd]))">詳細</x-ui.button></td>
   </tr>
 @endforeach
-</table>
-<ul class="btnBox2">
+</x-ui.table>
 @if ($rows->lastPage() > 1)
-@for ($l = max(1, $rows->currentPage() - 5); $l <= min($rows->lastPage(), $rows->currentPage() + 5); $l++)
-@if ($l === $rows->currentPage())
-<li class="now"><b>{{ $l }}</b></li>
+<x-slot:footer><x-ui.pager :page="$rows->currentPage()" :last="$rows->lastPage()" :url="fn ($l) => route('admin.promocion.coupons.stats', array_merge($filters, ['page' => $l]))" class="m-0" /></x-slot:footer>
+@endif
+</x-ui.card>
 @else
-<li><a href="{{ route('admin.promocion.coupons.stats', array_merge($filters, ['page' => $l])) }}">{{ $l }}</a></li>
+<x-ui.card :title="$mode"><x-ui.empty icon="receipt" title="該当データがありません。" /></x-ui.card>
 @endif
-@endfor
-@endif
-</ul>
-@else
-該当データがありません。
-@endif
-</div>
 @endsection

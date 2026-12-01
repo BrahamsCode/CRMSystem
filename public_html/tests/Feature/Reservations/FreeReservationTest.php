@@ -52,7 +52,7 @@ it('muestra el formulario de la tienda con los valores guardados', function () {
 
     $html = $this->get(route('admin.reservas.free', ['shop' => 1]))
         ->assertOk()
-        ->assertSee('■本店')
+        ->assertSee('<h2 class="ui-card__title">本店</h2>', false)
         ->assertSee('フリー予約設定')
         ->assertSee('タイムラインのスタッフ名表示')
         ->assertSee('value="おまかせ"', false)

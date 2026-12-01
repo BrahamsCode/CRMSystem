@@ -1,6 +1,7 @@
 {{--
 	自動メール新規作成 (condiciones) — legacy: system/category3/auto/auto_new.php
 	Variables: $data (step1, step2_1/2/3 como arrays, step2_jikan, step2_fun, mail_type), $toolName, $kind, $isPush, $activeAc
+	UI moderna (paso 1): x-ui.card y el CSS común inc/_estilos_asistente (formToWizard.js y el marcado del formulario no cambian).
 --}}
 @extends('layouts.legacy')
 
@@ -13,6 +14,10 @@
 	$d = fn (string $k) => $data[$k] ?? '';
 	$in = fn (string $k, $v) => in_array((string) $v, array_map('strval', (array) ($data[$k] ?? [])), true);
 @endphp
+
+@section('css')
+@include('admin.promocion.inc._estilos_asistente')
+@endsection
 
 @section('js')
 <script type="text/javascript" src="{{ asset('legacy/system/category3/js/auto_mail_select.js') }}"></script>
@@ -53,10 +58,9 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<div class="contents">
-<p class="h2Title">■自動{{ $toolName }}情報</p>
+<x-ui.card title="自動{{ $toolName }}情報">
 
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.auto.rule-confirm') }}" onsubmit="return submitChk()">
+<form method="post" name="form1" id="form1" class="form wz" action="{{ route('admin.promocion.auto.rule-confirm') }}" onsubmit="return submitChk()">
 @csrf
 <fieldset>
 <legend>用途を選択してください</legend>
@@ -173,5 +177,5 @@ $(document).ready(function() {
 </div>
 </fieldset>
 </form>
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

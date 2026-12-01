@@ -2,17 +2,15 @@
 	Plantilla de aviso de sellos (popup) — legacy: category3/stamp/stamp_{alert,shikkou}_mail_template_entry.php
 	Variables: $type, $heading, $title, $body, $completed, $surnameEnabled, $stampEnabled, $visitsEnabled
 	閉じる cierra con popUpWinClose; tras guardar (comp=1) recarga el padre con popUpWinReloadClose, como el legacy.
+	UI moderna (paso 1): x-ui.card/field/alert/button; etiquetas de reemplazo con .env-tag (inc/_estilos_envio); mismos #form
+	(submitChk), #title, #naiyou y #popCloseBtn.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', 'メールテンプレート' . ' - ' . $siteName)
 
 @section('css')
-<style type="text/css">
-body {
-	background: #FFFFFF;
-}
-</style>
+@include('admin.promocion.inc._estilos_envio')
 @endsection
 
 @section('js')
@@ -49,54 +47,46 @@ $(document).ready(function(){
 @endsection
 
 @php
-	$readonly = ' type="text" readonly="readonly" style="background:#FFF; border: 1px solid #999; width: 6em; text-align: center;" onclick="this.select(0,this.value.length)"';
-	$tag = fn (string $t) => '※ <font color="black" style="font-weight: bold;"><input value="{' . $t . '}"' . $readonly . ' /></font>';
+	$readonly = ' type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)"';
+	$tag = fn (string $t) => '<input value="{' . $t . '}"' . $readonly . ' aria-label="置換タグ" />';
 @endphp
 
 @section('content')
-<div class="contents" style="margin-bottom: 0px;">
-<p class="h2Title">{{ $heading }}</p>
+<x-ui.card :title="preg_replace('/^■/u', '', (string) $heading)" class="mb-0">
 
 <form action="{{ route('admin.promocion.stamps.template.update', ['type' => $type]) }}" method="post" name="form1" id="form" class="form" onsubmit="return submitChk()">
 @csrf
-<table class="tableBox8" style="margin-bottom: 5px;">
+<div class="grid gap-4">
+<x-ui.field label="タイトル" for="title" required class="mb-0"><input type="text" name="title" id="title" class="inputL ui-input" value="{{ $title }}" /></x-ui.field>
 
-<tr>
-<th width="75">タイトル<font color="red">*</font></th>
-<td><input type="text" name="title" id="title" class="inputL" value="{{ $title }}" /></td>
-</tr>
-
-<tr class="normalMailArea">
-<th>内容<font color="red">*</font></th>
-<td>
-	<p>{!! $tag('名前') !!} と入力された箇所には顧客の<font color="red">名前</font>が挿入されます。<br />
+<div class="normalMailArea">
+<x-ui.field label="内容" for="naiyou" required class="mb-0">
+	<x-ui.alert variant="info" class="mb-3"><p class="m-0 leading-8">{!! $tag('名前') !!} と入力された箇所には顧客の<strong class="text-danger">名前</strong>が挿入されます。<br />
 	@if ($surnameEnabled)
-	{!! $tag('苗字') !!} と入力された箇所には顧客の<font color="red">苗字</font>が挿入されます。<br />
+	{!! $tag('苗字') !!} と入力された箇所には顧客の<strong class="text-danger">苗字</strong>が挿入されます。<br />
 	@endif
-	{!! $tag('ID') !!} と入力された箇所には顧客の<font color="red">ID番号</font>が挿入されます。<br />
-	{!! $tag('誕生月日') !!} と入力された箇所には顧客の<font color="red">誕生月日</font>が挿入されます。<br />
-	{!! $tag('住所') !!} と入力された箇所には顧客の<font color="red">住所</font>が挿入されます。<br />
-	{!! $tag('電話番号') !!} と入力された箇所には顧客の<font color="red">電話番号</font>が挿入されます。<br />
+	{!! $tag('ID') !!} と入力された箇所には顧客の<strong class="text-danger">ID番号</strong>が挿入されます。<br />
+	{!! $tag('誕生月日') !!} と入力された箇所には顧客の<strong class="text-danger">誕生月日</strong>が挿入されます。<br />
+	{!! $tag('住所') !!} と入力された箇所には顧客の<strong class="text-danger">住所</strong>が挿入されます。<br />
+	{!! $tag('電話番号') !!} と入力された箇所には顧客の<strong class="text-danger">電話番号</strong>が挿入されます。<br />
 	@if ($stampEnabled)
-	{!! $tag('スタンプ数') !!} と入力された箇所には顧客の<font color="red">スタンプ数</font>が挿入されます。<br />
+	{!! $tag('スタンプ数') !!} と入力された箇所には顧客の<strong class="text-danger">スタンプ数</strong>が挿入されます。<br />
 	@endif
 	@if ($visitsEnabled)
-	{!! $tag('最終来店日') !!} と入力された箇所には顧客の<font color="red">最終来店</font>が挿入されます。<br />
+	{!! $tag('最終来店日') !!} と入力された箇所には顧客の<strong class="text-danger">最終来店</strong>が挿入されます。<br />
 来店履歴が無い場合はそのまま表示されてしまいますので、ご注意ください。<br />(フォローメール推奨)
 	@endif
-	</p>
-<textarea name="naiyou" id="naiyou" class="mceNoEditor" cols="30" rows="20">{{ $body }}</textarea><br />
-	※ 他ページで表示されている文章をコピー&amp;ペーストなどで張り付けた場合、改行などが行われないなどの挙動が発生する場合がありますのでご注意ください。
-</td>
-</tr>
-
-</table>
-
-<div class="center" style="margin-bottom: 5px;">
-<input type="submit" value="この内容で登録する" />
-<input type="button" id="popCloseBtn" value="　閉じる　" />
+	</p></x-ui.alert>
+<textarea name="naiyou" id="naiyou" class="mceNoEditor ui-textarea" cols="30" rows="16">{{ $body }}</textarea>
+	<p class="mt-2 text-[13px] text-muted">※ 他ページで表示されている文章をコピー&amp;ペーストなどで張り付けた場合、改行などが行われないなどの挙動が発生する場合がありますのでご注意ください。</p>
+</x-ui.field>
+</div>
 </div>
 
-<!-- / .contents -->
+<div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+<x-ui.button id="popCloseBtn" value="　閉じる　">閉じる</x-ui.button>
+<x-ui.button variant="primary" type="submit" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 </div>
+</form>
+</x-ui.card>
 @endsection

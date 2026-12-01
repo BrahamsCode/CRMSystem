@@ -42,7 +42,7 @@ beforeEach(function () {
 });
 
 it('registra un 自動 con meses y días a través del 配信条件選択', function () {
-    $this->get(route('admin.promocion.auto.rule'))->assertOk()->assertSee('■自動メール情報')
+    $this->get(route('admin.promocion.auto.rule'))->assertOk()->assertSee('<h2 class="ui-card__title">自動メール情報</h2>', false)
         ->assertSee('<option value="09" selected>09時</option>', false)->assertSee('<option value="30" selected>30分</option>', false);
 
     $rule = ['mail_type' => 'autodeco', 'step1' => '1', 'step2_1' => ['1', '2'], 'step2_2' => ['5', '32'], 'step2_3' => ['3'], 'step2_jikan' => '09', 'step2_fun' => '30', 'kind' => ''];
@@ -80,7 +80,7 @@ it('registra una フォロー a N días del alta con su 振分配信 relativo a 
     $threeDaysAgo = (int) DB::selectOne("SELECT extract(epoch from timestamp 'today' - interval '3 days')::int + 3600 AS t")->t;
     DB::table('tb_customer')->where('cd', 1)->update(['touroku_date' => (string) $threeDaysAgo]);
 
-    $this->get(route('admin.promocion.follow.rule'))->assertOk()->assertSee('■フォローメール情報 修正')
+    $this->get(route('admin.promocion.follow.rule'))->assertOk()->assertSee('<h2 class="ui-card__title">フォローメール情報 修正</h2>', false)
         ->assertDontSee('来店後のフォロー')->assertSee('<option value="-1" >全店舗</option>', false);
 
     // Solo dígitos: el legacy lo metía en el SQL
@@ -164,7 +164,7 @@ it('M6: registra una リマインダ con la SELECT de reservas y la envía a qui
     DB::table('tb_yoyaku_uketsuke_day')->insert(['cd' => 7, 'tb_staff_cd' => 5, 'moushikomi_date' => $day]);
     DB::table('tb_yoyaku')->insert(['cd' => 1, 'tb_customer_cd' => 1, 'tb_yoyaku_uketsuke_day_cd' => 7, 'disp_flg' => '1', 'entry_type' => '1', 'start_time' => 1000]);
 
-    $this->get(route('admin.promocion.reminder.rule'))->assertOk()->assertSee('■リマインダーメール新規作成')->assertSee('$(".ac110")', false);
+    $this->get(route('admin.promocion.reminder.rule'))->assertOk()->assertSee('リマインダーメール新規作成 - ')->assertSee('$(".ac110")', false);
     $this->post(route('admin.promocion.reminder.rule-confirm'), ['shop_cd' => '1', 'step2_1' => '2x'])->assertRedirect(route('admin.promocion.reminder.rule'));
 
     $confirm = $this->post(route('admin.promocion.reminder.rule-confirm'), ['shop_cd' => '1', 'mail_type' => 'remdeco', 'step2_1' => '2', 'step2_jikan' => '18', 'step2_fun' => '00', 'step2_yoyakuflg' => '1'])

@@ -2,6 +2,7 @@
 	クリックカウンタ — legacy: system/category3/inc/mailmag_graph2.php (+ graph_sql.php), común a
 	mail_mag/mailmag_analyze, decomail/mailmag_analyze, mycoupon/mycoupon_analyze y anketo/anketo_analyze.
 	Variables: $pageTitle, $activeAc, $requestType, $stats (ClickStats), $isMaster
+	UI moderna (paso 1): x-ui.card; los tres canvas de circle.js en tarjetas (cada uno en su propio div, circle.js fija el tamaño del padre).
 	La descarga CSV por Adobe AIR/Flash del legacy se cambia por el formulario normal.
 --}}
 @extends('layouts.legacy')
@@ -14,6 +15,16 @@
 	$ages = $stats['ages'];
 	$jobItems = collect($stats['jobs'])->map(fn ($n, $job) => [$job, $n, \App\Services\Promotions\ClickStats::JOB_COLORS[$job] ?? ''])->values();
 @endphp
+
+@section('css')
+<style>
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.cg-chart { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.cg-chart figcaption { color: var(--crm-accent-soft-fg); font-size: 15px; font-weight: 800; }
+.cg-canvas { flex-shrink: 0; max-width: 100% !important; overflow: hidden; }
+.cg-canvas canvas { max-width: 100%; height: auto; }
+</style>
+@endsection
 
 @section('js')
 <!--[if IE]><script type="text/javascript" src="{{ asset('legacy/system/js/excanvas.js') }}"></script><![endif]-->
@@ -62,57 +73,39 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}</p>
-
+<x-ui.card :title="$pageTitle">
 @if ($stats['count'] > 0)
-<table id="graph" width="750px">
-	<tr>
-		<th colspan="2" class="graphTitleM">性別</th>
-	</tr>
-	<tr style="height: 320px;">
-		<td colspan="2" style="vertical-align:top;border:1px solid lightgrey;">
-			<div style="width: 300px; text-align:center;">
-			<canvas width="300" height="300" id="total"></canvas>
-			</div>
-		</td>
-	</tr>
-	<tr>
-		<th class="graphTitleM">年代別</th>
-		<th class="graphTitleM">職業別</th>
-	</tr>
-	<tr height="300px">
-		<td style="vertical-align:top;border:1px solid lightgrey;width:50%">
-			<div style="width: 300px; text-align:center;">
-			<canvas width="300" height="300" id="nendai_betsu"></canvas>
-			</div>
-		</td>
-		<td style="vertical-align:top;border:1px solid lightgrey;width:50%">
-			<div style="width: 300px; text-align:center;">
-			@if ($jobItems->isNotEmpty())
-			<canvas width="300" height="300" id="shokugyo_betsu"></canvas>
-			@else
-			<p style="margin-top:150px;color:red;font-size:20px;font-weight:bold;">データはありません</p>
-			@endif
-			</div>
-		</td>
-	</tr>
-</table>
-
-<div style="test-align:center;margin-top:10px;width:750px;">
-@if ($isMaster)
-	<form method="post" action="{{ route('legacy.promocion.inc.csv_download') }}">
-		@csrf
-		<input name="request_type" type="hidden" value="{{ $requestType }}" />
-		<input type="submit" name="enter" value="CSV出力する" />
-	</form>
-@endif
+<div id="graph" class="cg-grid">
+	<figure class="cg-chart">
+		<figcaption class="graphTitleM">性別</figcaption>
+		<div class="cg-canvas"><canvas width="300" height="300" id="total"></canvas></div>
+	</figure>
+	<figure class="cg-chart">
+		<figcaption class="graphTitleM">年代別</figcaption>
+		<div class="cg-canvas"><canvas width="300" height="300" id="nendai_betsu"></canvas></div>
+	</figure>
+	<figure class="cg-chart">
+		<figcaption class="graphTitleM">職業別</figcaption>
+		@if ($jobItems->isNotEmpty())
+		<div class="cg-canvas"><canvas width="300" height="300" id="shokugyo_betsu"></canvas></div>
+		@else
+		<p class="flex h-[300px] items-center text-[18px] font-bold text-danger">データはありません</p>
+		@endif
+	</figure>
 </div>
 
-<div><p>※当集計は、配信されたメルマガに記載されるマイページへのリンクからアクセスされた数をもとに集計しております。</p></div>
-@else
-該当する情報がみつかりません。<br /><br />
+<p class="mt-4 text-[13px] text-muted">※当集計は、配信されたメルマガに記載されるマイページへのリンクからアクセスされた数をもとに集計しております。</p>
+@if ($isMaster)
+<x-slot:footer>
+	<form method="post" action="{{ route('legacy.promocion.inc.csv_download') }}" class="ml-auto">
+		@csrf
+		<input name="request_type" type="hidden" value="{{ $requestType }}" />
+		<x-ui.button type="submit" name="enter" value="CSV出力する" icon="download">CSV出力する</x-ui.button>
+	</form>
+</x-slot:footer>
 @endif
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="inbox" title="該当する情報がみつかりません。" />
+@endif
+</x-ui.card>
 @endsection

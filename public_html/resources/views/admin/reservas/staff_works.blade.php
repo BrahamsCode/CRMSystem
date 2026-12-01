@@ -10,22 +10,17 @@
       $saved     bool       recién guardado (act=reg del legacy): mensaje 設定しました。 y recarga de la ventana de origen.
     AJAX: el personal se carga de /system/category9/yoyaku/ajax_staff.php (compartido, ruta legacy pendiente; en el
     legacy era relativa) y los menús de route('admin.reservas.staff-works.menu') (antes ajax_menu.php).
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field; mismos shop_select, #shop, #staff, #mess y #menu (ajax_menu).
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', 'スタッフ施術管理')
 
 @section('css')
-<style type="text/css">
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
+@include('admin.reservas.settings._estilos')
+<style>
+.sw-grid { min-width: 560px; }
+.sw-grid tr.sw-on > td { background: var(--crm-warning-soft); }
 </style>
 @endsection
 
@@ -107,41 +102,33 @@ function hideMess() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
+<x-ui.card :title="$staffWord . '施術管理'" class="mb-0">
 <form action="{{ route('admin.reservas.staff-works.update') }}" method="post" name="shop_select" class="form">
 @csrf
-<table class="tableBox">
-	<tr>
-		<th style="width:25%">{{ $staffWord }}を選択</th>
-		<td>
+<x-ui.field :label="$staffWord . 'を選択'" for="staff" class="mb-0">
+<div class="flex flex-wrap items-center gap-2">
 @if (! $isMaster)
-			{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
+			<span class="font-semibold">{{ $shopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
 @else
-			<select name="shop" id="shop">
+			<select name="shop" id="shop" class="ui-select w-auto max-w-full" aria-label="店舗">
 			<option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 			<option value="{{ $shop->cd }}" >{{ $shop->kaishamei }}</option>
 @endforeach
 			</select>
 @endif
-			&emsp;&emsp;
-			<select name="staff" id="staff">
+			<select name="staff" id="staff" class="ui-select w-auto max-w-full">
 				<option value="">店舗を選択して下さい</option>
 			</select>
-		</td>
-	</tr>
-</table>
+</div>
+</x-ui.field>
 
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+<div id="mess" class="rs-mess mt-4"></div>
 
-<div id="menu" style="text-align:center;">
+<div id="menu" class="mt-4">
 
 </div>
 
-
 </form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

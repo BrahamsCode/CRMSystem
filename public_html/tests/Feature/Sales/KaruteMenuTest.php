@@ -245,12 +245,12 @@ it('calcula スタッフ別集計 y 日報・週報・月報 como ajax_staffTota
     ventasSale($customer->cd, ['menu_cd' => [$menu->cd], 'otherWaribikiValue' => '10', 'otherWaribikiType' => '1', 'update_date' => '2026/11/02']);
     $this->post(route('admin.ventas.expenses.store'), ['shop' => '1', 'date1' => '2026/11/02', 'mokuteki' => '消耗品', 'price' => '1000']);
 
-    $this->get('/system/category1/karute_menu/staff_total.php')->assertOk()->assertSee('■スタッフ別集計')->assertSee('(最大60日分)');
+    $this->get('/system/category1/karute_menu/staff_total.php')->assertOk()->assertSee('<h2 class="ui-card__title">スタッフ別集計</h2>', false)->assertSee('(最大60日分)');
     $this->get('/system/category1/karute_menu/report.php')->assertOk()->assertSee('日報・週報・月報')->assertSee('全店舗');
 
     // 3500 + 3600 = 7100 de 売上; comisión (int)(3500*10/100) + (int)(3600*10/100) = 350 + 360
     $this->post(route('legacy.ventas.staff-total'), ['shop_cd' => 1, 'staff_cd' => 10, 'date1' => '2026/11/01', 'date2' => '2026/12/31'])
-        ->assertOk()->assertSee('■山田&emsp;2026/11/01 ～ 2026/12/31の集計', false)
+        ->assertOk()->assertSee('>山田&emsp;2026/11/01 ～ 2026/12/31の集計</h3>', false)
         ->assertSee('7,100')->assertSee('710')->assertSee('高橋 次郎')->assertSee('カット')->assertSee('8,000');
     $this->post(route('legacy.ventas.staff-total'), ['staff_cd' => 10])->assertOk()->assertSee('集計期間を入力してください。');
     $this->post(route('legacy.ventas.staff-total'), ['staff_cd' => 10, 'date1' => '2026/13/01'])->assertOk()->assertSee('日付：不適切な形式です。');

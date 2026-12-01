@@ -2,6 +2,7 @@
 	クーポン一覧 — legacy: system/category3/mycoupon/mycoupon_list.php
 	Variables: $coupons (paginador), $shops, $shopCd, $kubun, $kubunOptions, $kubunLabels, $perPage, $isMaster, $staffShopCd,
 	  $canEditAny (kengen 1009/3), $shopNames
+	UI moderna (paso 1): x-ui.card/table/pager; se conservan form_search (kensuSet), form1, update_hyouji_flg y #kensu_act.
 --}}
 @extends('layouts.legacy')
 
@@ -17,6 +18,10 @@
 		return ['', '発行から1週間', '発行から1ヶ月', '発行から3ヶ月', '発行から' . $limit . '日間', '指定日付：' . $limit . 'まで'][(int) $c->limit_flg] ?? '';
 	};
 @endphp
+
+@section('css')
+@include('admin.promocion.mycoupon._estilos')
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -41,83 +46,85 @@ function kensuSet(parts){
 <input type="hidden" name="coupon_kubun" value="{{ $kubun }}" />
 </form>
 
-<div class="contents">
-<p class="h2Title">■クーポン 抽出</p>
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.coupons.index') }}">
+<x-ui.card title="クーポン 抽出">
+<form method="post" name="form1" id="form1" class="form flex flex-wrap items-end gap-3" action="{{ route('admin.promocion.coupons.index') }}">
 @csrf
 <input type="hidden" name="kensu" value="{{ $perPage }}" />
 @if ($isMaster)
-<select name="shop_cd" @if ($shops->count() < 2) class="displayNone" @endif>
+<x-ui.field label="店舗" for="cp_shop_cd" :class="'mb-0 min-w-[200px] flex-1' . ($shops->count() < 2 ? ' displayNone' : '')">
+<select name="shop_cd" id="cp_shop_cd" class="ui-select">
 <option value="-1">全店舗</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @selected((string) $shopCd === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
+</x-ui.field>
 @else
-{{ $shops->first()?->kaishamei }}&nbsp;
+<x-ui.field label="店舗" class="mb-0 min-w-[200px] flex-1"><p class="py-2 font-semibold">{{ $shops->first()?->kaishamei }}</p></x-ui.field>
 <input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}">
 @endif
-	<select name="coupon_kubun" id="coupon_kubun">
+<x-ui.field label="使用区分" for="coupon_kubun" class="mb-0 min-w-[160px]">
+	<select name="coupon_kubun" id="coupon_kubun" class="ui-select">
 	@foreach ($kubunOptions as $value => $label)
 	<option value="{{ $value }}" @selected((string) $kubun === (string) $value)>{{ $label }}</option>
 	@endforeach
 	</select>
-<input type="submit" name="submit" class="btnStyle" value="表示" />
+</x-ui.field>
+<x-ui.button variant="primary" type="submit" name="submit" value="表示" icon="search">表示</x-ui.button>
 </form>
-<br/>
+</x-ui.card>
 
-<p class="h2Title">■クーポン 一覧</p>
 @if ($coupons->total() > 0)
-<div id="form">
-<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<x-ui.card title="クーポン 一覧" :description="$coupons->total() . '件の該当結果がありました。'" flush>
+<x-slot:actions>
+<label for="kensu_act" class="text-[13px] text-muted">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">
 @foreach ([10, 20, 30, 50, 100] as $n)
 <option value="{{ $n }}" @selected($perPage === $n)>{{ $n }}件</option>
 @endforeach
-</select></p>
-</div>
-<p><span class="attention">{{ $coupons->total() }}件</span>の該当結果がありました。</p>
+</select>
+</x-slot:actions>
 
 <form name="update_hyouji_flg" method="post" action="{{ route('admin.promocion.coupons.index') }}">
 @csrf
-<table class="tableBox2">
+<x-ui.table>
+<x-slot:head>
 	<tr>
-		<th>ID</th>
-		<th>有効期限</th>
+		<th scope="col">ID</th>
+		<th scope="col">有効期限</th>
 @if ($isMaster)
-		<th>店舗</th>
+		<th scope="col">店舗</th>
 @endif
-		<th>使用区分</th>
-		<th>タイトル</th>
-		<th>内容</th>
-		<th>表示</th>
-		<th style="width: 40px;">&nbsp;</th>
+		<th scope="col">使用区分</th>
+		<th scope="col">タイトル</th>
+		<th scope="col">内容</th>
+		<th scope="col">表示</th>
+		<th scope="col"><span class="sr-only">詳細</span></th>
 	</tr>
+</x-slot:head>
 @foreach ($coupons as $row => $coupon)
-<tr class="{{ $row % 2 != 0 ? 'tableBg' : '' }}">
-<td>{{ $coupon->cd }}</td>
-<td>{{ $limitLabel($coupon) }}</td>
+@php $shopCell = (string) $coupon->tb_shop_cd === '-1' ? '全店舗' : ($shopNames[$coupon->tb_shop_cd] ?? ''); @endphp
+<tr>
+<td class="text-muted">{{ $coupon->cd }}</td>
+<td class="whitespace-nowrap">{{ $limitLabel($coupon) }}</td>
 @if ($isMaster)
-<td>{{ (string) $coupon->tb_shop_cd === '-1' ? '全店舗' : ($shopNames[$coupon->tb_shop_cd] ?? '') }}</td>
+<td class="max-w-[14em]"><span class="cp-clamp" title="{{ $shopCell }}">{{ $shopCell }}</span></td>
 @endif
 		<td>{{ $kubunLabels[(int) ($coupon->coupon_kubun ?: 0)] ?? '' }}</td>
-		<td>{{ $coupon->title }}@if ((string) $coupon->hyouji_flg === '1')<span class="attention mL5">(発行中)</span>@endif</td>
-		<td><textarea name="naiyou" class="inputM" rows="3" readonly="readonly" style="font-size:12px;width:15em!important;">{{ $coupon->comment }}</textarea></td>
-		<td align="center">
+		<td class="font-semibold">{{ $coupon->title }}@if ((string) $coupon->hyouji_flg === '1') <x-ui.badge variant="success">(発行中)</x-ui.badge>@endif</td>
+		<td><textarea name="naiyou" class="ui-textarea cp-text" rows="3" readonly="readonly" aria-label="内容">{{ $coupon->comment }}</textarea></td>
+		<td>
 @if (($canEditAny && (string) $coupon->tb_shop_cd === (string) $staffShopCd) || $isMaster)
-		<input type="checkbox" name="hyouji_flg_array[{{ $coupon->cd }}]" @checked((string) $coupon->hyouji_flg === '1') />
+		<input type="checkbox" name="hyouji_flg_array[{{ $coupon->cd }}]" aria-label="表示" @checked((string) $coupon->hyouji_flg === '1') />
 		<input type="hidden" name="update_cd[]" value="{{ $coupon->cd }}" />
 @endif
 		</td>
-		<td align="center">
-			<ul>
-			<li><a href="{{ route('admin.promocion.coupons.show', array_merge($query, ['cd' => $coupon->cd, 'page' => $coupons->currentPage()])) }}" class="btnStyle">詳細</a></li>
-			</ul>
-		</td>
+		<td><x-ui.button size="sm" :href="route('admin.promocion.coupons.show', array_merge($query, ['cd' => $coupon->cd, 'page' => $coupons->currentPage()]))">詳細</x-ui.button></td>
 	</tr>
 @endforeach
-</table>
-<div style="text-align:right;">
-<input type="submit" class="btnStyleS" value="表示情報を更新"/>
+</x-ui.table>
+<div class="flex justify-end border-t border-line px-5 py-3">
+<x-ui.button size="sm" type="submit" value="表示情報を更新" icon="check">表示情報を更新</x-ui.button>
 </div>
 <input type="hidden" name="kensu" value="{{ $perPage }}" />
 <input type="hidden" name="page" value="{{ $coupons->currentPage() }}" />
@@ -125,25 +132,11 @@ function kensuSet(parts){
 <input type="hidden" name="coupon_kubun" value="{{ $kubun }}" />
 <input type="hidden" name="update_hyouji_flg" id="update_hyouji_flg" value="update" />
 </form>
-<ul class="btnBox2">
-@if ($coupons->currentPage() > 1)
-<li class="btn"><a href="{{ $pageLink($coupons->currentPage() - 1) }}"><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
-@endif
 @if ($coupons->lastPage() > 1)
-@for ($l = max(1, $coupons->currentPage() - 5); $l <= min($coupons->lastPage(), $coupons->currentPage() + 5); $l++)
-@if ($l === $coupons->currentPage())
-<li class="now"><b>{{ $l }}</b></li>
+<x-slot:footer><x-ui.pager :page="$coupons->currentPage()" :last="$coupons->lastPage()" :url="$pageLink" class="m-0" /></x-slot:footer>
+@endif
+</x-ui.card>
 @else
-<li><a href="{{ $pageLink($l) }}">{{ $l }}</a></li>
+<x-ui.card title="クーポン 一覧"><x-ui.empty icon="receipt" title="クーポンデータはありません。" /></x-ui.card>
 @endif
-@endfor
-@endif
-@if ($coupons->hasMorePages())
-<li class="btn"><a href="{{ $pageLink($coupons->currentPage() + 1) }}"><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-@else
-クーポンデータはありません。
-@endif
-</div>
 @endsection

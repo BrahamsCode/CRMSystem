@@ -3,6 +3,9 @@
 	Variables (QrBaseInfo::forType): $type, $counts (null = sin メール会員登録状況), $hasShops, $appTitle,
 	$appQrs (null = sin bloque de la app) y $mobileQrs (null = sin 携帯WEBマイページ), listas de ['name', 'query'];
 	$info (QrBaseInfo) para la URL absoluta de data-qr_code.
+	UI moderna (paso 1): x-ui.card/section/button; QR en tarjetas; mismos #print_button, #qr_print_pdf y qr_print_flg[] (data-name,
+	data-qr_code). El JS lee la casilla con prop('checked') (antes attr; funcionaba igual por la capa de compatibilidad del
+	jQuery compuesto, ver Doc/qa/jquery3-legacy.md).
 --}}
 @extends('layouts.legacy')
 
@@ -12,23 +15,15 @@
 
 @section('css')
 <style>
-.right_button_area {
-    float: right;
-    margin-top: -39px;
-}
-.right_button_area #print_button {
-    width: 110px;
-}
-input[name^=qr_print_flg] {
-    margin-top: -7px;
-    font-size: 28px;
-    height: 28px;
-    width: 28px;
-    vertical-align: text-top;
-    z-index: 4;
-    position: relative;
-    top: 3px;
-}
+.qr-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0; }
+.qr-counts > div { padding: 10px 14px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.qr-counts dt { font-size: 12px; color: var(--crm-muted); }
+.qr-counts dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qr-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.qr-item { display: flex; width: 170px; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-card); background: var(--crm-surface); text-align: center; font-size: 12px; overflow-wrap: anywhere; }
+.qr-item img { border-radius: 4px; background: #fff; }
+.qr-item__foot { display: flex; align-items: center; gap: 8px; }
+.qr-item input[name^=qr_print_flg] { width: 22px; height: 22px; accent-color: var(--crm-accent); cursor: pointer; }
 </style>
 @endsection
 
@@ -49,7 +44,7 @@ $(function(){
 
 		$("input[name^=qr_print_flg\\[\\]]").each(function(){
 			var in_html = "";
-			if ( $(this).attr('checked') ) {
+			if ( $(this).prop('checked') ) {
 				in_html += "<input type='hidden' name='print_name[]' value='" + $(this).attr("data-name") + "'>";
 				in_html += "<input type='hidden' name='qr_code[]' value='" + $(this).attr("data-qr_code") + "'>";
 			}
@@ -69,105 +64,72 @@ $(function(){
 	$qrPath = \App\Services\Promotions\QrBaseInfo::QR_PATH;
 	$downloadUrl = fn (array $qr) => route('admin.promocion.base.download', ['qr' => $qr['query'], 'name' => $qr['name']]);
 @endphp
-<div class="contents">
-<p class="h2Title">■QRコード情報</p>
+<x-ui.card title="QRコード情報">
 
 @if ($counts !== null)
-<p class="h3Title">メール会員登録状況</p>
-
-<table class="tableBox4">
-  <tr>
-    <th>パソコン</th>
-    <td>{{ $counts['pc'] }}</td>
-    <th>DoCoMo</th>
-    <td>{{ $counts['docomo'] }}</td>
-  </tr>
-  <tr>
-    <th>Au</th>
-    <td>{{ $counts['au'] }}</td>
-    <th>Softbank</th>
-    <td>{{ $counts['softbank'] }}</td>
-  </tr>
-  <tr>
-    <th>その他</th>
-    <td>{{ $counts['other'] }}</td>
-    <th>総数</th>
-    <td>{{ $counts['total'] }}</td>
-  </tr>
-</table>
-
+<x-ui.section title="メール会員登録状況" :level="3">
+<dl class="qr-counts">
+  <div><dt>パソコン</dt><dd>{{ $counts['pc'] }}</dd></div>
+  <div><dt>DoCoMo</dt><dd>{{ $counts['docomo'] }}</dd></div>
+  <div><dt>Au</dt><dd>{{ $counts['au'] }}</dd></div>
+  <div><dt>Softbank</dt><dd>{{ $counts['softbank'] }}</dd></div>
+  <div><dt>その他</dt><dd>{{ $counts['other'] }}</dd></div>
+  <div><dt>総数</dt><dd>{{ $counts['total'] }}</dd></div>
+</dl>
+</x-ui.section>
 @endif
 
 @if ($hasShops)
-
-<br>
-
-<p class="h3Title">モバイルQRコード</p>
-
-<div class="right_button_area">
-	<button id="print_button">印刷</button>
+<x-ui.section title="モバイルQRコード" :level="3" class="mt-6">
+<div class="mb-4 flex justify-end">
+	<x-ui.button variant="primary" id="print_button" icon="download">印刷</x-ui.button>
 	<form action="{{ route('admin.promocion.base.qr-print') }}" method="post" id="qr_print_pdf" target="_blank"></form>
 </div>
 
-<table class="tableBox4">
-
 	@if ($appQrs !== null)
-		<tr>
-		<th>{{ $appTitle }}</th>
-		</tr>
-		<tr>
-		<td>
+	<h4 class="mb-2 font-semibold">{{ $appTitle }}</h4>
+	<div class="qr-grid mb-6">
 		@foreach ($appQrs as $qr)
-			@if ($loop->last)
-		<div style="display: inline-block; width: 150px; margin-bottom: 5px; border: 1px solid #999999; text-align: center; padding: 10px 0;">
-			<span style="display: inline-block; margin-bottom: 0px; z-index: 21; position: relative; font-size: 12px;">{{ $qr['name'] }}</span>
-			<img style="z-index: 1; position: relative;" src="{{ $qrPath }}?{{ $qr['query'] }}" width="140" height="140" alt="" />
-			@else
-		<div style="display: inline-block; width: 150px; margin-bottom: 5px; border: 1px solid #999999; text-align: center; padding: 10px 0;">
-		{{ $qr['name'] }}<br />
-		<img src="{{ $qrPath }}?{{ $qr['query'] }}" width="140" height="140" alt="" />
-			@endif
-			<button onClick="location.href='{{ $downloadUrl($qr) }}'; return false;">ダウンロード</button>
+		<div class="qr-item">
+			<span>{{ $qr['name'] }}</span>
+			<img src="{{ $qrPath }}?{{ $qr['query'] }}" width="140" height="140" alt="" />
+			<div class="qr-item__foot">
+			<x-ui.button size="sm" onClick="location.href='{{ $downloadUrl($qr) }}'; return false;">ダウンロード</x-ui.button>
 			<input
 				type="checkbox"
 				name="qr_print_flg[]"
+				aria-label="印刷 {{ $qr['name'] }}"
 				data-name="{{ $qr['name'] }}"
 				data-qr_code="{{ $info->absoluteQrUrl($qr['query']) }}"
 			>
+			</div>
 		</div>
 		@endforeach
-
-		</td>
-		</tr>
-
+	</div>
 	@endif
 
 	@if ($mobileQrs !== null)
-	<tr>
-	<th>携帯WEBマイページ用の会員登録用QRコード</th>
-	</tr>
-	<tr>
-	<td>
+	<h4 class="mb-2 font-semibold">携帯WEBマイページ用の会員登録用QRコード</h4>
+	<div class="qr-grid">
 	@foreach ($mobileQrs as $qr)
-	<div style="display: inline-block; width: 150px; margin-bottom: 5px; border: 1px solid #999999; text-align: center; padding: 10px 0;">
-	{{ $qr['name'] }}<br />
-	<img src="{{ $qrPath }}?{{ $qr['query'] }}" width="140" height="140" alt="" />
-		<button onClick="location.href='{{ $downloadUrl($qr) }}'; return false;">ダウンロード</button>
+	<div class="qr-item">
+		<span>{{ $qr['name'] }}</span>
+		<img src="{{ $qrPath }}?{{ $qr['query'] }}" width="140" height="140" alt="" />
+		<div class="qr-item__foot">
+		<x-ui.button size="sm" onClick="location.href='{{ $downloadUrl($qr) }}'; return false;">ダウンロード</x-ui.button>
 		<input
 			type="checkbox"
 			name="qr_print_flg[]"
+			aria-label="印刷 {{ $qr['name'] }}"
 			data-name="{{ $qr['name'] }}"
 			data-qr_code="{{ $info->absoluteQrUrl($qr['query']) }}"
 		>
+		</div>
 	</div>
 	@endforeach
-
-	</td>
-	</tr>
+	</div>
 	@endif
-</table>
+</x-ui.section>
 @endif
-
-<!-- / .contents -->
-</div>
+</x-ui.card>
 @endsection

@@ -4,6 +4,8 @@
 	  $stats (ClickStats), $respondents, $coupon, $canIssue, $forms, $total, $subPage, $subKensu, $maxPage, $from,
 	  $listQuery (page, kensu, which de la lista), $isMaster
 	La プレビュー de cada ítem usa el parcial de S2 de campos personalizados (createform_request).
+	UI moderna (paso 1): dos x-ui.card (詳細 + クリックカウンタ, y la lista de 項目) con x-ui.table/button/pager; mismos form_cnt,
+	update_row (hissu/hyouji_flg), form2, form_action, form_delete, form_move, submitChk/submitChk2/moveRow y los canvas de circle.js.
 --}}
 @extends('layouts.legacy')
 
@@ -20,6 +22,23 @@
 @endphp
 
 @section('title', $pageTitle . '一覧 - ' . $siteName)
+
+@section('css')
+@include('admin.promocion.inc._estilos_form')
+@include('admin.promocion.inc._estilos_rank')
+<style>
+.af-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.af-chart { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 12px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.af-chart figcaption { color: var(--crm-accent-soft-fg); font-size: 15px; font-weight: 800; }
+.af-canvas { flex-shrink: 0; }
+.af-empty { display: flex; height: 200px; align-items: center; color: var(--crm-danger); font-weight: 700; }
+.af-preview { min-width: 14em; font-size: 13px; }
+.af-flag { text-align: center; }
+.af-flag--hissu { background: color-mix(in srgb, var(--crm-danger) 12%, transparent); }
+.af-flag--list { background: var(--crm-accent-soft); }
+.sampleDecoView { max-height: 160px; overflow: auto; font-size: 12.5px; }
+</style>
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -137,20 +156,13 @@ function moveRow (cd, rank, kind) {
 @endsection
 
 @section('content')
-<div class="contents form">
-<p class="h2Title">■アンケート詳細</p>
-
-<fieldset style="{{ $customer ? 'margin:20px; padding:15px; border:2px #CFDBE5 dotted;' : 'margin:20px;padding:15px;border:#CFDBE5 dotted;' }}">
-<legend>詳細</legend>
-<table class="tableBox" style="margin:auto;">
+<x-ui.card title="アンケート詳細" class="form">
+<x-ui.section title="詳細" :level="3">
+<div class="flex flex-wrap items-start gap-3">
+<table class="tableBox fm-table min-w-0 flex-1">
 	<tr>
-		<th><label for="name">アンケート名</th>
+		<th>アンケート名</th>
 		<td>{{ $cate->name }}</td>
-		@if ($editable)
-		<td rowspan="4" align="center">
-			<a href="{{ $family->route('edit', $query(['cd' => $pcd])) }}"><img src="/system/img/icon_syosai.gif" alt="修正" title="修正" /></a>
-		</td>
-		@endif
 	</tr>
 
 	<tr>
@@ -191,86 +203,73 @@ function moveRow (cd, rank, kind) {
 @if ((string) $cate->attached_cd !== '')
 	<tr>
 		<th>付属クーポン</th>
-		<td><span style="font-weight:bold">{{ $coupon?->title }}</span><br/>{!! nl2br(e(mb_strwidth((string) $coupon?->comment) > 100 ? mb_strimwidth((string) $coupon?->comment, 0, 100, '...') : (string) $coupon?->comment)) !!}</td>
+		<td><span class="font-bold">{{ $coupon?->title }}</span><br/>{!! nl2br(e(mb_strwidth((string) $coupon?->comment) > 100 ? mb_strimwidth((string) $coupon?->comment, 0, 100, '...') : (string) $coupon?->comment)) !!}</td>
 	</tr>
 @endif
 @endif
 @endunless
-
 </table>
-</fieldset>
-
+@if ($editable)
+<x-ui.button size="sm" :href="$family->route('edit', $query(['cd' => $pcd]))" icon="pencil" title="修正">修正</x-ui.button>
+@endif
+</div>
+</x-ui.section>
 
 @if ($mail)
-
 <!-- アクセス解析テーブル 開始 -->
-<table class="tableBox" style="width:700px" cellpadding="4" cellspacing="1" >
-	<tr><th colspan="3" style="text-align:center;">このアンケートメールのクリックカウンタ</th></tr>
-	<tr height="280px">
-	  <td style="vertical-align:top;width:33%">
-			<div style="text-align:center">
-			<p style="color:blue;font-size:16px;font-weight:bold;">性別</p>
-			@if ($stats['count'] > 0)
-			<canvas width="200" height="200" id="total"></canvas>
-			@else
-			<p style="margin-top:100px;color:red;font-size:16px;font-weight:bold;">データはありません</p>
-			@endif
-			</div>
-	  </td>
-	  <td style="vertical-align:top;width:33%">
-			<div style="text-align:center">
-			<p style="color:blue;font-size:16px;font-weight:bold;">年代別</p>
-			@if ($stats['count'] > 0)
-			<canvas width="200" height="200" id="nendai_betsu"></canvas>
-			@else
-			<p style="margin-top:100px;color:red;font-size:16px;font-weight:bold;">データはありません</p>
-			@endif
-			</div>
-	  </td>
-	  <td style="vertical-align:top;width:33%">
-			<div style="text-align:center">
-			<p style="color:blue;font-size:16px;font-weight:bold;">職業別</p>
-			@if ($jobs !== [])
-			<canvas width="200" height="200" id="shokugyo_betsu"></canvas>
-			@else
-			<p style="margin-top:100px;color:red;font-size:16px;font-weight:bold;">データはありません</p>
-			@endif
-			</div>
-	  </td>
-	</tr>
-</table>
+<x-ui.section title="このアンケートメールのクリックカウンタ" :level="3" class="mt-6">
+<div id="graph" class="af-charts">
+	<figure class="af-chart">
+		<figcaption>性別</figcaption>
+		@if ($stats['count'] > 0)
+		<div class="af-canvas"><canvas width="200" height="200" id="total"></canvas></div>
+		@else
+		<p class="af-empty">データはありません</p>
+		@endif
+	</figure>
+	<figure class="af-chart">
+		<figcaption>年代別</figcaption>
+		@if ($stats['count'] > 0)
+		<div class="af-canvas"><canvas width="200" height="200" id="nendai_betsu"></canvas></div>
+		@else
+		<p class="af-empty">データはありません</p>
+		@endif
+	</figure>
+	<figure class="af-chart">
+		<figcaption>職業別</figcaption>
+		@if ($jobs !== [])
+		<div class="af-canvas"><canvas width="200" height="200" id="shokugyo_betsu"></canvas></div>
+		@else
+		<p class="af-empty">データはありません</p>
+		@endif
+	</figure>
+</div>
 
 @if ($stats['count'] > 0)
-<div style="test-align:center;width:700px;">
+<div class="mt-3 flex justify-end">
 	<form method="post" action="{{ route('admin.promocion.mail.clicks-csv') }}">
 		<input name="mailmagcd" type="hidden" value="{{ $mail->cd }}" />
-		<input type="submit" name="enter" value="CSV出力する" />
+		<x-ui.button size="sm" type="submit" name="enter" value="CSV出力する" icon="download">CSV出力する</x-ui.button>
 	</form>
 </div>
-<br />
 @endif
-
+</x-ui.section>
 <!-- アクセス解析テーブル 終了 -->
-
 @endif
+</x-ui.card>
 
-
-@if ($customer)
-@if ($registerNew)<a href="{{ $family->route('forms.create', ['pcd' => $pcd]) }}" class="btnStyleM" style="padding: 0.3em 1em; overflow: hidden; font-size: 19px;">アンケート項目追加</a>@endif
-
-<p class="h2Title" style="margin-top: 5px;">■{{ $pageTitle }}</p>
-@else
-@if (! $sended)<a href="{{ $family->route('forms.create', ['pcd' => $pcd]) }}">{{ $pageTitle }}新規追加</a>@endif
-
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
+<x-ui.card :title="$customer ? $pageTitle : $pageTitle . '一覧'" flush>
+@if ($customer ? $registerNew : ! $sended)
+<x-slot:actions>
+<x-ui.button variant="primary" size="sm" :href="$family->route('forms.create', ['pcd' => $pcd])" icon="plus" class="max-w-full whitespace-normal! text-left">{{ $customer ? 'アンケート項目追加' : $pageTitle . '新規追加' }}</x-ui.button>
+</x-slot:actions>
 @endif
 
 @if ($total > 0)
 
-
-<div id="form">
+<div id="form" class="px-5 py-3">
 <form method="post" name="form_cnt" id="form_cnt" class="form" action="{{ $family->route('forms.index') }}">
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $subKensu, $total) }}件目/{{ $total }}件中</span></p>
+<p class="m-0 text-[13px] text-muted">{{ $from + 1 }}件～{{ min($from + $subKensu, $total) }}件目/{{ $total }}件中</p>
 </form>
 </div>
 
@@ -278,127 +277,115 @@ function moveRow (cd, rank, kind) {
 
 <form method="post" name="form1" id="update_row" class="form" action="{{ $family->route('forms.index') }}">
 
-<table class="tableBox2">
+<x-ui.table class="af-table">
+<x-slot:head>
 	<tr>
-		<th>&nbsp;</th>
-		<th>項目名</th>
-		<th>フォームタイプ</th>
-		<th>プレビュー</th>
+		<th scope="col"><span class="sr-only">No.</span></th>
+		<th scope="col">項目名</th>
+		<th scope="col">フォームタイプ</th>
+		<th scope="col">プレビュー</th>
 @if ($customer)
-		<th style="width:8em;">必須</th>
-		<th style="width:8em;">回答一覧に表示</th>
+		<th scope="col">必須</th>
+		<th scope="col">回答一覧に表示</th>
 		@if ($registerNew)
-		<th style="width:8em;">情報修正・削除</th>
-		<th>並び</th>
+		<th scope="col">情報修正・削除</th>
+		<th scope="col">並び</th>
 		@endif
 @elseif ($editable)
-		<th width="100px">必須</th>
-		<th width="100px">情報修正・削除</th>
-		<th>並び</th>
+		<th scope="col">必須</th>
+		<th scope="col">情報修正・削除</th>
+		<th scope="col">並び</th>
 @endif
 	</tr>
+</x-slot:head>
 
 @foreach ($forms as $row => $form)
-	<tr @if ($row % 2 != 0) class="tableBg" @endif>
-
-		<td>{{ $from + 1 + $row }}<input type="hidden" name="cd{{ $row }}" value="{{ $form->cd }}"></td>
-		<td>{{ $form->name }}</td>
-		<td>{{ $form->form_type }}</td>
-		<td>@include('admin.clientes.partials.custom_field', ['field' => $form->getAttributes(), 'values' => [], 'mode' => 'input'])
+	<tr>
+		<td class="text-muted">{{ $from + 1 + $row }}<input type="hidden" name="cd{{ $row }}" value="{{ $form->cd }}"></td>
+		<td class="font-semibold">{{ $form->name }}</td>
+		<td class="whitespace-nowrap">{{ $form->form_type }}</td>
+		<td class="af-preview">@include('admin.clientes.partials.custom_field', ['field' => $form->getAttributes(), 'values' => [], 'mode' => 'input'])
 @if ((string) $form->unit !== '')
 @if ($form->form_type === '起算日')<br />※検索は年数の範囲を指定します。（{{ $form->unit }}）<br />@else{{ $form->unit }}<br />@endif
 @endif
 {!! nl2br(e($form->comment)) !!}</td>
 
 @if ($customer || $editable)
-		<td align="center" style="background-color:#FF9F9F">
-		<input type="checkbox" name="hissu{{ $row }}" value="1"@if ((string) $form->hissu !== '') checked @endif />
+		<td class="af-flag af-flag--hissu">
+		<input type="checkbox" name="hissu{{ $row }}" value="1" aria-label="必須"@if ((string) $form->hissu !== '') checked @endif />
 		</td>
 @endif
 @if ($customer)
-		<td align="center" style="background-color:#C2E4EF">
-		<input type="checkbox" name="hyouji_flg{{ $row }}" value="-1"@if ((string) $form->hyouji_flg === '-1') checked @endif />
+		<td class="af-flag af-flag--list">
+		<input type="checkbox" name="hyouji_flg{{ $row }}" value="-1" aria-label="回答一覧に表示"@if ((string) $form->hyouji_flg === '-1') checked @endif />
 		</td>
 @endif
 
 @if ($editable || $registerNew)
-		<td align="center">
-		<ul>
-		<li><a href="{{ $family->route('forms.edit', array_filter(['register_type' => $registerNew ? 'new' : '', 'cd' => $form->cd, 'pcd' => $pcd] + $listQuery, fn ($v) => (string) $v !== '')) }}" class="btnStyle">修正</a></li>
-		<li><a href="#" onclick="return submitChk2({{ $form->cd }});" class="btnStyle">削除</a></li>
-		</ul>
+		<td>
+		<div class="flex gap-1">
+		<x-ui.button size="sm" :href="$family->route('forms.edit', array_filter(['register_type' => $registerNew ? 'new' : '', 'cd' => $form->cd, 'pcd' => $pcd] + $listQuery, fn ($v) => (string) $v !== ''))" icon="pencil">修正</x-ui.button>
+		<x-ui.button size="sm" variant="danger" href="#" onclick="return submitChk2({{ $form->cd }});">削除</x-ui.button>
+		</div>
 		</td>
 
 		<td>
-		<ul style="paddng:0px;margin:auto;text-align:center;line-height:13px;font-size:12px;width:1em">
+		<div class="tpl-rank">
 		@if ($row > 0 || $subPage != 1)
-		<li><a href="#" onclick="return moveRow({{ $form->cd }}, {{ (int) $form->rank }}, 'up');">▲</a></li>
-		@else
-		&nbsp;
+		<button type="button" aria-label="上へ" onclick="return moveRow({{ $form->cd }}, {{ (int) $form->rank }}, 'up');">▲</button>
 		@endif
-
 		@if ($subPage != $maxPage || $row < $forms->count() - 1)
-		<li><a href="#" onclick="return moveRow({{ $form->cd }}, {{ (int) $form->rank }}, 'down');">▼</a></li>
+		<button type="button" aria-label="下へ" onclick="return moveRow({{ $form->cd }}, {{ (int) $form->rank }}, 'down');">▼</button>
 		@endif
-		</ul>
+		</div>
 		</td>
 @endif
 
 	</tr>
 @endforeach
+</x-ui.table>
 
 @if ($customer)
-	<tr>
-		<td colspan="4">&nbsp;</td>
-		<td colspan="2" align="center">
+<div class="flex justify-end border-t border-line px-5 py-3">
 		<input type="hidden" name="register_type" value="{{ $registerNew ? 'new' : '' }}" />
 		<input type="hidden" name="act" value="update" />
 		<input type="hidden" name="update_max" value="{{ $forms->count() }}" />
 		<input type="hidden" name="pcd" value="{{ $pcd }}" />
 		<input type="hidden" name="page" value="{{ $listQuery['page'] ?? '' }}" />
 		<input type="hidden" name="kensu" value="{{ $listQuery['kensu'] ?? '' }}" />
-		<input type="submit" class="btnStyleS" value="必須設定・回答一覧表示設定を更新" style="cursor:pointer;" />
-		</td>
-		@if ($registerNew)
-		<td colspan="2">&nbsp;</td>
-		@endif
-	</tr>
+		<x-ui.button size="sm" type="submit" value="必須設定・回答一覧表示設定を更新" icon="check">必須設定・回答一覧表示設定を更新</x-ui.button>
+</div>
 @elseif ($editable)
 <input type="hidden" name="act" value="update">
 <input type="hidden" name="update_max" value="{{ $forms->count() }}">
 <input type="hidden" name="pcd" value="{{ $pcd }}">
 <input type="hidden" name="page" value="{{ $listQuery['page'] ?? '' }}">
 <input type="hidden" name="kensu" value="{{ $listQuery['kensu'] ?? '' }}">
-  <tr>
-	<td colspan="4">&nbsp;</td>
-	<td align="center"><input type="submit" class="btnStyleS" value="必須情報を更新" style="cursor:pointer;"></td>
-	<td colspan="2">&nbsp;</td>
-  </tr>
+<div class="flex justify-end border-t border-line px-5 py-3">
+	<x-ui.button size="sm" type="submit" value="必須情報を更新" icon="check">必須情報を更新</x-ui.button>
+</div>
 @endif
-</table>
 </form><!--update_row-->
 
 @unless ($customer)
-<div class="btnBox">
-	<ul>
+<div class="flex flex-wrap items-center gap-2 border-t border-line px-5 py-4">
 @if ($editable)
 
 	@if ($canIssue)
 <form method="post" name="form2" id="form2" class="form" action="{{ $family->route('mail.select') }}">
 <input type="hidden" name="cd" id="cd" value="{{ $pcd }}" />
 <input type="hidden" name="hakkou_cd" id="hakkou_cd" value="{{ $pcd }}" />
-		<li><input type="submit" name="enter" id="enter" class="btn" value="発行条件を選択する" /></li>
+		<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="発行条件を選択する" icon="mail">発行条件を選択する</x-ui.button>
 </form>
 	@else
 <span class="attention">※終了年月日は過去の日付で発行できません<br />日付を修正してください。</span>
 	@endif
 
-		<p><input type="button" value="このアンケートを削除する" onclick="submitChk({{ $pcd }}, '削除'); return false;" class="btnStyleM"></p>
+		<x-ui.button variant="danger" value="このアンケートを削除する" onclick="submitChk({{ $pcd }}, '削除'); return false;" icon="trash">このアンケートを削除する</x-ui.button>
 
 @else
-		<li><input type="button" value="このアンケートを複製する" onclick="submitChk({{ $pcd }}, '複製'); return false;" class="btnStyleM"></li>
+		<x-ui.button value="このアンケートを複製する" onclick="submitChk({{ $pcd }}, '複製'); return false;">このアンケートを複製する</x-ui.button>
 @endif
-	</ul>
 </div>
 @endunless
 
@@ -406,11 +393,11 @@ function moveRow (cd, rank, kind) {
 
 @else
 @if ($customer)
-<br /><br />アンケート項目を追加してください。<br /><br />
+<x-ui.empty icon="inbox" title="アンケート項目を追加してください。" />
 @else
-該当する情報がみつかりません。<br /><br />
-
-@if (! $sended)<a href="{{ $family->route('forms.create', ['pcd' => $pcd]) }}" class="btnStyleM">新規追加する</a>@endif<br />
+<x-ui.empty icon="inbox" title="該当する情報がみつかりません。">
+@if (! $sended)<x-ui.button :href="$family->route('forms.create', ['pcd' => $pcd])" icon="plus">新規追加する</x-ui.button>@endif
+</x-ui.empty>
 @endif
 @endif
 
@@ -443,38 +430,23 @@ function moveRow (cd, rank, kind) {
 </form>
 
 @if ($customer)
+<div class="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-4">
 @if ($registerNew)
-<p>
-<input type="button" value="登録をキャンセルする" onclick="submitChk({{ $pcd }}, 'キャンセル'); return false;" class="btnStyleM" />
-<input type="button" value="アンケートを登録する" onclick="submitChk({{ $pcd }}, '登録'); return false;" class="btnStyleM" /></p>
+<x-ui.button value="登録をキャンセルする" onclick="submitChk({{ $pcd }}, 'キャンセル'); return false;">登録をキャンセルする</x-ui.button>
+<x-ui.button variant="primary" value="アンケートを登録する" onclick="submitChk({{ $pcd }}, '登録'); return false;" icon="check">アンケートを登録する</x-ui.button>
 @else
-<p><input type="button" value="アンケートを削除する" onclick="submitChk({{ $pcd }}, '削除'); return false;" class="btnStyleM" /></p>
+<x-ui.button variant="danger" value="アンケートを削除する" onclick="submitChk({{ $pcd }}, '削除'); return false;" icon="trash">アンケートを削除する</x-ui.button>
 @endif
+</div>
 @endif
 
-
-<ul class="btnBox2">
-@if ($forms->count() > 0)
-@if ($subPage != 1 && $subKensu < $total)
-<li class="btn"><a href="{{ $pageLink($subPage - 1) }}"><img src="/system/img/btn_back_off.gif" width="92" height="32" alt="戻る" /></a></li>
+@if (! $registerNew || ($forms->count() > 0 && $maxPage > 1))
+<x-slot:footer>
+@if (! $registerNew)<x-ui.button :href="$family->route('index', $customer ? array_filter(['page' => $listQuery['page'] ?? '', 'kensu' => $listQuery['kensu'] ?? '']) : $listQuery)" icon="chevron-left" class="backBtnStyle mr-auto">一覧に戻る</x-ui.button>@endif
+@if ($forms->count() > 0 && $maxPage > 1)
+<x-ui.pager :page="(int) $subPage" :last="(int) $maxPage" :url="$pageLink" class="m-0" />
 @endif
-@if ($maxPage > 1)
-@for ($l = max(1, $subPage - 5); $l <= min($maxPage, $subPage + 5); $l++)
-@if ($l == $subPage)
-<li class="now"><b>{{ $l }}</b></li>
-@else
-<li><a href="{{ $pageLink($l) }}">{{ $l }}</a></li>
+</x-slot:footer>
 @endif
-@endfor
-@endif
-@if ($subPage < $maxPage)
-<li class="btn"><a href="{{ $pageLink($subPage + 1) }}"><img src="/system/img/btn_next_off.gif" width="92" height="32" alt="次へ" /></a></li>
-@endif
-@endif
-</ul>
-
-
-@if (! $registerNew)<a href="{{ $family->route('index', $customer ? array_filter(['page' => $listQuery['page'] ?? '', 'kensu' => $listQuery['kensu'] ?? '']) : $listQuery) }}" class="backBtnStyle">一覧に戻る</a>@endif
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

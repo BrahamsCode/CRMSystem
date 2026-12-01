@@ -34,7 +34,7 @@ beforeEach(function () {
 
 it('cuenta los clics de cada familia por sexo, edad y ocupación', function () {
     $this->get(route('admin.promocion.clicks.mail'))->assertOk()
-        ->assertSee('■配信お知らせからのマイページアクセス集計')
+        ->assertSee('<h2 class="ui-card__title">配信お知らせからのマイページアクセス集計</h2>', false)
         ->assertSee('["男性", 1]', false)->assertSee('["不明", 1, "#333333"]', false)
         ->assertSee('["30代", 1]', false)->assertSee('["その他", 1, "#CCCCCC"]', false)
         ->assertSee('["会社員",1,"#1829CE"]', false)->assertSee('$(".ac1").accordion', false)

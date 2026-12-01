@@ -1,5 +1,6 @@
 {{--
 	配信先一覧 (クリック詳細) — legacy: system/category3/inc/mailmag_sended_list.php
+	UI moderna (paso 1): x-ui.card/table/pager; mismo formulario CSV (csvFlg) y enlace 一覧へ戻る.
 	Variables: $mailType, $toolName, $pageTitle, $mail, $rows (paginador de 50), $backQuery, $routes
 --}}
 @extends('layouts.legacy')
@@ -13,6 +14,16 @@
 	$pageLink = fn (int $p) => $routes['recipients'] . '?' . http_build_query(array_merge($backQuery, ['mailmagcd' => $mail->cd, 'page' => $p]));
 @endphp
 
+@section('css')
+<style>
+.sl-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 28px; margin: 0; }
+.sl-head dt { font-size: 12px; color: var(--crm-muted); }
+.sl-head dd { margin: 2px 0 0; font-weight: 600; }
+.sl-head__title dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .sl-head { grid-template-columns: 1fr 1fr; } .sl-head__title { grid-column: 1 / -1; } }
+</style>
+@endsection
+
 @section('js')
 <script type="text/javascript">
 $(document).ready(function() {
@@ -23,73 +34,54 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}</p>
+<x-ui.card :title="$pageTitle">
+<dl class="sl-head">
+	<div><dt>ID</dt><dd>{{ $mail->cd }}</dd></div>
+	<div><dt>配信時間</dt><dd>{{ $mail->getAttribute('配信日時') }}</dd></div>
+	<div class="sl-head__title"><dt>{{ $toolName }}タイトル</dt><dd title="{{ $mail->getAttribute('タイトル') }}">{{ $mail->getAttribute('タイトル') }}</dd></div>
+</dl>
+</x-ui.card>
 
-<table class="tableBox" style="table-layout:fixed;">
-	<tr>
-		<th style="text-align:center;width:20px;">ID</th>
-		<td style="text-align:center;width:60px;">{{ $mail->cd }}</td>
-		<th style="text-align:center;width:60px;">配信時間</th>
-		<td style="text-align:center;width:110px;">{{ $mail->getAttribute('配信日時') }}</td>
-		<th style="text-align:center;width:100px;">{{ $toolName }}タイトル</th>
-		<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $mail->getAttribute('タイトル') }}</td>
-	</tr>
-</table>
-
+<x-ui.card title="配信先一覧" :description="$rows->total() > 0 ? ($from + 1) . '件～' . min($from + 50, $rows->total()) . '件目/' . $rows->total() . '件中' : null" flush>
 @if ($rows->total() > 0)
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + 50, $rows->total()) }}件目/{{ $rows->total() }}件中</span></p>
-<table class="tableBox2">
-	<tr>
-		<th>顧客ID</th>
-		<th>管理番号</th>
-		<th>顧客名</th>
-		<th>配信先メールアドレス</th>
-		<th>生年月日</th>
-		<th>開封</th>
-	</tr>
-	@foreach ($rows as $i => $row)
-	<tr @if ($i % 2 == 1) class="tableBg" @endif>
-		<td>{{ $row->id }}</td>
-		<td>{{ $row->kanri_id }}</td>
-		<td>{{ $row->name }}</td>
-		<td>{{ $row->email }}</td>
-		<td>{{ $row->kojin_birth }}</td>
-		<td style="text-align:center;">{{ $row->click_time ? '○' : '' }}</td>
-	</tr>
-	@endforeach
-</table>
-
-<ul class="btnBox2">
-@if ($rows->currentPage() > 1)
-<li class="btn"><a href="{{ $pageLink($rows->currentPage() - 1) }}"><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
-@endif
-@if ($rows->lastPage() > 1)
-@for ($l = max(1, $rows->currentPage() - 5); $l <= min($rows->lastPage(), $rows->currentPage() + 5); $l++)
-@if ($l === $rows->currentPage())
-<li class="now"><b>{{ $l }}</b></li>
-@else
-<li><a href="{{ $pageLink($l) }}">{{ $l }}</a></li>
-@endif
-@endfor
-@endif
-@if ($rows->hasMorePages())
-<li class="btn"><a href="{{ $pageLink($rows->currentPage() + 1) }}"><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-
-<div style="margin:10px;text-align:center;">
+<x-slot:actions>
 	<form method="post" action="{{ $routes['recipients'] }}">
 		@csrf
 		<input name="mailmagcd" type="hidden" value="{{ $mail->cd }}" />
 		<input type="hidden" name="csvFlg" value="1" />
-		<input type="submit" name="enter" value="CSV出力する" />
+		<x-ui.button size="sm" type="submit" name="enter" value="CSV出力する" icon="download">CSV出力する</x-ui.button>
 	</form>
-</div>
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
+	<tr>
+		<th scope="col">顧客ID</th>
+		<th scope="col">管理番号</th>
+		<th scope="col">顧客名</th>
+		<th scope="col">配信先メールアドレス</th>
+		<th scope="col">生年月日</th>
+		<th scope="col">開封</th>
+	</tr>
+</x-slot:head>
+	@foreach ($rows as $i => $row)
+	<tr>
+		<td>{{ $row->id }}</td>
+		<td>{{ $row->kanri_id }}</td>
+		<td>{{ $row->name }}</td>
+		<td class="[overflow-wrap:anywhere]">{{ $row->email }}</td>
+		<td class="whitespace-nowrap">{{ $row->kojin_birth }}</td>
+		<td class="text-center">{{ $row->click_time ? '○' : '' }}</td>
+	</tr>
+	@endforeach
+</x-ui.table>
 @else
-<p>データがありません</p>
+<x-ui.empty icon="inbox" title="データがありません" />
 @endif
-
-<p><a href="{{ $routes['past'] . '?' . http_build_query($backQuery) }}" class="backBtnStyle">一覧へ戻る</a><br/></p>
-<!-- / .contents --></div>
+<x-slot:footer>
+	<x-ui.button :href="$routes['past'] . '?' . http_build_query($backQuery)" icon="chevron-left" class="backBtnStyle mr-auto">一覧へ戻る</x-ui.button>
+	@if ($rows->lastPage() > 1)
+	<x-ui.pager :page="$rows->currentPage()" :last="$rows->lastPage()" :url="$pageLink" class="m-0" />
+	@endif
+</x-slot:footer>
+</x-ui.card>
 @endsection

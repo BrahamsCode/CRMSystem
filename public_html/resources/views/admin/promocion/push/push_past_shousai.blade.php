@@ -3,6 +3,7 @@
 	Variables: $push (fila con title, body (HTML ya escapado), shop_cd, post_type, post_point, point_expiration_date,
 	  search_display, touroku_date, image), $dataType (push|mailmaga), $pushCd, $shopName, $query (query string),
 	  PushReport::detail(): $unread, $time, $sexCounts, $sexRows, $jobs, $jobCounts, $jobRows, $ages; $activeAc
+	UI moderna (paso 1): x-ui.card/table; los gráficos de Chart.js (#pieArea_*, #pieLegend_*) en una rejilla responsive con tokens.
 --}}
 @php
 	$report = \App\Services\Promotions\PushReport::class;
@@ -60,17 +61,19 @@
 
 @section('css')
 <style>
-	.graphArea { overflow: hidden; padding-top: 30px; padding-bottom: 30px; width: 103%; }
-	.graphLegend { padding: 10px; overflow: hidden; position: relative; }
-	ul.pie-legend { list-style: none outside none; float: left; margin: 0 0 0 0; padding: 0; position: relative; left: 50%; }
-	ul.pie-legend>li { float: left; margin-right: 5px; padding: 5px; position: relative; left: -50%; }
-	ul.pie-legend>li span { margin-right: 5px; border-radius: 21px; height: 20px; width: 20px; display: inline-block; }
-	.pieGrapArea { overflow: hidden; padding-top: 30px; padding-bottom: 30px; width: 103%; }
-	.pieGrapAreaCell { width: 47%; float: left; padding-right: 3%; margin-bottom: 20px; }
-	.pieGrapAreaCell .title { font-size: 21px; border-bottom: 1px solid #717779; padding-bottom: 6px; margin-bottom: 10px; text-align: left; font-weight: bold; color: #717779; }
-	.pieGrapAreaCell .title small { font-size: 14px; margin-left: 10px; }
-	@media (min-width: 1450px) { .pieGrapAreaCell { width: 30%; padding-right: 3%; margin-bottom: 20px; } }
-	h2 { margin-bottom: 0px; padding: 10px 5px 7px; background-color: #607D8B; font-size: 120%; color: #FFFFFF; margin-top: 50px; }
+	#pps-table { width: 100%; table-layout: fixed; }
+	#pps-table th { width: 190px; }
+	#pps-table td { overflow-wrap: anywhere; }
+	.pps-image img { float: left; max-width: 240px; margin: 0 14px 8px 0; border-radius: var(--crm-radius-ctl); }
+	.pieGrapArea { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+	.pieGrapAreaCell { min-width: 0; padding: 14px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+	.pieGrapAreaCell .title { margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--crm-line); color: var(--crm-muted); font-size: 15px; font-weight: 800; }
+	.pieGrapAreaCell .title small { margin-left: 10px; font-size: 12px; }
+	.graphArea { display: block; max-width: 100%; padding: 12px 0; }
+	.graphLegend { padding: 6px 0 0; overflow: hidden; }
+	ul.pie-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+	ul.pie-legend > li { display: flex; align-items: center; }
+	ul.pie-legend > li span { display: inline-block; width: 14px; height: 14px; margin-right: 5px; border-radius: 999px; }
 </style>
 @endsection
 
@@ -111,131 +114,120 @@
 @endsection
 
 @section('content')
-<div class="contents">
-	<p class="h2Title">■{{ $pageTitle }}</p>
-
-	<table class="tableBox">
+<x-ui.card :title="$pageTitle">
+	<table class="tableBox" id="pps-table">
 		<tr>
-			<th width="100">通知タイプ</th>
+			<th>通知タイプ</th>
 			<td>{{ $isPoint ? 'ポイントチケット配信' : '通常プッシュ配信' }}</td>
 		</tr>
 		@if ($isPoint)
 		<tr>
-			<th width="100">付与ポイント数</th>
+			<th>付与ポイント数</th>
 			<td>{{ $push['post_point'] }}ポイント</td>
 		</tr>
 		<tr>
-			<th width="100">ポイントの有効期限</th>
+			<th>ポイントの有効期限</th>
 			<td>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $push['point_expiration_date'], $zone)->format('Y-m-d H:i:s') }}まで</td>
 		</tr>
 		@endif
 		<tr>
-			<th><label for="staff_name">プッシュタイトル</label></th>
-			<td>{{ $push['title'] }}</td>
+			<th>プッシュタイトル</th>
+			<td class="font-semibold">{{ $push['title'] }}</td>
 		</tr>
 		<tr>
-			<th><label for="staff_name">プッシュ内容<em class="attention">※</em></label></th>
+			<th>プッシュ内容<em class="attention">※</em></th>
 			<td>{!! $push['body'] !!}</td>
 		</tr>
 		@if ($push['image'])
 		<tr>
-			<th><label for="staff_name">画像</label></th>
-			<td>
-				<img src="{{ $push['image']['url'] }}" border="0" align="left">
+			<th>画像</th>
+			<td class="pps-image">
+				<img src="{{ $push['image']['url'] }}" alt="">
 				画像サイズ：横<b>{{ $push['image']['size'][0] }}</b>px、縦<b>{{ $push['image']['size'][1] }}</b>px<br>
 			</td>
 		</tr>
 		@endif
 		<tr>
-			<th><label for="staff_name">振分条件</label></th>
+			<th>振分条件</th>
 			<td>{{ $push['search_display'] ?? '' }}</td>
 		</tr>
 		<tr>
-			<th width="100">プッシュ投稿店舗</th>
+			<th>プッシュ投稿店舗</th>
 			<td>{{ $shopName }}</td>
 		</tr>
 		<tr>
-			<th><label for="send_flg">配信時間</label></th>
+			<th>配信時間</th>
 			<td>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $push['touroku_date'], $zone)->format('Y年m月d日 H:i:s') }}</td>
 		</tr>
 	</table>
+<x-slot:footer><x-ui.button :href="$backUrl" icon="chevron-left" class="mr-auto">一覧へ戻る</x-ui.button></x-slot:footer>
+</x-ui.card>
 
-	@if ($calcResultFlg || $sexCounts || $jobCounts || $ageResultFlg)
-		@if ($calcResultFlg || $sexCounts)
-		<h2>■集計グラフ</h2>
-		<div class="pieGrapArea">
-			@if ($calcResultFlg)
-			<div class="pieGrapAreaCell">
-				<div class="text-center title">時間別集計</div>
-				<canvas id="pieArea_calc" class="graphArea"></canvas>
-				<div id="pieLegend_calc" class="graphLegend"></div>
-			</div>
-			@endif
-			@if ($sexCounts)
-			<div class="pieGrapAreaCell">
-				<div class="text-center title">性別集計</div>
-				<canvas id="pieArea_sex" class="graphArea"></canvas>
-				<div id="pieLegend_sex" class="graphLegend"></div>
-			</div>
-			@endif
+@if ($calcResultFlg || $sexCounts || $jobCounts || $ageResultFlg)
+<x-ui.card title="集計グラフ">
+	<div class="pieGrapArea">
+		@if ($calcResultFlg)
+		<div class="pieGrapAreaCell">
+			<div class="title">時間別集計</div>
+			<canvas id="pieArea_calc" class="graphArea"></canvas>
+			<div id="pieLegend_calc" class="graphLegend"></div>
 		</div>
 		@endif
-
+		@if ($sexCounts)
+		<div class="pieGrapAreaCell">
+			<div class="title">性別集計</div>
+			<canvas id="pieArea_sex" class="graphArea"></canvas>
+			<div id="pieLegend_sex" class="graphLegend"></div>
+		</div>
+		@endif
 		@if ($jobCounts || $ageResultFlg)
-		<div class="pieGrapArea">
-			<div class="pieGrapAreaCell">
-				<div class="text-center title">職業集計</div>
-				<canvas id="pieArea_job" class="graphArea"></canvas>
-				<div id="pieLegend_job" class="graphLegend"></div>
-			</div>
-			@if ($ageResultFlg)
-			<div class="pieGrapAreaCell">
-				<div class="text-center title">年代別集計</div>
-				<canvas id="pieArea_age" class="graphArea"></canvas>
-				<div id="pieLegend_age" class="graphLegend"></div>
-			</div>
-			@endif
+		<div class="pieGrapAreaCell">
+			<div class="title">職業集計</div>
+			<canvas id="pieArea_job" class="graphArea"></canvas>
+			<div id="pieLegend_job" class="graphLegend"></div>
+		</div>
+		@if ($ageResultFlg)
+		<div class="pieGrapAreaCell">
+			<div class="title">年代別集計</div>
+			<canvas id="pieArea_age" class="graphArea"></canvas>
+			<div id="pieLegend_age" class="graphLegend"></div>
 		</div>
 		@endif
-
-		@if ($heading !== null)
-		<h2>■集計グラフ - {{ $heading }}</h2>
 		@endif
+	</div>
+</x-ui.card>
 
+	@if ($heading !== null || count($detailRows) > 0)
+	<x-ui.card :title="'集計グラフ' . ($heading !== null ? ' - ' . $heading : '')" flush>
 		@if (count($detailRows) > 0)
-		<br>
-		<table class="tableBox">
-			<colgroup>
-				<col width="100"><col width=""><col width="100"><col width="100"><col width="100"><col width="100"><col width="100"><col width="100">
-			</colgroup>
+		<x-ui.table>
+		<x-slot:head>
 			<tr>
-				<th>ID</th>
-				<th>名前</th>
-				<th>電話番号</th>
-				<th>登録店舗</th>
-				<th>会員登録日</th>
-				<th>年齢</th>
-				<th>性別</th>
-				<th>職業</th>
+				<th scope="col">ID</th>
+				<th scope="col">名前</th>
+				<th scope="col">電話番号</th>
+				<th scope="col">登録店舗</th>
+				<th scope="col">会員登録日</th>
+				<th scope="col" class="is-num">年齢</th>
+				<th scope="col">性別</th>
+				<th scope="col">職業</th>
 			</tr>
+		</x-slot:head>
 			@foreach ($detailRows as $r)
 			<tr>
 				<td>{{ $r->login_id }}</td>
-				<td>{{ $r->name }}</td>
-				<td>{{ $r->tel }}</td>
+				<td class="font-semibold whitespace-nowrap">{{ $r->name }}</td>
+				<td class="whitespace-nowrap">{{ $r->tel }}</td>
 				<td>{{ $r->kaishamei }}</td>
-				<td>{{ $r->touroku_ymd }}</td>
-				<td>{{ $r->age }}</td>
+				<td class="whitespace-nowrap">{{ $r->touroku_ymd }}</td>
+				<td class="is-num">{{ $r->age }}</td>
 				<td>{{ $r->kojin_sex }}</td>
 				<td>{{ $r->job }}</td>
 			</tr>
 			@endforeach
-		</table>
-		<br>
+		</x-ui.table>
 		@endif
+	</x-ui.card>
 	@endif
-
-	<p><a href="{{ $backUrl }}" class="backBtnStyle">一覧へ戻る</a><br /></p>
-
-<!-- / .contents --></div>
+@endif
 @endsection

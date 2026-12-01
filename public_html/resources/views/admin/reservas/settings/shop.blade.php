@@ -9,23 +9,15 @@
       $saved            bool        se acaba de guardar (legacy act=reg): mensaje y recarga de la ventana padre.
     Los valores de la tienda los trae el JS por AJAX (legacy ajax_yoyaku_config.php → route admin.reservas.settings.shop.data).
     El formulario era GET a sí mismo; ahora POST + CSRF a admin.reservas.settings.shop.update.
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card con la navegación de 予約設定 (settings/_nav) y estilos comunes
+    (settings/_estilos, tabla apilada en móvil); mismos form1, #mess, .hideSection, ids y JS.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '予約設定 - ' . ($siteName ?? config('app.name')))
 
 @section('css')
-<style type="text/css"><!--
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
---></style>
+@include('admin.reservas.settings._estilos')
 @endsection
 
 @section('js')
@@ -94,8 +86,8 @@ function searchShopConfig() {
 
 			if ( $("#setsubi_capacity").length > 0 ) $("#setsubi_capacity").val(data.setsubi_capacity);
 
-			$("input[name='uketuke_type'][value='"+data.uketuke_type+"']").attr("checked",true);
-			$("input[name='timeline_sort_type'][value='"+data.timeline_sort_type+"']").attr("checked",true);
+			$("input[name='uketuke_type'][value='"+data.uketuke_type+"']").prop("checked",true); // prop en vez de attr (con la capa del jQuery compuesto attr también funciona)
+			$("input[name='timeline_sort_type'][value='"+data.timeline_sort_type+"']").prop("checked",true);
 			$(".hideSection").show();
 			displayShimekiriTime();
 		}
@@ -141,27 +133,23 @@ function submitChk () {
 @endsection
 
 @section('content')
-<div class="contents">
+<x-ui.card title="予約設定" class="mb-0">
+@include('admin.reservas.settings._nav', ['current' => 'shop'])
 
-各店舗設定 /
-<a href="{{ route('admin.reservas.settings.form') }}">予約フォーム設定</a> /
-<a href="{{ route('admin.reservas.settings.features') }}">機能設定</a> /
-<a href="{{ route('admin.reservas.settings.comment') }}">注釈設定</a>
-
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+<div id="mess" class="rs-mess"></div>
 
 
-<p class="h2Title">各店舗設定</p>
+<h3 class="mb-3 text-[15px] font-bold">各店舗設定</h3>
 <form action="{{ route('admin.reservas.settings.shop.update') }}" method="post" name="form1" onsubmit="return submitChk()">
 @csrf
-<table class="tableBox">
+<table class="tableBox rs-table is-stack">
 	<tr>
-		<th style="width:35%;">店舗選択</th>
+		<th>店舗選択</th>
 		<td>
 @if (! $isMaster)
 			{{ $shopName }}<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
 @else
-			<select name="shop_cd" id="shop_cd">
+			<select name="shop_cd" id="shop_cd" class="ui-select">
 			<option value="">▼店舗選択</option>
 			@foreach ($shops as $shop)
 			<option value="{{ $shop->cd }}" @selected((string) old('shop_cd', $shopCd) === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
@@ -264,7 +252,7 @@ function submitChk () {
 		<td colspan="2">
 			<small>
 			※〆切日は、締切対象日の一日中が予約可能になります。<br />
-			<span style="color: #336699;">例)「1日前」に設定した場合、20日の予約を行う事ができるのは19日の23時59分までです。<br />
+			<span class="text-info">例)「1日前」に設定した場合、20日の予約を行う事ができるのは19日の23時59分までです。<br />
 			例)「2日前」に設定した場合、20日の予約を行う事ができるのは18日の23時59分までです。</span><br />
 			※店舗受付は、店舗としての設定個所です。受付日設定でスタッフの1受付毎に受付時間をさらに設定する事ができます。<br />
 			※〆切日に設定された日数で予約受付を締め切ります。<br />
@@ -273,14 +261,14 @@ function submitChk () {
 	</tr>
 </table>
 
-<div class="btnBox hideSection">
+<div class="rs-actions hideSection">
 <input type="hidden" name="act" id="act" value="reg" />
-<input type="submit" name="enter" id="enter" class="btn" value="確定" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="確定" icon="check">確定</x-ui.button>
 </div>
 
 </form>
 
 
 
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

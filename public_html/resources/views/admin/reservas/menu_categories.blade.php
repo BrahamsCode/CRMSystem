@@ -4,21 +4,15 @@
       $category  ?ReservationMenuCategory  categoría que se edita (?cd=) o null en el alta
     La lista (ajax_yoyaku_koumoku_category.php) se carga por AJAX: admin.reservas.menu-categories.list,
     .sort, .toggle y .destroy (devuelven la lista actualizada).
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/field/button; mismos form1 (submitChk), .tableDisp (AJAX),
+    statusControl / rHref y 戻る a メニュー. Sin popInline.css del legacy (esta ventana no abre otras).
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '予約項目カテゴリ管理')
 
 @section('css')
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
-
-<style type="text/css"><!--
-
-body {
-	background: #FFFFFF;
-}
-
---></style>
+@include('admin.reservas.settings._estilos')
 @endsection
 
 @section('js')
@@ -88,35 +82,24 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約項目カテゴリ管理</p>
-<p class="h3Title">{{ $category ? '編集' : '新規登録' }}</p>
-<form action="{{ $category ? route('admin.reservas.menu-categories.update', $category->cd) : route('admin.reservas.menu-categories.store') }}" method="post" name="form1" id="form1" class="form" onsubmit="return submitChk()">
+<x-ui.card title="予約項目カテゴリ管理" class="mb-0">
+
+<x-ui.section :title="$category ? '編集' : '新規登録'" :level="3">
+<form action="{{ $category ? route('admin.reservas.menu-categories.update', $category->cd) : route('admin.reservas.menu-categories.store') }}" method="post" name="form1" id="form1" class="form flex flex-wrap items-end gap-3" onsubmit="return submitChk()">
 @csrf
 @if ($category) @method('PUT') @endif
-
-
-<table class="tableBox">
-
-<tr>
-<th>名称</th>
-<td><input type="text" name="name" id="name" class="inputL" value="{{ old('name', $category?->name) }}" /></td>
-</tr>
-
-</table>
-
-<div class="center" style="margin-bottom: 20px;"><input type="submit" value="登録" /></div>
+<x-ui.field label="名称" for="name" class="mb-0 min-w-[200px] flex-1"><input type="text" name="name" id="name" class="inputL ui-input" value="{{ old('name', $category?->name) }}" /></x-ui.field>
+<x-ui.button variant="primary" type="submit" value="登録" icon="check">登録</x-ui.button>
 @if ($category)
 <input type="hidden" name="cd" value="{{ $category->cd }}" />
 @endif
 </form>
+</x-ui.section>
 
-<div class="tableDisp"></div>
+<div class="tableDisp mt-6"></div>
 
-<div class="btnBox" style="text-align:left;">
-<input type="button" value="　戻る　" onclick="location.href='{{ route('admin.reservas.menus.index') }}';" />
-</div>
-
-<!-- / .contents -->
-</div>
+<x-slot:footer>
+<x-ui.button value="　戻る　" onclick="location.href='{{ route('admin.reservas.menus.index') }}';" icon="chevron-left" class="mr-auto">戻る</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 @endsection

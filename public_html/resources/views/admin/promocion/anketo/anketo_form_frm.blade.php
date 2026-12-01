@@ -2,6 +2,7 @@
 	部品 / 項目 新規登録・修正 — legacy: category3/anketo(2)/anketo_form_frm.php
 	Variables: $family, $title, $mode, $action, $data (get_form: texto plano, se imprime escapado), $errors, $cd, $pcd, $page, $back
 	El legacy pone `『』` en el título (pg_fetch_result con fila '' daba NULL en PHP 7): aquí va el nombre de la encuesta.
+	UI moderna (paso 1): x-ui.card/button; misma tabla (fm-table), mismo #optionDisp / #eachformData que rellena el JS y el mismo form1.
 --}}
 @extends('layouts.legacy')
 
@@ -18,6 +19,7 @@
 @endphp
 
 @section('css')
+@include('admin.promocion.inc._estilos_form')
 <style type="text/css"><!--
 
 
@@ -98,19 +100,20 @@ function addForms(row, parts){
 @endsection
 
 @section('content')
+<x-ui.card :title="$title . $mode . ($customer ? '' : ' - ' . $siteName)">
 @unless ($customer)
-<a href="{{ $family->route('forms.create', ['pcd' => $pcd]) }}">{{ $title }}新規追加</a> / <!--<a href="./form_config.php">{{ $title }}検索条件変更</a> / --><a href="{{ $family->route('forms.index', ['pcd' => $pcd]) }}">{{ $title }}登録一覧</a>
+<x-slot:actions>
+<x-ui.button size="sm" :href="$family->route('forms.create', ['pcd' => $pcd])" icon="plus" class="max-w-full whitespace-normal! text-left">{{ $title }}新規追加</x-ui.button>
+<x-ui.button size="sm" :href="$family->route('forms.index', ['pcd' => $pcd])" class="max-w-full whitespace-normal! text-left">{{ $title }}登録一覧</x-ui.button>
+</x-slot:actions>
 @endunless
 
-<div class="contents">
-<p class="h2Title">■{{ $title }}{{ $mode }}@unless ($customer) - {{ $siteName }}@endunless</p>
-
-<p><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
+<p class="mb-4 text-[13px]"><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $action }}">
 <fieldset>
 <legend>{{ $title }}</legend>
-<table class="tableBox">
+<table class="tableBox fm-table">
 
 	<tr>
 		<th><label for="name">項目タイトル<span class="attention">※</span></label></th>
@@ -189,18 +192,15 @@ function addForms(row, parts){
 
 
 
-<a href="{{ $back }}" class="backBtnStyle">{{ $customer ? '　戻る　' : '一覧に戻る' }}</a>
-
-
-<div class="btnBox">
+<div class="fm-actions">
+<x-ui.button :href="$back" icon="chevron-left" class="backBtnStyle mr-auto">{{ $customer ? '戻る' : '一覧に戻る' }}</x-ui.button>
 <input type="hidden" name="cd" id="cd" value="{{ $cd }}" />
 <input type="hidden" name="act" value="up">
 <input type="hidden" name="pcd" value="{{ $pcd }}">
 <input type="hidden" name="page" value="{{ $page }}">
-<input type="submit" name="enter" id="enter" class="btn btnStyleM" value="{{ $customer ? '登録する' : $title . '登録' }}">
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" :value="$customer ? '登録する' : $title . '登録'" icon="check">{{ $customer ? '登録する' : $title . '登録' }}</x-ui.button>
 </div>
 
 </form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

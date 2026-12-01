@@ -1,6 +1,7 @@
 {{--
 	ポイント一括付与 — legacy: system/category3/point/csv_grant_points.php
 	Variables: $posted (hubo envío), $successIds, $errorIds, $error
+	UI moderna (paso 1): x-ui.card/field/alert; mismo #form1, #csvFile y #sendBtn (jConfirm).
 	El `sessId` del legacy lo sustituye el token CSRF; el resto del HTML y del JS es el mismo.
 --}}
 @extends('layouts.legacy')
@@ -43,49 +44,39 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-	<p class="h2Title">■ポイント一括付与</p>
-
-	<a href="{{ route('admin.promocion.points.grant-csv', ['mode' => 'base_csv']) }}" class="btnStyleM">ひな形ダウンロード</a><br><br>
+<x-ui.card title="ポイント一括付与">
+<x-slot:actions>
+	<x-ui.button :href="route('admin.promocion.points.grant-csv', ['mode' => 'base_csv'])" icon="download">ひな形ダウンロード</x-ui.button>
+</x-slot:actions>
 
 	<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.points.grant-csv.store') }}" enctype="multipart/form-data">
 		@csrf
 
-		<table class="tableBox">
-			<tr>
-				<th>CSVインポート</th>
-				<td>
-					<div>
-						<p>※ポイント付与リストCSVを選択して下さい</p>
-						<input type="file" name="csvFile" id="csvFile" />
-						<input type="hidden" name="act" value="csvUpload" />
-					</div>
-				</td>
-			</tr>
-		</table>
+		<x-ui.field label="CSVインポート" for="csvFile" help="※ポイント付与リストCSVを選択して下さい">
+			<input type="file" name="csvFile" id="csvFile" class="ui-input" />
+			<input type="hidden" name="act" value="csvUpload" />
+		</x-ui.field>
 
-		<div style="margin-top:10px;text-align:center;">
-			<input type="button" id="sendBtn" value="CSVでポイントを一括付与を実行する" class="btn btnStyleM" />
+		<div class="flex justify-end border-t border-line pt-4">
+			<x-ui.button variant="primary" id="sendBtn" value="CSVでポイントを一括付与を実行する" icon="check">CSVでポイントを一括付与を実行する</x-ui.button>
 		</div>
 
 	</form>
 
 @if ($posted)
-	<div style="margin:10px auto;text-align:center;">
+	<div class="mt-5 grid gap-3">
 	@if (count($successIds) > 0)
-		<div style="padding:10px;border:2px solid #0000FF;color:#0000FF;background-color:#FFFFFF;"><p>下記の顧客ID（{{ count($successIds) }}件）にポイント付与しました。</p>
-		<textarea style="height:200px;width:90%;resize:none;" readonly="readonly">{{ implode(',', $successIds) }}</textarea></div>
+		<x-ui.alert variant="success"><p>下記の顧客ID（{{ count($successIds) }}件）にポイント付与しました。</p>
+		<textarea class="ui-textarea mt-2" style="height:200px;resize:none;" readonly="readonly" aria-label="付与した顧客ID">{{ implode(',', $successIds) }}</textarea></x-ui.alert>
 	@endif
 	@if (count($errorIds) > 0)
-		<div style="padding:10px;border:2px solid #FFCA28;color:#FFCA28;background-color:#FFFFFF;"><p>下記の顧客ID（{{ count($errorIds) }}件）に ポイント付与できませんでした。</p>
-		<textarea style="height:200px;width:90%;resize:none;" readonly="readonly">{{ implode(',', $errorIds) }}</textarea></div>
+		<x-ui.alert variant="warning"><p>下記の顧客ID（{{ count($errorIds) }}件）に ポイント付与できませんでした。</p>
+		<textarea class="ui-textarea mt-2" style="height:200px;resize:none;" readonly="readonly" aria-label="付与できなかった顧客ID">{{ implode(',', $errorIds) }}</textarea></x-ui.alert>
 	@endif
 	@if ($error)
-		<span style="display:block;padding:5px;border:2px solid #FF0000;color:#FF0000;background-color:#FFFFFF;">{{ $error }}</span>
+		<x-ui.alert variant="danger">{{ $error }}</x-ui.alert>
 	@endif
 	</div>
 @endif
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

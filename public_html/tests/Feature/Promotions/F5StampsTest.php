@@ -60,7 +60,7 @@ it('muestra el 仕様, crea la fila de cada tienda y guarda cada formulario', fu
         ->assertSee('<option value="2"  selected >2個</option>', false)
         ->assertSee('<option value="3600"  selected >1時間</option>', false)
         ->assertSee('jAlert("更新されました。", "通知");', false)
-        ->assertSee('■スタンプ有効期限設定');
+        ->assertSee('<h2 class="ui-card__title">スタンプ有効期限設定</h2>', false);
     expect(DB::table('tb_stamp_config')->where('tb_shop_cd', 2)->first())->limit_flg->toBe('1800')->cd->toBe(5);
 
     $this->post(route('admin.promocion.stamps.config.update'), ['act' => 'up', 'anchor_id' => 'form1', 'kankaku' => ['1' => '0', '2' => '7200'],
@@ -78,7 +78,7 @@ it('muestra el 仕様, crea la fila de cada tienda y guarda cada formulario', fu
 
     // スタンプ会計処理: 還元 por tienda (vacío → 1000)
     DB::table('tb_base_system_grandchild')->insert(['cd' => 9, 'system_name' => 'スタンプ会計処理', 'system_flg' => '1']);
-    $this->get(route('admin.promocion.stamps.config'))->assertSee('■スタンプアプリ設定');
+    $this->get(route('admin.promocion.stamps.config'))->assertSee('<h2 class="ui-card__title">スタンプアプリ設定</h2>', false);
     $this->post(route('admin.promocion.stamps.config.update'), ['act' => 'change_stamp_settings', 'stamp_settings' => [['1', '500', ''], ['2', '', '200']]]);
     expect(DB::table('tb_shop')->orderBy('cd')->get(['stamp_percentage_genkin', 'stamp_percentage_card'])->map(fn ($r) => [(float) $r->stamp_percentage_genkin, (float) $r->stamp_percentage_card])->all())
         ->toBe([[500.0, 1000.0], [1000.0, 200.0]]);
@@ -102,7 +102,7 @@ it('avisa de los afectados y al activar la caducidad la renueva', function () {
 
 it('edita las plantillas de aviso en admin_master', function () {
     $this->get(route('admin.promocion.stamps.template', ['type' => 'shikkou']))->assertOk()
-        ->assertSee('■スタンプ失効通知メール内容登録')->assertSee('{スタンプ数}', false)->assertSee('window.parent.popUpWinClose("")', false);
+        ->assertSee('<h2 class="ui-card__title">スタンプ失効通知メール内容登録</h2>', false)->assertSee('{スタンプ数}', false)->assertSee('window.parent.popUpWinClose("")', false);
 
     $this->post(route('admin.promocion.stamps.template.update', ['type' => 'alert']), ['title' => '期限のお知らせ', 'naiyou' => "{名前}様\nあと少し"])
         ->assertRedirect(route('admin.promocion.stamps.template', ['type' => 'alert', 'comp' => 1]));
@@ -146,7 +146,7 @@ it('configura la クーポンお知らせ por tienda y número de sellos', funct
         ['cd' => 8, 'tb_shop_cd' => -1, 'title' => '10%OFF', 'comment' => '', 'coupon_kubun' => '2', 'disp_flg' => '1', 'hyouji_flg' => '1', 'limit_flg' => '4', 'time_limit' => '30', 'shouhi_point' => 10],
         ['cd' => 9, 'tb_shop_cd' => 2, 'title' => '他店', 'comment' => '', 'coupon_kubun' => '2', 'disp_flg' => '1', 'hyouji_flg' => '1', 'limit_flg' => '1', 'time_limit' => '', 'shouhi_point' => 1],
     ]);
-    $this->get(route('admin.promocion.stamps.oshirase'))->assertOk()->assertSee('■クーポンお知らせ設定登録')->assertSee('<option value="500">500</option>', false);
+    $this->get(route('admin.promocion.stamps.oshirase'))->assertOk()->assertSee('<h2 class="ui-card__title">クーポンお知らせ設定登録</h2>', false)->assertSee('<option value="500">500</option>', false);
     $this->post(route('admin.promocion.stamps.oshirase.ajax'), ['tb_shop_cd' => '1', 'stamp_count' => ''])->assertSee('登録されていません');
 
     $this->post(route('admin.promocion.stamps.oshirase.ajax'), ['tb_shop_cd' => '1', 'stamp_count' => '5'])->assertOk()

@@ -6,7 +6,9 @@
        $dd          'Y/n/j' del día
        $shopCd      int|null: filtro shop_cd (el calendario no lo envía)
        $rows        LengthAwarePaginator de ['customer' => Customer, 'entry' => null | ['in','in_h','in_m','out','out_h','out_m','status','exit_status']]
-       $entryStatuses, $exitStatuses  opciones de 入室状況 / 退出状況 --}}
+       $entryStatuses, $exitStatuses  opciones de 入室状況 / 退出状況     UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/table/pager; el botón 編集 (antes imagen) conserva .img_btn y
+    creatForm(n); mismos ids por fila (staffID, syukkin_*, taikin_*, btnArea), form_search, send_work_list y entry_update.
+--}}
 @extends('layouts.legacy')
 
 @section('menu', 'clientes')
@@ -21,31 +23,15 @@
 @endphp
 
 @section('css')
-<style type="text/css"><!--
-
-.henkouArea {
-	position: relative;
-	text-align: center;
-
-}
-
-.henkouForm {
-	background: #FFFFFF;
-	border: 1px solid #336699!important;
-	position:absolute;
-	right: 0;
-	bottom: 0;
-}
-
-.henkouForm legend {
-	background: #FFFFFF;
-	border: 1px solid #336699!important;
-	font-size: small;
-}
-
-
-
---></style>
+<style>
+/* 入退室一覧 (UI moderna): la fila que se edita muestra los <select> que crea creatForm(); scroll propio en la tabla */
+.en-table { min-width: 760px; table-layout: fixed; }
+.en-table select { width: auto; max-width: 100%; margin: 1px 0; }
+.henkouArea { position: relative; text-align: center; }
+.henkouForm { position: absolute; right: 0; bottom: 0; border: 1px solid var(--crm-line-strong) !important; background: var(--crm-surface); }
+.henkouForm legend { border: 1px solid var(--crm-line-strong) !important; background: var(--crm-surface); font-size: small; }
+.en-date { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+</style>
 @endsection
 
 @section('js')
@@ -218,40 +204,34 @@ function kensuSet(parts){
 <input type="hidden" name="act" id="act" value="up" />
 </form>
 
-<div class="contents">
-<p class="h2Title">■入退室一覧</p>
-
-
-
+<x-ui.card title="入退室一覧" flush>
 <div class="form">
 @if ($rows->count() > 0)
-
-<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">@for ($i = 1; $i <= 5; $i++)<option value="{{ $i * 10 }}" {{ $kensu == $i * 10 ? 'selected' : '' }}>{{ $i * 10 }}</option>
+<div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+<p class="m-0"><span class="en-date">{{ $date->year }}年{{ $date->month }}月{{ $date->day }}日</span><br /><span class="text-[13px] text-muted">{{ $from + 1 }}件～{{ min($from + $kensu, $maxrows) }}件目/{{ $maxrows }}件中</span></p>
+<p class="maxListLength m-0 flex items-center gap-2"><label for="kensu_act" class="text-[13px] text-muted">表示件数</label><select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">@for ($i = 1; $i <= 5; $i++)<option value="{{ $i * 10 }}" {{ $kensu == $i * 10 ? 'selected' : '' }}>{{ $i * 10 }}</option>
 @endfor</select></p>
+</div>
 
-<p><span class="attention">{{ $date->year }}年{{ $date->month }}月{{ $date->day }}日<BR>{{ $from + 1 }}件～{{ min($from + $kensu, $maxrows) }}件目/{{ $maxrows }}件中</span></p>
-
-<table class="tableBox2" style="table-layout:fixed;">
-  <tr>
-    <th>生徒番号</th>
-    <th>名前</th>
-    <th>入室時間</th>
-    <th>退室時間</th>
-    <th>入室状況</th>
-    <th>退出状況</th>
-    <th>&nbsp;</th>
-  </tr>
+<div class="ui-table-wrap">
+<table class="ui-table en-table">
+  <thead><tr>
+    <th scope="col">生徒番号</th>
+    <th scope="col">名前</th>
+    <th scope="col">入室時間</th>
+    <th scope="col">退室時間</th>
+    <th scope="col">入室状況</th>
+    <th scope="col">退出状況</th>
+    <th scope="col"><span class="sr-only">編集</span></th>
+  </tr></thead>
+  <tbody>
 
 
 @foreach ($rows as $row)
 @php($customer = $row['customer'])
 @php($entry = $row['entry'])
 @php($n = $loop->index)
-	@if ($n % 2 <> 0)
-	  <tr class="tableBg">
-	@else
 	  <tr>
-	@endif
 
     <td id="staffID{{ $n }}" number="{{ $customer->cd }}">{{ $customer->id }}</td>
     <td id="staffName{{ $n }}"><span title="{{ $customer->name_kana }}">{{ $customer->name }}</span></td>
@@ -273,7 +253,7 @@ function kensuSet(parts){
 
     <td id="syukkin_kubun{{ $n }}">{{ $entry['exit_status'] }}</td>
 
-    <td id="btnArea{{ $n }}"><img class="img_btn" src="{{ asset('legacy/system/img/btn_revise_off.gif') }}" width="40" height="20" alt="編集" onclick="creatForm({{ $n }})" /></td>
+    <td id="btnArea{{ $n }}"><button type="button" class="img_btn ui-btn ui-btn--sm" onclick="creatForm({{ $n }})">編集</button></td>
 
 
 @else
@@ -294,23 +274,24 @@ function kensuSet(parts){
   </tr>
 @endforeach
 
+  </tbody>
 </table>
+</div>
 @else
-検索条件に合った生徒は、見つかりませんでした。再度検索してください
+<x-ui.empty icon="users" title="検索条件に合った生徒は、見つかりませんでした。再度検索してください" />
 @endif
 
-<form method="get" name="send_work_list" id="send_work_list" class="form mT10" action="{{ route('admin.clientes.entries.calendar') }}">
-<input type="submit" name="send_work_list_btn" id="send_work_list_btn" value="日付選択へ戻る" />
+<div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
+<form method="get" name="send_work_list" id="send_work_list" class="form" action="{{ route('admin.clientes.entries.calendar') }}">
+<x-ui.button type="submit" name="send_work_list_btn" id="send_work_list_btn" value="日付選択へ戻る" icon="chevron-left">日付選択へ戻る</x-ui.button>
 <input type="hidden" name="dd" id="dd" value="{{ $dd }}" />
 <input type="hidden" name="se_flg" id="se_flg" value="1" />
 <input type="hidden" name="act" id="act" value="up" />
 </form>
-<ul class="btnBox2">
-@include('admin.clientes.config.partials.page-control', [
-    'paginator' => $rows,
-    'pageUrl' => fn ($p) => $listUrl(['page' => $p, 'shop_cd' => $shopCd, 'dd' => $dd, 'act' => 'up', 'kensu' => $kensu]),
-])
-</ul>
+@if ($rows->lastPage() > 1)
+<x-ui.pager :page="$rows->currentPage()" :last="$rows->lastPage()" :url="fn ($p) => $listUrl(['page' => $p, 'shop_cd' => $shopCd, 'dd' => $dd, 'act' => 'up', 'kensu' => $kensu])" class="m-0" />
+@endif
+</div>
 
 
 </div>
@@ -335,5 +316,5 @@ function kensuSet(parts){
 
 
 
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

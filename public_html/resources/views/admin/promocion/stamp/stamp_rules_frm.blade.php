@@ -2,6 +2,7 @@
 	スタンプ発行ルール 新規登録 / 修正 — legacy: system/category3/stamp/stamp_rules_frm.php
 	Variables: $mode, $action, $data, $errors (campo => mensaje), $cd, $shops, $singleShop, $isMaster, $thisYear
 	Igual que la de puntos (S3) sin los rangos de cliente, que la versión de sellos no tiene.
+	UI moderna (paso 1): x-ui.card y x-ui.button; misma tabla del formulario (fm-table, inc/_estilos_form) y mismos campos.
 --}}
 @extends('layouts.legacy')
 
@@ -48,6 +49,10 @@
 	};
 	$type = $d('type_flg');
 @endphp
+
+@section('css')
+@include('admin.promocion.inc._estilos_form')
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -119,15 +124,14 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■スタンプ発行ルール {{ $mode }}</p>
+<x-ui.card :title="'スタンプ発行ルール ' . $mode">
 
 <div>
 <form method="post" name="form1" id="form1" class="form" action="{{ $action }}">
 @csrf
 <fieldset>
 <legend>スタンプ発行ルール</legend>
-<table class="tableBox">
+<table class="tableBox fm-table">
 	<tr>
 		<th><label for="tb_shop_cd">店舗<em>※</em></label></th>
 		<td @if (isset($errors['tb_shop_cd'])) class="Ng" @endif>
@@ -211,15 +215,17 @@ $(document).ready(function() {
 </table>
 </fieldset>
 
-<div class="btnBox">
+<div class="fm-actions">
 <input type="hidden" name="cd" id="cd" value="{{ $cd }}" />
 <input type="hidden" name="act" id="act" value="up" />
-<input type="submit" name="send" id="send" class="btn btnStyleM" value="この内容で登録する" />
+<x-ui.button variant="primary" type="submit" name="send" id="send" value="この内容で登録する">この内容で登録する</x-ui.button>
 </div>
 </form>
 
+<div class="fm-help">
 @include('admin.promocion.stamp.inc.stamp_rules_help')
+</div>
 
 <!-- / .form --></div>
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

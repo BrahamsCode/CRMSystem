@@ -22,16 +22,8 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $heading }}</p>
-
-
-
-<p class="center"><img src="/system/img/loading.gif" alt="{{ $message }}" />
-<br />{{ $message }}</p>
-
-
-
-
-<!-- / .contents --></div>
+<x-ui.card :title="($heading)">
+<p class="flex flex-col items-center gap-2 py-6 text-muted"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $message }}" />
+{{ $message }}</p>
+</x-ui.card>
 @endsection

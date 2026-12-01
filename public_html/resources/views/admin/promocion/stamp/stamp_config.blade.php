@@ -2,6 +2,8 @@
 	スタンプ仕様管理 — legacy: system/category3/stamp/stamp_config.php (cada formulario envía su `act` a stamp_config_register)
 	Variables: $shops (tiendas del personal), $intervals (cd => segundos), $general (tb_stamp_config de tb_shop_cd 1),
 	  $admin (admin_master), $isMaster, $isDevelop, $isTablet, $stampAccounting (スタンプ会計処理), $rateShops, $ended
+	UI moderna (paso 1): x-ui.card (スタンプ仕様管理, スタンプ有効期限設定 y スタンプアプリ設定); mismos formularios, act y botones.
+	jquery.alerts.css y popInline.css del legacy fuera (puente y inc/_estilos_popinline).
 --}}
 @extends('layouts.legacy')
 
@@ -26,8 +28,25 @@
 @endphp
 
 @section('css')
-<link href="{{ asset('legacy/system/css/jquery.alerts.css') }}" rel="stylesheet" type="text/css" media="all" />
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}" />
+@include('admin.promocion.inc._estilos_popinline')
+@include('admin.promocion.inc._estilos_form')
+<style>
+.cfg-h { margin: 28px 0 12px; padding-top: 20px; border-top: 1px solid var(--crm-line); font-size: 16px; font-weight: 800; }
+.cfg .tableBox { width: 100%; table-layout: fixed; }
+.cfg .tableBox > tbody > tr > th, .cfg .tableBox > colgroup > col:first-child { width: 14em; }
+.cfg .tableBox td { overflow-wrap: anywhere; }
+.cfg .tableBox td table { width: 100%; }
+.cfg legend { font-weight: 700; }
+.cfg fieldset { min-width: 0; max-width: 100%; }
+.cfg .tableBox td table { table-layout: auto; }
+.cfg .tableBox td, .cfg .tableBox th { min-width: 0 !important; }
+.cfg select { max-width: 100%; }
+@media (max-width: 640px) {
+	.cfg .tableBox, .cfg .tableBox > tbody, .cfg .tableBox > tbody > tr, .cfg .tableBox > tbody > tr > th, .cfg .tableBox > tbody > tr > td { display: block; width: auto !important; }
+	.cfg .tableBox > colgroup { display: none; }
+	.cfg .tableBox > tbody > tr > td { overflow-x: auto; }
+}
+</style>
 @endsection
 
 @section('js')
@@ -170,8 +189,7 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■スタンプ仕様管理</p>
+<x-ui.card title="スタンプ仕様管理" class="cfg">
 
 <div>
 
@@ -282,7 +300,7 @@ $(document).ready(function() {
 <div class="btnBox">
 <input type="hidden" name="act" id="act" value="up" />
 <input type="hidden" name="anchor_id" value="form1" />
-<input type="submit" name="send" id="send" class="btnStyleM" value="更新" />
+<x-ui.button variant="primary" type="submit" name="send" id="send" value="更新">更新</x-ui.button>
 </div>
 
 </form>
@@ -293,11 +311,10 @@ $(document).ready(function() {
 
 <!-- / .form --></div>
 
-<!-- / .contents --></div>
+</x-ui.card>
 
 @if ($isMaster && $admin !== [])
-<div class="contents">
-<p id="stampYukoukigenSettei" class="h2Title">■スタンプ有効期限設定</p>
+<x-ui.card id="stampYukoukigenSettei" title="スタンプ有効期限設定" class="cfg">
 
 <fieldset class="form">
 <legend>スタンプ管理</legend>
@@ -318,7 +335,7 @@ $(document).ready(function() {
 		<input type="radio" name="raiten_stamp_flg" id="raiten_stamp_flg2" value="2"@if ($a('raiten_stamp_flg') === '2') checked="checked"@endif />
 		<label for="raiten_stamp_flg2">スタンプを獲得しない</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -342,7 +359,7 @@ $(document).ready(function() {
 		<input type="radio" name="stamp_shikkou_sousa" id="stamp_shikkou_sousa2" value="2"@if ($a('stamp_shikkou_sousa') !== '1') checked="checked"@endif />
 		<label for="stamp_shikkou_sousa2">スタンプ有効期間の設定を無効にする（無期限）</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -362,7 +379,7 @@ $(document).ready(function() {
 		<th><label for="stamp_shikkou_kikan"><small>有効期間</small></label></th>
 		<td style="text-align:left;">
 		<input type="text" name="stamp_shikkou_kikan" id="stamp_shikkou_kikan" class="input2S" value="{{ $a('stamp_shikkou_kikan') === '' ? 365 : $a('stamp_shikkou_kikan') }}" maxlength="3" {!! $num !!} />日<br />
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		<br />※有効期限は0～999日で設定してください。
 		</td>
 	</tr>
@@ -391,8 +408,8 @@ $(document).ready(function() {
 
 		※毎日同時刻に失効処理を実行します。<br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-		<input type="button" id="stampShikkouMail" class="btnStyleS" value="通知内容" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
+		<x-ui.button id="stampShikkouMail" value="通知内容">通知内容</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -419,8 +436,8 @@ $(document).ready(function() {
 		{!! $halfHours($alertM) !!}
 		</select>&nbsp;分に送信<br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
-		<input type="button" id="stampAlertMail" class="btnStyleS" value="通知内容" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
+		<x-ui.button id="stampAlertMail" value="通知内容">通知内容</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -445,7 +462,7 @@ $(document).ready(function() {
 		<input type="radio" name="stamp_update_type_flg" id="stamp_update_type_flg2" value="1"@if ($a('stamp_update_type_flg') === '1') checked="checked"@endif />
 		<label for="stamp_update_type_flg2">期限が切れるまで初めの取得から固定</label><br />
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -455,12 +472,10 @@ $(document).ready(function() {
 @endif
 
 </fieldset>
-<!-- / div.contents END --></div>
+</x-ui.card>
 
 @if ($stampAccounting)
-<div class="contents">
-
-<p id="stampApliSettei" class="h2Title">■スタンプアプリ設定</p>
+<x-ui.card id="stampApliSettei" title="スタンプアプリ設定" class="cfg">
 
 <form method="post" name="change_stamp_settings_form" id="change_stamp_settings_form" class="form submitForm" action="{{ $action }}">
 @csrf
@@ -488,7 +503,7 @@ $(document).ready(function() {
 		@endforeach
 		</table>
 
-		<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -496,7 +511,7 @@ $(document).ready(function() {
 <input type="hidden" name="act" value="change_stamp_settings" />
 </form>
 
-<!-- / div.contents END --></div>
+</x-ui.card>
 @endif
 @endif
 @endsection

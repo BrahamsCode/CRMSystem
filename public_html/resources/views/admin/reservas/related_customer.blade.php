@@ -5,38 +5,12 @@
       $reservation  ?object   reserva (cd, name, name_kana, moushikomi_date) o null si no existe
       $siteName     string    $site_name
     El buscador llama a ajax_search_kaiin.php y el 確定 a ajax_related_customer.php (URL legacy, responde 1).
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card/alert/field; sin jquery.alerts.css (el puente pinta jConfirm);
+    mismos #easySearchWord, #result (ajax_search_kaiin) y setMember (ajax_related_customer).
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '顧客関連づけ - ' . $siteName)
-
-@section('css')
-<link href="{{ asset('legacy/system/css/jquery.alerts.css') }}" rel="stylesheet" type="text/css" media="all" />
-
-<style type="text/css"><!--
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
-.yoyakuShousai {
-	display: inline-block;
-}
-
-.yoyakuShousai dt {
-	display: inline-block;
-}
-
-.yoyakuShousai dd {
-	display: inline-block;
-}
-
---></style>
-@endsection
 
 @section('js')
 <script type="text/javascript" src="{{ asset('legacy/system/js/jquery.alerts.js') }}"></script>
@@ -75,7 +49,7 @@ $(document).ready(function() {
 		if($("#easySearchWord").val() == preSearchWord) return false;
 		preSearchWord = $("#easySearchWord").val();
 
-		$("#result").html('<p style="text-align:center;color:red;">検索中</p>');
+		$("#result").html('<p class="py-4 text-center text-danger">検索中</p>');
 		var send_val = $("#easySearchWord").val();
 
 		$.ajax({
@@ -98,20 +72,15 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<div>
+<x-ui.card title="顧客関連づけ" class="mb-0">
 @if ($reservation)
-<div><span style="font-size: 18px; font-weight: bold;">{{ $reservation->moushikomi_date }}</span>に予約の<span style="font-size: 18px; font-weight: bold;">{{ $reservation->name }}</span>@if ($reservation->name_kana)({{ $reservation->name_kana }})@endif様 に対して、既存会員との紐づけ処理を実行しようとしています。</div>
+<x-ui.alert variant="info" class="mb-4"><p class="m-0"><strong class="text-[17px]">{{ $reservation->moushikomi_date }}</strong>に予約の<strong class="text-[17px]">{{ $reservation->name }}</strong>@if ($reservation->name_kana)({{ $reservation->name_kana }})@endif様 に対して、既存会員との紐づけ処理を実行しようとしています。</p></x-ui.alert>
 @endif
-</div>
 
-<div>
-<input type="text" name="easySearchWord" id="easySearchWord" class="inputL" style="width: 98%; font-size: 20px;" /><br />
-<small>※キーワードは ID 管理番号 名前 カナ 電話番号 メールアドレスから検索されます。</small>
-</div>
+<x-ui.field label="キーワード" for="easySearchWord" help="※キーワードは ID 管理番号 名前 カナ 電話番号 メールアドレスから検索されます。" class="mb-0">
+<input type="text" name="easySearchWord" id="easySearchWord" class="inputL ui-input text-[18px]" autocomplete="off" />
+</x-ui.field>
 
-<div id="result"></div>
-
-<!-- / .contents --></div>
+<div id="result" class="mt-4"></div>
+</x-ui.card>
 @endsection

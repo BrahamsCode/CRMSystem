@@ -2,6 +2,8 @@
 	クーポンお知らせ機能管理 — legacy: system/category3/stamp/oshirase_coupon.php
 	Variables: $shops (make_shop_options: todas para master, solo la propia para el resto)
 	El legacy mandaba el registro como query string sin codificar ("naiyou="+…): aquí jQuery codifica los datos.
+	UI moderna (paso 1): x-ui.card/field/button; mismos #tb_shop_cd, #stampSelect (show/hide), #stamp_count,
+	#changeStampSelectBtn y #couponArea (AJAX). popInline.css del legacy → inc/_estilos_popinline.
 --}}
 @extends('layouts.legacy')
 
@@ -10,7 +12,18 @@
 @section('title', 'クーポンお知らせ機能管理' . ' - ' . $siteName)
 
 @section('css')
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
+@include('admin.promocion.inc._estilos_popinline')
+@include('admin.promocion.inc._estilos_envio')
+<style>
+.oc-coupon { margin-bottom: 8px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface); }
+.oc-coupon.is-selected { border-color: var(--crm-accent); background: var(--crm-accent-soft); }
+.oc-coupon__check { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-right: 1px solid var(--crm-line); font-size: 12px; font-weight: 700; color: var(--crm-accent-soft-fg); }
+.oc-coupon dl { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 4px 10px; margin: 0; padding: 10px 14px; font-size: 13px; }
+.oc-coupon dt { color: var(--crm-muted); }
+.oc-coupon dd { margin: 0; overflow-wrap: anywhere; }
+.oc-preview { max-width: 22em; padding: 8px; border: 1px solid var(--crm-line-strong); border-radius: var(--crm-radius-ctl); }
+.sampleDecoView { max-width: 22em; max-height: 120px; overflow: auto; font-size: 12.5px; }
+</style>
 @endsection
 
 @section('js')
@@ -133,45 +146,38 @@ function selectStampCount(valor) {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■クーポンお知らせ設定登録</p>
+<x-ui.card title="クーポンお知らせ設定登録">
 
 <form action="{{ route('admin.promocion.stamps.oshirase.store') }}" method="post" name="form1" id="form" class="form" onsubmit="return submitChk()">
 @csrf
 
-<table class="tableBox8" style="margin-bottom: 5px;">
-
-<tr>
-<th width="75">店舗選択*</th>
-<td>
-<select name="tb_shop_cd" id="tb_shop_cd" class="selectBox">
+<div class="flex flex-wrap items-end gap-3">
+<x-ui.field label="店舗選択" for="tb_shop_cd" required class="mb-0 min-w-[220px] max-w-md flex-1">
+<select name="tb_shop_cd" id="tb_shop_cd" class="selectBox ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" >{{ $shop->kaishamei }}</option>
 @endforeach
 </select>
-</td>
-</tr>
+</x-ui.field>
 
-<tr id="stampSelect" style="display: none;">
-<th>スタンプ数*</th>
-<td>
-<select name="stamp_count" id="stamp_count">
+<div id="stampSelect" style="display: none;">
+<x-ui.field label="スタンプ数" for="stamp_count" required class="mb-0">
+<div class="flex items-center gap-2">
+<select name="stamp_count" id="stamp_count" class="ui-select w-auto">
 <option value="">設定済み一覧</option>
 @for ($i = 1; $i <= 500; $i++)
 <option value="{{ $i }}">{{ $i }}</option>
 @endfor
 </select>
-<input type="button" id="changeStampSelectBtn" value="表示" />
-</td>
-</tr>
+<x-ui.button id="changeStampSelectBtn" value="表示" icon="search">表示</x-ui.button>
+</div>
+</x-ui.field>
+</div>
+</div>
 
-</table>
-
-<div id="couponArea"></div>
+<div id="couponArea" class="mt-5"></div>
 
 </form>
-
-<!-- / .contents -->
-</div>
+</x-ui.card>
 @endsection

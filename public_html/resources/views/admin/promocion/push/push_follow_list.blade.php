@@ -1,6 +1,7 @@
 {{--
 	予定 / フォロー / 自動通知設定一覧 — legacy: system/category3/push/push_follow_list.php?type_flg=…
 	Variables: $typeFlg, $rows (PushFollowMaster), $kensu, $page, $maxrows, $schedule (PushSchedule), $canEdit, $activeAc
+	UI moderna (paso 1): x-ui.card/table/badge y _pager (x-ui.pager); se conservan form_search, #kensu_act y setMailStatus().
 --}}
 @php
 	$pageTitle = ['scheduled' => '予定', 'auto' => '自動', 'follow' => 'フォロー'][$typeFlg] . '通知設定';
@@ -14,28 +15,15 @@
 @section('title', $pageTitle . '一覧 - ' . $siteName)
 
 @section('css')
-<style type="text/css">
-
-.naiyouPreviewArea {
-	width: 15em;
-	max-height: 150px;
-	margin: 0;
-	overflow-y: scroll;
-	background: #D6D5D9;
-	border: 1px solid #999;
-}
-
-.naiyouPreviewArea span {
-	white-space: normal !important;
-}
-
+<style>
+.pfl-text { width: 16em; min-height: 72px; font-size: 12.5px; }
 </style>
 @endsection
 
 @section('js')
 <script type="text/javascript">
 function setMailStatus(cd, st) {
-	$('<div id="confirmChange" style="padding:10px;">' + st + 'してもよろしいですか？</div>').dialog({
+	$('<div id="confirmChange" class="p-2">' + st + 'してもよろしいですか？</div>').dialog({
 		modal: true,
 		title: '確認',
 		buttons: {
@@ -87,75 +75,69 @@ function kensuSet(parts){
 <input type="hidden" name="page" id="page" value="{{ $page }}" />
 </form>
 
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
-
 @if ($rows->isNotEmpty())
-
-<div id="form">
-<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">@include('admin.promocion.push._kensu')</select></p>
-</div>
-
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $maxrows) }}件目/{{ $maxrows }}件中</span></p>
-
-<table class="tableBox2">
+<x-ui.card :title="$pageTitle . '一覧'" :description="($from + 1) . '件～' . min($from + $kensu, $maxrows) . '件目/' . $maxrows . '件中'" flush>
+<x-slot:actions>
+<label for="kensu_act" class="text-[13px] text-muted">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">@include('admin.promocion.push._kensu')</select>
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
 	<tr>
-	<th>ID</th>
-	<th>配信日時</th>
-	<th>通知タイトル</th>
-	<th>配信条件</th>
-	<th>次回配信日時</th>
-	<th>&nbsp;</th>
+	<th scope="col">ID</th>
+	<th scope="col">配信日時</th>
+	<th scope="col">通知タイトル</th>
+	<th scope="col">配信条件</th>
+	<th scope="col">次回配信日時</th>
+	<th scope="col"><span class="sr-only">操作</span></th>
 	</tr>
+</x-slot:head>
 @foreach ($rows as $i => $row)
-	<tr @if ($i % 2 == 1) class="tableBg" @endif>
-	<td>{{ $row->cd }}</td>
-	<td>
+	<tr>
+	<td class="text-muted">{{ $row->cd }}</td>
+	<td class="whitespace-nowrap">
 	@if ($row->type_flg === 'scheduled')
 	{{ \App\Services\Promotions\PushSchedule::split($row->send_parameter)['send_date'] ?? '' }}<br/>{{ $row->send_time }}
 	@else
 	{{ $row->send_time }}
 	@endif
 	</td>
-	<td>{{ $row->title }}</td>
+	<td class="font-semibold">{{ $row->title }}</td>
 	<td>
-		<textarea name="naiyou" class="inputM" rows="3" readonly="readonly">{{ $row->search_display }}</textarea>
+		<textarea name="naiyou" class="ui-textarea pfl-text" rows="3" readonly="readonly" aria-label="配信条件">{{ $row->search_display }}</textarea>
 @if ($row->type_flg === 'auto')
 		<br/>{{ $schedule->describe($row->send_parameter) }}
 @endif
 	</td>
 
-	<td>
+	<td class="whitespace-nowrap">
 		@if ($row->next_send_date){{ \Illuminate\Support\Carbon::createFromTimestamp($row->next_send_date, \App\Services\Promotions\LegacyTime::ZONE)->format('Y-m-d H:i') }}@endif
 	</td>
 
-	<td align="center" style="width: 6em;">
-
+	<td>
+	<div class="flex flex-col items-start gap-1.5">
 	@if ((string) $row->disp_flg === '1')
-		<span style="color:blue;font-weight:bold;font-size:110%;">起動中</span><br/>
-		@if ($canEdit)<input type="button" class="btn btnStyleS" onclick="setMailStatus('{{ $row->cd }}', '停止')" value="停止する" style="color: #EE0000 !important;">@endif
+		<x-ui.badge variant="success">起動中</x-ui.badge>
+		@if ($canEdit)<x-ui.button size="sm" variant="danger" onclick="setMailStatus('{{ $row->cd }}', '停止')" value="停止する">停止する</x-ui.button>@endif
 	@else
-		<span style="color:red;font-weight:bold;font-size:110%;">停止中</span><br/>
-		@if ($canEdit)<input type="button" class="btn btnStyleS" onclick="setMailStatus('{{ $row->cd }}', '起動')" value="起動する" style="color: #EE0000 !important;">@endif
+		<x-ui.badge variant="danger">停止中</x-ui.badge>
+		@if ($canEdit)<x-ui.button size="sm" onclick="setMailStatus('{{ $row->cd }}', '起動')" value="起動する">起動する</x-ui.button>@endif
 	@endif
 
 	@if ($canEdit)
-	<input type="button" class="btn btnStyleS" value="修正する" onclick="javascript:location.href='{{ route('admin.promocion.push.create', ['type_flg' => $row->type_flg, 'cd' => $row->cd]) }}';" />
+	<x-ui.button size="sm" icon="pencil" value="修正する" onclick="javascript:location.href='{{ route('admin.promocion.push.create', ['type_flg' => $row->type_flg, 'cd' => $row->cd]) }}';">修正する</x-ui.button>
 	@endif
+	</div>
 	</td>
 
   </tr>
 @endforeach
-
-</table>
-
-<ul class="btnBox2">
+</x-ui.table>
+<x-slot:footer>
 @include('admin.promocion.push._pager', ['url' => $listUrl, 'params' => ['type_flg' => $typeFlg]])
-</ul>
-
+</x-slot:footer>
+</x-ui.card>
 @else
-<p>{{ $pageTitle }}はありません</p>
+<x-ui.card :title="$pageTitle . '一覧'"><x-ui.empty icon="inbox" :title="$pageTitle . 'はありません'" /></x-ui.card>
 @endif
-
-<!-- / .contents --></div>
 @endsection

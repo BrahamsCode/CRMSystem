@@ -34,9 +34,9 @@ it('muestra el buscador y, al buscar, los clientes vigentes con el botón de eti
     $this->get(route('admin.promocion.dm.index'))
         ->assertOk()
         ->assertSee('<title>DM発行 - ', false)
-        ->assertSee('■DM発行顧客検索条件')
+        ->assertSee('<h2 class="ui-card__title">DM発行顧客検索条件</h2>', false)
         ->assertSee('この条件で検索する')
-        ->assertDontSee('■顧客一覧');
+        ->assertDontSee('<h2 class="ui-card__title">顧客一覧</h2>', false);
 
     $this->post(route('admin.promocion.dm.index'), ['act' => 'up', 'se_flg' => '1', 'kensu' => 10, 'enter' => 'この条件で検索する'])
         ->assertOk()

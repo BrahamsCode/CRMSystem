@@ -41,7 +41,7 @@ describe('テンプレート管理', function () {
     it('abre la lista con las categorías visibles', function () {
         $this->get(route('admin.promocion.templates.index'))
             ->assertOk()
-            ->assertSee('■テンプレート管理')
+            ->assertSee('<h2 class="ui-card__title">テンプレート管理</h2>', false)
             ->assertSee('<option value="1">お知らせ</option>', false)
             ->assertDontSee('非表示');
     });
@@ -69,7 +69,7 @@ describe('テンプレート管理', function () {
 
     it('abre el popup de alta con las etiquetas y el de edición con los datos', function () {
         $this->get(route('admin.promocion.templates.entry'))
-            ->assertOk()->assertSee('■テンプレート登録')->assertSee('{名前}')->assertSee('{ID}')->assertDontSee('{スタンプ数}');
+            ->assertOk()->assertSee('<h2 class="ui-card__title">テンプレート登録</h2>', false)->assertSee('{名前}')->assertSee('{ID}')->assertDontSee('{スタンプ数}');
 
         DB::table('tb_base_system_child')->insert(['cd' => 1, 'system_name' => 'スタンプ管理', 'system_flg' => '1']);
 
@@ -125,8 +125,8 @@ describe('テストメールアドレス管理', function () {
 
     it('abre la pantalla con el selector de tiendas (master) y el formulario de la tienda', function () {
         $this->get(route('admin.promocion.test-addresses.index'))->assertOk()->assertSee('▼店舗選択')->assertDontSee('テストメールアドレス登録情報');
-        $this->get(route('admin.promocion.test-addresses.index', ['shop' => 1]))->assertOk()->assertSee('■本店')->assertSee('テストメールアドレス登録情報');
-        $this->get(route('admin.promocion.test-addresses.index', ['shop' => -1]))->assertOk()->assertSee('■全店舗用');
+        $this->get(route('admin.promocion.test-addresses.index', ['shop' => 1]))->assertOk()->assertSee('<h2 class="ui-card__title">本店</h2>', false)->assertSee('テストメールアドレス登録情報');
+        $this->get(route('admin.promocion.test-addresses.index', ['shop' => -1]))->assertOk()->assertSee('<h2 class="ui-card__title">全店舗用</h2>', false);
     });
 
     it('da de alta al final, modifica, ordena y borra subiendo a los de detrás', function () {

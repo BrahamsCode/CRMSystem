@@ -29,8 +29,8 @@ beforeEach(function () {
 
 it('muestra la pantalla y crea las 9 filas de avisos 2〜10', function () {
     $this->get(route('admin.promocion.points.config'))->assertOk()
-        ->assertSee('■ポイント仕様管理')->assertSee('各店舗ごとのポイントルール設定')->assertSee('VIP')
-        ->assertSee('■マイコレ設定')->assertDontSee('店舗毎の基礎来店ポイント設定')->assertDontSee('■有料会員')
+        ->assertSee('<h2 class="ui-card__title">ポイント仕様管理</h2>', false)->assertSee('各店舗ごとのポイントルール設定')->assertSee('VIP')
+        ->assertSee('>マイコレ設定</h3>', false)->assertDontSee('店舗毎の基礎来店ポイント設定')->assertDontSee('>有料会員</h3>', false)
         ->assertSee('id="point_yukoukigen_flg2" value="2" checked', false);
 
     expect(DB::table('point_shikkou_alert')->where('flg', '1')->orderBy('sort')->pluck('sort')->all())->toBe(range(0, 8));
@@ -104,7 +104,7 @@ it('serializa la マイコレ por tienda sin tocar el 基礎来店 si no está e
 
 it('edita las plantillas de aviso en admin_master y en point_shikkou_alert', function () {
     $this->get(route('admin.promocion.points.template', ['type' => 'alert']))->assertOk()
-        ->assertSee('■ポイント有効期限切れ事前通知メール内容登録')->assertSee('{ポイント数}', false)->assertDontSee('{苗字}', false);
+        ->assertSee('<h2 class="ui-card__title">ポイント有効期限切れ事前通知メール内容登録</h2>', false)->assertSee('{ポイント数}', false)->assertDontSee('{苗字}', false);
 
     $this->post(route('admin.promocion.points.template.update', ['type' => 'shikkou']), ['title' => ' 失効 ', 'naiyou' => 'ｶﾅ'])
         ->assertRedirect(route('admin.promocion.points.template', ['type' => 'shikkou', 'comp' => 1]));
