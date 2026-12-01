@@ -15,6 +15,7 @@ $app = Join-Path $wt 'public_html'
 $contenedor = 'crm-ui-legacy'
 $imagen = 'crmsystem2-app'
 $puerto = 8090
+$receta = '2'  # subirla al cambiar los parametros de docker run (fuerza recrear el contenedor)
 
 function Write-Paso($texto) { Write-Host "-> $texto" -ForegroundColor Cyan }
 function Write-Aviso($texto) { Write-Host "!! $texto" -ForegroundColor Yellow }
@@ -51,7 +52,8 @@ if ($SoloVerificar) { Write-Paso "UI anterior: arrancaria $contenedor en http://
 if ($existe) {
     $etiquetas = docker inspect $contenedor --format '{{json .Config.Labels}}' | ConvertFrom-Json
     $proyecto = $etiquetas.'com.docker.compose.project'
-    if ($proyecto -ne $contenedor) { docker rm -f $contenedor | Out-Null; $existe = $null }
+    # Version de la receta del contenedor: si cambia (p. ej. el boton de cambio de UI), se recrea
+    if ($proyecto -ne $contenedor -or $etiquetas.'crm.receta' -ne $receta) { docker rm -f $contenedor | Out-Null; $existe = $null }
 }
 if ($existe) {
     docker start $contenedor | Out-Null
@@ -59,14 +61,16 @@ if ($existe) {
 elseif (Test-Path $app) {
     $envPrincipal = Join-Path $repo 'public_html\.env'
     $phpIni = Join-Path $repo 'docker\php.ini'
+    # Boton de cambio a la UI moderna en cada pagina HTML (sin tocar la rama congelada): scripts/ui-legacy-boton.php
+    $boton = Join-Path $PSScriptRoot 'ui-legacy-boton.php'
     docker run -d --name $contenedor --restart unless-stopped --network crmsystem2_default -p "${puerto}:8000" `
-        --label "com.docker.compose.project=$contenedor" --label com.docker.compose.service=ui-legacy `
+        --label "com.docker.compose.project=$contenedor" --label com.docker.compose.service=ui-legacy --label "crm.receta=$receta" `
         --user 1000:1000 -w /var/www/public `
         -e HOME=/tmp -e DB_HOST=db -e DB_PORT=5432 -e DB_DATABASE=crmsystem2 -e MAIL_HOST=mailpit -e MAIL_PORT=1025 `
-        -e "APP_URL=http://127.0.0.1:$puerto" -e PHP_CLI_SERVER_WORKERS=4 -e TZ=Asia/Tokyo `
+        -e "APP_URL=http://127.0.0.1:$puerto" -e PHP_CLI_SERVER_WORKERS=4 -e TZ=Asia/Tokyo -e CRM_UI_ALTERNA_URL=http://localhost:8081 `
         -v "${app}:/var/www" -v crmsystem2_vendor:/var/www/vendor:ro `
-        -v "${envPrincipal}:/var/www/.env:ro" -v "${phpIni}:/usr/local/etc/php/conf.d/zz-app.ini:ro" `
-        $imagen php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php | Out-Null
+        -v "${envPrincipal}:/var/www/.env:ro" -v "${phpIni}:/usr/local/etc/php/conf.d/zz-app.ini:ro" -v "${boton}:/opt/crm/ui-legacy-boton.php:ro" `
+        $imagen php -d auto_prepend_file=/opt/crm/ui-legacy-boton.php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php | Out-Null
 }
 if ($LASTEXITCODE -eq 0) { Write-Paso "UI anterior lista: http://127.0.0.1:$puerto/system/login.php (moderna: http://localhost:8081)" }
 else { Write-Aviso "UI anterior: no se pudo arrancar $contenedor (revisar Docker Desktop)." }
