@@ -40,6 +40,10 @@
         border: 0;
         vertical-align: middle;
     }
+    /* El fieldset del navegador no baja de min-content: una tabla ancha dentro (customer_new) ensanchaba toda la página en móvil */
+    .crm-legacy :where(fieldset) {
+        min-width: 0;
+    }
     .crm-legacy :where(address, caption, cite, code, dfn, em, var) {
         font-style: normal;
         font-weight: normal;
@@ -904,6 +908,9 @@
         /* Formularios en tabla (filas th + td, sin thead ni filas de títulos): label encima del campo */
         .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox):not(:has(> thead, > tbody > tr > th + th)):has(> tbody > tr > th + td) {
             display: table;
+            /* fijo: una tabla ancha dentro de una celda (calenderTable de 振り分け設定) hace scroll en su sitio, no ensancha la página */
+            table-layout: fixed;
+            width: 100% !important;
             overflow: visible;
         }
         .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox):not(:has(> thead, > tbody > tr > th + th)):has(> tbody > tr > th + td) > tbody > tr > :is(th, td) {

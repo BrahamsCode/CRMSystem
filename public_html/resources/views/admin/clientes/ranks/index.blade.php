@@ -8,6 +8,8 @@
        $dispFlgUpdated  bool: se acaba de guardar el 表示設定 (mensaje 「表示設定を変更しました。」)
      JS: arrastrar y soltar y casilla 表示 → system/category1/rank/ajax_customer_rank_list.php (legacy.clientes.ranks-ajax);
      削除 → admin.clientes.ranks.destroy (el legacy lo hacía con un GET a la misma URL AJAX).
+     UI moderna (préstamo S1, P3): mismos ids (#<tipo>RankList > li.ui-state-default[cd] > table.rankTbl th, #<tipo>RankResult,
+     #dispFlgResult, #rank_delete_form), campos y JS; el CSS propio pasa a .crm-ranklist (paginas.css).
 --}}
 @php
     $rankNames = ['kingaku' => '使用金額', 'raiten' => '来店回数'];
@@ -21,73 +23,6 @@
 
 @section('title', '顧客ランク設定 - ' . $siteName)
 
-@section('css')
-<style type="text/css">
-<!--
-
-.ranlListHeader
-{
-	overflow: hidden;
-}
-
-.resultTxt
-{
-	position: absolute;
-	overflow: hidden;
-	color: #FF0000;
-}
-
-.dispFlgTbl,
-.rankListUl
-{
-	margin-top: 2.5em;
-}
-
-.rankListUl li:nth-child(odd) .rankTbl
-{
-	background: #FFFFFF;
-}
-
-.rankListUl li:nth-child(even) .rankTbl
-{
-	background: #EFEFEF;
-}
-
-.rankTbl
-{
-	width: 100%;
-	margin-top: 2px;
-}
-
-.rankTbl th,
-.rankTbl td
-{
-	padding: 10px;
-	border: 1px solid #CCCCCC;
-	font-weight: normal;
-}
-
-.rankTbl .btnStyle
-{
-	display: inline-block;
-	padding: 3px 10px;
-}
-
-.ui-state-highlight
-{
-	height: 5px;
-}
-
-.ui-state-highlight,
-.ui-widget-content .ui-state-highlight
-{
-	border: 1px solid #EFDC77;
-	background: #FBF9EE;
-}
-
--->
-</style>
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -226,95 +161,67 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents pB20" style="overflow:hidden;">
-
-<p class="h2Title">■マイページへのランク表示設定</p>
-
-<form method="post" action="{{ route('admin.clientes.ranks.display') }}" class="form">
+<form method="post" action="{{ route('admin.clientes.ranks.display') }}">
 @csrf
-
-<p style="padding-top:17px;">顧客用マイページに現在の各ランクを表示するかどうかを選択します。</p>
-<div id="dispFlgResult" class="resultTxt">&nbsp;</div>
-
-<table class="tableBox dispFlgTbl">
-<tr>
-
-<td>
-<ul class="textBox mL5">
+<x-ui.card title="マイページへのランク表示設定" description="顧客用マイページに現在の各ランクを表示するかどうかを選択します。">
+<div id="dispFlgResult" class="crm-result" role="status" aria-live="polite">&nbsp;</div>
+<div class="flex flex-wrap items-center justify-between gap-3">
+<ul class="ui-choices">
 @if ($hasKingaku && $hasRaiten)
-<li><input type="radio" value="0" class="checkBtn" id="rank_disp0" name="customer_rank_disp_flg" @checked($dispFlg == '0')><label for="rank_disp0">両方表示する</label></li>
+<li><label class="ui-check" for="rank_disp0"><input type="radio" value="0" class="checkBtn" id="rank_disp0" name="customer_rank_disp_flg" @checked($dispFlg == '0')><span>両方表示する</span></label></li>
 @endif
 @if ($hasKingaku)
-<li><input type="radio" value="1" class="checkBtn" id="rank_disp1" name="customer_rank_disp_flg" @checked($dispFlg == '1')><label for="rank_disp1">使用金額ランク</label></li>
+<li><label class="ui-check" for="rank_disp1"><input type="radio" value="1" class="checkBtn" id="rank_disp1" name="customer_rank_disp_flg" @checked($dispFlg == '1')><span>使用金額ランク</span></label></li>
 @endif
 @if ($hasRaiten)
-<li><input type="radio" value="2" class="checkBtn" id="rank_disp2" name="customer_rank_disp_flg" @checked($dispFlg == '2')><label for="rank_disp2">来店回数ランク</label></li>
+<li><label class="ui-check" for="rank_disp2"><input type="radio" value="2" class="checkBtn" id="rank_disp2" name="customer_rank_disp_flg" @checked($dispFlg == '2')><span>来店回数ランク</span></label></li>
 @endif
 @if ($hasKingaku || $hasRaiten)
-<li><input type="radio" value="9" class="checkBtn" id="rank_disp9" name="customer_rank_disp_flg" @checked($dispFlg == '9')><label for="rank_disp9">ランクを表示しない</label></li>
+<li><label class="ui-check" for="rank_disp9"><input type="radio" value="9" class="checkBtn" id="rank_disp9" name="customer_rank_disp_flg" @checked($dispFlg == '9')><span>ランクを表示しない</span></label></li>
 @endif
 </ul>
-</td>
-
-<td align="center" style="width:10em;">
-<input type="submit" name="act" value="&emsp;表示を変更&emsp;" class="btnStyle" />
-</td>
-
-</tr>
-</table>
-
+<x-ui.button variant="primary" type="submit" name="act" value="&emsp;表示を変更&emsp;" icon="check">表示を変更</x-ui.button>
+</div>
+</x-ui.card>
 </form>
 
-<!-- / .contents --></div>
-
 @foreach ($types as $type)
-<div class="contents pB20">
-
-<p class="h2Title">■{{ $rankNames[$type] }}ランク設定</p>
-<div class="ranlListHeader">
-<p class="figLeft pT5">ドラッグ アンド ドロップで順番を並び替え出来ます。<br />
+<x-ui.card :title="$rankNames[$type] . 'ランク設定'">
+<x-slot:actions>
+<x-ui.button size="sm" variant="primary" icon="plus" :href="route('admin.clientes.ranks.create', $type)">{{ $rankNames[$type] }}ランクを新規追加</x-ui.button>
+</x-slot:actions>
+<p class="text-muted text-sm mb-3">ドラッグ アンド ドロップで順番を並び替え出来ます。<br />
 <small>※条件が重複した場合は、上に配置してある方が優先されます。</small></p>
-<a href="{{ route('admin.clientes.ranks.create', $type) }}" class="btnStyle figRight">　{{ $rankNames[$type] }}ランクを新規追加　</a>
-</div>
 
-<div id="{{ $type }}RankResult" class="resultTxt clearBoth">&nbsp;</div>
+<div id="{{ $type }}RankResult" class="crm-result" role="status" aria-live="polite">&nbsp;</div>
 @if ($ranks[$type]->count() > 0)
-<ul id="{{ $type }}RankList" class="rankListUl">
+<ul id="{{ $type }}RankList" class="rankListUl crm-ranklist">
 @foreach ($ranks[$type] as $rank)
 <li class="ui-state-default" cd="{{ $rank->cd }}">
-
 <table class="rankTbl">
 <tr>
-
-<th class="center" style="width:3em;">{{ $loop->iteration }}</th>
-
-<td style="width:20%;">{{ $rank->name }}</td>
+<th>{{ $loop->iteration }}</th>
+<td class="crm-ranklist__name">{{ $rank->name }}</td>
 <td>期間内の{{ $rankNames[$type] }}が {{-- ランク適用条件 --}}@if ($rank->jyouken1 !== null)<span class="bold attention">{{ number_format($rank->jyouken1) }}{{ $rankUnits[$type] }}</span> 以上@endif{{ $rank->jyouken1 !== null && $rank->jyouken2 !== null ? ' ～ ' : '' }}@if ($rank->jyouken2 !== null)<span class="bold attention">{{ number_format($rank->jyouken2) }}{{ $rankUnits[$type] }}</span> 未満@endif</td>
-
-<td class="center" style="width:5em;">
-<input type="checkbox" onclick="checkHyouji('{{ $rank->cd }}','{{ $type }}',this);" name="hyouji_flg_{{ $rank->cd }}" @checked($rank->hyouji_flg != '9') />
+<td class="crm-ranklist__flag">
+<label class="ui-check"><input type="checkbox" onclick="checkHyouji('{{ $rank->cd }}','{{ $type }}',this);" name="hyouji_flg_{{ $rank->cd }}" @checked($rank->hyouji_flg != '9') /><span class="text-sm">表示</span></label>
 </td>
-
-<td class="center" style="width:10em;">
-<a href="{{ route('admin.clientes.ranks.edit', [$type, $rank->cd]) }}" class="btnStyle">編集</a>
-<a href="javascript:void(0);" onclick="deleteBtn('{{ $rank->cd }}','{{ $type }}'); return false;" class="btnStyle">削除</a>
+<td class="crm-ranklist__actions">
+<x-ui.button size="sm" variant="ghost" icon="pencil" :href="route('admin.clientes.ranks.edit', [$type, $rank->cd])">編集</x-ui.button>
+<x-ui.button size="sm" variant="ghost" icon="trash" class="text-danger" onclick="deleteBtn('{{ $rank->cd }}','{{ $type }}'); return false;">削除</x-ui.button>
 </td>
-
 </tr>
 </table>
-
 </li>
 @endforeach
 </ul>
 @else
-<table class="rankTbl" style="margin-top:2.5em;">
-<tr><td>登録されているランクがありません。</td></tr>
-</table>
+<x-ui.empty icon="trending-up" title="登録されているランクがありません。" />
 @endif
-<!-- / .contents --></div>
+</x-ui.card>
 @endforeach
 
-<form method="post" id="rank_delete_form" action="" style="display: none">
+<form method="post" id="rank_delete_form" action="" class="displayNone">
 @csrf
 @method('DELETE')
 </form>

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use IlluminateSupportStr;
 
 /*
  * Prueba de arquitectura de la fase de UI moderna (Doc/planificacion/fase-ui-moderna.md, paso 0 punto 7;
@@ -48,4 +49,34 @@ it('los componentes x-ui.* no llevan colores sueltos: usan los tokens --crm-*', 
     // #rgb/#rrggbb o rgb(...) escritos en una vista de componentes o del layout moderno
     expect(vistasCon('/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(/', resource_path('views/components/ui'), resource_path('views/layouts/moderna')))
         ->toBe([]);
+});
+
+it('ninguna vista pasa {{ }} a un prop de x-ui.*: Blade lo escapa y el componente lo vuelve a escapar', function () {
+    // Props declarados en @props de cada componente (en camelCase, como los recibe la vista)
+    $props = collect(File::files(resource_path('views/components/ui')))
+        ->mapWithKeys(function ($f) {
+            preg_match('/@props\(\[(.*?)\]\)/s', $f->getContents(), $m);
+            preg_match_all("/'([A-Za-z]+)'(?:\s*=>)?/", $m[1] ?? '', $n);
+
+            return [str_replace('.blade.php', '', $f->getFilename()) => $n[1]];
+        });
+
+    // <x-ui.button href="{{ $url }}"> → & sale como &amp;amp;. Se escribe :href="$url" (los atributos que no son props
+    // pasan por $attributes y se escapan una sola vez: onclick="f({{ $n }})" está bien)
+    $malas = [];
+    foreach (['admin', 'layouts', 'components'] as $carpeta) {
+        foreach (File::allFiles(resource_path("views/$carpeta")) as $f) {
+            preg_match_all('/<x-ui\.([a-z-]+)((?:\s+[^\s=>"\']+(?:="[^"]*")?)*)\s*\/?>/', $f->getContents(), $tags, PREG_SET_ORDER);
+            foreach ($tags as [$tag, $componente, $atributos]) {
+                preg_match_all('/\s([a-z][a-z-]*)="([^"]*)"/', $atributos, $pares, PREG_SET_ORDER);
+                foreach ($pares as [, $nombre, $valor]) {
+                    if (str_contains($valor, '{{') && in_array(Str::camel($nombre), $props[$componente] ?? [], true)) {
+                        $malas[] = $f->getRelativePathname() . ": x-ui.$componente $nombre";
+                    }
+                }
+            }
+        }
+    }
+
+    expect($malas)->toBe([]);
 });

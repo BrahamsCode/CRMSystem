@@ -7,8 +7,6 @@
      Los formularios envían a admin.clientes.rank-schedules.update (antes customer_rank_schedule_register.php).
 --}}
 @php
-    $offStyle = 'color: #FFFFFF; font-size:30px; background: #EE0000; border: 1px solid #EE0000;';
-    $onStyle = 'color: #FFFFFF; font-size:30px; background: #336699; border: 1px solid #336699;';
 @endphp
 @extends('layouts.legacy')
 
@@ -198,79 +196,55 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents">
-
 @if ($kingaku)
-
-<p class="h2Title">■使用金額ランク 振り分け設定</p>
-
-<div class="mB10 pB20">
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.clientes.rank-schedules.update') }}">
+<form method="post" name="form1" id="form1" action="{{ route('admin.clientes.rank-schedules.update') }}">
 @csrf
-<fieldset>
-<legend style="display:none;">使用金額ランク</legend>
-
-<div class="mB10" style="padding: 0 5px; background: #F5F5F5; border: 1px solid #999999;">現在の振り分け設定は <span style="{{ $kingaku['active'] ? $onStyle : $offStyle }}">{{ $kingaku['active'] ? 'ON' : 'OFF' }}</span> です。</div>
-
+<x-ui.card title="使用金額ランク 振り分け設定">
+<x-slot:actions>
+<span class="crm-switch-state">現在の振り分け設定は <x-ui.badge :variant="$kingaku['active'] ? 'success' : 'danger'">{{ $kingaku['active'] ? 'ON' : 'OFF' }}</x-ui.badge> です。</span>
+</x-slot:actions>
+<fieldset class="m-0 border-0 p-0">
+<legend class="sr-only">使用金額ランク</legend>
 @include('admin.clientes.ranks.partials.schedule_fields', ['type' => 'kingaku', 's' => $kingaku])
-
 </fieldset>
-
-<div class="btnBox">
-<input type="button" name="enter" class="btn btnStyleM" value="この内容で設定する" onclick="return submitChk('使用金額');" />
+<x-slot:footer>
 <input type="hidden" name="act" value="kingaku" />
-<input type="button" class="btn btnStyleM" value="設定を解除する" onclick="jConfirm('設定を解除してよろしいですか？','確認', function(ret){if(ret){document.kingaku_kaijo_kingaku_form.submit();}})" />
-</div>
-
+<x-ui.button variant="ghost" class="btn" value="設定を解除する" icon="x" onclick="jConfirm('設定を解除してよろしいですか？','確認', function(ret){if(ret){document.kingaku_kaijo_kingaku_form.submit();}})">設定を解除する</x-ui.button>
+<x-ui.button variant="primary" name="enter" class="btn" value="この内容で設定する" icon="check" onclick="return submitChk('使用金額');">この内容で設定する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<form action="{{ route('admin.clientes.rank-schedules.update') }}" method="post" id="kingaku_kaijo_kingaku_form" name="kingaku_kaijo_kingaku_form" style="display: none;">
+<form action="{{ route('admin.clientes.rank-schedules.update') }}" method="post" id="kingaku_kaijo_kingaku_form" name="kingaku_kaijo_kingaku_form" class="displayNone">
 @csrf
 <input type="hidden" name="act" value="kingaku" />
 <input type="submit" value="設定解除" />
 </form>
-
-</div>
-
 @endif
 
 @if ($raiten)
-
-<p class="h2Title">■来店回数ランク 振り分け設定</p>
-
-<div class="mB10" style="padding: 0 5px; background: #F5F5F5; border: 1px solid #999999;">現在の振り分け設定は <span style="{{ $raiten['active'] ? $onStyle : $offStyle }}">{{ $raiten['active'] ? 'ON' : 'OFF' }}</span> です。</div>
-
-<div class="pB10">
-
-<form method="post" name="form2" id="form2" class="form" action="{{ route('admin.clientes.rank-schedules.update') }}">
+<form method="post" name="form2" id="form2" action="{{ route('admin.clientes.rank-schedules.update') }}">
 @csrf
-<fieldset>
-<legend style="display:none;">来店回数ランク</legend>
-
+<x-ui.card title="来店回数ランク 振り分け設定">
+<x-slot:actions>
+<span class="crm-switch-state">現在の振り分け設定は <x-ui.badge :variant="$raiten['active'] ? 'success' : 'danger'">{{ $raiten['active'] ? 'ON' : 'OFF' }}</x-ui.badge> です。</span>
+</x-slot:actions>
+<fieldset class="m-0 border-0 p-0">
+<legend class="sr-only">来店回数ランク</legend>
 @include('admin.clientes.ranks.partials.schedule_fields', ['type' => 'raiten', 's' => $raiten])
-
 </fieldset>
-
-<div class="btnBox">
-<input type="button" name="enter" class="btn btnStyleM" value="この内容で設定する" onclick="return submitChk('来店回数');" />
+<x-slot:footer>
 <input type="hidden" name="act" value="raiten" />
-<input type="button" class="btn btnStyleM" value="設定を解除する" onclick="jConfirm('設定を解除してよろしいですか？','確認', function(ret){if(ret){document.raiten_kaijo_kingaku_form.submit();}})" />
-</div>
-
+<x-ui.button variant="ghost" class="btn" value="設定を解除する" icon="x" onclick="jConfirm('設定を解除してよろしいですか？','確認', function(ret){if(ret){document.raiten_kaijo_kingaku_form.submit();}})">設定を解除する</x-ui.button>
+<x-ui.button variant="primary" name="enter" class="btn" value="この内容で設定する" icon="check" onclick="return submitChk('来店回数');">この内容で設定する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<form action="{{ route('admin.clientes.rank-schedules.update') }}" method="post" id="raiten_kaijo_kingaku_form" name="raiten_kaijo_kingaku_form" style="display: none;">
+<form action="{{ route('admin.clientes.rank-schedules.update') }}" method="post" id="raiten_kaijo_kingaku_form" name="raiten_kaijo_kingaku_form" class="displayNone">
 @csrf
 <input type="hidden" name="act" value="raiten" />
 <input type="submit" value="設定解除" />
 </form>
-
-</div>
-
 @endif
-
-<div style="height: 300px;">&nbsp;</div>
-
-<!-- / .contents --></div>
 @endsection

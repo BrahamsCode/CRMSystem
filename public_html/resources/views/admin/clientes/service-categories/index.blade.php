@@ -61,31 +61,20 @@ function submitChk2 (val) {
 @endphp
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■施術カテゴリー登録</p>
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ $item ? route('admin.clientes.service-categories.update', $item->cd) : route('admin.clientes.service-categories.store') }}" onsubmit="return submitChk()">
+<form method="post" name="form1" id="form1" action="{{ $item ? route('admin.clientes.service-categories.update', $item->cd) : route('admin.clientes.service-categories.store') }}" onsubmit="return submitChk()">
 @csrf
 @if ($item)
 @method('PUT')
 @endif
-
-
-<fieldset>
-<legend>施術カテゴリー情報</legend>
-
-<table class="tableBox">
-<tr>
-<th>店舗</th>
-<td>
+<x-ui.card title="施術カテゴリー登録" description="施術カテゴリー情報">
+<div class="ui-grid">
+<x-ui.field label="店舗" for="shop_cd">
 @if ($fixedShop)
 @php $firstShopCd = array_key_first($shops); @endphp
-{{ $shops[$firstShopCd] ?? '' }}
+<p class="ui-static">{{ $shops[$firstShopCd] ?? '' }}</p>
 <input type="hidden" name="shop_cd" value="{{ $firstShopCd }}">
 @else
-<select name="shop_cd">
+<select name="shop_cd" id="shop_cd" class="ui-select">
 <option value="">▼店舗選択</option>
 @foreach ($shops as $cd => $name)
 <option value="{{ $cd }}" @selected($selectedShop === (string) $cd)>{{ $name }}</option>
@@ -93,89 +82,47 @@ function submitChk2 (val) {
 <option value="-1" @selected($selectedShop === '-1')>全店舗</option>
 </select>
 @endif
-</td>
-</tr>
-
-<tr>
-<th>施術カテゴリー名</th>
-<td>
+</x-ui.field>
+<x-ui.field label="施術カテゴリー名" for="cate_name">
 {{-- name guardado con get_form2() (ya escapado) --}}
-<input type="text" name="cate_name" id="cate_name" class="writeArea" value="{!! $item?->name !!}" />
-</td>
-</tr>
-
-</table>
-
-</fieldset>
-
-<div class="btnBox">
+<input type="text" name="cate_name" id="cate_name" class="ui-input" value="{!! $item?->name !!}" />
+</x-ui.field>
+</div>
+<x-slot:footer>
 @if ($item)
-<input type="submit" name="enter" id="revise" value="この内容で修正する" />
 <input type="hidden" name="act" id="act" value="up" />
 <input type="hidden" name="cd" id="cd" value="{{ $item->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する" icon="check">この内容で修正する</x-ui.button>
 @else
-<input type="submit" name="enter" id="reivse" value="この内容で登録する" />
 <input type="hidden" name="act" id="act" value="new" />
+<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する" icon="plus">この内容で登録する</x-ui.button>
 @endif
-</div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■施術カテゴリー一覧</p>
-<div class="form">
-@if ($items->count() > 0)
-
-<p class="textCenter">最新から{{ $items->count() }}件</span>の該当結果を表示しています。</p>
-
-<table class="tableBox2">
-  <tr>
-    <th>No</th>
-    <th>施術カテゴリー名</th>
-    <th>店舗</th>
-    <th>修正・削除</th>
-  </tr>
-
-
+<x-ui.card title="施術カテゴリー一覧" :description="$items->count() > 0 ? '最新から' . $items->count() . '件の該当結果を表示しています。' : null" flush>
+<x-ui.table empty="施術カテゴリーは登録されていません。">
+<x-slot:head><tr><th scope="col">No</th><th scope="col">施術カテゴリー名</th><th scope="col">店舗</th><th scope="col" class="is-num">修正・削除</th></tr></x-slot:head>
 @foreach ($items as $category)
 @php $memCnt = $loop->iteration; @endphp
-@if ($loop->index % 2 <> 0)
-  <tr class="tableBg">
-@else
-  <tr>
-@endif
-    <td>{{ $category->cd }}</td>
-    <td>{!! $category->name !!}</td>
-    <td>@if ($category->tb_shop_cd === null)全店舗@else{{ $shops[$category->tb_shop_cd] ?? '' }}@endif
-    </td>
-    <td class="textCenter" width="100">
-    	<a href="{{ route('admin.clientes.service-categories.index', ['cd' => $category->cd]) }}"><img src="{{ asset('legacy/system/img/btn_revise_off.gif') }}" width="40" height="20" alt="修正" /></a>
-		<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;"><img src="{{ asset('legacy/system/img/btn_delete_off.gif') }}" width="40" height="20" alt="削除" /></a>
-
+<tr>
+<td class="tnum">{{ $category->cd }}</td>
+<td class="font-bold">{!! $category->name !!}</td>
+<td>@if ($category->tb_shop_cd === null)<x-ui.badge plain>全店舗</x-ui.badge>@else{{ $shops[$category->tb_shop_cd] ?? '' }}@endif</td>
+<td class="is-num whitespace-nowrap">
+<x-ui.button size="sm" variant="ghost" icon="pencil" :href="route('admin.clientes.service-categories.index', ['cd' => $category->cd])">修正</x-ui.button>
+<x-ui.button size="sm" variant="ghost" icon="trash" class="text-danger" onclick="submitChk2({{ $memCnt }}); return false;">削除</x-ui.button>
 <form method="post" name="form_{{ $memCnt }}" id="form_{{ $memCnt }}" class="displayNone" action="{{ route('admin.clientes.service-categories.destroy', $category->cd) }}">
 @csrf
 @method('DELETE')
 <input type="hidden" name="delete_flg" id="delete" class="btn" value="del">
 <input type="hidden" name="cd" class="btn" value="{{ $category->cd }}">
 <input type="submit" name="delete" id="delete" class="btn" value="削除する">
-</form></td>
-  </tr>
+</form>
+</td>
+</tr>
 @endforeach
-
-</table>
-@else
-施術カテゴリーは登録されていません。
-@endif
-
-<ul class="btnBox2">
-
-</ul>
-
-</div>
-
-<!-- / .contents --></div>
+</x-ui.table>
+</x-ui.card>
 @endsection

@@ -89,6 +89,8 @@ Las vistas siguen igual (`@extends('layouts.legacy')` y las mismas secciones `ti
 
 Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`, `x-*`), que pasan al elemento: así se conservan los ids y nombres que leen el servidor y los JS.
 
+**Props con valores de PHP: siempre `:prop="…"`, nunca `prop="{{ … }}"`** (aviso de S3). Blade escapa el valor de un atributo de componente y el componente lo vuelve a escapar al pintarlo con `{{ }}`: `<x-ui.button href="{{ $url }}">` saca `&` como `&amp;amp;` y el enlace se rompe. Se escribe `:href="$url"`, `:href="route(...)"`, `:title="$pageTitle . ' 登録'"`. Vale para cualquier prop de `@props` (`title`, `description`, `label`, `error`, `help`, `href`, `value`…). Los atributos que **no** son props pasan por `$attributes` y se escapan una sola vez: `onclick="submitChk2({{ $n }})"` está bien. Lo comprueba la prueba de arquitectura (§7, punto 4).
+
 ## 4. CSS puente
 
 `ui/puente.css`, capa `puente` (por debajo de `components` y `utilities`; el CSS propio de cada página, sin capa, gana siempre). Actúa solo dentro de `.crm-legacy`:
@@ -104,6 +106,10 @@ Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`
 - Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog.
 
 No cubre lo que el JS pinta con estilos en línea (`creatForm()`, `dtree.js`, `#appendArea`/`#popwindow`, `.reserve` de `add.shift.js`): se estiliza por id/clase en el paso 1 (ui-operaciones.md §2.8).
+
+### CSS propio de un módulo
+
+Cada módulo puede tener **un** archivo suyo, `resources/css/ui/<modulo>.css` (p. ej. `contenido.css` de S4), importado con **una sola línea** en `app.css`, entre `paginas.css` y `puente.css`. Solo para lo que no se pueda hacer con utilidades de Tailwind ni con `x-ui.*`, y **sin colores sueltos**: tokens `--crm-*` (o `color-mix()` sobre ellos), para que funcione con los cinco temas y el modo oscuro. Las reglas van dentro de `@layer components { … }` y con clases `crm-…` propias de la pantalla; nada de selectores globales (`table`, `input`…). Lo común a varios módulos va en `paginas.css` (S1).
 
 ## 5. Cómo migrar una vista (paso 1)
 
@@ -194,6 +200,7 @@ Sigue con `@extends('layouts.legacy-popup')` (el shell moderno del popup no tien
 1. `layouts/moderna`, `layouts/moderno-simple` y `components/ui` no enlazan `/system/css/` (ni `legacy/system/css/`).
 2. **Ninguna vista de un módulo migrado enlaza `/system/css/`**: lista `MODULOS_MIGRADOS` (hoy `['nucleo']`). Quien cierre su módulo en el paso 1 lo añade. Hoy la incumplen 5 vistas de `base`, 6 de `clientes`, 4 de `operaciones`, 11 de `promocion` (entre ellas `push_new` y `anketo_answer_analyze`), 9 de `reservas`, 3 de `terminales` y 6 de `ventas`.
 3. Sin colores sueltos en `components/ui` ni en `layouts/moderna`.
+4. Ninguna vista de `admin`, `layouts` ni `components` pasa `{{ }}` a un prop de `x-ui.*` (lee los `@props` de cada componente; ver §3).
 
 Además, `LayoutTest` comprueba en el HTML de una pantalla real que el layout moderno no carga `/system/css/`.
 

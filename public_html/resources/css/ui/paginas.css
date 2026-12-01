@@ -740,4 +740,112 @@
     .crm-legend__item.crm-col-search {
         background: color-mix(in srgb, var(--crm-success) 35%, transparent);
     }
+
+    /* Avisos de los AJAX del legacy (#dispFlgResult, #<tipo>RankResult…: .tsuchiArea / texto) */
+    .crm-result {
+        min-height: 0;
+        color: var(--crm-success);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .crm-result .tsuchiArea {
+        display: inline-flex;
+        margin: 0 0 8px;
+        padding: 6px 12px;
+        border: 1px solid var(--crm-success-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-success-soft);
+    }
+    /* Lista ordenable de ランク (li.ui-state-default > table.rankTbl; reloadRankNum renumera los th) */
+    .crm-ranklist {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .crm-ranklist > li {
+        margin: 0;
+        cursor: grab;
+    }
+    .crm-ranklist .rankTbl {
+        width: 100%;
+        margin: 0;
+        border: 1px solid var(--crm-line);
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        transition: border-color 0.12s, box-shadow 0.12s;
+    }
+    .crm-ranklist > li:hover .rankTbl {
+        border-color: var(--crm-line-strong);
+        box-shadow: var(--crm-shadow-sm);
+    }
+    .crm-ranklist .rankTbl th,
+    .crm-ranklist .rankTbl td {
+        padding: 10px 14px;
+        border: 0;
+        vertical-align: middle;
+    }
+    .crm-ranklist .rankTbl th {
+        width: 3em;
+        text-align: center;
+    }
+    .crm-ranklist .rankTbl th::before {
+        content: none;
+    }
+    .crm-ranklist .rankTbl th {
+        color: var(--crm-accent-soft-fg);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    .crm-ranklist__name {
+        width: 22%;
+        font-weight: 700;
+    }
+    .crm-ranklist__flag {
+        width: 6em;
+    }
+    .crm-ranklist__actions {
+        width: 12em;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .crm-ranklist > li.ui-state-highlight {
+        height: 48px;
+        border: 2px dashed color-mix(in srgb, var(--crm-accent) 45%, var(--crm-line));
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-accent-soft);
+    }
+    @media (max-width: 767.98px) {
+        .crm-ranklist .rankTbl,
+        .crm-ranklist .rankTbl tbody,
+        .crm-ranklist .rankTbl tr {
+            display: block;
+        }
+        .crm-ranklist .rankTbl th,
+        .crm-ranklist .rankTbl td {
+            display: inline-block;
+            width: auto;
+        }
+        .crm-ranklist__actions {
+            display: block !important;
+            text-align: left;
+        }
+    }
+
+    /* 現在の振り分け設定は ON/OFF です (antes, letra de 30px con colores sueltos) */
+    .crm-switch-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--crm-muted);
+        font-size: 13.5px;
+    }
+    .crm-switch-state .ui-badge {
+        height: 26px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
 }
