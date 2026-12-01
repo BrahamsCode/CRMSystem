@@ -5,15 +5,24 @@
 
 ## Próximo paso
 
-1. **Fase de UI moderna** (`Doc/planificacion/fase-ui-moderna.md`). Estado al 2026-12-01 (tarde):
-   - **Paso 1 hecho en las 5 ramas** y cada grupo en verde en su rama (S2 341, S4 530, S5 165, S3 304, S1 pruebas sueltas).
-   - **Fusionado en local, SIN subir:** `laravel13` = eec8fda (79 commits por delante de `origin/laravel13` = cde5f42). Merges de nucleo, operaciones, promocion, contenido y clientes, con los conflictos resueltos (`app.css` con la lista fija de imports de S1; `reservas.css` de S2; 経費 y la pantalla intermedia de reservas de S4; `MODULOS_MIGRADOS` y `KaruteMenuTest` combinados).
-   - **Siguiente, con el sí de Antony (pedido con ANTONY:, sin respuesta todavía):** pruebas sobre lo fusionado, por partes y en serie (turno de pruebas: ninguna otra sesión corre grupos a la vez), con `route:clear` → test → `route:cache`. Si salen en verde: `bash scripts/en-docker.sh npm run build`, `git push origin laravel13`, merge de `origin/laravel13` en los 5 worktrees y avisar a S2 para cerrar el 予約表. Después, paso 2 (S1 quita el interruptor `CRM_UI` y el CSS legacy sin uso según `Doc/qa/paso2-limpieza.md`; S3 regresión en navegador; S0 suite completa).
+1. **Fase de UI moderna CERRADA (2026-12-01, noche)** (`Doc/planificacion/fase-ui-moderna.md`):
+   - Paso 1 integrado y subido en `laravel13`, con la suite completa en verde (suite final: 1254 pasan, 5 omitidas, 0 fallos).
+   - Regresión en el navegador de S3 (`Doc/qa/regresion-ui-moderna.md`): sus 3 fallos están arreglados.
+     - Doble escape del nombre de tienda y de staff: S5 lo arregló en el origen de la barra superior y S2 con `LegacyPlain::text()` en 66 vistas.
+     - Scroll horizontal a 390 px: S5.
+     - Botón de :8090: S0.
+   - **Paso 2 aplazado por Antony.** Se quedan las dos UI y el interruptor `CRM_UI`, y no se borra el CSS legacy hasta que Antony decida. `Doc/qa/paso2-limpieza.md` queda como inventario.
+   - **Copia sin historia en GitLab** (Antony, 2026-12-01): `crm2-laravel13`, carpeta hermana de `CRMSystem`, en `https://peru-gitlab.neo-develop.net/neotech/refactoring/crm2-laravel13`. `main` es `laravel13` y la rama `l13/ui-legacy` es la UI anterior.
+     - Por pedido expreso de Antony **incluye las claves**: `public_html/.env`, `Doc/legacy-crm2/env-legacy.example` y `storage/app/keys/*.pem`. En `CRMSystem` y GitHub siguen fuera de git.
+     - El desarrollo sigue en `CRMSystem` (GitHub). Para actualizar la copia de GitLab se repite el mismo proceso.
+   - Pendientes sin urgencia:
+     - barrido de otros textos `get_form2` con el mismo patrón de doble escape, como los nombres de socios (lo ofreció S2);
+     - selectores de tienda en contenedores flex con nombres de 255 caracteres (aviso de S5).
    - Después de cada merge con CSS o JS: `bash scripts/en-docker.sh npm run build` en `CRMSystem/` (si `node_modules` es de root, `chown -R 1000:1000` con un `docker run` puntual).
    - **`CRMSystem/` siempre en `laravel13`.** La UI anterior ya no se muestra cambiando de rama ahí: tiene su propio worktree y puerto (abajo).
-2. **Las dos UI a la vez (Antony, 2026-12-01):** moderna en `http://localhost:8081` (`laravel13`) y anterior en `http://127.0.0.1:8090` (rama congelada `l13/ui-legacy`, worktree `../CRMSystem-ui-legacy`, contenedor `crm-ui-legacy`). Misma BD `crmsystem2`, mismas rutas y campos: solo cambia el diseño. La levanta `scripts/ui-legacy.ps1`, que llama `INICIAR-CRM.bat` (paso 4b) y también `VER-UI.bat`; este abre `scripts/cambiar-ui.html`, con el marcador «⇄ 新旧デザイン» que cambia de diseño en la misma pantalla. `127.0.0.1` y no `localhost` para que las cookies de sesión no se pisen. En local, master no entra con «master» (conserva la clave del backup); para probar: `tencho_umeda` / `NucleoDemoSeeder::DEMO_PASSWORD`. Nunca commit ni merge en `CRMSystem-ui-legacy`.
+2. **Las dos UI a la vez (Antony, 2026-12-01):** moderna en `http://localhost:8081` (`laravel13`) y anterior en `http://127.0.0.1:8090` (rama congelada `l13/ui-legacy`, worktree `../CRMSystem-ui-legacy`, contenedor `crm-ui-legacy`). Interruptor desde el HTML: botón **旧デザイン** en la barra superior moderna (S1; sale solo si `CRM_UI_ALTERNA_URL` tiene valor en el `.env`) y **⇄ 新デザイン** en :8090 (lo inyecta el contenedor con `scripts/ui-legacy-boton.php`). Misma BD `crmsystem2`, mismas rutas y campos: solo cambia el diseño. La levanta `scripts/ui-legacy.ps1`, que llama `INICIAR-CRM.bat` (paso 4b) y también `VER-UI.bat`; este abre `scripts/cambiar-ui.html`, con el marcador «⇄ 新旧デザイン» que cambia de diseño en la misma pantalla. `127.0.0.1` y no `localhost` para que las cookies de sesión no se pisen. En local, master no entra con «master» (conserva la clave del backup); para probar: `tencho_umeda` / `NucleoDemoSeeder::DEMO_PASSWORD`. Nunca commit ni merge en `CRMSystem-ui-legacy`.
 3. **Barra Bookmark (ショートカット) en :8081 y no en el dev:** no es un cambio de código. El legacy (`system/inc/header.php`, del primer commit) la dibuja solo si `tb_bookmark` tiene filas con `bookmark_flg = '1'`. En el dev y en `crm2019.backup` no hay ninguna (comprobado en solo lectura). En local, `NucleoAleatorioSeeder::bookmarks()` (S1, 85e0bb6) marcó al azar 20 de 63. Antony ya sabe cómo crear atajos (基本情報管理 → ショートカット管理). Pendiente de Antony: si se vacían en local y se quita el sorteo del seeder.
-4. Siguen esperando a Antony: VIVACRM (si se apaga su stack de :8091 para tener memoria), スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3) y el `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
+4. VIVACRM apagado por Antony el 2026-12-01 (`docker compose -p vivacrm stop`; se vuelve con `start`). Siguen esperando a Antony: スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3) y el `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
 5. `crmsystem2` (:8081 y :8090) sigue con los datos aleatorios (`CRM_SEED=20261130`).
 
 ## Protocolo de orquestación
