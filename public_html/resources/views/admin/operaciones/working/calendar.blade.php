@@ -1,5 +1,5 @@
 {{-- Legacy: system/category5/working/working_calendar.php (勤怠一覧, calendario).
-     UI moderna (2026-12-01): rejilla con partials/calendar-styles (lista en móvil); mismos formularios GET por día.
+     UI moderna (2026-12-01): rejilla con .op-cal de resources/css/ui/operaciones.css (lista en móvil); mismos formularios GET por día.
      Cambios: las flechas de mes y el 表示 de cada día son formularios GET (el legacy hacía POST) y apuntan a las rutas nuevas.
      Variables: $month, $previous, $next (LegacyMonth), $days [día => ['open' => bool, 'class' => nowday|holiday|normalday]],
        $firstWeekday (0 = domingo), $shops (tiendas que puede ver) --}}
@@ -8,10 +8,6 @@
 @section('menu', 'operaciones')
 
 @section('title', '勤怠一覧 - '.($siteName ?? ''))
-
-@section('css')
-@include('admin.operaciones.partials.calendar-styles')
-@endsection
 
 @section('js')
 <script type="text/javascript">

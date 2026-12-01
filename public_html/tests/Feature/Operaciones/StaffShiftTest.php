@@ -178,3 +178,16 @@ it('日別/月別シフト cargan add.shift.js con versión (filemtime): un camb
             ->assertDontSee('src="/system/category5/schedule/js/add.shift.js"', false);
     }
 });
+
+it('日別シフト 印刷: la ventana de impresión abre el día y la tienda elegidos (sin «&amp;» en la URL del JS)', function () {
+    seedShiftBoard();
+    loginAs('master', 'secreto1');
+    // El {{ }} escapaba el & del query string dentro del JS: window.open recibía «?shop_cd=2&amp;d=…» y la ventana
+    // imprimía la fecha de hoy (S5, UI moderna, 2026-12-01)
+    $this->get('/admin/operaciones/shifts/day?shop_cd=2&d=20260305')->assertOk()
+        ->assertSee('window.open("'.str_replace('/', '\/', route('admin.operaciones.shifts.day')).'?shop_cd=2&d=20260305&print"', false)
+        ->assertDontSee('&amp;d=20260305&print', false);
+    $this->get('/admin/operaciones/shifts/day?shop_cd=2&d=20260305&print')->assertOk()
+        ->assertSee('2026年03月05日 シフト一覧')
+        ->assertSee('screenshot("#printArea");', false);
+});

@@ -421,3 +421,119 @@ function deleteCell( $_this ) {
 	$_this.remove();
 	$("#sche_body").find(".sch" + $_this.attr("data-key")).remove();
 }
+// ================================================================================================================
+// Táctil con Pointer Events (CRM Laravel, S5, 2026-12-01; UI moderna, Doc/qa/ui-operaciones.md §2.2)
+// El código de arriba solo escucha mousedown / mousemove / mouseenter / mouseleave / mouseup, así que con el dedo no
+// se podían crear, mover ni estirar turnos. Esta capa no cambia esa lógica: traduce el gesto táctil a esos mismos
+// eventos de ratón (con pageX/pageY), de modo que el resultado (posición, ancho, data[], sch[…]) es el del ratón.
+// - Mantener pulsado HOLD ms sin moverse más de SLOP px empieza el arrastre (crear en un hueco, mover un turno,
+//   o estirarlo desde .resize). Si el dedo se mueve antes, es un scroll normal de la cuadrícula.
+// - Durante el arrastre se anula el scroll (touchmove con preventDefault) y, al soltar, el clic de compatibilidad.
+// - Un toque corto no se toca: el navegador ya envía mousedown/mouseup/click (編, ×, botones de la plantilla).
+// ShiftTouch.machine() es la máquina de estados, sin DOM, para la prueba (tests/Feature/Operaciones/ShiftTouchTest).
+// ================================================================================================================
+var ShiftTouch = (function () {
+	var HOLD = 350, SLOP = 8;
+
+	// opts.timeTableAt(clientX, clientY) → la .timeTable bajo el dedo (o null)
+	function machine(opts) {
+		var st = null; // null | { id, start, state: 'holding'|'dragging', over }
+		var coords = function (ev) { return { pageX: ev.pageX, pageY: ev.pageY, clientX: ev.clientX, clientY: ev.clientY }; };
+		var ev = function (type, el, p) { return { type: type, el: el, pageX: p.pageX, pageY: p.pageY, clientX: p.clientX, clientY: p.clientY }; };
+		return {
+			state: function () { return st ? st.state : 'idle'; },
+			down: function (p) {
+				if (p.pointerType === 'mouse' || p.isPrimary === false || st) return [];
+				st = { id: p.pointerId, start: coords(p), target: p.target, state: 'holding', over: null };
+				return [{ type: 'timer', ms: HOLD }];
+			},
+			timer: function () {
+				if (!st || st.state !== 'holding') return [];
+				st.state = 'dragging';
+				st.over = opts.timeTableAt(st.start.clientX, st.start.clientY);
+				return [ev('mousedown', st.target, st.start)];
+			},
+			move: function (p) {
+				if (!st || p.pointerId !== st.id) return [];
+				if (st.state === 'holding') {
+					if (Math.abs(p.clientX - st.start.clientX) > SLOP || Math.abs(p.clientY - st.start.clientY) > SLOP) {
+						st = null;
+						return [{ type: 'cancelTimer' }];
+					}
+					return [];
+				}
+				var out = [], tt = opts.timeTableAt(p.clientX, p.clientY), c = coords(p);
+				if (tt !== st.over) {
+					if (st.over) out.push(ev('mouseleave', st.over, c));
+					if (tt) out.push(ev('mouseenter', tt, c));
+					st.over = tt;
+				}
+				if (tt) out.push(ev('mousemove', tt, c));
+				return out;
+			},
+			up: function (p) {
+				if (!st || p.pointerId !== st.id) return [];
+				var was = st.state;
+				st = null;
+				return was === 'dragging' ? [ev('mouseup', 'document', coords(p))] : [{ type: 'cancelTimer' }];
+			},
+			cancel: function (p) {
+				if (!st || (p && p.pointerId !== st.id)) return [];
+				var was = st.state, c = st.start;
+				st = null;
+				return was === 'dragging' ? [ev('mouseup', 'document', p ? coords(p) : c)] : [{ type: 'cancelTimer' }];
+			},
+			dragging: function () { return !!st && st.state === 'dragging'; },
+			active: function () { return !!st; }
+		};
+	}
+
+	function install($, doc, win) {
+		var timer = null, dragged = false;
+		var m = machine({
+			timeTableAt: function (x, y) {
+				var el = doc.elementFromPoint(x, y);
+				return el ? ($(el).closest('.timeTable')[0] || null) : null;
+			}
+		});
+		function run(actions) {
+			$.each(actions, function (i, a) {
+				if (a.type === 'timer') {
+					clearTimeout(timer);
+					timer = setTimeout(function () { run(m.timer()); }, a.ms);
+				} else if (a.type === 'cancelTimer') {
+					clearTimeout(timer);
+				} else {
+					var e = $.Event(a.type, { pageX: a.pageX, pageY: a.pageY, clientX: a.clientX, clientY: a.clientY, which: 1, button: 0 });
+					if (a.type === 'mousedown') {
+						dragged = true;
+						$(a.el).trigger(e); // sube hasta .timeTable: los delegate de .reserve / .resize y el «Crear Reserva»
+					} else if (a.type === 'mouseup') {
+						$(doc).trigger(e);
+					} else {
+						$(a.el).triggerHandler(e); // mouseenter / mouseleave / mousemove van ligados a cada .timeTable
+					}
+				}
+			});
+		}
+		var inGrid = function (t) { return $(t).closest('.timeTable').length > 0; };
+		doc.addEventListener('pointerdown', function (e) {
+			if (inGrid(e.target)) { dragged = false; run(m.down(e)); }
+		});
+		doc.addEventListener('pointermove', function (e) { if (m.active()) run(m.move(e)); });
+		doc.addEventListener('pointerup', function (e) { if (m.active()) run(m.up(e)); });
+		doc.addEventListener('pointercancel', function (e) { if (m.active()) run(m.cancel(e)); });
+		// Mientras se arrastra, el dedo no desplaza la página ni la cuadrícula
+		doc.addEventListener('touchmove', function (e) { if (m.dragging()) e.preventDefault(); }, { passive: false });
+		// Tras un arrastre, sin el mousedown/mouseup/click de compatibilidad que crearía otro turno
+		doc.addEventListener('touchend', function (e) { if (dragged) { e.preventDefault(); dragged = false; } }, { passive: false });
+		// Sin el menú contextual de la pulsación larga dentro de la cuadrícula
+		doc.addEventListener('contextmenu', function (e) { if (inGrid(e.target)) e.preventDefault(); });
+	}
+
+	return { machine: machine, install: install, HOLD: HOLD, SLOP: SLOP };
+})();
+
+if (typeof $1113 !== 'undefined' && typeof window !== 'undefined' && window.PointerEvent) {
+	ShiftTouch.install($1113, document, window);
+}
