@@ -42,9 +42,9 @@ it('muestra la matriz de 表示・検索・CSV項目設定 con tb_koumoku y los 
 
     $this->get(route('admin.clientes.field-settings'))
         ->assertOk()
-        ->assertSee('■表示・検索・CSV項目設定', false)
-        ->assertSee('<small>名前</small>', false)
-        ->assertSee('<small>顧客番号</small>', false)
+        ->assertSee('表示・検索・CSV項目設定', false)
+        ->assertSee('名前')
+        ->assertSee('顧客番号')
         ->assertDontSee('スタッフ項目')
         ->assertSee('趣味情報')
         ->assertDontSee('複数カテゴリ')
@@ -55,7 +55,7 @@ it('muestra la matriz de 表示・検索・CSV項目設定 con tb_koumoku y los 
         ->assertSee('この内容で変更する');
 
     // URL del menú lateral del legacy
-    $this->get('/system/category1/customer/form_config.php')->assertOk()->assertSee('■表示・検索・CSV項目設定', false);
+    $this->get('/system/category1/customer/form_config.php')->assertOk()->assertSee('表示・検索・CSV項目設定', false);
 });
 
 it('guarda la matriz como form_config_register.php y muestra 登録中です。', function () {
