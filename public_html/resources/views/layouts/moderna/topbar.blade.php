@@ -7,7 +7,7 @@
 --}}
 @php
     $moduleName = $isTopPage ? '' : $legacyUi->moduleName($category);
-    $heading = $legacyUi->pageHeading($pageTitle);
+    $heading = $legacyUi->pageHeading($legacyUi->sectionText($pageTitle)); // la sección llega escapada: se escapa una vez, con {{ }}
     $bookmarks = $legacyUi->bookmarks($staff);
     $shopName = $legacyUi->currentShopName($staff);
     $userName = (string) $staff?->loginUserName();

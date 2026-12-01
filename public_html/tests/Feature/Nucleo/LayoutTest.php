@@ -375,3 +375,23 @@ it('Iconos: cada módulo y cada icono que usan el shell y los componentes existe
         ->unique()->values();
     expect($used->reject(fn ($name) => isset(App\Support\Ui\Icons::PATHS[$name]))->values()->all())->toBe([]);
 });
+
+it('UI moderna: el título de la barra superior escapa una sola vez (la sección ya llega escapada) y no deja pasar etiquetas', function () {
+    seedNucleo();
+    $this->actingAs(Staff::find(1), 'admin');
+    $nombre = '<b>&"\'';
+
+    // Como 部品一覧 de una encuesta con ese nombre: @section('title', …) escapa al guardar la sección
+    $html = Illuminate\Support\Facades\Blade::render("@extends('layouts.legacy')\n@section('menu', 'base')\n@section('title', \$nombre . ' 部品一覧 - shop')\n@section('content')<p>x</p>@endsection", ['nombre' => $nombre]);
+    expect($html)->toContain('<span aria-current="page">&lt;b&gt;&amp;&quot;&#039; 部品一覧</span>')
+        ->and($html)->not->toContain('&amp;lt;b&amp;gt;')
+        ->and($html)->toContain('<title>&lt;b&gt;&amp;&quot;&#039; 部品一覧 - shop</title>');
+
+    // Una sección con HTML sin escapar tampoco llega como etiqueta a la barra
+    $crudo = Illuminate\Support\Facades\Blade::render("@extends('layouts.legacy')\n@section('menu', 'base')\n@section('title'){!! '<img src=x onerror=alert(1)>顧客' !!}@endsection\n@section('content')<p>x</p>@endsection");
+    expect($crudo)->toContain('<span aria-current="page">顧客</span>');
+
+    $simple = Illuminate\Support\Facades\Blade::render("@extends('layouts.moderno-simple')\n@section('title', \$nombre . ' - shop')\n@section('content')<p>x</p>@endsection", ['nombre' => $nombre]);
+    expect($simple)->toContain('<title>&lt;b&gt;&amp;&quot;&#039; - shop</title>')
+        ->and($simple)->toContain('<p class="crm-simple-title">&lt;b&gt;&amp;&quot;&#039;</p>');
+});

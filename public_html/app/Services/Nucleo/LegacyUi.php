@@ -105,6 +105,16 @@ class LegacyUi
     }
 
     /**
+     * Texto plano de una sección de Blade (`@section('title', $x)` ya llega escapada como HTML): sin etiquetas y
+     * con las entidades decodificadas, para pintarlo con {{ }} y escapar una sola vez (antes salía «&lt;b&gt;&amp;»).
+     * strip_tags antes de decodificar: una etiqueta real que trajera la sección no llega nunca al HTML.
+     */
+    public function sectionText(string $html): string
+    {
+        return html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
      * Título corto de la página para la barra superior: el `<title>` del legacy sin el sufijo del sitio
      * («顧客検索 -総合業務管理システム-» → «顧客検索», «システム選択 - shop» → «システム選択»).
      */
