@@ -202,7 +202,7 @@ Se mantienen tal cual, sin tema nuevo.
 
 **Estáticos legacy sin uso desde 235cbc5** (se quitan juntos en la limpieza del paso 2, como pidió S0):
 - `legacy/system/category7/felica/js/jquery.colorbox.js`, `felica/css/colorbox.css` y `felica/css/add.css`.
-- Desde e537281, la gestión de signage/ ya no carga `/signage/css/*` ni `/signage/js/jquery-3.1.1.js`. No se pueden quitar: el PDF `admin/senalizacion/pdf/billing` (fuera de la fase) sigue enlazando `/signage/css/`.
+- Desde e537281: `/signage/css/base.css`, `signage.css`, `signage_extlink.css` y `/signage/js/jquery-3.1.1.js`. Se queda `/signage/css/pdf.css`, que usa el PDF `admin/senalizacion/pdf/billing` (fuera de la fase).
 - No entran `popupwindow-1.8*.js` ni `popupwindow.css`: S4 ya no los carga, pero `admin/promocion` (S3) sí.
 
 **Para el entorno de trabajo:** `php artisan serve` no pasa al proceso hijo el `DB_DATABASE` del contenedor y usa el del `.env` (`crmsystem2`). Para mirar un worktree en el navegador hay que usar `php -S … server.php` desde `public/`.
