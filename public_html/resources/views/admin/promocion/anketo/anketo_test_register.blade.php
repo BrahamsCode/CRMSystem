@@ -11,16 +11,8 @@
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■アンケートテスト 送信</p>
-
-
-
-<p class="center"><img src="/system/img/loading.gif" alt="送信中です。" />
-<br />送信中です。</p>
-
-
-
-
-<!-- / .contents --></div>
+<x-ui.card title="アンケートテスト 送信">
+<p class="flex flex-col items-center gap-2 py-6 text-muted"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="送信中です。" />
+送信中です。</p>
+</x-ui.card>
 @endsection

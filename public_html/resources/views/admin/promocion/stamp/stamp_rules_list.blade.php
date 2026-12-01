@@ -2,6 +2,8 @@
 	スタンプ発行ルール一覧 — legacy: system/category3/stamp/stamp_rules_list.php
 	Variables: $rules, $total, $page, $kensu, $from, $shopNames
 	El borrado del legacy era un enlace GET; aquí el mismo enlace envía un formulario POST (CSRF).
+	UI moderna (paso 1): x-ui.card/button/pager y ui-table por tienda; mismos form_cnt (kensuSet), update_hyouji_flg,
+	delete_form (deleteRule) y la ayuda del pie.
 --}}
 @extends('layouts.legacy')
 
@@ -26,6 +28,17 @@
 	$shopName = fn ($cd) => (int) $cd === -1 ? '全店舗' : ($shopNames[$cd] ?? '');
 	$listUrl = route('admin.promocion.stamps.rules.index');
 @endphp
+
+@section('css')
+<style>
+.rl-shop { margin: 16px 20px 8px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-table { table-layout: fixed; min-width: 760px; }
+.rl-table th:nth-child(1) { width: 3em; } .rl-table th:nth-child(2) { width: 14%; } .rl-table th:nth-child(3) { width: 9em; }
+.rl-table th:nth-child(5) { width: 7em; } .rl-table th:nth-child(6) { width: 4em; } .rl-table th:nth-child(7) { width: 10em; }
+.rl-clamp span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.rl-help ol { width: auto !important; max-width: 16em; border-color: var(--crm-line-strong) !important; border-radius: var(--crm-radius-ctl); }
+</style>
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -54,75 +67,81 @@ function deleteRule(cd) {
 @endsection
 
 @section('content')
-<a href="{{ route('admin.promocion.stamps.rules.create') }}">スタンプ発行ルール新規追加</a>
-
-<div class="contents">
-<p class="h2Title">■スタンプ発行ルール一覧</p>
+<x-ui.card title="スタンプ発行ルール一覧" flush>
+<x-slot:actions>
+<x-ui.button variant="primary" size="sm" :href="route('admin.promocion.stamps.rules.create')" icon="plus">スタンプ発行ルール新規追加</x-ui.button>
+</x-slot:actions>
 
 @if ($total > 0)
-<div id="form">
+<div id="form" class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+<p class="m-0 text-[13px] text-muted">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</p>
 <form method="post" name="form_cnt" id="form_cnt" class="form" action="{{ $listUrl }}">
 @csrf
-<p class="maxListLength">表示件数
-<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<p class="maxListLength m-0 flex items-center gap-2"><label for="kensu_act" class="text-[13px] text-muted">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">
 @for ($srow = 10; $srow < 60; $srow += 10)
 <option value="?kensu={{ $srow }}&page={{ $page }}"@if ($srow === $kensu) selected @endif>{{ $srow }}</option>
 @endfor
 </select>
-</form>
 </p>
+</form>
 </div>
-
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</span></p>
 
 <div class="form">
 
 <form name="update_hyouji_flg" method="post" action="{{ $listUrl }}">
 @csrf
 
-<p><input type="submit" class="btnStyleS" value="表示情報を更新"/></p>
-
-<p>※スタンプ発行ルールは<span style="font-weight: bold; color: #113366;">リストの上位にあるものほど優先</span>されます。<br />
+<div class="flex flex-wrap items-start justify-between gap-3 px-5 pb-3">
+<p class="m-0 text-[13px]">※スタンプ発行ルールは<strong class="text-accent-fg">リストの上位にあるものほど優先</strong>されます。<br />
 ※具体的な内訳は下部を参照してください。</p>
+<x-ui.button size="sm" type="submit" value="表示情報を更新" icon="check">表示情報を更新</x-ui.button>
+</div>
 
 @foreach ($rules as $i => $rule)
 	@if ($i === 0 || (string) $rules[$i - 1]->tb_shop_cd !== (string) $rule->tb_shop_cd)
 		@if ($i > 0)
-</table>
+</tbody></table></div>
 		@endif
-<p class="h3Title">{{ $shopName($rule->tb_shop_cd) }}のスタンプルール</p>
-<table class="tableBox2" style="margin-bottom: 10px;">
+<h3 class="h3Title rl-shop" title="{{ $shopName($rule->tb_shop_cd) }}">{{ $shopName($rule->tb_shop_cd) }}のスタンプルール</h3>
+<div class="ui-table-wrap"><table class="ui-table rl-table">
+<thead>
   <tr>
-    <th style="width: 5%;">&nbsp;</th>
-    <th style="width: 15%;">店舗</th>
-    <th style="width: 10%;">区分</th>
-    <th style="width: 40%;">ルール</th>
-    <th style="width: 10%;">発行スタンプ</th>
-    <th style="width: 5%;">適用</th>
-    <th style="width: 15%;">修正・削除</th>
+    <th scope="col"><span class="sr-only">No.</span></th>
+    <th scope="col">店舗</th>
+    <th scope="col">区分</th>
+    <th scope="col">ルール</th>
+    <th scope="col">発行スタンプ</th>
+    <th scope="col">適用</th>
+    <th scope="col">修正・削除</th>
   </tr>
+</thead><tbody>
 	@endif
-  <tr @if ($i % 2 !== 0) class="tableBg" @endif>
-    <td>{{ $from + 1 + $i }}</td>
-    <td>{{ $shopName($rule->tb_shop_cd) }}</td>
-    <td>{{ Rules::TYPES[(int) $rule->type_flg] ?? '' }}</td>
-    <td><span style="font-weight: bold;">{!! $ruleText($rule) !!}</span></td>
-    <td>{{ $rule->stamp_count }}倍</td>
-    <td align="center">
-	<input type="checkbox" name="hyouji_flg_array[{{ $rule->cd }}]" @if ((string) $rule->hyouji_flg !== '9') checked @endif />
+  <tr>
+    <td class="text-muted">{{ $from + 1 + $i }}</td>
+    <td class="rl-clamp"><span title="{{ $shopName($rule->tb_shop_cd) }}">{{ $shopName($rule->tb_shop_cd) }}</span></td>
+    <td class="whitespace-nowrap">{{ Rules::TYPES[(int) $rule->type_flg] ?? '' }}</td>
+    <td><span class="font-semibold">{!! $ruleText($rule) !!}</span></td>
+    <td class="is-num whitespace-nowrap">{{ $rule->stamp_count }}倍</td>
+    <td>
+	<input type="checkbox" name="hyouji_flg_array[{{ $rule->cd }}]" aria-label="適用" @if ((string) $rule->hyouji_flg !== '9') checked @endif />
 	<input type="hidden" name="update_cd[]" value="{{ $rule->cd }}" />
     </td>
-    <td align="center">
-	<a href="{{ route('admin.promocion.stamps.rules.edit', ['cd' => $rule->cd, 'kensu' => $kensu, 'page' => $page]) }}" class="btnStyle">修正</a>
-	<a href="#" onclick="return deleteRule({{ $rule->cd }});" class="btnStyle">削除</a>
+    <td>
+	<div class="flex gap-1">
+	<x-ui.button size="sm" :href="route('admin.promocion.stamps.rules.edit', ['cd' => $rule->cd, 'kensu' => $kensu, 'page' => $page])" icon="pencil">修正</x-ui.button>
+	<x-ui.button size="sm" variant="danger" href="#" onclick="return deleteRule({{ $rule->cd }});">削除</x-ui.button>
+	</div>
 	</td>
   </tr>
 	@if ($loop->last)
-</table>
+</tbody></table></div>
 	@endif
 @endforeach
 
-<p class="right"><input type="submit" class="btnStyleS" value="表示情報を更新"/></p>
+<div class="flex justify-end px-5 py-3">
+<x-ui.button size="sm" type="submit" value="表示情報を更新" icon="check">表示情報を更新</x-ui.button>
+</div>
 
 <input type="hidden" name="kensu" id="kensu" value="{{ $kensu }}" />
 <input type="hidden" name="page" id="page" value="{{ $page }}" />
@@ -138,17 +157,18 @@ function deleteRule(cd) {
 
 </div>
 
+<div class="rl-help border-t border-line px-5 py-4 text-[13px]">
 @include('admin.promocion.stamp.inc.stamp_rules_help')
+</div>
 
 @else
-該当する情報がみつかりません。<br /><br />
-
-<a href="{{ route('admin.promocion.stamps.rules.create') }}">⇒新規追加する</a><br />
+<x-ui.empty icon="inbox" title="該当する情報がみつかりません。">
+<x-ui.button :href="route('admin.promocion.stamps.rules.create')" icon="plus">⇒新規追加する</x-ui.button>
+</x-ui.empty>
 @endif
 
-<ul class="btnBox2">
-{{ \App\Support\LegacyHtml::pager($listUrl . '?', $page, $kensu, $total, '') }}
-</ul>
-
-<!-- / .contents --></div>
+@if ($kensu && $total > $kensu)
+<x-slot:footer><x-ui.pager :page="(int) $page" :last="(int) ceil($total / $kensu)" :url="fn ($l) => $listUrl . '?&page=' . $l . '&kensu=' . $kensu" class="m-0" /></x-slot:footer>
+@endif
+</x-ui.card>
 @endsection

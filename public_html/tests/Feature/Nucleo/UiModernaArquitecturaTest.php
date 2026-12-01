@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\File;
  */
 
 // Carpetas de resources/views/admin/ que ya pasaron el paso 1 (o que nunca enlazaron CSS del legacy)
-const MODULOS_MIGRADOS = ['nucleo', 'terminales'];
+const MODULOS_MIGRADOS = ['nucleo', 'terminales', 'promocion'];
 
 // Cualquier forma de enlazar un CSS del legacy: /system/css/…, asset('legacy/system/css/…')
 const CSS_LEGACY = '#(/system/css/|legacy/system/css/)#';

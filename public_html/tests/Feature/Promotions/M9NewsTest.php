@@ -36,7 +36,7 @@ it('lista los 10 últimos por update y solo muestra el formulario con ?cd=', fun
 
     $this->get('/admin/promocion/digital_signage/digital_signage_entry')
         ->assertOk()
-        ->assertSee('■新着情報一覧')
+        ->assertSee('<h2 class="ui-card__title">新着情報一覧</h2>', false)
         ->assertSee('最新から10件の該当結果を表示しています。')
         ->assertSeeInOrder(['お知らせ12', 'お知らせ11', 'お知らせ3'])
         ->assertDontSee('お知らせ2<')
@@ -46,7 +46,7 @@ it('lista los 10 últimos por update y solo muestra el formulario con ?cd=', fun
 
     $this->get('/admin/promocion/digital_signage/digital_signage_entry?cd=5')
         ->assertOk()
-        ->assertSee('■新着情報管理')
+        ->assertSee('<h2 class="ui-card__title">新着情報管理</h2>', false)
         ->assertSee('value="お知らせ5"', false)
         ->assertSee('この内容で修正する');
 

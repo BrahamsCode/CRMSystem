@@ -2,15 +2,19 @@
 	アンケートテスト — legacy: category3/anketo(2)/anketo_test.php (sin menú lateral: una columna)
 	Variables: $family, $cate, $forms, $values (POST), $errors (cd => mensaje de createform_errorcheck), $customerCd, $ok
 	Cada campo se pinta con el parcial de S2 (createform_request).
+	UI moderna (paso 1): x-ui.card/badge/button; misma tabla (fm-table) con los campos del parcial de S2 y el mismo form1.
 --}}
 @extends('layouts.legacy')
 
 @section('title', 'アンケートテスト')
 
+@section('css')
+@include('admin.promocion.inc._estilos_form')
+@endsection
+
 @section('content')
-<div class="contents">
-<div style="text-align:center;"><font size="14px" color="peru">テスト入力</font></div>
-<p class="h2Title">■アンケートテスト</p>
+<x-ui.card title="アンケートテスト">
+<x-slot:actions><x-ui.badge variant="warning">テスト入力</x-ui.badge></x-slot:actions>
 
 
 
@@ -20,7 +24,7 @@
 <div class="form">
 
 <form name="form1" action="{{ $family->route('test.store') }}" method="post">
-<table class="tableBox">
+<table class="tableBox fm-table">
 @foreach ($forms as $form)
 	<tr>
 	    <th>{{ $form->name }}@if ((string) $form->hissu === '1')<span class="attention">※</span>@endif</th>
@@ -30,7 +34,7 @@
 @endif
 {!! nl2br(e($form->comment)) !!}
 
-<br /><font color=red>@if (isset($errors[$form->cd])){{ $errors[$form->cd] }}<br>@endif</font>		</td>
+@if (isset($errors[$form->cd]))<p class="mt-1 text-danger">{{ $errors[$form->cd] }}</p>@endif		</td>
 	</tr>
 
 @endforeach
@@ -40,7 +44,7 @@
 <input type="hidden" name="act" value="up" />
 <input type="hidden" name="anketo_cate_cd" value="{{ $cate->cd }}" />
 <input type="hidden" name="kaiin_cd" value="{{ $customerCd }}" />
-<input type="submit" name="submit" value="送信" />
+<div class="fm-actions"><x-ui.button variant="primary" type="submit" name="submit" value="送信" icon="check">送信</x-ui.button></div>
 </form>
 
 </div>
@@ -50,7 +54,7 @@
 
 
 
-<!-- / .contents --></div>
+</x-ui.card>
 @if ($ok)
 <script>alert("送信しました。");</script>
 @endif

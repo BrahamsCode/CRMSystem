@@ -14,7 +14,7 @@
 	  $searchUniqid, $result (null o counts: total, pc, docomo, au, softbank, other)
 	  $carry                                           campos ocultos que se arrastran (coupon_cd, hakkou_cd, back_flg…)
 	UI moderna (paso 1): x-ui.card. 「この条件の会員一覧を見る」 abre mail_mag/customer_list en un x-ui.modal con iframe (antes
-	ventana $pop de popupwindow-1.8.js, cuya hoja /system/css/popupwindow.css ya no se carga). Los bloques de búsqueda son de S2.
+	ventana $pop de popupwindow-1.8.js, cuya hoja popupwindow.css del legacy ya no se carga). Los bloques de búsqueda son de S2.
 --}}
 @extends('layouts.legacy')
 

@@ -53,9 +53,9 @@ it('回答解析: recuento por opción, gráficos y CSV (solo master)', function
 
     $response = $this->get(route("admin.promocion.$family.analyze", ['pcd' => 10, 'which' => 'sended', 'page' => 1, 'kensu' => 20]))
         ->assertOk()
-        ->assertSee('■『満足度調査』 回答解析')
-        ->assertSeeInOrder(['[良い]', '1</span>人', '(50.0%)', '[普通]', '[悪い]', '0</span>人', '(0.0%)'], false)
-        ->assertSeeInOrder(['A： ', '[近い]', '1</span>人', 'C： ', '[美味しい]', '2</span>人'], false)
+        ->assertSee('<h2 class="ui-card__title">『満足度調査』 回答解析', false)
+        ->assertSeeInOrder(['[良い]', '1</strong>人', '(50.0%)', '[普通]', '[悪い]', '0</strong>人', '(0.0%)'], false)
+        ->assertSeeInOrder(['A： ', '[近い]', '1</strong>人', 'C： ', '[美味しい]', '2</strong>人'], false)
         ->assertSee('/system/inc/graph_pie.php?w=500&amp;h=150&amp;v='.rawurlencode('良い,1|普通,1|悪い,0'), false)
         ->assertSee('graph_bar.php', false)
         ->assertSee(route("admin.promocion.$family.answer", ['pcd' => 10, 'frmcd' => 22]))
@@ -78,7 +78,7 @@ it('回答一覧 (popup): respuestas de texto escapadas y paginadas', function (
 
     $this->get(route("admin.promocion.$family.answer", ['pcd' => 10, 'frmcd' => 22]))
         ->assertOk()
-        ->assertSee('■回答一覧')
+        ->assertSee('<h2 class="ui-card__title">回答一覧', false)
         ->assertSee('1件～1件目/1件中')
         ->assertSee('また&lt;来ます&gt;', false);
 })->with(['anketo', 'anketo2']);

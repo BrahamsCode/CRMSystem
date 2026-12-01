@@ -1,6 +1,7 @@
 {{--
 	部品 / 項目 詳細 — legacy: category3/anketo(2)/anketo_form_detail.php (+ inc/anketo_function.php addStylePrint)
 	Variables: $family, $title, $form, $data (formData: eachform<i>), $registerType, $kensu, $page
+	UI moderna (paso 1): x-ui.card/button; el 戻る de imagen pasa a botón con el mismo name/id/value.
 --}}
 @extends('layouts.legacy')
 
@@ -12,6 +13,10 @@
 	$options = in_array($form->form_type, \App\Services\Promotions\AnketoItemService::OPTION_TYPES, true);
 @endphp
 
+@section('css')
+@include('admin.promocion.inc._estilos_form')
+@endsection
+
 @section('js')
 <script type="text/javascript">
 $(document).ready(function() {
@@ -21,15 +26,14 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $title }} 詳細</p>
+<x-ui.card :title="$title . ' 詳細'">
 
 <div class="form">
 
 <fieldset>
 <legend>{{ $title }}</legend>
 
-<table class="tableBox">
+<table class="tableBox fm-table">
 
 	<tr>
 		<th><label for="name">項目タイトル</label></th>
@@ -80,28 +84,22 @@ $(document).ready(function() {
 </table>
 </fieldset>
 
-<form method="get" name="reserve_list" id="reserve_list" class="form mT10" action="{{ $family->route('forms.index') }}">
-<input type="image" name="reserve_list_btn" id="reserve_list_btn" src="/system/img/btn_back_list_off.gif" value="戻る" />
+<div class="fm-actions">
+<form method="get" name="reserve_list" id="reserve_list" class="form mr-auto" action="{{ $family->route('forms.index') }}">
+<x-ui.button type="submit" name="reserve_list_btn" id="reserve_list_btn" value="戻る" icon="chevron-left">一覧へ戻る</x-ui.button>
 <input type="hidden" name="pcd" id="pcd" value="{{ $form->tb_c3_anketo_cate_cd }}" />
 <input type="hidden" name="kensu" id="kensu" value="{{ $kensu }}" />
 <input type="hidden" name="page" id="page" value="{{ $page }}" />
 </form>
 
-
-<div class="btnBox">
-
 <form method="post" name="form1" id="form1" class="form" action="{{ $family->route('forms.edit') }}">
 <input type="hidden" name="cd" id="cd" value="{{ $form->cd }}" />
 <input type="hidden" name="pcd" id="pcd" value="{{ $form->tb_c3_anketo_cate_cd }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="修正する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="修正する" icon="pencil">修正する</x-ui.button>
 </form>
-
 </div>
 
 
 <!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

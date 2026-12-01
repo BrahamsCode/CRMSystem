@@ -21,7 +21,7 @@ it('アンケート一覧 y 過去アンケート配信一覧 (anketo), y la URL
     $this->get(route('admin.promocion.anketo.index'))
         ->assertOk()
         ->assertSee('<title>アンケート一覧 - ', false)
-        ->assertSee('■アンケート一覧')
+        ->assertSee('<h2 class="ui-card__title">アンケート一覧', false)
         ->assertSee('アンケート新規追加')
         ->assertSee('満足度調査')
         ->assertSee("管理用<br />\nメモ", false)
@@ -30,7 +30,7 @@ it('アンケート一覧 y 過去アンケート配信一覧 (anketo), y la URL
 
     $this->get(route('admin.promocion.anketo.index', ['which' => 'sended']))
         ->assertOk()
-        ->assertSee('■過去アンケート配信一覧')
+        ->assertSee('<h2 class="ui-card__title">過去アンケート配信一覧', false)
         ->assertSee('配信済み')
         ->assertDontSee('満足度調査')
         ->assertSee('性別：女性')
@@ -47,7 +47,7 @@ it('お客様アンケート一覧: «選択» guarda la encuesta activa en cont
 
     $this->get(route('admin.promocion.anketo2.index', ['which' => 'sended']))
         ->assertOk()
-        ->assertSee('■お客様アンケート一覧')
+        ->assertSee('<h2 class="ui-card__title">お客様アンケート一覧', false)
         ->assertSee('「お客様アンケートのURL」が挿入出来る', false)
         ->assertSee('満足度調査')
         ->assertDontSee('登録途中')
@@ -72,7 +72,7 @@ it('アンケート新規登録: comprueba nombre y fechas, registra con hatuban
 
     $this->get(route('admin.promocion.anketo.create'))
         ->assertOk()
-        ->assertSee('■アンケート新規登録 - ', false)
+        ->assertSee('<h2 class="ui-card__title">アンケート新規登録 - ', false)
         ->assertSee('name="start_date"', false);
 
     $this->post(route('admin.promocion.anketo.create'), ['act' => 'up', 'name' => '', 'start_date' => '2026/02/30', 'end_date' => '2026/11/01'])
@@ -103,7 +103,7 @@ it('アンケート修正: carga las fechas y guarda', function () {
 
     $this->get(route('admin.promocion.anketo.edit', ['cd' => 10, 'page' => 2, 'kensu' => 10]))
         ->assertOk()
-        ->assertSee('■アンケート修正')
+        ->assertSee('<h2 class="ui-card__title">アンケート修正', false)
         ->assertSee('value="2026/11/01"', false)
         ->assertSee('value="2026/12/31"', false)
         ->assertSee(route('admin.promocion.anketo.forms.index', ['pcd' => 10, 'page' => 2, 'kensu' => 10]));
@@ -120,7 +120,7 @@ it('お客様アンケート新規登録: sin fechas, queda pendiente (disp_flg 
 
     $this->get(route('admin.promocion.anketo2.create'))
         ->assertOk()
-        ->assertSee('■お客様アンケート新規登録')
+        ->assertSee('<h2 class="ui-card__title">お客様アンケート新規登録', false)
         ->assertDontSee('name="start_date"', false)
         ->assertSee('value="項目設定へ"', false);
 
@@ -158,12 +158,12 @@ it('acciones de la encuesta: 削除, 複製 (cabecera sin fechas + ítems) y 詳
 
     $this->get(route("admin.promocion.$family.show", ['cd' => 10]))
         ->assertOk()
-        ->assertSee('■'.$f->title().' 詳細')
+        ->assertSee('<h2 class="ui-card__title">'.$f->title().' 詳細', false)
         ->assertSee('2026/12/31');
 
     $this->post(route("admin.promocion.$family.action"), ['act' => '削除', 'anketo_cate_cd' => 10]);
     expect(DB::table($f->cateTable())->where('cd', 10)->value('disp_flg'))->toBe('9');
-    $this->get(route("admin.promocion.$family.index"))->assertDontSee('<td>10</td>', false)->assertSee('<td>60</td>', false);
+    $this->get(route("admin.promocion.$family.index"))->assertDontSee('<td class="text-muted">10</td>', false)->assertSee('<td class="text-muted">60</td>', false);
 })->with(['anketo', 'anketo2']);
 
 it('詳細 + 部品一覧 (anketo): preview de los campos, 必須情報を更新, ▲▼ y 発行条件', function () {
@@ -172,8 +172,8 @@ it('詳細 + 部品一覧 (anketo): preview de los campos, 必須情報を更新
     $this->get(route('admin.promocion.anketo.forms.index', ['pcd' => 10, 'page' => 1, 'kensu' => 20]))
         ->assertOk()
         ->assertSee('<title>『満足度調査』 部品 一覧 - ', false)
-        ->assertSee('■アンケート詳細')
-        ->assertSee('icon_syosai.gif', false)
+        ->assertSee('<h2 class="ui-card__title">アンケート詳細', false)
+        ->assertSee('title="修正"', false)
         ->assertSee('2026/11/01')
         ->assertSee('<input type="radio" name="form20" id="form200" class="checkBtn" value="良い"', false)
         ->assertSee('name="form21_2"', false)
@@ -200,7 +200,7 @@ it('詳細 + 部品一覧 (anketo): preview de los campos, 必須情報を更新
     DB::table('tb_c3_anketo_cate')->where('cd', 10)->update(['hyouji_flg' => '1']);
     $this->get(route('admin.promocion.anketo.forms.index', ['pcd' => 10]))
         ->assertSee('このアンケートを複製する')
-        ->assertDontSee('icon_syosai.gif', false)
+        ->assertDontSee('title="修正"', false)
         ->assertDontSee('必須情報を更新');
 
     $this->get(route('admin.promocion.anketo.forms.index', ['pcd' => 'x']))->assertRedirect(route('admin.promocion.anketo.index'));
@@ -211,8 +211,8 @@ it('アンケート項目一覧 (anketo2): 必須 y 回答一覧に表示 (-1)',
 
     $this->get(route('admin.promocion.anketo2.forms.index', ['pcd' => 10]))
         ->assertOk()
-        ->assertSee('■『満足度調査』 アンケート項目')
-        ->assertSee('name="hyouji_flg0" value="-1" checked', false)
+        ->assertSee('<h2 class="ui-card__title">『満足度調査』 アンケート項目', false)
+        ->assertSee('name="hyouji_flg0" value="-1" aria-label="回答一覧に表示" checked', false)
         ->assertSee('value="必須設定・回答一覧表示設定を更新"', false)
         ->assertSee('value="アンケートを削除する"', false)
         ->assertDontSee('情報修正・削除');
@@ -261,7 +261,7 @@ it('項目新規登録 / 修正 / 詳細 / 削除', function (string $family) {
 
     $this->get(route("admin.promocion.$family.forms.edit", ['cd' => 80, 'pcd' => 10]))
         ->assertOk()
-        ->assertSee('■『満足度調査』')
+        ->assertSee('<h2 class="ui-card__title">『満足度調査』', false)
         ->assertSee('<option value="セレクト" selected >セレクト</option>', false)
         ->assertSee('id="eachform1"', false)
         ->assertSee('value="30代"', false);

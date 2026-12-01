@@ -2,6 +2,8 @@
 	ポイント仕様管理 — legacy: system/category3/point/point_config.php (cada formulario envía su `act` a esta misma pantalla)
 	Variables: $admin (admin_master), $alerts (point_shikkou_alert flg 1, con alert_time_h/m), $shops (con las configuraciones
 	  de マイコレ ya deserializadas), $groups (tb_customer_group), $paidMember, $stampEnabled, $pointEnabled, $paidMemberEnabled
+	UI moderna (paso 1): x-ui.card (los bloques マイコレ設定 / 有料会員 como h3 dentro de la tarjeta); mismos formularios, act y
+	botones (変更, 通知内容). jquery.alerts.css y popInline.css del legacy fuera (puente y inc/_estilos_popinline).
 --}}
 @extends('layouts.legacy')
 
@@ -23,8 +25,25 @@
 @endphp
 
 @section('css')
-<link href="{{ asset('legacy/system/css/jquery.alerts.css') }}" rel="stylesheet" type="text/css" media="all" />
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
+@include('admin.promocion.inc._estilos_popinline')
+@include('admin.promocion.inc._estilos_form')
+<style>
+.cfg-h { margin: 28px 0 12px; padding-top: 20px; border-top: 1px solid var(--crm-line); font-size: 16px; font-weight: 800; }
+.cfg .tableBox { width: 100%; table-layout: fixed; }
+.cfg .tableBox > tbody > tr > th, .cfg .tableBox > colgroup > col:first-child { width: 14em; }
+.cfg .tableBox td { overflow-wrap: anywhere; }
+.cfg .tableBox td table { width: 100%; }
+.cfg legend { font-weight: 700; }
+.cfg fieldset { min-width: 0; max-width: 100%; }
+.cfg .tableBox td table { table-layout: auto; }
+.cfg .tableBox td, .cfg .tableBox th { min-width: 0 !important; }
+.cfg select { max-width: 100%; }
+@media (max-width: 640px) {
+	.cfg .tableBox, .cfg .tableBox > tbody, .cfg .tableBox > tbody > tr, .cfg .tableBox > tbody > tr > th, .cfg .tableBox > tbody > tr > td { display: block; width: auto !important; }
+	.cfg .tableBox > colgroup { display: none; }
+	.cfg .tableBox > tbody > tr > td { overflow-x: auto; }
+}
+</style>
 @endsection
 
 @section('js')
@@ -126,8 +145,7 @@ $(document).ready(function() {
 
 @section('content')
 @if ($stampEnabled || $pointEnabled)
-<div class="contents">
-<p class="h2Title">■ポイント仕様管理</p>
+<x-ui.card title="ポイント仕様管理" class="cfg">
 @if ($pointEnabled)
 <fieldset class="form">
 <legend>ポイント管理</legend>
@@ -146,7 +164,7 @@ $(document).ready(function() {
 		<label for="point_yukoukigen_flg1">ポイント有効期間の設定を有効にする</label><br />
 		<input type="radio" name="point_yukoukigen_flg" id="point_yukoukigen_flg2" value="2" @checked($a('point_yukoukigen_flg') === '2') />
 		<label for="point_yukoukigen_flg2">ポイント有効期間の設定を無効にする（無期限）</label><br />
-		<input type="submit" name="enter" class="btn" style="color:red!important" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -168,7 +186,7 @@ $(document).ready(function() {
 		<label for="point_shikkou_sousa1">ポイントの増減どちらかがあった場合に延長</label><br />
 		<input type="radio" name="point_shikkou_sousa" id="point_shikkou_sousa2" value="2" @checked($a('point_shikkou_sousa') === '2') />
 		<label for="point_shikkou_sousa2">ポイントの使用があった場合のみ延長</label><br />
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -186,7 +204,7 @@ $(document).ready(function() {
 		<th><label for="point_shikkou_kikan"><small>有効期間</small></label></th>
 		<td style="text-align:left;">
 		<input type="text" name="point_shikkou_kikan" id="point_shikkou_kikan" class="input2S" value="{{ $a('point_shikkou_kikan') === '' ? 365 : $a('point_shikkou_kikan') }}" maxlength="3" {!! $num !!} />日<br />
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		<br />※有効期限は0～999日で設定してください。
 		</td>
 	</tr>
@@ -211,7 +229,7 @@ $(document).ready(function() {
 		{!! $halfHours($shikkouM) !!}
 		</select>&nbsp;分<br />
 		※毎日同時刻に失効処理を実行します。<br />
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -236,7 +254,7 @@ $(document).ready(function() {
 		<select name="point_shikkou_alert_time_m" id="point_shikkou_alert_time_m">
 		{!! $halfHours($alertM) !!}
 		</select>&nbsp;分に送信
-		<input type="button" id="pointAlertMail" value="通知内容" />
+		<x-ui.button id="pointAlertMail" value="通知内容">通知内容</x-ui.button>
 		@foreach (range(2, 10) as $key => $number)
 			@php $row = $alerts[$key] ?? null; @endphp
 			<div style="margin-top: 5px;">
@@ -254,7 +272,7 @@ $(document).ready(function() {
 			</div>
 		@endforeach
 		<p style="padding: 10px; font-size: 13px;">※設定をご利用されない場合には『日数』の部分を『空白』ないし『0』でご登録ください。</p>
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -291,7 +309,7 @@ $(document).ready(function() {
 			</tr>
 			@endforeach
 		</table>
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		@if ($block['note'])
 		<div>
 			<p>※タブレットCRMポイントアプリによる操作では、当設定は適用されません。</p>
@@ -305,7 +323,7 @@ $(document).ready(function() {
 @endforeach
 
 @if ($a('application_use_flg') === '1')
-<p class="h2Title" style="margin-top:20px">■マイコレ設定</p>
+<h3 class="cfg-h">マイコレ設定</h3>
 @if ($a('beacon_use_flg') === '1')
 <form method="post" class="form" id="coming_use_beacon_form" action="{{ $action }}">
 @csrf
@@ -322,7 +340,7 @@ $(document).ready(function() {
 				<option value="{{ $key }}" @selected($a('coming_use_beacon') === (string) $key)>{{ $label }}</option>
 				@endforeach
 			</select>
-			<input type="submit" name="enter" class="btnStyleS" style="color:red!important" value="変更" />
+			<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -475,7 +493,7 @@ $(document).ready(function() {
 			</tr>
 			@endforeach
 		</table>
-		<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+		<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 		</td>
 	</tr>
 </table>
@@ -484,7 +502,7 @@ $(document).ready(function() {
 @endif
 
 @if ($paidMemberEnabled)
-<p class="h2Title" style="margin-top:20px">■有料会員</p>
+<h3 class="cfg-h">有料会員</h3>
 <form method="post" class="form" action="{{ $action }}">
 @csrf
 <table class="tableBox">
@@ -518,7 +536,7 @@ $(document).ready(function() {
 					</td>
 				</tr>
 			</table>
-			<input type="submit" name="enter" class="btn" style="color:red" value="変更" />
+			<x-ui.button variant="primary" type="submit" name="enter" value="変更">変更</x-ui.button>
 			<input type="hidden" name="act" value="change_paid_member_point_settings" />
 		</td>
 	</tr>
@@ -527,6 +545,6 @@ $(document).ready(function() {
 @endif
 </fieldset>
 @endif
-<!-- / .contents --></div>
+</x-ui.card>
 @endif
 @endsection

@@ -2,6 +2,7 @@
 	回答一覧 (respuestas de texto de un ítem, popup del 回答解析) — legacy: category3/anketo(2)/anketo_answer_shousai.php
 	(+ ../inc/page_control.php). Variables: $family, $formCd, $pcd, $rows, $total, $page, $kensu, $maxPage, $from
 	text_data se guarda como lo escribió el cliente: se imprime escapado.
+	UI moderna (paso 1): x-ui.card/table/pager; mismos form_search (kensuSet) y parent.viewAnswerDetail.
 --}}
 @extends('layouts.legacy-popup')
 
@@ -31,63 +32,44 @@ function kensuSet(parts){
 <input type="hidden" name="pcd" value="{{ $pcd }}" />
 </form>
 
-<div class="contents">
-<p class="h2Title">■回答一覧</p>
+<x-ui.card title="回答一覧" flush class="mb-0">
 @if ($total > 0)
-<div id="form"><p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<x-slot:actions>
+<div id="form" class="flex items-center gap-2"><label for="kensu_act" class="text-[13px] text-muted">表示件数</label><select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">
 @for ($i = 1; $i <= 5; $i++)
 <option value="{{ $i * 10 }}" @if ($kensu == $i * 10) selected @endif>{{ $i * 10 }}</option>
 @endfor
-</select></p></div>
+</select></div>
+</x-slot:actions>
 
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</span>
-</p>
+<p class="m-0 px-5 py-3 text-[13px] text-muted">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</p>
 
-<div class="form">
-
-<table class="tableBox2">
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th width="{{ $family->isCustomer() ? '30px' : '50px' }}"></th>
-    <th>回答内容</th>
+    <th scope="col"><span class="sr-only">No.</span></th>
+    <th scope="col">回答内容</th>
 @if ($family->isCustomer())
-    <th width="50px"></th>
+    <th scope="col"><span class="sr-only">内訳</span></th>
 @endif
   </tr>
+</x-slot:head>
 @foreach ($rows as $row => $answer)
-  <tr @if ($row % 2 != 0) class="tableBg" @endif>
-	<td>{{ $from + 1 + $row }}</td>
-
+  <tr>
+	<td class="text-muted">{{ $from + 1 + $row }}</td>
 	<td>{!! nl2br(e($answer->text_data)) !!}</td>
 @if ($family->isCustomer())
-	<td class="center"><input type="button" name="detailBtn" class="btnStyle" value="内訳" onclick="parent.viewAnswerDetail('{{ $formCd }}', {{ json_encode((string) $answer->text_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) }})" /></td>
+	<td><button type="button" name="detailBtn" class="ui-btn ui-btn--sm" value="内訳" onclick="parent.viewAnswerDetail('{{ $formCd }}', {{ json_encode((string) $answer->text_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) }})">内訳</button></td>
 @endif
   </tr>
 @endforeach
-</table>
+</x-ui.table>
 
-</div>
-
-<ul class="btnBox2">
-@if ($page != 1 && $kensu < $total)
-<li class="btn"><a href="{{ $link($page - 1) }}"><img src="/system/img/btn_back_off.gif" width="92" height="32" alt="戻る" /></a></li>
-@endif
 @if ($maxPage > 1)
-@for ($l = max(1, $page - 5); $l <= min($maxPage, $page + 5); $l++)
-@if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
+<x-slot:footer><x-ui.pager :page="(int) $page" :last="(int) $maxPage" :url="$link" class="m-0" /></x-slot:footer>
+@endif
 @else
-<li><a href="{{ $link($l) }}">{{ $l }}</a></li>
+<x-ui.empty icon="inbox" title="データがありません。" />
 @endif
-@endfor
-@endif
-@if ($page < $maxPage)
-<li class="btn"><a href="{{ $link($page + 1) }}"><img src="/system/img/btn_next_off.gif" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-
-@else
-データがありません。
-@endif
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

@@ -18,11 +18,8 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■新着情報登録</p>
-
-<div class="center"><p><img src="/system/img/loading.gif" alt="登録中です。" />
-<br />登録中です。</p></div>
-
-<!-- / .contents --></div>
+<x-ui.card title="新着情報登録">
+<p class="flex flex-col items-center gap-2 py-6 text-muted"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
+登録中です。</p>
+</x-ui.card>
 @endsection

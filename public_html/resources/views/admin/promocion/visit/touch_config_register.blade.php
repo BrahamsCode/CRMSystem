@@ -18,16 +18,8 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■カードリーダ設定</p>
-
-
-
-<p class="center"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
-<br />登録中です。</p>
-
-
-
-
-<!-- / .contents --></div>
+<x-ui.card title="カードリーダ設定">
+<p class="flex flex-col items-center gap-2 py-6 text-muted"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
+登録中です。</p>
+</x-ui.card>
 @endsection

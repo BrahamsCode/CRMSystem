@@ -1,5 +1,5 @@
 {{--
-	Ventana de popInline.js (UI moderna). Sustituye a /system/css/popInline.css: el JS sigue creando #appendArea >
+	Ventana de popInline.js (UI moderna). Sustituye a la hoja popInline.css del legacy: el JS sigue creando #appendArea >
 	#popWinWrap > #popHeadBar (.popCloseBtn) + #popWinContents > iframe#popWinContentsIframe, y las páginas hijas siguen
 	cerrando con window.parent.popUpWinClose / popUpWinReloadClose. Solo tokens.
 --}}
