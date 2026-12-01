@@ -26,7 +26,10 @@ it('来店履歴一覧: el día de negocio en curso con su análisis y su lista 
         // 来客一覧: última visita primero; la borrada no cuenta
         ->assertSeeInOrder(['来客一覧 (2026/11/27)', 'K102', 'M-102', '佐藤花子', '2026/11/28 03:00:00', 'K101', '山田太郎', '2026/11/27 09:40:00'], false)
         ->assertSee('/system/category1/inc/customer_detail.php?kaiin_cd=102&wintype=no_headers', false)
-        ->assertSee('月間表へ戻る');
+        ->assertSee('月間表へ戻る')
+        // 戻る (x-ui.button): un solo escape del href (antes &amp;amp; rompía el enlace)
+        ->assertSee('&amp;type=horizontal"', false)
+        ->assertDontSee('&amp;amp;', false);
 });
 
 it('来店履歴一覧: 月間, 年間 y 過去全て, y otra tienda', function () {

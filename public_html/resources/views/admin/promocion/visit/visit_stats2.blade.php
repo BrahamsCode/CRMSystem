@@ -208,7 +208,7 @@ window.onload = function() {
 </table>
 </div>
 @if ($modoruDisp !== '')
-<div class="mt-4"><x-ui.button size="sm" icon="chevron-left" href="{{ $self }}?shop_cd={{ rawurlencode((string) $shopCd) }}&amp;kikan={{ $modoruKikan }}&amp;udate={{ $selectedDay }}&amp;type=horizontal">{{ $modoruDisp }}</x-ui.button></div>
+<div class="mt-4"><x-ui.button size="sm" icon="chevron-left" :href="$self . '?shop_cd=' . rawurlencode((string) $shopCd) . '&kikan=' . $modoruKikan . '&udate=' . $selectedDay . '&type=horizontal'">{{ $modoruDisp }}</x-ui.button></div>
 @endif
 </x-ui.card>
 
