@@ -119,11 +119,11 @@ function kensuSet(parts){
 @if ($total > 0)
 	{{-- CSV出力の権限 --}}
 	@can('kengen', [1002, 1])
-<x-ui.button size="sm" icon="download" value="この条件でCSV出力する" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'standard'] + $exportParams) }}'">この条件でCSV出力する</x-ui.button>
+<x-ui.button size="sm" icon="download" value="この条件でCSV出力する" :onclick="'location.href=' . \Illuminate\Support\Js::from(route('admin.clientes.export', ['format' => 'standard'] + $exportParams))">この条件でCSV出力する</x-ui.button>
 
 		{{-- 2013.01.09 Aprint連携用CSV出力 (DM用CSV) --}}
 		@if ($aprintCsvEnabled)
-<x-ui.button size="sm" icon="download" value="DM用CSV出力" onclick="location.href='{{ route('admin.clientes.export', ['format' => 'ex02'] + $exportParams) }}'">DM用CSV出力</x-ui.button>
+<x-ui.button size="sm" icon="download" value="DM用CSV出力" :onclick="'location.href=' . \Illuminate\Support\Js::from(route('admin.clientes.export', ['format' => 'ex02'] + $exportParams))">DM用CSV出力</x-ui.button>
 			@if ($lineLinkedCustomerCount > 0)
 <x-ui.button size="sm" id="smatopiLineBtn" icon="share" value="LINE配信">LINE配信</x-ui.button>
 			@endif
@@ -181,12 +181,11 @@ function kensuSet(parts){
 @php
     // 2011.12.1 tablet用にボタンスクリプトを分岐
     $shousaiUrl = route('admin.clientes.show', [$customer['cd'], 'wintype' => 'no_headers']);
+    $shousaiJs = $isTablet
+        ? 'roid.popUp(' . \Illuminate\Support\Js::from($shousaiUrl) . ')'
+        : 'javascript:window.open(' . \Illuminate\Support\Js::from($shousaiUrl) . ", 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');";
 @endphp
-@if ($isTablet)
-<x-ui.button size="sm" value="詳細" onclick="roid.popUp('{{ $shousaiUrl }}')">詳細</x-ui.button>
-@else
-<x-ui.button size="sm" value="詳細" onclick="javascript:window.open('{{ $shousaiUrl }}', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');">詳細</x-ui.button>
-@endif
+<x-ui.button size="sm" value="詳細" :onclick="$shousaiJs">詳細</x-ui.button>
 @endcan
 	</td>
 </tr>

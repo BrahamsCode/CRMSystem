@@ -25,8 +25,12 @@
 	</td>
 	<td class="whitespace-nowrap text-right">
 	{{-- $btnFontColor (color en línea del botón 確定 según la versión de UI del legacy) ya no se usa: el botón es x-ui.button primary --}}
-	<x-ui.button size="sm" variant="primary" value="確定" onclick="setMember({{ \Illuminate\Support\Js::from((string) $member->cd) }}, {{ \Illuminate\Support\Js::from(e('【' . $member->id . '】  ' . $member->name)) }});">確定</x-ui.button>
-	<x-ui.button size="sm" onclick="javascript:window.open('/system/category1/inc/customer_detail.php?kaiin_cd={{ $member->cd }}&amp;wintype=no_headers', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" value="詳細">詳細</x-ui.button></td>
+	@php
+	    $setMemberJs = 'setMember(' . \Illuminate\Support\Js::from((string) $member->cd) . ', ' . \Illuminate\Support\Js::from(e('【' . $member->id . '】  ' . $member->name)) . ');';
+	    $detailJs = 'javascript:window.open(' . \Illuminate\Support\Js::from('/system/category1/inc/customer_detail.php?kaiin_cd=' . $member->cd . '&wintype=no_headers') . ", 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');";
+	@endphp
+	<x-ui.button size="sm" variant="primary" value="確定" :onclick="$setMemberJs">確定</x-ui.button>
+	<x-ui.button size="sm" :onclick="$detailJs" value="詳細">詳細</x-ui.button></td>
 </tr>
 @endforeach
 </x-ui.table>

@@ -188,7 +188,7 @@ it('reserve_list: reservas del día con estado, 会員ID y enlace al detalle', f
         ->toContain('M700')->toContain('田中 &amp; 花子')->toContain('2026/12/05 14:00')
         ->toContain('来店済</span>')->toContain('予約確定</span>')
         ->toContain('value="顧客情報"')
-        ->toContain(e(route('admin.reservas.simple.show', ['reservation' => 1, 'page' => 1, 'dd' => '2026/12/5', 'shop_cd' => '1', 'kensu' => 10])));
+        ->toContain(e('location.href=' . \Illuminate\Support\Js::from(route('admin.reservas.simple.show', ['reservation' => 1, 'page' => 1, 'dd' => '2026/12/5', 'shop_cd' => '1', 'kensu' => 10])) . ';'));
 
     // 全店舗
     $this->get(route('admin.reservas.simple.index', ['dd' => '2026/12/5']))->assertOk()->assertSee('2件</span>', false)->assertSee('非会員');

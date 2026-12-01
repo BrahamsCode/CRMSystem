@@ -25,7 +25,6 @@
 <style type="text/css">
 
 #container {
-	min-width: 500px;
 	position:fixed;
 	top:0;
 	bottom:0;

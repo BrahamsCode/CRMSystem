@@ -56,7 +56,8 @@ $(document).ready(function() {
 
 @if ($shopCd)
 <div id="karteForm">
-<x-ui.button variant="primary" size="lg" icon="receipt" onclick="window.open('{{ route('admin.ventas.sales.form', ['shop' => $shopCd]) }}', '売上データ作成', 'menubar=no, toolbar=no, scrollbars=yes');" name="karteFormOpen" id="karteFormOpen" value="　　売上データ作成フォームを開く　　">売上データ作成フォームを開く</x-ui.button>
+@php $formOpenJs = 'window.open(' . \Illuminate\Support\Js::from(route('admin.ventas.sales.form', ['shop' => $shopCd])) . ", '売上データ作成', 'menubar=no, toolbar=no, scrollbars=yes');"; @endphp
+<x-ui.button variant="primary" size="lg" icon="receipt" :onclick="$formOpenJs" name="karteFormOpen" id="karteFormOpen" value="　　売上データ作成フォームを開く　　">売上データ作成フォームを開く</x-ui.button>
 <!--■□■ /#karteForm ■□■--></div>
 @endif
 </x-ui.card>

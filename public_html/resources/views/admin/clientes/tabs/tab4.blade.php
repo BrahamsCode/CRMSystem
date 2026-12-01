@@ -86,7 +86,7 @@
 				<td>{{ $raiten->kaishamei }}</td>
 				<td class="whitespace-nowrap text-right">
 				@if ($raiten->tb_search_cate_cd != '')<x-ui.badge variant="warning">関連済</x-ui.badge>@endif
-				@if ($raiten->manual_flg == '1')<x-ui.button size="sm" variant="ghost" icon="trash" onclick="raiten_delete('{{ $raiten->cd }}'); return false;">削除</x-ui.button>@endif
+				@if ($raiten->manual_flg == '1')<x-ui.button size="sm" variant="ghost" icon="trash" :onclick="'raiten_delete(' . \Illuminate\Support\Js::from((string) $raiten->cd) . '); return false;'">削除</x-ui.button>@endif
 				</td>
 			</tr>
 	@endforeach

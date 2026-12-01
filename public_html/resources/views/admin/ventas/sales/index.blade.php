@@ -142,6 +142,7 @@ function deleteHandler( customerCD, innerGroup ) {
 <th scope="col"><span class="sr-only">削除</span></th>
 </tr></x-slot:head>
 @foreach ($paginator as $i => $row)
+@php $deleteJs = 'deleteHandler(' . \Illuminate\Support\Js::from((string) (int) $row->tb_customer_cd) . ',' . \Illuminate\Support\Js::from((string) (int) $row->category_inner_group) . ')'; @endphp
 <tr>
 <td class="tnum whitespace-nowrap">{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d h:i') }}</td>
 <td class="tnum">{{ $row->id }}</td>
@@ -149,7 +150,7 @@ function deleteHandler( customerCD, innerGroup ) {
 <td class="is-num tnum whitespace-nowrap">{{ number_format((float) $row->float_data) }}円</td>
 <td>{{ $row->staff_name }}</td>
 <td class="text-right">
-<x-ui.button size="sm" variant="danger" icon="trash" value="削除" onclick="deleteHandler({{ \Illuminate\Support\Js::from((string) (int) $row->tb_customer_cd) }},{{ \Illuminate\Support\Js::from((string) (int) $row->category_inner_group) }})">削除</x-ui.button></td>
+<x-ui.button size="sm" variant="danger" icon="trash" value="削除" :onclick="$deleteJs">削除</x-ui.button></td>
 </tr>
 @endforeach
 </x-ui.table>

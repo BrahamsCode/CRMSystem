@@ -56,7 +56,7 @@ $(document).ready(function() {
 @else
 <span class="text-xs text-muted tnum">({{ $cell['count'] }}件)</span><input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />
 @endif
-<input type="hidden" name="dd" id="{{ $cell['day'] }}" class="inputDay" value="{{ $cell['dd'] }}" ><x-ui.button size="sm" type="submit" id="{{ $cell['day'] }}" class="inputDay" value="表　示">表　示</x-ui.button></form></td>
+<input type="hidden" name="dd" id="{{ $cell['day'] }}" class="inputDay" value="{{ $cell['dd'] }}" ><x-ui.button size="sm" type="submit" :id="$cell['day']" class="inputDay" value="表　示">表　示</x-ui.button></form></td>
 @endif
 @endforeach
 </tr>

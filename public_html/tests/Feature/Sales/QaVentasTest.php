@@ -20,6 +20,6 @@ it('pasa el cd de 19 cifras como cadena al botón 削除 de 売上データ削�
     ])->assertRedirect();
 
     $this->get('/system/category1/karute_menu/karute_delete_list.php?shop=1')->assertOk()
-        ->assertSee("deleteHandler('1773810038002900241','1')", false)
+        ->assertSee(e("deleteHandler('1773810038002900241','1')"), false)
         ->assertDontSee('deleteHandler(1773810038002900241', false);
 });

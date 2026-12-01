@@ -21,14 +21,6 @@
 @section('title', 'トップ -総合業務管理システム-')
 
 @section('css')
-<style type="text/css">
-
-#container {
-	min-width: 500px;
-}
-
-</style>
-
 <link href="{{ asset('legacy/system/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 @endsection
 

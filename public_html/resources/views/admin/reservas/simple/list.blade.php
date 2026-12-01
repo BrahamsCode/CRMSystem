@@ -81,6 +81,7 @@ function kensuSet(parts){
     $shousaiPopJs = $isTablet
         ? "roid.popUp('" . $popupUrl . "');"
         : "javascript:window.open('" . $popupUrl . "', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');";
+    $detailJs = 'location.href=' . \Illuminate\Support\Js::from(route('admin.reservas.simple.show', ['reservation' => $row->cd, 'page' => $page] + $searchParams)) . ';';
 @endphp
 <tr>
     <td class="tnum whitespace-nowrap">
@@ -95,8 +96,8 @@ function kensuSet(parts){
     <td>@if ((string) $row->raiten_flg === '1')<x-ui.badge variant="success">来店済</x-ui.badge>@endif</td>
     <td>@if ($status)<x-ui.badge :variant="match ((string) $row->reserve_flg) { '1' => 'warning', '2' => 'accent', '9' => 'danger', default => 'neutral' }">{{ $status[1] }}</x-ui.badge>@endif</td>
     <td class="whitespace-nowrap text-right">
-    @if ($canSeeCustomer && (string) $row->user_cd !== '')<x-ui.button size="sm" value="顧客情報" onclick="{{ $shousaiPopJs }}">顧客情報</x-ui.button>@endif
-    <x-ui.button size="sm" variant="primary" value="予約詳細" onclick="location.href='{{ route('admin.reservas.simple.show', ['reservation' => $row->cd, 'page' => $page] + $searchParams) }}';">予約詳細</x-ui.button>
+    @if ($canSeeCustomer && (string) $row->user_cd !== '')<x-ui.button size="sm" value="顧客情報" :onclick="$shousaiPopJs">顧客情報</x-ui.button>@endif
+    <x-ui.button size="sm" variant="primary" value="予約詳細" :onclick="$detailJs">予約詳細</x-ui.button>
     </td>
 </tr>
 @endforeach
