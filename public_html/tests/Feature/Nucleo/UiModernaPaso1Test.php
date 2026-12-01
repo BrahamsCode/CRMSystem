@@ -71,3 +71,21 @@ it('基本情報管理トップ: portada moderna con el menú del módulo en tar
         ->assertDontSee('cover0.gif')
         ->assertDontSee('/system/css/', false);
 });
+
+it('puente: el botón 画像選択 de AjaxUpload tiene tamaño y texto sin mainStyle.css (pedido de S3)', function () {
+    $css = file_get_contents(resource_path('css/ui/puente.css'));
+
+    expect($css)->toContain(".crm-legacy :is(p[id^='contents_img'], #photo, #photo0, #photo2, .up_photo) {")
+        ->and($css)->toContain("content: '画像選択';")
+        ->and($css)->toMatch('#\.up_photo\)\s*\{[^}]*height:\s*38px;[^}]*cursor:\s*pointer;#s');
+});
+
+it('jquery.colorbox.js común funciona con jQuery 3 (mismo arreglo que el de category3, S3 2e1fcfd)', function () {
+    $js = file_get_contents(public_path('legacy/system/js/jquery.colorbox.js'));
+
+    expect($js)->toContain('isIE = $.support.opacity === false')
+        ->and($js)->toContain('if ($cbox.is(":hidden")) { $cbox.show(); }')
+        ->and($js)->not->toMatch('/\$\(\)\.(un)?bind\(/')
+        ->and(substr_count($js, '$(document).bind('))->toBe(2)
+        ->and(substr_count($js, '$(document).unbind('))->toBe(2);
+});

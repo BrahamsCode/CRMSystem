@@ -753,6 +753,45 @@
     .crm-legacy .innerTabRight { float: right; width: 49%; }
     .crm-legacy .clearfix::after { content: ''; display: block; clear: both; }
 
+    /* Botón 画像選択 de AjaxUpload (S3): el legacy le daba tamaño y una imagen con el texto solo en mainStyle.css.
+       AjaxUpload pone su <input type="file"> invisible encima del elemento con el tamaño de este, así que necesita
+       medidas; ids y JS sin cambios. .hover lo añade AjaxUpload al pasar el ratón. */
+    .crm-legacy :is(p[id^='contents_img'], #photo, #photo0, #photo2, .up_photo) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-sizing: border-box;
+        min-width: 120px;
+        height: 38px;
+        margin: 4px 0;
+        padding: 0 16px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font-size: 0; /* oculta el &nbsp; del marcado */
+        line-height: 1;
+        white-space: nowrap;
+        vertical-align: middle;
+        cursor: pointer;
+        box-shadow: var(--crm-shadow-xs);
+        transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .crm-legacy :is(p[id^='contents_img'], #photo, #photo0, #photo2, .up_photo)::before {
+        content: '画像選択';
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .crm-legacy :is(p[id^='contents_img'], #photo, #photo0, #photo2, .up_photo):is(:hover, .hover) {
+        border-color: color-mix(in srgb, var(--crm-line-strong) 60%, var(--crm-ink));
+        background: var(--crm-surface-2);
+    }
+    .crm-legacy :is(p[id^='contents_img'], #photo, #photo0, #photo2, .up_photo):is(:focus-visible, :focus-within) {
+        outline: none;
+        border-color: var(--crm-accent);
+        box-shadow: var(--crm-ring);
+    }
     /* ── Widgets del legacy: jquery.alerts (jAlert/jConfirm) y jQuery UI dialog ───────── */
     #popup_container {
         min-width: 300px;
