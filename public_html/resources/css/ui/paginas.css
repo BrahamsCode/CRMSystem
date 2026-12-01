@@ -636,3 +636,108 @@
         line-height: 1.5;
     }
 }
+
+/* Préstamo S2 (P3 de admin/clientes y admin/reservas, migradas por S1) */
+@layer components {
+    /* Selector de modo de la カードリーダー (ul.modeSelect > li[onclick=modeSelect(i)], li.modeSelected) */
+    .crm-modes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .crm-modes > li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 64px;
+        margin: 0;
+        padding: 12px 16px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        color: var(--crm-muted);
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color 0.12s, background 0.12s, color 0.12s, box-shadow 0.12s;
+    }
+    .crm-modes > li:hover {
+        border-color: color-mix(in srgb, var(--crm-accent) 40%, var(--crm-line));
+        color: var(--crm-ink);
+    }
+    .crm-modes > li:focus-visible {
+        outline: none;
+        box-shadow: var(--crm-ring);
+    }
+    .crm-modes > li.modeSelected {
+        border: 2px solid var(--crm-accent);
+        background: var(--crm-accent-soft);
+        color: var(--crm-accent-soft-fg);
+    }
+    .crm-modes > li.modeSelected::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--crm-accent);
+    }
+
+    /* Columna 並び con ▲▼ (sortRow) en las listas de configuración */
+    .crm-rank {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .crm-rank > span {
+        min-width: 2ch;
+        color: var(--crm-muted);
+    }
+    .crm-rank__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--crm-line);
+        border-radius: 6px;
+        background: var(--crm-surface);
+        color: var(--crm-muted) !important;
+        font-size: 10px;
+        line-height: 1;
+        text-decoration: none !important;
+    }
+    .crm-rank__btn:hover {
+        border-color: var(--crm-accent);
+        color: var(--crm-accent-soft-fg) !important;
+    }
+
+    /* Columnas 必須 / 検索 de 顧客追加情報項目 (el legacy las pintaba con #FF9F9F y #B3EFB3) y su leyenda */
+    .crm-col-hissu {
+        background: color-mix(in srgb, var(--crm-danger) 7%, transparent);
+    }
+    .crm-col-search {
+        background: color-mix(in srgb, var(--crm-success) 8%, transparent);
+    }
+    .crm-legend {
+        color: var(--crm-muted);
+        font-size: 13px;
+    }
+    .crm-legend__item {
+        display: inline-block;
+        padding: 0 4px;
+        border-radius: 4px;
+        color: transparent;
+    }
+    .crm-legend__item.crm-col-hissu {
+        background: color-mix(in srgb, var(--crm-danger) 35%, transparent);
+    }
+    .crm-legend__item.crm-col-search {
+        background: color-mix(in srgb, var(--crm-success) 35%, transparent);
+    }
+}

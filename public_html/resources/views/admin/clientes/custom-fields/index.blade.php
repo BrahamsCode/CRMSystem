@@ -7,7 +7,8 @@
        $kensuParam  kensu tal como llegó en la URL
        $menuItems   menús para la vista previa del tipo メニュー項目 (CustomerFormService::menuItems)
      Vista previa: partials/custom_field (createform_request) sin valores.
-     Diferencias: el título lleva el nombre de la categoría (en el legacy PHP 8 salía 『』); ▲▼ por POST (#sort_row). --}}
+     Diferencias: el título lleva el nombre de la categoría (en el legacy PHP 8 salía 『』); ▲▼ por POST (#sort_row).
+     UI moderna (préstamo S1, P3): mismos formularios (form_cnt, update_row, sort_row), campos y JS; la vista previa usa el parcial de S2 sin tocar. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'clientes')
@@ -41,72 +42,53 @@ function sortRow(cd, rank, kind){
 @endsection
 
 @section('content')
-<a href="{{ route('admin.clientes.custom-fields.create', $category->cd) }}">{{ $pageTitle }}新規追加</a> / <a href="{{ route('admin.clientes.custom-fields', [$category->cd, 'page' => $page, 'kensu' => $kensu, 'se_flg' => 1, 'act' => 'up']) }}">{{ $pageTitle }}登録一覧</a>
+<x-ui.tabs active="list" :tabs="['new' => ['label' => $pageTitle . '新規追加', 'href' => route('admin.clientes.custom-fields.create', $category->cd)], 'list' => ['label' => $pageTitle . '登録一覧', 'href' => route('admin.clientes.custom-fields', [$category->cd, 'page' => $page, 'kensu' => $kensu, 'se_flg' => 1, 'act' => 'up'])]]" />
 
-
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
-
+<x-ui.card :title="$pageTitle . '一覧'" :description="$total > 0 ? ($from + 1) . '件～' . min($from + $kensu, $total) . '件目/' . $total . '件中' : null">
+<x-slot:actions>
+<x-ui.button size="sm" variant="ghost" icon="chevron-left" :href="route('admin.clientes.custom-categories')">カテゴリ登録一覧へ戻る</x-ui.button>
 @if ($total > 0)
-<div id="form">
-<form method="post" name="form_cnt" id="form_cnt" class="form" action="{{ route('admin.clientes.custom-fields', $category->cd) }}">
-<p class="maxListLength">表示件数
-<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<form method="post" name="form_cnt" id="form_cnt" action="{{ route('admin.clientes.custom-fields', $category->cd) }}" class="flex items-center gap-2">
+<label for="kensu_act" class="text-muted text-sm">表示件数</label>
+<select name="kensu_act" id="kensu_act" class="ui-select w-auto" onchange="kensuSet(this)">
 @for ($srow = 10; $srow < 60; $srow += 10)
 <option value="{{ route('admin.clientes.custom-fields', [$category->cd, 'kensu' => $srow, 'pcd' => $category->cd, 'page' => $page]) }}"@if ($srow == $kensuParam) selected @endif>{{ $srow }}</option>
 @endfor
 </select>
 </form>
-</p>
-</div>
+@endif
+</x-slot:actions>
 
-
-
-<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</span></p>
-
-<div class="form">
-
-<form method="post" name="update_row" id="update_row" class="form" action="{{ route('admin.clientes.custom-fields.flags', $category->cd) }}">
+@if ($total > 0)
+<form method="post" name="update_row" id="update_row" action="{{ route('admin.clientes.custom-fields.flags', $category->cd) }}">
 @csrf
+<p class="crm-legend mb-3"><span class="crm-legend__item crm-col-hissu">■</span>…必須項目　<span class="crm-legend__item crm-col-search">■</span>…検索条件項目</p>
 
-<font color="#FF9F9F">■</font>…必須項目　<font color="#B3EFB3">■</font>…検索条件項目<!--　<font color="#FFFFCC">■</font>…CSV出力項目--><br />
-
-<div class="tableBox2_wrap" style="display: block; width: 100%; overflow-x: auto;">
-<style>
-.tableBox2 th {
-    max-width: 240px;
-    white-space: nowrap;
-}
-</style>
-<table class="tableBox2" style="width: auto;">
-  <tr>
-    <th>&nbsp;</th>
-    <th>検索カテゴリー名</th>
-    <th>フォームタイプ</th>
-    <th>プレビュー</th>
-    <th>必須</th>
-    <th>検索</th>
+<x-ui.table>
+<x-slot:head><tr>
+<th scope="col"><span class="sr-only">No</span></th>
+<th scope="col">検索カテゴリー名</th>
+<th scope="col">フォームタイプ</th>
+<th scope="col">プレビュー</th>
+<th scope="col" class="crm-col-hissu">必須</th>
+<th scope="col" class="crm-col-search">検索</th>
 @if ($recordTypeNormal)
-    <th>メルマガ<br/>置き換え</th>
+<th scope="col">メルマガ<br/>置き換え</th>
 @endif
-    <th>表示</th>
-    <th>情報更新</th>
-    <th>並び</th>
-  </tr>
+<th scope="col">表示</th>
+<th scope="col">情報更新</th>
+<th scope="col">並び</th>
+</tr></x-slot:head>
 @foreach ($items as $row => $field)
-@if ($row % 2 != 0)
-  <tr class="tableBg">
-@else
-  <tr>
-@endif
-    <td>{{ $from + 1 + $row }}</td>
-    {{-- name/unit/comment guardados con get_form2(): se imprimen tal cual, como el legacy --}}
-    <td>{!! $field->name !!}</td>
-    <td>{{ $field->form_type }}</td>
-    <td >
-@if ($field->form_type === 'テーブル')<div style="width: 400px;"><div style="width: 400px;overflow:auto;display: block;width: 100%;overflow-x: auto;">@endif
-    	@include('admin.clientes.partials.custom_field', ['field' => $field->getAttributes(), 'values' => [], 'mode' => 'input', 'menuItems' => $menuItems])
-@if ($field->form_type === 'テーブル')</div></div>@endif
+<tr>
+<td class="tnum text-faint">{{ $from + 1 + $row }}<input type="hidden" name="cd{{ $row }}" value="{{ $field->cd }}"></td>
+{{-- name/unit/comment guardados con get_form2(): se imprimen tal cual, como el legacy --}}
+<td class="font-bold">{!! $field->name !!}</td>
+<td class="whitespace-nowrap"><x-ui.badge plain>{{ $field->form_type }}</x-ui.badge></td>
+<td class="crm-legacy-preview">
+@if ($field->form_type === 'テーブル')<div class="max-w-[400px] overflow-x-auto">@endif
+@include('admin.clientes.partials.custom_field', ['field' => $field->getAttributes(), 'values' => [], 'mode' => 'input', 'menuItems' => $menuItems])
+@if ($field->form_type === 'テーブル')</div>@endif
 @if ($field->unit)
 @if ($field->form_type === '起算日')
 <br />※検索は年数の範囲を指定します。（{!! $field->unit !!}）<br />
@@ -114,77 +96,62 @@ function sortRow(cd, rank, kind){
 {!! $field->unit !!}<br />
 @endif
 @endif
-{!! nl2br((string) $field->comment) !!}</td>
-    <td align="center" style="background-color:#FF9F9F">
-<input type="checkbox" name="hissu{{ $row }}" value="1"@if ($field->hissu) checked @endif>
-</td>
-    <td align="center" style="background-color:#B3EFB3">
-<input type="checkbox" name="serach_flg{{ $row }}" value="1"@if ($field->serach_flg) checked @endif>
-</td>
+<span class="text-faint text-sm">{!! nl2br((string) $field->comment) !!}</span></td>
+<td class="crm-col-hissu"><label class="ui-check"><input type="checkbox" name="hissu{{ $row }}" value="1"@if ($field->hissu) checked @endif><span class="sr-only">必須</span></label></td>
+<td class="crm-col-search"><label class="ui-check"><input type="checkbox" name="serach_flg{{ $row }}" value="1"@if ($field->serach_flg) checked @endif><span class="sr-only">検索</span></label></td>
 @if ($recordTypeNormal)
-	<td align="center">
+<td>
 @if ($field->form_type !== 'テーブル' && $field->form_type !== 'メニュー項目')
-		<input type="checkbox" name="mail_word_flg{{ $row }}" value="1"@if ($field->mail_word_flg == '1') checked @endif>
+<label class="ui-check"><input type="checkbox" name="mail_word_flg{{ $row }}" value="1"@if ($field->mail_word_flg == '1') checked @endif><span class="sr-only">メルマガ置き換え</span></label>
 @endif
-	</td>
-@endif
-    <td align="center" style="background-color:#C2E4EF">
-			<select name="hyouji_flg{{ $row }}" id="hyouji_flg{{ $row }}">
-				<option value="2"@if ($field->hyouji_flg == '2') selected @endif>管理画面のみ</option>
-				<option value="1"@if ($field->hyouji_flg == '1') selected @endif>管理・携帯 両画面</option>
-				<option value=""@if ($field->hyouji_flg == '') selected @endif>非表示</option>
-			</select>
 </td>
-    <td align="center">
-	<ul>
-	<li><a href="{{ route('admin.clientes.custom-fields.edit', [$field->cd, 'page' => $page, 'pcd' => $category->cd, 'kensu' => $kensu]) }}">
-	<img src="{{ asset('legacy/system/img/icon_syosai.gif') }}" value="詳細" /></a>
-	</li></td>
-   <td>{{ $field->rank }}
-<ul style="paddng:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
+@endif
+<td>
+<label for="hyouji_flg{{ $row }}" class="sr-only">表示</label>
+<select name="hyouji_flg{{ $row }}" id="hyouji_flg{{ $row }}" class="ui-select w-auto">
+<option value="2"@if ($field->hyouji_flg == '2') selected @endif>管理画面のみ</option>
+<option value="1"@if ($field->hyouji_flg == '1') selected @endif>管理・携帯 両画面</option>
+<option value=""@if ($field->hyouji_flg == '') selected @endif>非表示</option>
+</select>
+</td>
+<td><x-ui.button size="sm" variant="ghost" icon="pencil" :href="route('admin.clientes.custom-fields.edit', [$field->cd, 'page' => $page, 'pcd' => $category->cd, 'kensu' => $kensu])">詳細</x-ui.button></td>
+<td>
+<div class="crm-rank">
+<span class="tnum">{{ $field->rank }}</span>
 @if ($row > 0 || $page != 1)
-<li><a href="#" onclick="sortRow({{ $field->cd }}, {{ (int) $field->rank }}, 'up'); return false;">▲</a></li>
-@else&nbsp;@endif
-@if ($page != $maxPage || $row < $count - 1)
-<li><a href="#" onclick="sortRow({{ $field->cd }}, {{ (int) $field->rank }}, 'down'); return false;">▼</a></li>
+<a href="#" class="crm-rank__btn" onclick="sortRow({{ $field->cd }}, {{ (int) $field->rank }}, 'up'); return false;" aria-label="上へ">▲</a>
 @endif
-</ul>
-</td>
-<input type="hidden" name="cd{{ $row }}" value="{{ $field->cd }}">
-  </tr>
-@endforeach
-</table>
+@if ($page != $maxPage || $row < $count - 1)
+<a href="#" class="crm-rank__btn" onclick="sortRow({{ $field->cd }}, {{ (int) $field->rank }}, 'down'); return false;" aria-label="下へ">▼</a>
+@endif
 </div>
+</td>
+</tr>
+@endforeach
+</x-ui.table>
 
+<div class="ui-actions mt-4">
 <input type="hidden" name="act" value="update">
 <input type="hidden" name="update_max" value="{{ $count }}">
 <input type="hidden" name="pcd" value="{{ $category->cd }}">
 <input type="hidden" name="page" value="{{ $page }}">
 <input type="hidden" name="kensu" value="{{ $kensuParam }}">
-<input type="submit" value="チェックした情報を更新する">
-</form><!--update_row-->
-
+<x-ui.button variant="primary" type="submit" value="チェックした情報を更新する" icon="check">チェックした情報を更新する</x-ui.button>
 </div>
-
-@else
-該当する情報がみつかりません。<br /><br />
-
-<a href="{{ route('admin.clientes.custom-fields.create', $category->cd) }}">⇒新規追加する</a><br />
-@endif
-
-
+</form><!--update_row-->
 
 <ul class="btnBox2">
 @include('admin.clientes.settings.pager', ['pageUrl' => $listUrl])
 </ul>
-
-
-<a href="{{ route('admin.clientes.custom-categories') }}">カテゴリ登録一覧へ戻る</a>
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="layers" title="該当する情報がみつかりません。">
+<x-ui.button variant="primary" icon="plus" :href="route('admin.clientes.custom-fields.create', $category->cd)">⇒新規追加する</x-ui.button>
+</x-ui.empty>
+@endif
+</x-ui.card>
 
 {{-- ▲▼: el legacy recargaba la lista por GET con thisCd/thisRow/kind; aquí va por POST --}}
-<form method="post" name="sort_row" id="sort_row" action="{{ route('admin.clientes.custom-fields.sort', $category->cd) }}" style="display:none;">
+<form method="post" name="sort_row" id="sort_row" action="{{ route('admin.clientes.custom-fields.sort', $category->cd) }}" class="displayNone">
 @csrf
 <input type="hidden" name="thisCd" value="">
 <input type="hidden" name="thisRow" value="">

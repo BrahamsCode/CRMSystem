@@ -7,7 +7,8 @@
        $cards       LengthAwarePaginator|null de filas tb_user_card (+ customer_id, customer_name); 10 por página
        $cardFlg     '' | '0' | '1': filtro 未割当 / 割当済 / 全て
        $candidates  LengthAwarePaginator|null de Customer sin tarjeta (生徒選択一覧); 20 por página
-       $felicaNo, $cardNo  tarjeta que se asigna (生徒選択一覧) --}}
+       $felicaNo, $cardNo  tarjeta que se asigna (生徒選択一覧)
+     UI moderna (préstamo S1, P3): mismos formularios (mode_action, data_koushin, select/store) y el paginador del legacy. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'clientes')
@@ -38,161 +39,96 @@ function modeSelect(i){
 @endphp
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■カードリーダーモード設定</p>
-
-<form name="mode_action" id="mode_action" class="form" action="{{ route('admin.clientes.cards.mode') }}" method="post">
-@csrf
-
-<fieldset>
-<legend>モードセレクト</legend>
-
-<ul class="modeSelect">
-<li{!! $mode === '0' ? ' class="modeSelected"' : '' !!} onclick="modeSelect(0)">運用モード</li><!--
-<li onclick="modeSelect(1)">運用出勤強制モード</li>
-<li onclick="modeSelect(2)">運用退勤強制モード</li>-->
-<li{!! $mode === '9' ? ' class="modeSelected"' : '' !!} onclick="modeSelect(3)">登録モード</li>
-</ul>
-
-<div class="displayNone">
-<ul>
-<li><input type="radio" name="felica_mode" id="felica_mode1" value="0" @checked($checked === '0')>運用モード</li>
-<li><input type="radio" name="felica_mode" id="felica_mode2" value="1" @checked($checked === '1')>運用出勤強制モード</li>
-<li><input type="radio" name="felica_mode" id="felica_mode3" value="2" @checked($checked === '2')>運用退勤強制モード</li>
-<li><input type="radio" name="felica_mode" id="felica_mode4" value="9" @checked($checked === '9')>登録モード</li>
-</ul>
-<input type="hidden" name="felica_mode_up" value="up">
-<input type="submit" value="モード変更">
-</div><!--class="displayNone" end-->
-
-</fieldset>
-
-</form><!--name="mode_action" end-->
-
+<x-ui.card title="カードリーダーモード設定" description="モードセレクト">
+@include('admin.clientes.config.partials.mode-select', [
+    'action' => route('admin.clientes.cards.mode'),
+    'modes' => [[0, '運用モード', '0'], [3, '登録モード', '9']],
+    'radios' => [['0', '運用モード'], ['1', '運用出勤強制モード'], ['2', '運用退勤強制モード'], ['9', '登録モード']],
+])
+</x-ui.card>
 
 @if ($cardError !== null)
-<p class="h2Title">■カード管理</p>
-<p align="center">カード <font color=red>{{ $cardError }}</font> は既に登録されているカードです。ご確認ください。</p>
+<x-ui.card title="カード管理">
+<x-ui.alert variant="danger">カード <font color=red>{{ $cardError }}</font> は既に登録されているカードです。ご確認ください。</x-ui.alert>
 <form method="GET" action="{{ route('admin.clientes.cards') }}">
-<input type="submit" value="戻る">
+<x-ui.button type="submit" value="戻る" icon="chevron-left">戻る</x-ui.button>
 </form>
+</x-ui.card>
 @elseif ($candidates === null)
-<p class="h2Title">■カード管理</p>
+<x-ui.card title="カード管理">
+<x-slot:actions>
+<form name="data_koushin" id="data_koushin" action="{{ route('admin.clientes.cards') }}" method="get" class="flex flex-wrap items-center gap-2">
+<ul class="ui-choices" aria-label="表示">
+<li><label class="ui-check" for="card_flg1"><input type="radio" name="card_flg" id="card_flg1" class="checkBtn" value="1" @checked($cardFlg === '1')><span>割当済</span></label></li>
+<li><label class="ui-check" for="card_flg2"><input type="radio" name="card_flg" id="card_flg2" class="checkBtn" value="0" @checked($cardFlg === '0')><span>未割当</span></label></li>
+<li><label class="ui-check" for="card_flg3"><input type="radio" name="card_flg" id="card_flg3" class="checkBtn" value="" @checked($cardFlg === '')><span>全て</span></label></li>
+</ul>
+<x-ui.button size="sm" type="submit" value="情報更新" icon="filter">情報更新</x-ui.button>
+</form>
+</x-slot:actions>
 
 @if ($cards->total() > 0)
-<p><span class="text3L attention">{{ $cards->total() }}</span>件見つかりました。</p>
+<p class="mb-4"><span class="text3L attention">{{ $cards->total() }}</span>件見つかりました。</p>
 
-<table class="tableBox2">
-<tr><th>　</th><th>No.</th><th>カードUID</th><th>登録日</th><th colspan=2>関連付け</th></tr>
+<x-ui.table>
+<x-slot:head><tr><th scope="col"><span class="sr-only">No</span></th><th scope="col">No.</th><th scope="col">カードUID</th><th scope="col">登録日</th><th scope="col" colspan="2">関連付け</th></tr></x-slot:head>
 @foreach ($cards as $card)
-@if ($loop->index % 2 == 1)
-<tr class="bg">
-@else
 <tr>
-@endif
-
-
-<td>{{ $loop->iteration }}</td>
-<td>{{ $card->card_no }}</td>
-<td>{{ $card->felica_no }}</td>
-<td>{{ ctype_digit((string) $card->update) ? \Illuminate\Support\Carbon::createFromTimestamp((int) $card->update, 'Asia/Tokyo')->format('Y/m/d') : '' }}</td>
+<td class="tnum text-faint">{{ $loop->iteration }}</td>
+<td class="tnum">{{ $card->card_no }}</td>
+<td class="tnum">{{ $card->felica_no }}</td>
+<td class="tnum">{{ ctype_digit((string) $card->update) ? \Illuminate\Support\Carbon::createFromTimestamp((int) $card->update, 'Asia/Tokyo')->format('Y/m/d') : '' }}</td>
 @if ((string) $card->staff_cd !== '')
-<td align="right">{{ $card->customer_id }}</td><td>{{ $card->customer_name }}</td>
-
+<td class="is-num tnum">{{ $card->customer_id }}</td><td>{{ $card->customer_name }}</td>
 @else
-<td colspan="2" align="center">
+<td colspan="2">
 <form method="POST" action="{{ route('admin.clientes.cards.select') }}">
 @csrf
 <input name="felica_no" value="{{ $card->felica_no }}" type="hidden">
 <input name="card_no" value="{{ $card->card_no }}" type="hidden">
 <input name="felica_add" value="up" type="hidden">
-<input type="submit" value="生徒登録">
+<x-ui.button size="sm" variant="primary" type="submit" value="生徒登録" icon="user-plus">生徒登録</x-ui.button>
 </form>
 </td>
 @endif
 </tr>
-
-
-
 @endforeach
-</table>
-
-
-<div class="btnBox form">
-<form name="data_koushin" id="data_koushin" class="" action="{{ route('admin.clientes.cards') }}" method="get">
-<ul>
-<li><input type="radio" name="card_flg" id="card_flg1" class="checkBtn" value="1" @checked($cardFlg === '1')><label for="card_flg1">割当済</label></li>
-<li><input type="radio" name="card_flg" id="card_flg2" class="checkBtn" value="0" @checked($cardFlg === '0')><label for="card_flg2">未割当</label></li>
-<li><input type="radio" name="card_flg" name="card_flg3" class="checkBtn" value="" @checked($cardFlg === '')><label for="card_flg3">全て</label></li>
-<li><input type="submit" value="情報更新"></li>
-</ul>
-</form>
-
-</div><!--class="btnBox" end-->
+</x-ui.table>
 
 <ul class="btnBox2">
 {{-- Paginador propio de card_new.php (imágenes 戻る/次へ y todas las páginas); conserva card_flg (el legacy lo perdía) --}}
 {{ \App\Support\LegacyHtml::pager(route('admin.clientes.cards') . '?card_flg=' . $cardFlg, $cards->currentPage(), $cards->perPage(), $cards->total(), '&se_flg=1&act=up') }}
 </ul>
-
 @else
-現在割り当てられている登録はありません。
+<x-ui.empty icon="tablet" title="現在割り当てられている登録はありません。" />
 @endif
-
-
+</x-ui.card>
 @else
-
-<p class="h2Title">■生徒選択一覧</p>
-
-
+<x-ui.card title="生徒選択一覧">
 @if ($candidates->total() > 0)
-<p>カードナンバー:<span class="attention">{{ $cardNo }}</span> カードUID:<span class="attention">{{ $felicaNo }}</span>に割当てる生徒を選択してください。</p>
-@else
-<p>現在選択できるリストはありません。</p>
-<div class="btnBox">
-<form method="GET" action="{{ route('admin.clientes.cards') }}">
-</form>
-</div>
-@endif
-<div class="form">
+<p class="mb-4">カードナンバー:<span class="attention">{{ $cardNo }}</span> カードUID:<span class="attention">{{ $felicaNo }}</span>に割当てる生徒を選択してください。</p>
 
-@if ($candidates->total() > 0)
-
-<table class="tableBox2">
-  <tr>
-    <th>生徒ID</th>
-    <th>名前</th>
-    <th>電話番号</th>
-    <th>住所</th>
-    <th>メールアドレス</th>
-    <th>&nbsp;</th>
-  </tr>
-
-
+<x-ui.table>
+<x-slot:head><tr><th scope="col">生徒ID</th><th scope="col">名前</th><th scope="col">電話番号</th><th scope="col">住所</th><th scope="col">メールアドレス</th><th scope="col"><span class="sr-only">登録</span></th></tr></x-slot:head>
 @foreach ($candidates as $customer)
-	@if ($loop->index % 2 <> 0)
-		<tr class="tableBg">
-	@else
-	  <tr>
-	@endif
-		<td>{{ $customer->id }}</td>
-		<td><span title="{{ $customer->name_kana }}">{{ $customer->name }}</span></td>
-		<td>{{ $customer->tel }}</td>
-		<td>{{ $customer->pref }}<span title="{{ $customer->add_kana }}">{{ $customer->add }}</span></td>
-		<td><a href="mailto:{{ $customer->email1 }}">{{ explode('@', (string) $customer->email1)[0] }}@...</a></td>
-
-		<td align="center">
-		<form action="{{ route('admin.clientes.cards.store') }}" method="post">
-		@csrf
-		<input type="hidden" name="staff_cd" value="{{ $customer->cd }}">
-		<input type="hidden" name="felica_no" value="{{ $felicaNo }}">
-		<input type="hidden" name="felica_set_flg" value="up">
-		<input type="submit" value="登録">
-		</form></td>
-
-		</tr>
+<tr>
+<td class="tnum">{{ $customer->id }}</td>
+<td><span title="{{ $customer->name_kana }}">{{ $customer->name }}</span></td>
+<td class="tnum">{{ $customer->tel }}</td>
+<td>{{ $customer->pref }}<span title="{{ $customer->add_kana }}">{{ $customer->add }}</span></td>
+<td><a href="mailto:{{ $customer->email1 }}">{{ explode('@', (string) $customer->email1)[0] }}@...</a></td>
+<td class="is-num">
+<form action="{{ route('admin.clientes.cards.store') }}" method="post">
+@csrf
+<input type="hidden" name="staff_cd" value="{{ $customer->cd }}">
+<input type="hidden" name="felica_no" value="{{ $felicaNo }}">
+<input type="hidden" name="felica_set_flg" value="up">
+<x-ui.button size="sm" variant="primary" type="submit" value="登録">登録</x-ui.button>
+</form>
+</td>
+</tr>
 @endforeach
-</table>
+</x-ui.table>
 
 <ul class="btnBox2">
 @include('admin.clientes.config.partials.page-control', [
@@ -201,16 +137,14 @@ function modeSelect(i){
 ])
 </ul>
 
-
-<div class="btnBox">
+<x-slot:footer>
 <form method="GET" action="{{ route('admin.clientes.cards') }}">
-<input type="submit" value="カード登録に戻る">
+<x-ui.button type="submit" value="カード登録に戻る" icon="chevron-left">カード登録に戻る</x-ui.button>
 </form>
-</div>
-
+</x-slot:footer>
+@else
+<x-ui.empty icon="users" title="現在選択できるリストはありません。" />
 @endif
-</div>
+</x-ui.card>
 @endif
-
-<!-- / .contents --></div>
 @endsection
