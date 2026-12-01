@@ -8,6 +8,8 @@
       $backQuery         array              name/discription de la búsqueda para 一覧に戻る ([] = sin consulta)
     Editor: CKEditor 4 del legacy (public/legacy/common/ckeditor), sobre los mismos id/name. El HTML se guarda tal cual
     (sin purificador en el núcleo).
+    UI moderna (S4 en préstamo de S2): x-ui.card/field; mismos names e ids (#discription #discription_detail + textareas,
+    #myImage #preview #clear #edit #back, #form_editor) y .error del JS.
 --}}
 @extends('layouts.legacy')
 
@@ -95,122 +97,77 @@ $(function() {
     $exchangeable = (int) old('is_exchangeable_of_point', $item->is_exchangeable_of_point ?? 0);
     $checkedShops = array_map('intval', (array) old('available_shop_cds', $availableShopCds));
 @endphp
-<div class="contents">
+<form method="post" id="form_editor" action="{{ $item->exists ? route('admin.ventas.products.update', $item->cd) : route('admin.ventas.products.store') }}" enctype="multipart/form-data">
+@csrf
+<x-ui.card :title="'商品' . $title" class="max-w-4xl">
+    {{-- .error: el JS de 登録 pinta aquí los errores de la validación AJAX --}}
+    <div class="error mb-4 text-sm font-semibold text-danger empty:hidden">{{ session('product_error') }}@foreach ($errors->all() as $message){{ $message }}<br>@endforeach</div>
 
-    <p class="h2Title">
-        ■商品{{ $title }}
-    </p>
-    <div class="error">{{ session('product_error') }}@foreach ($errors->all() as $message){{ $message }}<br>@endforeach</div>
+    <x-ui.field label="商品名(正式)" for="name">
+        <input type="text" name="name" id="name" class="ui-input" value="{{ old('name', $item->name) }}">
+    </x-ui.field>
+    <div class="grid gap-x-5 md:grid-cols-2">
+    <x-ui.field label="商品名(表示用)" for="display_name">
+        <input type="text" name="display_name" id="display_name" class="ui-input" value="{{ old('display_name', $item->display_name) }}">
+    </x-ui.field>
+    <x-ui.field label="表示見出し" for="display_title">
+        <input type="text" name="display_title" id="display_title" class="ui-input" value="{{ old('display_title', $item->display_title) }}">
+    </x-ui.field>
+    </div>
 
-    <form method="post" id="form_editor" action="{{ $item->exists ? route('admin.ventas.products.update', $item->cd) : route('admin.ventas.products.store') }}" enctype="multipart/form-data">
-        @csrf
-        <table class="tableBox">
-            <colgroup>
-                <col style="width:250px;">
-                <col style="width: auto;">
-            </colgroup>
-            <tbody>
-                <tr>
-                    <th>
-                        商品名(正式)
-                    </th>
-                    <td>
-                        <input type="text" name="name" value="{{ old('name', $item->name) }}">
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        商品名(表示用)
-                    </th>
-                    <td>
-                        <input type="text" name="display_name" value="{{ old('display_name', $item->display_name) }}">
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        表示見出し
-                    </th>
-                    <td>
-                        <input type="text" name="display_title" value="{{ old('display_title', $item->display_title) }}">
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        一覧用説明(HTML可)
-                    </th>
-                    <td>
-                        <div id="discription"></div>
-                        <textarea class='discription' name="discription" style="display: none;">{{ old('discription', $item->discription) }}</textarea>
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        詳細用説明(HTML可)
-                    </th>
-                    <td>
-                        <div id="discription_detail"></div>
-                        <textarea class='discription_detail' name="discription_detail" style="display: none;">{{ old('discription_detail', $item->discription_detail) }}</textarea>
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        ポイントと交換するかどうか
-                    </th>
-                    <td>
-                        <label for="is_exchangeable_of_point1">
-                            <input type="radio" name="is_exchangeable_of_point" id="is_exchangeable_of_point1" value="0" {{ $exchangeable === 0 ? 'checked' : '' }}>しない
-                        </label>
-                        <label for="is_exchangeable_of_point2">
-                            <input type="radio" name="is_exchangeable_of_point" id="is_exchangeable_of_point2" value="1" {{ $exchangeable === 1 ? 'checked' : '' }}>する
-                        </label>
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        ポイント交換数
-                    </th>
-                    <td>
-                        <input type="text" name="number_of_points_exchanged" value="{{ old('number_of_points_exchanged', $item->number_of_points_exchanged) }}">
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        使用可能な店舗
-                    </th>
-                    <td>
-                        @foreach ($shops as $key => $shop)
-                            <br>
-                            <input type="checkbox" name="available_shop_cds[]" id="available_shop_cds{{ $key }}" {{ in_array((int) $shop->cd, $checkedShops, true) ? 'checked' : '' }} value="{{ $shop->cd }}">
-                            <label for="available_shop_cds{{ $key }}">{{ $shop->kaishamei }}</label>
-                        @endforeach
-                    </td>
-                </tr>
-                <tr>
-                    <th>画像</th>
-                    <td>
-                        <input type="file" name="myImage" id="myImage" accept="image/*"><br>
-                        <img id="preview" src="{{ $imageUrl }}" width="320">
-                        <input type="button" id="clear" value="画像削除">
-                    </td>
-                </tr>
-                <tr>
-                    <th>
-                        表示
-                    </th>
-                    <td>
-                        @foreach ([0 => 'しない', 1 => 'する'] as $key => $label)<label for="hyouji_flg{{ $key }}"><input type="radio" name="hyouji_flg" id="hyouji_flg{{ $key }}" value="{{ $key }}" {{ $hyoujiFlg === $key ? 'checked' : '' }}>{{ $label }}</label>@endforeach
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <x-ui.field label="一覧用説明(HTML可)">
+        <div id="discription"></div>
+        <textarea class='discription' name="discription" style="display: none;">{{ old('discription', $item->discription) }}</textarea>
+    </x-ui.field>
+    <x-ui.field label="詳細用説明(HTML可)">
+        <div id="discription_detail"></div>
+        <textarea class='discription_detail' name="discription_detail" style="display: none;">{{ old('discription_detail', $item->discription_detail) }}</textarea>
+    </x-ui.field>
 
-        <div class="btnBox">
-            <a id="back" href="{{ route('admin.ventas.products.index', $backQuery) }}" class="btn btnStyle" style="float: left;">一覧に戻る</a>
-            <a id="edit" class="btn btnStyle">登録</a>
-            <input type="hidden" name="act" value="{{ $item->exists ? 'register' : 'add' }}">
-            <input type="hidden" name="cd" value="{{ $item->cd }}">
+    <div class="grid gap-x-5 md:grid-cols-2">
+    <x-ui.field label="ポイントと交換するかどうか">
+        <div class="flex flex-wrap gap-x-5 py-1">
+            <x-ui.radio name="is_exchangeable_of_point" id="is_exchangeable_of_point1" value="0" label="しない" :checked="$exchangeable === 0" />
+            <x-ui.radio name="is_exchangeable_of_point" id="is_exchangeable_of_point2" value="1" label="する" :checked="$exchangeable === 1" />
         </div>
-    </form>
+    </x-ui.field>
+    <x-ui.field label="ポイント交換数" for="number_of_points_exchanged">
+        <input type="text" name="number_of_points_exchanged" id="number_of_points_exchanged" class="ui-input max-w-48" inputmode="numeric" value="{{ old('number_of_points_exchanged', $item->number_of_points_exchanged) }}">
+    </x-ui.field>
+    </div>
 
-<!-- / .contents --></div>
+    <x-ui.field label="使用可能な店舗">
+        <div class="flex flex-wrap gap-x-5 gap-y-2 py-1">
+        @foreach ($shops as $key => $shop)
+            <x-ui.checkbox name="available_shop_cds[]" :id="'available_shop_cds' . $key" :value="$shop->cd" :label="$shop->kaishamei" :checked="in_array((int) $shop->cd, $checkedShops, true)" />
+        @endforeach
+        </div>
+    </x-ui.field>
+
+    <x-ui.field label="画像" for="myImage">
+        <input type="file" name="myImage" id="myImage" accept="image/*" class="block text-sm">
+        <div class="mt-3 flex flex-wrap items-end gap-3">
+            {{-- src vacío (sin imagen o tras 画像削除): no se pinta --}}
+            <img id="preview" src="{{ $imageUrl }}" width="320" alt="商品画像" class="max-w-full rounded-ctl [&[src='']]:hidden">
+            <x-ui.button size="sm" id="clear" icon="trash" value="画像削除">画像削除</x-ui.button>
+        </div>
+    </x-ui.field>
+
+    <x-ui.field label="表示">
+        <div class="flex flex-wrap gap-x-5 py-1">
+        @foreach ([0 => 'しない', 1 => 'する'] as $key => $label)
+            <x-ui.radio name="hyouji_flg" :id="'hyouji_flg' . $key" :value="$key" :label="$label" :checked="$hyoujiFlg === $key" />
+        @endforeach
+        </div>
+    </x-ui.field>
+
+    <x-slot:footer>
+        <input type="hidden" name="act" value="{{ $item->exists ? 'register' : 'add' }}">
+        <input type="hidden" name="cd" value="{{ $item->cd }}">
+        <x-ui.button variant="ghost" id="back" icon="chevron-left" :href="route('admin.ventas.products.index', $backQuery)" class="mr-auto">一覧に戻る</x-ui.button>
+        {{-- #edit: botón sin submit; el JS valida por AJAX y luego envía #form_editor --}}
+        <x-ui.button variant="primary" id="edit">登録</x-ui.button>
+    </x-slot:footer>
+</x-ui.card>
+</form>
 @endsection
