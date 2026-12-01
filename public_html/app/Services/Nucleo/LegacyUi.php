@@ -225,6 +225,17 @@ class LegacyUi
     }
 
     /**
+     * Botón 旧デザイン de la barra superior: la misma pantalla (ruta y query) en la UI anterior, servida aparte
+     * (CRM_UI_ALTERNA_URL; en local, la rama congelada l13/ui-legacy en :8090). Sin la variable, null: no se pinta.
+     */
+    public function alternateUiUrl(): ?string
+    {
+        $base = rtrim((string) config('crm.ui_alterna_url'), '/');
+
+        return $base === '' ? null : $base . request()->getRequestUri();
+    }
+
+    /**
      * Base::isExtShopDomain(): modo "tienda en app" (`contents_master` mycolle/app_layout_mode = 1).
      * Oculta campos (責任者, 給与丸め…) y cambia menús en varias pantallas.
      */

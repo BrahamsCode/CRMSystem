@@ -10,6 +10,7 @@ La BD, las rutas, los campos, los textos en japonés y la función **no cambian*
 | Pieza | Dónde |
 |---|---|
 | Interruptor | `config('crm.ui')` ← `CRM_UI=moderna\|legacy` (por defecto `moderna`). Solo para comparar durante la fase; se quita en el paso 2 |
+| Botón 旧デザイン | Barra superior moderna (`layouts/moderna/topbar`): misma pantalla en la UI anterior, `rtrim(config('crm.ui_alterna_url'), '/') . request()->getRequestUri()`, misma pestaña. `CRM_UI_ALTERNA_URL` vacía (por defecto, producción) = sin botón; no sale en popups ni en el login (Antony, 2026-12-01) |
 | Layout del panel | `layouts.legacy` → `layouts/moderna/panel` (`nav`, `topbar`, `theme-menu`, `head`); con `CRM_UI=legacy`, `layouts/legacy/clasico` |
 | Popup | `layouts.legacy-popup` → `layouts/moderna/popup`; clásico en `layouts/legacy/popup-clasico` |
 | Layout simple | `layouts.moderno-simple`: sin rail ni menú del panel (gestión de `signage/`, S4) |

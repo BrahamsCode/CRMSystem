@@ -1,6 +1,7 @@
 {{--
     Barra superior del shell moderno: cajón (móvil), ruta (総合トップ › módulo › página), tienda actual, 仕入れ,
-    ショートカット (tb_bookmark con sus permisos), お問合せ, サポート, tema y usuario (ログアウト).
+    ショートカット (tb_bookmark con sus permisos), お問合せ, サポート, 旧デザイン (solo con CRM_UI_ALTERNA_URL), tema y usuario
+    (ログアウト).
     Mismos enlaces que la cabecera del legacy (inc/header.php). La tienda sale del staff al entrar, como el legacy:
     no hay cambio de tienda dentro de la sesión (se sale y se entra con otro staff).
     Variables: $legacyUi, $staff, $category, $isTopPage, $pageTitle.
@@ -12,6 +13,7 @@
     $shopName = $legacyUi->currentShopName($staff);
     $userName = (string) $staff?->loginUserName();
     $shiireUrl = $legacyUi->shiireUrl($staff);
+    $alternateUiUrl = $legacyUi->alternateUiUrl();
 @endphp
 <header class="crm-top">
 <button type="button" class="crm-tb crm-burger" @click="drawer = !drawer" :aria-expanded="drawer.toString()" aria-expanded="false" aria-controls="crm-nav" aria-label="メニュー">{!! \App\Support\Ui\Icons::svg('menu', 22) !!}</button>
@@ -54,6 +56,10 @@
 
 @if ($legacyUi->isCrmsDomain())
 <a class="crm-tb crm-hide-sm" href="http://crm-s.jp/user_support/" target="_blank" rel="noopener" title="サポート">{!! \App\Support\Ui\Icons::svg('help', 19) !!}</a>
+@endif
+
+@if ($alternateUiUrl)
+<a class="crm-tb" href="{{ $alternateUiUrl }}" title="旧デザイン">{!! \App\Support\Ui\Icons::svg('history', 19) !!}<span class="crm-hide-sm">旧デザイン</span></a>
 @endif
 
 @include('layouts.moderna.theme-menu')

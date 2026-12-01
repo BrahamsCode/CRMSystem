@@ -35,6 +35,12 @@ return [
      */
     'ui' => env('CRM_UI', 'moderna') === 'legacy' ? 'legacy' : 'moderna',
 
+    /*
+     * URL base de la UI anterior (p. ej. http://127.0.0.1:8090): la barra superior moderna enlaza la misma pantalla
+     * allí con el botón 旧デザイン. Vacía (por defecto, producción) = sin botón.
+     */
+    'ui_alterna_url' => env('CRM_UI_ALTERNA_URL'),
+
     // PDF (App\Support\LegacyPdf, mPDF): fuentes japonesas propias opcionales. Sin archivos, mPDF usa su Sun-ExtA.
     'pdf' => [
         'font_dir' => env('CRM_PDF_FONT_DIR', storage_path('fonts')),
