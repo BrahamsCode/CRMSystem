@@ -60,7 +60,7 @@ El nombre aparece en el código, pero apunta a otro archivo, a un comentario o a
 | `system/plugin/jquery.alerts/jquery.alerts.css` | **quitar** | Las vistas usan `/system/css/jquery.alerts.css` |
 | `system/css/colorpicker.css` | **quitar** | `shift-kinds` usa `system/category5/kintai/css/colorpicker.css` |
 | `system/category7/felica/css/add.css` | **quitar** | El `./css/add.css` que aparece es el de `/appview/` (S5), no este |
-| `system/category3/smatopi/css/common.css` | **confirmar con S3** | No lo enlaza nadie; `smatopi` sí sale en vistas de promoción (imágenes/JS) |
+| `system/category3/smatopi/css/common.css` | **se queda** | スマトピ está oculto pero pendiente de decisión de Antony (FUNCIONALIDADES §4): no se borra nada suyo (S0, 2026-12-01) |
 | `signage/view/css/default.css`, `signage/view/css/lightbox.css` | **se quedan** | `signage/view/` lo sirve la ruta pública a los terminales (integración: contrato); `lightbox.min.js` lo nombra |
 | `digitalsignage/coupon_detail_print.css` | **se queda** | Lo enlaza `publico/senalizacion/player` con ruta relativa (integración) |
 
