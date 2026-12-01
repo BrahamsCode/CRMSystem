@@ -37,7 +37,7 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<x-ui.card title="自動{{ $toolName }}配信条件確認">
+<x-ui.card :title="'自動' . $toolName . '配信条件確認'">
 <div class="form wz">
 
 <fieldset>

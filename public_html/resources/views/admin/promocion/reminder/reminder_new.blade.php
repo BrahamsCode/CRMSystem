@@ -44,7 +44,7 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<x-ui.card title="リマインダーメール新規作成 - {{ $siteName }}">
+<x-ui.card :title="'リマインダーメール新規作成 - ' . $siteName">
 <p>※リマインダーメールとは、指定の日時に予約確認メールを送る機能です。</p>
 
 <form method="post" name="form1" id="form1" class="form wz" action="{{ route('admin.promocion.reminder.rule-confirm') }}" onsubmit="return submitChk()">
