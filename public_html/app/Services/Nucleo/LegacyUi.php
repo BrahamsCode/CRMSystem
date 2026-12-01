@@ -10,6 +10,7 @@ use App\Models\BaseSystemGrandchild;
 use App\Models\Bookmark;
 use App\Models\ContentsMaster;
 use App\Models\Office;
+use App\Models\Shop;
 use App\Models\Staff;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -45,6 +46,82 @@ class LegacyUi
     public function uiVersion(): string
     {
         return $this->forcedUi ?? $this->versionFlg();
+    }
+
+    /** Icono (App\Support\Ui\Icons) de cada módulo en el rail y en select.php; el color sale de data-category (CSS) */
+    public const MODULE_ICONS = [
+        0 => 'sliders', 1 => 'users', 2 => 'receipt', 3 => 'megaphone', 4 => 'globe', 5 => 'briefcase',
+        6 => 'heart', 7 => 'tablet', 9 => 'calendar', 11 => 'calendar', 12 => 'share',
+    ];
+
+    /** Resumen de cada módulo bajo su nombre (select.php y portadas de la UI moderna) */
+    public const MODULE_DESCRIPTIONS = [
+        0 => '店舗・権限・ショートカットなどの基本設定', 1 => '顧客登録・検索・来店処理・ランク', 2 => '商品・売上・会計',
+        3 => 'メール配信・ポイント・スタンプ・アンケート', 5 => 'スタッフ・勤怠・シフト・日報', 6 => '会員向けマイページの設定',
+        7 => 'タブレット・カード・端末の管理', 9 => '予約受付・タイムテーブル', 12 => 'SNS連携の設定',
+    ];
+
+    public function moduleDescription(?int $cd): string
+    {
+        return self::MODULE_DESCRIPTIONS[$cd] ?? '';
+    }
+
+    /** ¿Layout moderno? (`CRM_UI`, fase de UI moderna; 'legacy' vuelve a la cabecera y los CSS del legacy) */
+    public function modern(): bool
+    {
+        return config('crm.ui') !== 'legacy';
+    }
+
+    public function moduleIcon(int $cd): string
+    {
+        return self::MODULE_ICONS[$cd] ?? 'grid';
+    }
+
+    /** Nombre del módulo (tb_base_system) de una categoría, para el menú y la ruta de la barra superior */
+    /**
+     * Memo de esta petición: RequestMemo (se vacía con cualquier escritura) con una clave atada a la Request actual,
+     * para que dos peticiones en el mismo proceso (pruebas, Octane) no compartan el menú ni los módulos.
+     */
+    private function remember(string $key, \Closure $resolve): mixed
+    {
+        $attributes = request()->attributes;
+        if (! $attributes->has('nucleo.legacy_ui')) {
+            $attributes->set('nucleo.legacy_ui', bin2hex(random_bytes(8)));
+        }
+
+        return app(RequestMemo::class)->remember('nucleo.legacy_ui.' . $attributes->get('nucleo.legacy_ui') . '.' . $key, $resolve);
+    }
+
+    public function moduleName(?int $cd): string
+    {
+        if ($cd === null) {
+            return '';
+        }
+        // casi siempre está entre los módulos visibles (ya leídos para el rail): sin consulta extra
+        $visible = auth('admin')->check() ? $this->visibleModules(auth('admin')->user())->firstWhere('cd', $cd) : null;
+
+        return $visible ? (string) $visible->system_name
+            : (string) $this->remember('module-name.' . $cd, fn () => BaseSystem::query()->where('cd', $cd)->value('system_name'));
+    }
+
+    /**
+     * Título corto de la página para la barra superior: el `<title>` del legacy sin el sufijo del sitio
+     * («顧客検索 -総合業務管理システム-» → «顧客検索», «システム選択 - shop» → «システム選択»).
+     */
+    public function pageHeading(string $title): string
+    {
+        $title = trim(preg_replace('/\s+/u', ' ', $title));
+        $short = preg_replace('/\s*(-[^-]*-|[-－|｜]\s.*)$/u', '', $title);
+
+        return trim($short) !== '' ? trim($short) : $title;
+    }
+
+    /** Tienda actual del staff (la de la sesión, como el legacy) para la barra superior */
+    public function currentShopName(?Staff $staff): string
+    {
+        $shopCd = session('shop_cd', $staff?->shop_cd);
+
+        return $shopCd ? (string) Shop::query()->whereKey($shopCd)->value('kaishamei') : '';
     }
 
     public function adminMaster(): AdminMaster
@@ -110,6 +187,12 @@ class LegacyUi
      * Diferencia con el legacy: 4 (ホームページ管理) tampoco, porque se descartó y su pestaña llevaría a un 404.
      */
     public function visibleModules(?Staff $staff): Collection
+    {
+        // memo por petición (RequestMemo, se vacía con cualquier escritura): lo leen el rail, select.php y la ruta
+        return $this->remember('modules.' . ($staff?->getKey() ?? '-'), fn () => $this->loadVisibleModules($staff));
+    }
+
+    private function loadVisibleModules(?Staff $staff): Collection
     {
         return BaseSystem::query()->active($this->versionFlg())->get()
             ->reject(fn (BaseSystem $m) => $m->cd === 0 && ! $staff?->isMaster())
@@ -180,6 +263,12 @@ class LegacyUi
      * @return array{category: ?int, login_class: string, blocks: array}|null
      */
     public function menu(string $key, ?Staff $staff): ?array
+    {
+        // memo por petición: lo piden el layout y la portada del módulo (menú en tarjetas)
+        return $this->remember('menu.' . $key . '.' . ($staff?->getKey() ?? '-'), fn () => $this->loadMenu($key, $staff));
+    }
+
+    private function loadMenu(string $key, ?Staff $staff): ?array
     {
         $config = config("menu.$key");
         if (! is_array($config)) {

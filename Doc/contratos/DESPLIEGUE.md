@@ -26,7 +26,7 @@ Leyenda: **Bloquea** = sin esto no funciona o es inseguro. **Falta** = hay que h
 | `LimitRequestBody` | Mejora | En desarrollo es de 256 MB (`docker/000-default.conf`). En la imagen de Render se queda el valor por defecto de Apache, que hoy no limita. Ponerlo igual que `post_max_size`. |
 | Política de ImageMagick | **Falta** | En desarrollo se monta `docker/policy.xml` en `/etc/ImageMagick-7/policy.xml`; la imagen de Render usa la de Debian. Copiarla (`COPY docker/policy.xml /etc/ImageMagick-7/policy.xml`; comprobar la ruta de la versión de trixie). La usan `PointSettingImageStore`, `PhotoAlbumUploader` y `AppImageResizer`. |
 | Zona horaria | OK | `TZ=Asia/Tokyo` y `/etc/localtime`, como el legacy (`config/app.php` también). |
-| Node 24 + `npm ci && npm run build`, luego `rm -rf node_modules` | OK | Ya corregido (Vite está en devDependencies). |
+| Assets (Vite + Tailwind 4 + Alpine) en una etapa de Node | OK | Etapa `assets` (`node:24-trixie-slim`): `npm ci` + `npm run build` con `package*.json`, `vite.config.js`, `vite-huella.mjs`, `resources/` y `app/Support/Ui`; la imagen final copia solo `public/build` (sin Node). Fuentes por npm, sin CDN. Comprobado con `docker build --target assets` (UI moderna, 2026-12-01; `UI-MODERNA.md` §8). |
 | Permisos | OK con matiz | `chown -R www-data /var/www` + `755` en `storage` y `bootstrap/cache`. El dueño es `www-data`, así que alcanza. Si `storage` va en un disco persistente (sección 6), el disco se monta después del build: el entrypoint debe hacer `chown -R www-data:www-data storage` y crear `storage/framework/{cache,sessions,views}`, `storage/logs` y `storage/app/public`. |
 | Fuentes IPAex | **Falta** (si hay PDF con nombres) | Ver sección 8. |
 | Claves `keys/*.pem` | **Falta** | Ver sección 3. |

@@ -8,7 +8,8 @@ require_once __DIR__ . '/helpers.php';
 
 // Login del personal contra tb_staff, como system/login.php / logout.php / session.php
 
-it('muestra la pantalla de login del legacy', function () {
+it('UI clásica: muestra la pantalla de login del legacy', function () {
+    config(['crm.ui' => 'legacy']);
     seedNucleo();
 
     $this->get('/system/login.php')
@@ -20,6 +21,35 @@ it('muestra la pantalla de login del legacy', function () {
         ->assertSee('id="admin_pass"', false)
         ->assertSee('id="logincheck"', false)
         ->assertSee('img_login_exlink_crm.png', false);
+});
+
+it('UI moderna: el login conserva el formulario del legacy (campos, textos y destino) sin CSS del legacy', function () {
+    seedNucleo();
+
+    $html = $this->get('/system/login.php')
+        ->assertOk()
+        ->assertSee('<title>ログイン shop</title>', false)
+        ->assertSee('data-ui="moderna"', false)
+        ->assertSee('CRM System 管理画面へようこそ')
+        ->assertSee('総合業務管理システム')
+        ->assertSee('ユーザーID、パスワードをご入力ください。')
+        ->assertSee('<form method="post" name="form1" id="form1" action="/system/login.php"', false)
+        ->assertSee('name="admin_id"', false)
+        ->assertSee('id="admin_pass"', false)
+        ->assertSee('name="logincheck"', false)
+        ->assertSee('<input type="hidden" name="act" id="act" value="login" />', false)
+        ->assertSee('name="login" id="login" value="ログインする"', false)
+        ->assertSee('img_login_exlink_crm.png', false)
+        ->assertDontSee('/system/css/', false)
+        ->getContent();
+
+    // Etiquetas de verdad para cada campo (accesibilidad)
+    expect($html)->toContain('<label class="ui-field__label" for="admin_id">USER ID')
+        ->and($html)->toContain('<label class="ui-field__label" for="admin_pass">PASSWORD');
+
+    // Los errores se ven en el aviso y marcan los campos
+    $this->post('/system/login.php', ['admin_id' => 'master', 'admin_pass' => 'mal', 'act' => 'login']);
+    $this->get('/system/login.php')->assertSee('id="errorMsg"', false)->assertSee('aria-invalid="true"', false);
 });
 
 it('entra con login_id y login_pass, registra el historial y va a システム選択', function () {
