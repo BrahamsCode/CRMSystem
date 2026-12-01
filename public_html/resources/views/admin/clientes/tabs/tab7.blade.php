@@ -20,125 +20,98 @@
 {{-- 2011/03/10 マルティン 顧客フォトアルバムを追加 --}}
 
 <!--フォトアルバム情報table start-->
-<div class="tabBody">
-
+<div class="space-y-4">
 
 {{-- 2011.09.14 追加ボタンを上部に移動 --}}
 @if ($albumSelected)
-<div class="btnBox">
-<input type="button" class="btnStyleM" value="アルバムを追加する" onclick="document.add_record_form.submit();" />
-<input type="button" class="btnStyleM" value="アルバムを修正する" onclick="document.update_record_form.submit();" />
-<input type="button" class="btnStyleM" value="アルバムを削除する" onclick="document.delete_record_form.submit();" />
+<div class="flex flex-wrap justify-center gap-3">
+<x-ui.button variant="primary" value="アルバムを追加する" onclick="document.add_record_form.submit();" icon="plus">アルバムを追加する</x-ui.button>
+<x-ui.button value="アルバムを修正する" onclick="document.update_record_form.submit();" icon="pencil">アルバムを修正する</x-ui.button>
+<x-ui.button variant="danger" value="アルバムを削除する" onclick="document.delete_record_form.submit();" icon="trash">アルバムを削除する</x-ui.button>
 </div>
 @endif
 
-<div class="innerBody">
-<div class="innerTabLeft" style="width: 60%;">
-
-<p class="h2Title">■プレビュー</p>
+<div class="grid gap-4 lg:grid-cols-[3fr_2fr]">
+<x-ui.card title="プレビュー">
 @if ($albumSelected)
 @php $picFlgArray = explode('<>', (string) $albumSelected->pic_flg); @endphp
-<table class="tableBox">
-	<tr>
-		<th>年月日</th>
-		<td>{{ $dateDisp($albumSelected->disp_date) }}</td>
-	</tr>
-
+<dl class="grid gap-y-4">
+	<div><dt class="text-xs font-medium text-muted">年月日</dt><dd class="mt-0.5 tnum">{{ $dateDisp($albumSelected->disp_date) }}</dd></div>
 @for ($x = 0; $x < $picCount; $x++)
-	<tr>
-		<th>画像</th>
-		<td>@if (($picFlgArray[$x] ?? '') == '1')<img src="{{ url('hp/uploads/c1/photoalbum/' . $albumSelected->cd . '/' . $x . '_l.jpg') }}?t={{ $cacheBuster }}" alt="画像" class="mB10" />@endif</td>
-	</tr>
+	<div><dt class="text-xs font-medium text-muted">画像</dt><dd class="mt-1">@if (($picFlgArray[$x] ?? '') == '1')<img src="{{ url('hp/uploads/c1/photoalbum/' . $albumSelected->cd . '/' . $x . '_l.jpg') }}?t={{ $cacheBuster }}" alt="画像" class="h-auto max-w-full rounded-ctl" />@endif</dd></div>
 @endfor
-
-	<tr>
-		<th>コメント</th>
-		<td>{!! nl2br(e($albumSelected->comment)) !!}</td>
-	</tr>
-</table>
+	<div><dt class="text-xs font-medium text-muted">コメント</dt><dd class="mt-0.5">{!! nl2br(e($albumSelected->comment)) !!}</dd></div>
+</dl>
 @else
-<div class="center">アルバムデータがありません。</div>
+<x-ui.empty icon="inbox" title="アルバムデータがありません。" />
 @endif
-
-<!-- / div.innerTabLeft END --></div>
-
-
-
+<!-- / div.innerTabLeft END --></x-ui.card>
 
 <!--フォトアルバム情報table end-->
-<div class="innerTabRight" style="width: 39%;">
-<p class="h2Title">■マイアルバム一覧</p>
-<div class="form">
+<x-ui.card title="マイアルバム一覧" flush>
 @if ($albumList->total() > 0)
-
-<p><span class="attention">{{ $albumList->firstItem() }}件～{{ $albumList->lastItem() }}件目/{{ $albumList->total() }}件中</span></p>
-
-<table class="tableBox2" style="table-layout:fixed;">
-<tr>
-<th style="width: 80px;">サムネイル</th>
-<th>内容</th>
-<th style="width: 55px;">&nbsp;</th>
-</tr>
+<p class="px-5 pt-4 text-sm font-semibold tnum">{{ $albumList->firstItem() }}件～{{ $albumList->lastItem() }}件目/{{ $albumList->total() }}件中</p>
+<x-ui.table class="mt-3">
+<x-slot:head><tr>
+<th scope="col">サムネイル</th>
+<th scope="col">内容</th>
+<th scope="col"><span class="sr-only">詳細</span></th>
+</tr></x-slot:head>
 @foreach ($albumList as $photoalbum)
 @php $picFlgArray = explode('<>', (string) $photoalbum->pic_flg); @endphp
-<tr @if ($albumSelected && $photoalbum->cd == $albumSelected->cd) style="background-color: #FFEEAA"@endif>
-<td>@if (($picFlgArray[0] ?? '') == '1')<img src="{{ url('hp/uploads/c1/photoalbum/' . $photoalbum->cd . '/0_ss.jpg') }}?t={{ $cacheBuster }}" alt="画像" class="mB10" />@endif</td>
+<tr @if ($albumSelected && $photoalbum->cd == $albumSelected->cd) class="bg-accent-soft"@endif>
+<td class="w-20">@if (($picFlgArray[0] ?? '') == '1')<img src="{{ url('hp/uploads/c1/photoalbum/' . $photoalbum->cd . '/0_ss.jpg') }}?t={{ $cacheBuster }}" alt="画像" class="rounded-ctl" />@endif</td>
 <td>
-	<div style="font-weight: bold;">{{ $dateDisp($photoalbum->disp_date) }}</div>
-	<div style="max-height:85px;overflow-y:auto;">{!! nl2br(e($photoalbum->comment)) !!}</div>
+	<div class="font-semibold tnum">{{ $dateDisp($photoalbum->disp_date) }}</div>
+	<div class="max-h-[85px] overflow-y-auto text-sm">{!! nl2br(e($photoalbum->comment)) !!}</div>
 </td>
-<td style="text-align:center;">
+<td class="text-right">
 @if ($albumSelected && $photoalbum->cd == $albumSelected->cd)
-<span style="padding: 2px; border: 1px solid #FF9955; color: #EE6622;">選択中</span>
+<x-ui.badge variant="warning">選択中</x-ui.badge>
 @else
-<a class="btnStyle" href="{{ route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $albumList->perPage(), 'photoalbum_cd' => $photoalbum->cd], $addParams)) }}">詳細</a>
+<x-ui.button size="sm" :href="route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $albumList->perPage(), 'photoalbum_cd' => $photoalbum->cd], $addParams))">詳細</x-ui.button>
 @endif
 </td>
 </tr>
 @endforeach
-
-
-</table>
-
-
+</x-ui.table>
+@if ($albumList->lastPage() > 1)
+<x-slot:footer>
 @include('admin.clientes.partials.page-control', ['paginator' => $albumList, 'params' => $addParams])
-
-
-@else
-<div class="center">アルバムデータがありません。</div>
+</x-slot:footer>
 @endif
-<!-- / div.form END --></div>
-<!-- / div.innerTabRight END --></div>
+@else
+<x-ui.empty icon="inbox" title="アルバムデータがありません。" />
+@endif
+<!-- / div.innerTabRight END --></x-ui.card>
 <!-- / div.innerBody END --></div>
 
-<div class="btnBox" style="clear: both;">
-
-<form method="get" name="add_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.photos.create', $customer->cd) }}">
-<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="アルバムを追加する" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<div class="flex flex-wrap justify-center gap-3">
+<form method="get" name="add_record_form" id="add_record_form" action="{{ $pendingRoute('admin.clientes.photos.create', $customer->cd) }}">
+<x-ui.button variant="primary" type="submit" name="add_record" id="add_record" value="アルバムを追加する" icon="plus">アルバムを追加する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 </form>
 @if ($albumSelected)
-<form method="get" name="update_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.photos.edit', [$customer->cd, $albumSelected->cd]) }}">
-<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="アルバムを修正する" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<form method="get" name="update_record_form" id="add_record_form" action="{{ $pendingRoute('admin.clientes.photos.edit', [$customer->cd, $albumSelected->cd]) }}">
+<x-ui.button type="submit" name="add_record" id="add_record" value="アルバムを修正する" icon="pencil">アルバムを修正する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
-<input type="hidden" name="photoalbum_cd" id="photoalbum_cd" class="btn" value="{{ $albumSelected->cd }}">
+<input type="hidden" name="photoalbum_cd" id="photoalbum_cd" value="{{ $albumSelected->cd }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 </form>
-<form method="post" name="delete_record_form" id="delete_record_form" class="form" action="{{ $pendingRoute('admin.clientes.photos.destroy', [$customer->cd, $albumSelected->cd]) }}">
+<form method="post" name="delete_record_form" id="delete_record_form" action="{{ $pendingRoute('admin.clientes.photos.destroy', [$customer->cd, $albumSelected->cd]) }}">
 @csrf
 @method('DELETE')
-<input type="button" name="add_record" id="add_record" class="btn btnStyleM" value="アルバムを削除する" onclick="submitChk(document.delete_record_form);" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<x-ui.button variant="danger" name="add_record" id="add_record" value="アルバムを削除する" onclick="submitChk(document.delete_record_form);" icon="trash">アルバムを削除する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
-<input type="hidden" name="photoalbum_cd" id="photoalbum_cd" class="btn" value="{{ $albumSelected->cd }}">
+<input type="hidden" name="photoalbum_cd" id="photoalbum_cd" value="{{ $albumSelected->cd }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 </form>
 @endif
-
-<!-- / div.btnBox END --></div>
-<!-- / div.tabBody END --></div>
+</div>
+</div>
 
 {{-- ************************************************************ フォトアルバム 終了 ************************************************************ --}}

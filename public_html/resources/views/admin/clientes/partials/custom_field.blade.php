@@ -67,7 +67,9 @@
 @include('admin.clientes.partials.menu_table', ['menuItems' => $menuItems ?? [], 'selected' => $values['yoyaku_menu_cd'] ?? [], 'view' => false])
 @break
 @case('テーブル')
-{{-- Como el legacy: las filas de datos no abren <tr>, solo lo cierran --}}
+{{-- Como el legacy: las filas de datos no abren <tr>, solo lo cierran.
+     UI moderna: la tabla (una celda input por columna) se desplaza dentro de su caja y no ensancha la página --}}
+<div class="max-w-full overflow-x-auto">
 <table class="{{ $cls }}">
 <tr>@for ($i = 0; $i < $rows; $i++)<th>{!! $isSelectTitle($titles[$i] ?? '') ? $selectHeader($titles[$i]) : ($titles[$i] ?? '') !!}</th>@endfor
 </tr>@for ($col = 0; $col < (int) ($field['flds_col'] ?? 0); $col++)@for ($i = 0; $i < $rows; $i++)@php $cell = $f.'_'.$col.'_'.$i; @endphp
@@ -79,6 +81,7 @@
 </select></td>@else<td><input name="{{ $cell }}" id="{{ $cell }}" class="{!! $data[$i] ?? '' !!}" value="{{ $val($cell) }}" />{{ $units[$i] ?? '' }}</td>@endif
 @endfor
 </tr>@endfor</table>
+</div>
 @break
 @endswitch
 @else
@@ -121,10 +124,12 @@
 @endif
 @break
 @case('テーブル')
+<div class="max-w-full overflow-x-auto">
 <table class="{{ $cls }}">
 <tr>@for ($i = 0; $i < $rows; $i++)<th>{!! $isSelectTitle($titles[$i] ?? '') ? $selectHeader($titles[$i]) : ($titles[$i] ?? '') !!}</th>@endfor
 </tr>@for ($col = 0; $col < (int) ($field['flds_col'] ?? 0); $col++)@for ($i = 0; $i < $rows; $i++)@php $cell = $f.'_'.$col.'_'.$i; @endphp<td>{{ $val($cell) }}{{ $val($cell) == '' ? '' : ($units[$i] ?? '') }}</td>@endfor
 </tr>@endfor</table>
+</div>
 @break
 @endswitch
 @endif

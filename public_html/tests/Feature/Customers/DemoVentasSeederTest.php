@@ -186,7 +186,7 @@ it('llena las pantallas de ventas con los datos sembrados', function () {
     $this->post(route('admin.ventas.sales.index'), ['shop' => 1, 'date1' => $from, 'date2' => $to])->assertOk()
         ->assertSee('デモ 太郎1')->assertDontSee('履歴がありません。');
     $this->post(route('legacy.ventas.report'), ['shop_cd' => -1, 'date1' => $from, 'date2' => $to])->assertOk()
-        ->assertSee('■全店舗')->assertDontSee('データがありません。');
+        ->assertSee('全店舗　')->assertDontSee('データがありません。');
     $this->post(route('legacy.ventas.staff-total'), ['shop_cd' => 1, 'staff_cd' => 10, 'date1' => $from, 'date2' => $to])
         ->assertOk()->assertSee('デモ 太郎1')->assertSee('609,900'); // 2 × (4950 + 300000 + 0)
     $this->get(route('admin.ventas.expenses.index'))->assertOk()->assertDontSee('データがありません。');

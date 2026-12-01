@@ -9,33 +9,32 @@
     $currentIsPaidMember = (int) $customer->paid_member_flg;
 @endphp
 
-<div class="tabBody">
-    <div>
-        <p class="textCenter" style="margin: 20px;">
-            現在:@if ($paidMemberCancellation)<span style="font-size: 24px; color: red">有料会員ですが月末解約予定です</span>@elseif ($currentIsPaidMember === 2 || $currentIsPaidMember === 3)<span style="font-size: 24px; color: blue">有料会員</span>@else<span style="font-size: 24px;">無料会員</span>@endif
+<x-ui.card>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-lg">
+            現在:@if ($paidMemberCancellation)<span class="ml-2 font-heading text-2xl font-bold text-danger">有料会員ですが月末解約予定です</span>@elseif ($currentIsPaidMember === 2 || $currentIsPaidMember === 3)<span class="ml-2 font-heading text-2xl font-bold text-info">有料会員</span>@else<span class="ml-2 font-heading text-2xl font-bold">無料会員</span>@endif
         </p>
         @if ($paidMemberCancellation)
-            <div class="right" style="margin: 10px;">
-                現在解約予定です
-            </div>
+            <p class="text-sm text-muted">現在解約予定です</p>
         @elseif ($currentIsPaidMember === 2 || $currentIsPaidMember === 3)
-            <div class="right" style="margin: 10px;">
+            <p class="flex flex-wrap items-center gap-2 text-sm">
                 この会員を解約処理して無料会員に、
-                <input type="submit" id="paidMemberSendBtn" value="変更する" style="color: red;">
-            </div>
+                <x-ui.button variant="danger" size="sm" type="submit" id="paidMemberSendBtn" value="変更する">変更する</x-ui.button>
+            </p>
         @endif
     </div>
-    <table class="tableBox2">
+    <div class="ui-table-wrap mt-4">
+    <table class="ui-table">
         <thead>
             <tr>
-                <th style="width: 10em;">日時</th>
-                <th style="width: auto;">処理内容</th>
+                <th scope="col">日時</th>
+                <th scope="col">処理内容</th>
             </tr>
         </thead>
         <tbody></tbody>
     </table>
-
-</div>
+    </div>
+</x-ui.card>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         var customerCd = "{{ $customer->cd }}";

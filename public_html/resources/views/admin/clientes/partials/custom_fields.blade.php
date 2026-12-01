@@ -30,7 +30,7 @@
         default => 'form'.$form['cd'],
     };
 @endphp
-	<div class="min-w-0">
+	<div class="min-w-0{{ in_array($form['form_type'], ['テーブル', 'メニュー項目', 'テキストエリア'], true) ? ' sm:col-span-2' : '' }}">
 	<div class="mb-1 block text-xs font-medium text-muted"><label for="{{ $mode === 'input' ? $formLabelName : 'bikou' }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label></div>
 	<div>
 @include('admin.clientes.partials.custom_field', ['field' => $form, 'values' => $values, 'mode' => $mode, 'menuItems' => $menuItems ?? []])

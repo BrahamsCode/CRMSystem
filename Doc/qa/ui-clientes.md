@@ -135,13 +135,13 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 |  |
 | `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
 | `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 |  |
-| `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 |  |
+| `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab11` | ficha: 購買履歴 | ficha (pestaña) | inline: #koubaiKekkaResult #memo_value #nextRireki #popUpDialog #pos_tenpo #sendDataForm #tb_customer_sub_cd; .item_memo .ui-dialog-titlebar-close; dialog, jAlert | sí: 11 col | P2 |  |
-| `admin/clientes/tabs/tab13` | ficha: 紹介実績 | ficha (pestaña) | window.open | no | P2 |  |
-| `admin/clientes/tabs/tab14` | ficha: 有料会員状況 | ficha (pestaña) | jAlert, jConfirm | no | P2 |  |
-| `admin/clientes/tabs/tab5` | ficha: カルテ一覧 | ficha (pestaña) | — | no | P2 |  |
-| `admin/clientes/tabs/tab6` | ficha: マイクーポン | ficha (pestaña) | jConfirm | no | P2 |  |
-| `admin/clientes/tabs/tab7` | ficha: マイアルバム | ficha (pestaña) | — | no | P2 |  |
+| `admin/clientes/tabs/tab13` | ficha: 紹介実績 | ficha (pestaña) | window.open | no | P2 || tanda 3a |
+| `admin/clientes/tabs/tab14` | ficha: 有料会員状況 | ficha (pestaña) | jAlert, jConfirm | no | P2 || tanda 3a |
+| `admin/clientes/tabs/tab5` | ficha: カルテ一覧 | ficha (pestaña) | — | no | P2 || tanda 3a |
+| `admin/clientes/tabs/tab6` | ficha: マイクーポン | ficha (pestaña) | jConfirm | no | P2 || tanda 3a |
+| `admin/clientes/tabs/tab7` | ficha: マイアルバム | ficha (pestaña) | — | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab9` | ficha: カルテ (related_features) | ficha (pestaña) | tabs | no | P2 |  |
 | `admin/reservas/lists/by_shop` | 予約一覧 (店舗別) | popup / lista | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; popInline | no | P2 |  |
 | `admin/reservas/lists/calendar` | 予約・来店一覧 (カレンダー) | lista | — | sí: 7 col | P2 |  |
@@ -156,25 +156,25 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/ventas/products/index` | 商品管理: 商品検索 / 商品一覧 | lista | inline: #cd; .delete .error | no | P2 | S4 (préstamo) |
 | `admin/ventas/reports/staff` | スタッフ別集計 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop #staff; datepicker | no | P2 |  |
 | `admin/ventas/reports/staff_data` | スタッフ別集計: 集計 (AJAX) | parcial (AJAX) / informe | — | no | P2 |  |
-| `admin/clientes/config/cards` | カード管理 | lista | — | sí: 7 col | P3 | S1 (préstamo) |
-| `admin/clientes/config/mail-comment` | メールコメント管理 | formulario | document.form1 | no | P3 | S1 (préstamo) |
-| `admin/clientes/config/reader-mode` | カードリーダーモード設定 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/config/school` | 学年 / 学校設定 (schoolyear_config) | lista | document.form1 document.form_ | no | P3 | S1 (préstamo) |
-| `admin/clientes/custom-categories/create` | 顧客追加情報カテゴリ設定 新規登録 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/custom-categories/edit` | 顧客追加情報カテゴリ設定 登録更新 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/custom-categories/index` | 顧客追加情報カテゴリ設定一覧 | lista | inline: #sort_row | sí: 7 col | P3 | S1 (préstamo) |
-| `admin/clientes/custom-fields/create` | 顧客追加情報項目 新規登録 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/custom-fields/edit` | 顧客追加情報項目 登録更新 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/custom-fields/index` | 顧客追加情報項目一覧 | lista | inline: #sort_row | sí: 10 col | P3 | S1 (préstamo) |
+| `admin/clientes/config/cards` | カード管理 | lista | — | sí: 7 col | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/config/mail-comment` | メールコメント管理 | formulario | document.form1 | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/config/reader-mode` | カードリーダーモード設定 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/config/school` | 学年 / 学校設定 (schoolyear_config) | lista | document.form1 document.form_ | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-categories/create` | 顧客追加情報カテゴリ設定 新規登録 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-categories/edit` | 顧客追加情報カテゴリ設定 登録更新 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-categories/index` | 顧客追加情報カテゴリ設定一覧 | lista | inline: #sort_row | sí: 7 col | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-fields/create` | 顧客追加情報項目 新規登録 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-fields/edit` | 顧客追加情報項目 登録更新 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
+| `admin/clientes/custom-fields/index` | 顧客追加情報項目一覧 | lista | inline: #sort_row | sí: 10 col | P3 | S1 (préstamo): 3d67c93 |
 | `admin/clientes/entries/calendar` | 営業日設定 | formulario | — | sí: 7 col | P3 | S1 (préstamo) |
 | `admin/clientes/field-settings/index` | 表示・検索・CSV項目設定 | formulario | — | sí: 12 col | P3 | S1 (préstamo) |
 | `admin/clientes/import/create` | CSVインポート | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/clientes/masters/index` | 顧客グループ / 来店動機 / 顧客レベル管理 | lista | inline: #sort_form; document.form1 document.form_ | no | P3 | S1 (préstamo) |
+| `admin/clientes/masters/index` | 顧客グループ / 来店動機 / 顧客レベル管理 | lista | inline: #sort_form; document.form1 document.form_ | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/point-settings/index` | ポイント設定管理 | formulario | inline: #picMainUploadBtn #sort_form #uploadDialog; .addMainImage .deleteMainPic .ui-dialog-titlebar-close; document.form1 document.form_; dialog | no | P3 | S1 (préstamo) |
-| `admin/clientes/ranks/form` | 顧客ランク 登録 / 修正 | formulario | document.form1 | no | P3 | S1 (préstamo) |
-| `admin/clientes/ranks/index` | 顧客ランク設定 | lista | inline: #dispFlgResult #rank_delete_form; .tsuchiArea; jConfirm, sortable | no | P3 | S1 (préstamo) |
-| `admin/clientes/ranks/schedule` | 顧客ランク振り分け設定 | formulario | inline: #kingaku_typeFlgTbl #raiten_typeFlgTbl; jAlert, jConfirm | no | P3 | S1 (préstamo) |
-| `admin/clientes/service-categories/index` | 施術カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S1 (préstamo) |
+| `admin/clientes/ranks/form` | 顧客ランク 登録 / 修正 | formulario | document.form1 | no | P3 | S1 (préstamo): 89e85dc |
+| `admin/clientes/ranks/index` | 顧客ランク設定 | lista | inline: #dispFlgResult #rank_delete_form; .tsuchiArea; jConfirm, sortable | no | P3 | S1 (préstamo): 89e85dc |
+| `admin/clientes/ranks/schedule` | 顧客ランク振り分け設定 | formulario | inline: #kingaku_typeFlgTbl #raiten_typeFlgTbl; jAlert, jConfirm | no | P3 | S1 (préstamo): 89e85dc |
+| `admin/clientes/service-categories/index` | 施術カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/settings/processing` | 表示・検索・CSV項目設定 (resultado) | formulario (resultado) | — | no | P3 | S1 (préstamo) |
 | `admin/clientes/table-export/index` | CSVエクスポート | formulario | — | no | P3 | S1 (préstamo) |
 | `admin/reservas/facilities` | 設備管理 | popup / lista | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn; document.form1; jAlert, jConfirm | no | P3 | S1 (préstamo) |
@@ -271,3 +271,7 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 Columna «migrada (commit)»: se rellena por tanda. Las P3 (tanda 4) las migra S1 en préstamo, y kartes, photos, point-history, ventas/expenses y ventas/products, S4 en préstamo (S0, 2026-12-01). Sus commits se apuntan cuando lleguen.
 
 Parciales nuevos de la tanda 1: `partials/search_legend` (título plegable del buscador, sustituye a icon_plus/minus.gif) y `partials/processing-card` (pantalla 登録中/削除中).
+
+Tanda 3a (P2, pestañas de la ficha): `tabs/tab5` (カルテ), `tab6` (マイクーポン), `tab7` (マイアルバム), `tab10` (スタンプ), `tab13` (紹介実績) y `tab14` (有料会員状況) con x-ui.card/table/button/badge/empty; mismos name/id/onclick (`#stamp_qty`, `#stamp_action`, `#paidMemberSendBtn`, `add_record_form`…). Sin `tabBody` ni `innerTabLeft/Right` en el marcado nuevo: el puente los pinta como tarjeta o les da float y 50 % de ancho. Pruebas: solo asserts de marcado (■ de los títulos y la clase de `genzaiStamp`). Incluye la prueba de 日報 (`■全店舗`), rota desde la tanda 2a.
+
+Arreglo P1 (aviso de S1): `customer_new.php` medía 3953 px a 1440 con un campo personalizado 「テーブル」 (una celda input por columna y fila). `partials/custom_field` mete la tabla en `max-w-full overflow-x-auto` (alta y 確認), y `custom_fields` la extiende a las dos columnas (también メニュー項目 y テキストエリア). Comprobado con un campo de 8×6 (tabla de 1504 px): la página mide 1425 px a 1440 y 375 px a 390, y la tabla se desplaza dentro de su caja.
