@@ -84,12 +84,12 @@ it('yoyaku_list_calendar: cuenta tb_reserve por día y marca 休日 de tb_shop_w
 
     $html = $this->get(route('admin.reservas.list-calendar'))->assertOk()->getContent();
 
-    expect($html)->toContain('■予約・来店一覧')
+    expect($html)->toContain('<h2 class="ui-card__title">予約・来店一覧</h2>')
         ->toContain('2026年12月')
         ->toContain('2026年11月へ')->toContain('2027年1月へ')
         ->toContain('<span class="nowday">1</span>')
         ->toContain('<span class="holiday">6</span>') // domingo
-        ->toContain('(2件)<input type="hidden" name="shop" value="1" />')
+        ->toContain('(2件)</span><input type="hidden" name="shop" value="1" />')
         ->toContain('value="2026/12/5"')
         ->toContain('<td class="holidaySet"><span class="normalday">7</span>')
         ->toContain('表　示');
@@ -97,7 +97,7 @@ it('yoyaku_list_calendar: cuenta tb_reserve por día y marca 休日 de tb_shop_w
 
     // POST de los botones de mes (year + mon) y vuelta con dd
     $this->post(route('admin.reservas.list-calendar'), ['year' => 2027, 'mon' => 1])->assertOk()->assertSee('2027年1月', false)->assertSee('2026年12月へ', false);
-    $this->get('/system/category9/yoyaku/yoyaku_list_calendar.php?dd=2026/2/3')->assertOk()->assertSee('<span class="text3L bold">2026年2月</span>', false);
+    $this->get('/system/category9/yoyaku/yoyaku_list_calendar.php?dd=2026/2/3')->assertOk()->assertSee('tnum">2026年2月</span>', false);
 });
 
 it('pop_calendar: 12 meses del año con hoy, el día elegido y enlaces a la ventana madre', function () {
@@ -105,7 +105,7 @@ it('pop_calendar: 12 meses del año con hoy, el día elegido y enlaces a la vent
         ->assertOk()->getContent();
 
     expect($html)->toContain('年間カレンダー - ')
-        ->toContain('■年間カレンダー')
+        ->toContain('<h2 class="ui-card__title">年間カレンダー</h2>')
         ->toContain('2026年1月')->toContain('2026年12月')
         ->toContain('<span class="weekday today">')
         ->toContain('<span class="weekday selectday">')

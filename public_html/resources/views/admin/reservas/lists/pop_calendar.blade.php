@@ -6,126 +6,29 @@
       $ctiParams array   [] o ['isCti' => '1', 'tel' => …, 'customerCd' => …] (CTI 電話予約モード).
       $months    array   12 hojas: ['title' => 'Y年n月', 'weeks' => filas de 7 celdas (null o ['day', 'class', 'ymd'])].
       $siteName  string  nombre del sitio (<title>).
+    UI moderna (paso 1, S3 en préstamo de S2): x-ui.card; los 12 meses en rejilla responsive con tokens; mismos disp(url),
+    enlaces 前/次 (y ± 1 con el CTI) y clases today / selectday / saturday / sunday / weekday.
 --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '年間カレンダー - ' . $siteName)
 
 @section('css')
-<style type="text/css"><!--
-
-#container {
-	min-width: 450px;
-}
-
-.main1 {
-	background: none;
-}
-
-
-.smallCal {
-	display: inline-block;
-	margin-bottom: 10px;
-	vertical-align: top;
-	background: #FFFFFF;
-}
-
-.smallCal:nth-child(odd) {
-	margin-right: 5px;
-}
-
-
-.smallCal th {
-	padding: 0 5px;
-	border: 1px solid #000;
-	text-align: center;
-	font-size: 20px;
-	color: #FFFFFF;
-	background: #333333;
-}
-
-.smallCal td {
-	width: 30px;
-	border: 1px solid #000;
-	text-align: center;
-	font-size: 20px;
-}
-
-.smallCal td span {
-	display: block;
-	padding: 0 4px;
-}
-
-
-.saturday a:link,
-.saturday a:visited {
-	color: #336699;
-	text-decoration: none;
-}
-
-.sunday a:link,
-.sunday a:visited {
-	color: #FF0000;
-	text-decoration: none;
-}
-
-.weekday a:link,
-.weekday a:visited {
-	color: #333333;
-	text-decoration: none;
-}
-
-.today {
-	background: #FFFF99;
-}
-
-.selectday {
-	background: #555555;
-}
-
-.selectday a:link,
-.selectday a:visited {
-	color: #FFFFFF;
-}
-
-
-.yearSenni {
-	position: relative;
-	width: 45px;
-	background: #999999;
-	text-align: center;
-	cursor:pointer;
-
-}
-
-.seniLeft {
-	/*gradient*/
-	background: #EEE; /* old browsers */
-	background: -moz-linear-gradient(left, #EEE 0%, #FFF 10%, #EEE 100%); /* firefox */
-	background: -webkit-gradient(linear, left top, right top, color-stop(0%,#EEE), color-stop(10%,#FFF), color-stop(100%,#EEE)); /* webkit */
-}
-
-.seniRight {
-	/*gradient*/
-	background: #EEE; /* old browsers */
-	background: -moz-linear-gradient(left, #EEE 0%, #FFF 90%, #EEE 100%); /* firefox */
-	background: -webkit-gradient(linear, left top, right top, color-stop(0%,#EEE), color-stop(90%,#FFF),  color-stop(100%,#EEE)); /* webkit */
-}
-
-.yearSenni:hover {
-	background: #FFC;
-}
-
-.calendarNextBtn {
-	position:fixed;
-	top: 120px;
-	width: 45px;
-	text-align: center;
-	font-size: 25px;
-	color: #333;
-}
-
---></style>
+<style>
+/* 年間カレンダー (UI moderna): solo tokens */
+.yc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.smallCal { width: 100%; border-collapse: collapse; background: var(--crm-surface); font-variant-numeric: tabular-nums; }
+.smallCal th { padding: 6px; border: 1px solid var(--crm-line-strong); background: var(--crm-surface-3); color: var(--crm-ink); font-size: 15px; font-weight: 700; text-align: center; }
+.smallCal td { width: 14.28%; border: 1px solid var(--crm-line); text-align: center; font-size: 15px; }
+.smallCal td span { display: block; }
+.smallCal td a { display: block; padding: 4px 0; color: var(--crm-ink); text-decoration: none; }
+.smallCal td a:hover { background: var(--crm-accent-soft); color: var(--crm-accent-soft-fg); }
+.saturday a { color: var(--crm-info) !important; }
+.sunday a { color: var(--crm-danger) !important; }
+.today { background: var(--crm-warning-soft); font-weight: 700; }
+.selectday { background: var(--crm-accent); }
+.selectday a { color: var(--crm-on-accent) !important; font-weight: 700; }
+</style>
 @endsection
 
 @section('js')
@@ -149,15 +52,14 @@ function disp(url){
 @endsection
 
 @section('content')
-<div class="contents">
+<x-ui.card title="年間カレンダー" class="mb-0">
+<x-slot:actions>
+<button type="button" class="ui-btn ui-btn--sm yearSenni seniLeft" onclick="javascript:location.href={{ \Illuminate\Support\Js::from(route('admin.reservas.pop-calendar', array_merge(['shop' => $shop, 'y' => $year - 1], $ctiParams))) }};"><x-ui.icon name="chevron-left" :size="15" />前</button>
+<span class="font-heading text-lg font-semibold tnum">{{ $year }}年</span>
+<button type="button" class="ui-btn ui-btn--sm yearSenni seniRight" onclick="javascript:location.href={{ \Illuminate\Support\Js::from(route('admin.reservas.pop-calendar', array_merge(['shop' => $shop, 'y' => $year + 1], $ctiParams))) }};">次<x-ui.icon name="chevron-right" :size="15" /></button>
+</x-slot:actions>
 
-<p class="h2Title">■年間カレンダー</p>
-<table>
-<tr>
-<td valign="top" class="yearSenni seniLeft" onclick="javascript:location.href={{ \Illuminate\Support\Js::from(route('admin.reservas.pop-calendar', array_merge(['shop' => $shop, 'y' => $year - 1], $ctiParams))) }};">
-<div class="calendarNextBtn">前</div>
-</td>
-<td style="width: 460px; text-align: center;">
+<div class="yc-grid">
 @foreach ($months as $sheet)
 <table class="smallCal"><tr><th colspan="7">{{ $sheet['title'] }}</th></tr>
 @foreach ($sheet['weeks'] as $week)
@@ -173,16 +75,10 @@ function disp(url){
 @endforeach
 </table>
 @endforeach
-</td>
-<td class="yearSenni seniRight" onclick="javascript:location.href={{ \Illuminate\Support\Js::from(route('admin.reservas.pop-calendar', array_merge(['shop' => $shop, 'y' => $year + 1], $ctiParams))) }};">
-<div class="calendarNextBtn">次</div>
-</td>
-</tr>
-</table>
-
-<div class="btnBox">
-<input type="button" class="btnStyleM" value="閉じる" onclick="window.close()" />
 </div>
 
-<!-- / .contents --></div>
+<x-slot:footer>
+<x-ui.button value="閉じる" onclick="window.close()" class="ml-auto">閉じる</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 @endsection
