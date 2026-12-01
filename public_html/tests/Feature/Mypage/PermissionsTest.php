@@ -68,8 +68,8 @@ it('qa_partial (solo 1016-1 y 1023-1) ve las listas sin 登録 / 修正 / 削除
         ->assertSee('既存セール')
         ->assertSee('表示中')
         ->assertDontSee('この内容で登録する')
-        ->assertDontSee('alt="修正"', false)
-        ->assertDontSee('alt="削除"', false)
+        ->assertDontSee(route('admin.mypage.recommendations.index', ['cd' => 80]), false) // botón 修正
+        ->assertDontSee('submitChk2(80)', false) // botón 削除
         ->assertDontSee('削除する')
         ->assertDontSee('表示情報を更新');
 
@@ -80,7 +80,7 @@ it('qa_partial (solo 1016-1 y 1023-1) ve las listas sin 登録 / 修正 / 削除
     $this->get(route('admin.mypage.recruits.index'))->assertOk()->assertSee('旧見出し');
     $this->get(route('admin.mypage.recruits.show', ['cd' => 70]))
         ->assertOk()
-        ->assertSee('■求人情報 詳細')
+        ->assertSee('求人情報 詳細')
         ->assertDontSee('修正する')
         ->assertDontSee('削除する');
 });
@@ -131,7 +131,7 @@ it('con 1016-2 sin 1016-3 da de alta pero no modifica', function () {
 
     $this->get(route('admin.mypage.recommendations.index'))
         ->assertSee('この内容で登録する')
-        ->assertDontSee('alt="修正"', false);
+        ->assertDontSee(route('admin.mypage.recommendations.index', ['cd' => 80]), false); // botón 修正
     $this->get(route('admin.mypage.recommendations.index', ['cd' => 80]))->assertDontSee('この内容で修正する');
 
     $this->post(route('admin.mypage.recommendations.store'), qaRecommendForm())->assertOk()->assertSee('登録中です。');
@@ -145,8 +145,8 @@ it('con el permiso completo ve los botones y guarda y borra', function () {
     $this->get(route('admin.mypage.recommendations.index'))
         ->assertOk()
         ->assertSee('この内容で登録する')
-        ->assertSee('alt="修正"', false)
-        ->assertSee('alt="削除"', false)
+        ->assertSee(route('admin.mypage.recommendations.index', ['cd' => 80]), false) // botón 修正
+        ->assertSee('submitChk2(80)', false) // botón 削除
         ->assertSee('表示情報を更新');
     $this->get(route('admin.mypage.recommendations.index', ['cd' => 80]))->assertSee('この内容で修正する');
 

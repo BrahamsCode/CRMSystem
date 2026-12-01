@@ -19,7 +19,9 @@
     Diferencias con el legacy: tras PHP 7/8 el legacy no imprime el nombre del programa y siempre abre la
     vista previa a 900x550; aquí se muestra $program->name y se usa su vertical_setting. El enlace プレビュー
     sale, como en el legacy, cuando tb_c7_movie_program_cds no está vacío.
-    Se conserva el </tr> que falta tras la fila メモ (HTML del legacy).
+    UI moderna (paso 1, S4): ficha en x-ui.card; la プレビュー (antes $pop de popupwindow-1.8 en iframe) es
+    partials/preview-modal con la misma URL del reproductor; los tres formularios (一覧へ戻る, 編集する, 削除する)
+    envían lo mismo.
 --}}
 @extends('layouts.legacy')
 
@@ -32,10 +34,6 @@
 @section('menu', 'terminales')
 
 @section('title', 'ディスプレイ管理' . (request('register_type') == 'new' ? ' 新規登録' : ' 修正') . ' - ' . ($siteName ?? ''))
-
-@section('css')
-<link href="{{ asset('legacy/system/css/popupwindow.css') }}" rel="stylesheet" type="text/css" media="all" />
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -59,75 +57,40 @@ function delChk () {
 <script type="text/javascript" src="{{ asset('legacy/system/js/jquery.maskedinput-1.2.2.js') }}"></script>
 
 
-<script type="text/javascript" src="{{ asset('legacy/system/js/popupwindow-1.8.js') }}"></script>
 @endsection
 
 @section('content')
+@php
+    $previewUrl = url('digitalsignage/index2.php') . '?shop_cd=' . ($shopCd ?? '') . '&display_cd=' . $display->cd;
+@endphp
+<div class="cnt-page">
+<x-ui.page-header title="ディスプレイ管理">
+<x-slot:actions>
 @include('admin.terminales.partials.sub-navi', ['family' => 'displays'])
-<div class="contents">
-<p class="h2Title">■ディスプレイ管理 </p>
+</x-slot:actions>
+</x-ui.page-header>
 
-<div class="form">
-
-<fieldset>
-<legend>ディスプレイ管理</legend>
-
-<table class="tableBox">
-
-
-
-
-	<tr>
-		<th>端末名</th>
-		<td>{{ $display->name }}</td>
-	</tr>
-
-	<tr>
-		<th>メモ</th>
-		<td>{{ $display->comment }}</td>
-
-
-
-
-	<tr>
-		<th>ディスプレイ出力</th>
-		<td>
-{{ $program?->name }}<br />
-
+<x-ui.card title="ディスプレイ管理">
+<dl class="cnt-dl">
+	<div><dt>端末名</dt><dd>{{ $display->name }}</dd></div>
+	<div><dt>メモ</dt><dd>{{ $display->comment }}</dd></div>
+	<div><dt>ディスプレイ出力</dt><dd>
+		<div class="cnt-inline">
+		<span>{{ $program?->name }}</span>
 @if ($display->tb_c7_movie_program_cds != '')
- <a href="#" onclick="new $pop('{{ url('digitalsignage/index2.php') }}?shop_cd={{ $shopCd ?? '' }}&display_cd={{ $display->cd }}', {type: 'iframe', title: 'プレビュー',width: {{ $previewWidth }}, height: {{ $previewHeight }}, windowmode:true, resize: true , modal: true,effect: 'normal'} ); return false;">プレビュー</a>
+		<x-ui.button size="sm" icon="monitor" class="cnt-preview" data-preview-src="{{ $previewUrl }}">プレビュー</x-ui.button>
 @endif
+		</div>
+	</dd></div>
+</dl>
 
-</td>
-
-</tr>
-</table>
-
-
-</fieldset>
-
-
-
-<div class="btnBox">
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-displays.index') }}">
+<x-slot:footer>
+<form method="post" name="form1" id="form1" class="form cnt-footer-start" action="{{ route('admin.terminales.signage-displays.index') }}">
 @csrf
 <input type="hidden" name="kensu" id="kensu" value="{{ request('kensu') }}" />
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="&lt;&lt;一覧へ戻る" />
+<x-ui.button variant="ghost" type="submit" name="enter" id="enter" icon="chevron-left" value="&lt;&lt;一覧へ戻る">一覧へ戻る</x-ui.button>
 </form>
-
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-displays.edit', $display->cd) }}">
-@csrf
-<input type="hidden" name="cd" id="cd" value="{{ $display->cd }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="編集する" />
-</form>
-
-
-
 <form method="post" name="form3" id="form2" class="form" action="{{ route('admin.terminales.signage-displays.destroy', $display->cd) }}" onsubmit="return delChk()">
 @csrf
 <input type="hidden" name="delete_flg" id="delete_flg" value="del">
@@ -135,18 +98,18 @@ function delChk () {
 <input type="hidden" name="kensu" id="kensu" value="{{ request('kensu') }}" />
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 <input type="hidden" name="shop_cd" id="shop_cd" value="{{ request('shop_cd') }}" />
-<input type="submit" name="delete" id="delete" class="btn" value="削除する">
+<x-ui.button variant="danger" type="submit" name="delete" id="delete" icon="trash" value="削除する">削除する</x-ui.button>
 </form>
+<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-displays.edit', $display->cd) }}">
+@csrf
+<input type="hidden" name="cd" id="cd" value="{{ $display->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="pencil" value="編集する">編集する</x-ui.button>
+</form>
+</x-slot:footer>
+</x-ui.card>
 
-
-
-
+@if ($display->tb_c7_movie_program_cds != '')
+@include('admin.terminales.partials.preview-modal', ['width' => $previewWidth, 'height' => $previewHeight])
+@endif
 </div>
-
-
-<!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
 @endsection

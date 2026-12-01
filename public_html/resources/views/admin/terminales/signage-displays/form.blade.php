@@ -19,7 +19,7 @@
       hb_which (solo alta), cd, act.
 
     El legacy carga /system/js/query-image-preview.js y .css, que no existen en crm2-php8: se omiten.
-    {!! !!} solo imprime atributos fijos escritos en la vista (class="Ng", style="display:none"), nunca datos.
+    UI moderna (paso 1, S4): x-ui.field con el error «※mensaje» y aria-invalid (antes class="Ng"); mismos campos.
 --}}
 @extends('layouts.legacy')
 
@@ -57,97 +57,52 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
+@php
+    // Mensaje de error como el legacy («※» + texto del Form Request)
+    $err = fn (string $f) => $errors->has($f) ? '※' . $errors->first($f) : null;
+@endphp
+<div class="cnt-page">
+<x-ui.page-header :title="'ディスプレイ管理 ' . $mode">
+<x-slot:actions>
 @include('admin.terminales.partials.sub-navi', ['family' => 'displays'])
-<div class="contents">
-<p class="h2Title">■ディスプレイ管理 {{ $mode }}</p>
-
-<div>
-
-
-
+</x-slot:actions>
+</x-ui.page-header>
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $isNew ? route('admin.terminales.signage-displays.store') : route('admin.terminales.signage-displays.update', $displayCd) }}" enctype="multipart/form-data">
 @csrf
+<x-ui.card title="ディスプレイ管理">
 
-<fieldset>
-<legend>ディスプレイ管理</legend>
+<x-ui.field label="端末名" for="name" required :error="$err('name')">
+	<input type="text" name="name" id="name" maxlength="100" class="ui-input" value="{{ $field('name') }}"@if ($errors->has('name')) aria-invalid="true"@endif />
+</x-ui.field>
 
-<table class="tableBox">
+<x-ui.field label="メモ" for="comment" :error="$err('comment')">
+	<textarea name="comment" id="comment" class="ui-textarea" rows="4"@if ($errors->has('comment')) aria-invalid="true"@endif>{{ $field('comment') }}</textarea>
+</x-ui.field>
 
-
-
-
-	<tr>
-		<th><label for="title">端末名<em>※</em></label></th>
-		<td{!! $errors->has('name') ? ' class="Ng"' : '' !!}>
-		<input type="text" name="name" id="name" maxlength="100" class="writeArea" value="{{ $field('name') }}" />
-		@error('name')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
-
-
-	<tr>
-		<th><label for="comment">メモ</label></th>
-		<td{!! $errors->has('comment') ? ' class="Ng"' : '' !!}>
-		<textarea name="comment" id="comment" class="writeArea" />{{ $field('comment') }}</textarea>
-		@error('comment')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
-
-
-
-
-
-	<tr>
-		<th><label for="tb_c7_movie_program_cds">「放映プログラム」選択</label></th>
-		<td{!! $errors->has('tb_c7_movie_program_cds') ? ' class="Ng"' : '' !!}>
-
-
-<select name="tb_c7_movie_program_cds" id="tb_c7_movie_program_cds">
+<x-ui.field label="「放映プログラム」選択" for="tb_c7_movie_program_cds" :error="$err('tb_c7_movie_program_cds')">
+<select name="tb_c7_movie_program_cds" id="tb_c7_movie_program_cds" class="ui-select">
 @foreach ($programs as $program)
-
-
 <option value="{{ $program->cd }}"{{ (string) $program->cd === (string) $field('tb_c7_movie_program_cds') ? ' selected' : '' }}>{{ $program->name }}</option>
-
 @endforeach
-
-</select><br />
-
-
-</td>
-	</tr>
-
-
-
-
-
-
+</select>
+</x-ui.field>
 
 @if ($isNew)
-
-	<tr>
-		<th><label for="filetype">追加方法<em>※</em></label></th>
-		<td>
-
-	先頭に追加：<input type="radio" name="hb_which" value="1" checked />
-	最後に追加：<input type="radio" name="hb_which" value="0" /><br />
-
-	</tr>
+<x-ui.field label="追加方法" required>
+	<div class="cnt-options">
+		<x-ui.radio name="hb_which" value="1" label="先頭に追加" :checked="true" />
+		<x-ui.radio name="hb_which" value="0" label="最後に追加" />
+	</div>
+</x-ui.field>
 @endif
 
-
-</table>
-</fieldset>
-
-<div class="btnBox">
+<x-slot:footer>
 <input type="hidden" name="cd" id="cd" value="{{ $displayCd }}" />
 <input type="hidden" name="act" id="act" value="up" />
-<input type="submit" name="send" id="send" class="btn" value="この内容で登録する" />
-</div>
-
+<x-ui.button variant="primary" type="submit" name="send" id="send" value="この内容で登録する">この内容で登録する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-<!-- / .form --></div>
-
-<!-- / .contents --></div>
+</div>
 @endsection

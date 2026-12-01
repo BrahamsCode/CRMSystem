@@ -10,6 +10,8 @@
 
     Rutas: GET admin.terminales.paper-cards.index, GET admin.terminales.paper-cards.csv (?cd=).
     La ficha del cliente abre /system/category1/inc/customer_detail.php (pantalla de S2, URL del legacy).
+    UI moderna (paso 1, S4): resumen con x-ui.stats, gráfico en tarjeta (#chart y su configuración, con fondo
+    transparente y textos del tema), ranking en x-ui.table; .customerDetail y su window.open intactos.
     Diferencia: la paginación del legacy perdía cd (aggregate.php sin cd terminaba en blanco); aquí lo conserva.
 --}}
 @extends('layouts.legacy')
@@ -33,14 +35,22 @@ $(function () {
 
 	$( ".ac4" ).accordion({ active: 0 });
 
+    // UI moderna: fondo transparente y textos con los colores del tema (claro / oscuro)
+    var css = getComputedStyle(document.documentElement);
+    var ink = css.getPropertyValue('--crm-ink').trim() || '#333', muted = css.getPropertyValue('--crm-muted').trim() || '#666';
+    var narrow = $('#chart').width() < 560;
     $('#chart').highcharts({
+        chart: { backgroundColor: 'transparent', style: { fontFamily: 'inherit' } },
+        credits: { enabled: false },
         title: {
             text: 'アクセス',
-            x: -20 //center
+            x: -20, //center
+            style: { color: ink }
         },
         subtitle: {
             text: 'リンク転送集計',
-            x: -20
+            x: -20,
+            style: { color: muted }
         },
         xAxis: {
             categories: ['0時', '1時', '2時', '3時', '4時', '5時', '6時', '7時', '8時', '9時', '10時', '11時', '12時', '13時', '14時', '15時', '16時', '17時', '18時', '19時', '20時', '21時', '22時', '23時']
@@ -58,11 +68,19 @@ $(function () {
         tooltip: {
             valueSuffix: '人'
         },
-        legend: {
+        // UI moderna: en pantallas estrechas la leyenda va debajo (Highcharts 3 no tiene «responsive»)
+        legend: narrow ? {
+            layout: 'horizontal',
+            align: 'center',
+            verticalAlign: 'bottom',
+            borderWidth: 0,
+            itemStyle: { color: ink }
+        } : {
             layout: 'vertical',
             align: 'right',
             verticalAlign: 'middle',
-            borderWidth: 0
+            borderWidth: 0,
+            itemStyle: { color: ink }
         },
         series: [{
             name: '男性',
@@ -97,83 +115,54 @@ $(function () {
 @endsection
 
 @section('content')
-<div class="contents">
+<div class="cnt-page">
+<x-ui.page-header title="ペーパーサイネージ" :description="'集計 ' . $card->title">
+<x-slot:actions>
+	<x-ui.button variant="ghost" icon="chevron-left" :href="route('admin.terminales.paper-cards.index')">一覧へ戻る</x-ui.button>
+{{-- カウントがあれば、CSV出力を出す --}}
+@if (($summary['count'] ?? 0) > 0)
+	<x-ui.button icon="download" :href="route('admin.terminales.paper-cards.csv', ['cd' => $card->cd])">集計データCSV出力</x-ui.button>
+@endif
+</x-slot:actions>
+</x-ui.page-header>
 
-<div class="h2Title h2TitleLeft MB10 OFH">ペーパーサイネージ</div>
-<div class="h3Title h2TitleLeft MB10 OFH">集計</div>
+<x-ui.stats class="cnt-stats">
+	<x-ui.stat label="合計" :value="$summary['count'] ?? ''" />
+	<x-ui.stat label="男性" :value="$summary['man'] ?? ''" />
+	<x-ui.stat label="女性" :value="$summary['woman'] ?? ''" />
+	<x-ui.stat label="性別未登録" :value="$summary['other'] ?? ''" />
+	<x-ui.stat label="非会員" :value="$summary['guest'] ?? ''" />
+</x-ui.stats>
 
-<div class="fLeft">
-	<a class="btnStyle FS20" href="{{ route('admin.terminales.paper-cards.index') }}">一覧へ戻る</a>
-</div>
-
-
-<div style="margin-top: 100px;">
-
-
-	<div id="chart" style="min-width: 310px; height: 400px; margin: 0 auto"></div>
-
-	<table class="tableBox TLFix">
-		<tr>
-			<th>合計</th>
-			<th>男性</th>
-			<th>女性</th>
-			<th>性別未登録</th>
-			<th>非会員</th>
-		</tr>
-		<tr>
-			<td class="right">{{ $summary['count'] ?? '' }}</td>
-			<td class="right">{{ $summary['man'] ?? '' }}</td>
-			<td class="right">{{ $summary['woman'] ?? '' }}</td>
-			<td class="right">{{ $summary['other'] ?? '' }}</td>
-			<td class="right">{{ $summary['guest'] ?? '' }}</td>
-		</tr>
-	</table>
-</div>
-
-
-
-
-
+<x-ui.card title="集計">
+	<div id="chart" class="cnt-chart"></div>
+</x-ui.card>
 
 @if ($ranking->total() > 0)
-<table class="tableBox MB10 MT10">
+<x-ui.card flush>
+<x-ui.table>
+<x-slot:head>
 	<tr>
-		<th class="WD60">ID</th>
-		<th>名前</th>
-		<th class="WD60 center">アクセス数</th>
-		<th class="WD60"></th>
+		<th scope="col">ID</th>
+		<th scope="col">名前</th>
+		<th scope="col" class="is-num">アクセス数</th>
+		<th scope="col"><span class="sr-only">詳細</span></th>
 	</tr>
+</x-slot:head>
 @foreach ($ranking as $customer)
-
 	<tr>
 		<td>{{ $customer->id }}</td>
 		<td>{{ $customer->name }}</td>
-		<td>{{ $customer->count }}</td>
-		<td class="center">
-			<input type="button" class="btnStyle customerDetail" cd="{{ $customer->cd }}" value="詳細" />
-		</td>
+		<td class="is-num">{{ $customer->count }}</td>
+		<td><button type="button" class="ui-btn ui-btn--sm customerDetail" cd="{{ $customer->cd }}" value="詳細">詳細</button></td>
 	</tr>
-
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 
-<ul class="center">
 @include('admin.terminales.paper-cards.partials.pagination', ['paginator' => $ranking, 'baseUrl' => route('admin.terminales.paper-cards.aggregate'), 'extraQuery' => ['cd' => $card->cd]])
-</ul>
-
 @else
-<div class="form CB">
-該当するデータがみつかりません。
-</div>
+<x-ui.card><x-ui.empty icon="inbox" title="該当するデータがみつかりません。" /></x-ui.card>
 @endif
-
-{{-- カウントがあれば、CSV出力を出す --}}
-@if (($summary['count'] ?? 0) > 0)
-<div>
-	<a class="btnStyle" href="{{ route('admin.terminales.paper-cards.csv', ['cd' => $card->cd]) }}">集計データCSV出力</a>
 </div>
-@endif
-
-
-<!-- / .contents --></div>
 @endsection

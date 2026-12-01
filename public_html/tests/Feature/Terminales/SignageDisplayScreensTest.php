@@ -32,7 +32,7 @@ it('lista los displays con el nombre de su programa y muestra el formulario de a
 
     $this->get(route('admin.terminales.signage-displays.create'))
         ->assertOk()
-        ->assertSee('■ディスプレイ管理 新規登録', false)
+        ->assertSee('ディスプレイ管理 新規登録', false)
         ->assertSee('<option value="31">夜</option>', false);
 });
 
@@ -62,12 +62,12 @@ it('muestra el detalle con la vista previa y edita el programa', function () {
     $this->get(route('admin.terminales.signage-displays.show', 41))
         ->assertOk()
         ->assertSee('朝')
-        ->assertSee('digitalsignage/index2.php?shop_cd=1&display_cd=41', false)
-        ->assertSee('width: 550, height: 900', false);
+        ->assertSee('data-preview-src="'.url('digitalsignage/index2.php').'?shop_cd=1&amp;display_cd=41"', false) // プレビュー
+        ->assertSee('aspect-ratio: 550 / 900', false); // プレビュー vertical
 
     $this->post(route('admin.terminales.signage-displays.edit', 41), ['cd' => 41])
         ->assertOk()
-        ->assertSee('■ディスプレイ管理 修正', false)
+        ->assertSee('ディスプレイ管理 修正', false)
         ->assertSee('<option value="30" selected>朝</option>', false);
 
     $this->post(route('admin.terminales.signage-displays.update', 41), ['name' => '入口2', 'tb_c7_movie_program_cds' => '31'])

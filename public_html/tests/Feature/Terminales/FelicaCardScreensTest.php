@@ -38,7 +38,7 @@ function felicaSearch(array $data = [])
 it('sin buscar pide 検索して下さい; la URL del legacy redirige', function () {
     $this->get(route('admin.terminales.felica-cards.index', ['sesClear' => 'card']))
         ->assertOk()
-        ->assertSee('■カード管理', false)
+        ->assertSee('カード管理')
         ->assertSee('検索して下さい')
         ->assertSee('value="未" checked', false);
 

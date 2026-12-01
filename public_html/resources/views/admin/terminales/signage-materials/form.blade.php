@@ -13,8 +13,9 @@
       $categories  Collection<string>    categorize_value_0 distintos de tb_screensaver (no vacíos, disp_flg <> '9',
                                          filtrados por tienda), ordenados
       $siteName    string                (compartida por el núcleo) nombre del sitio para el <title>
-      $errors      ViewErrorBag          title, comment, filetype → marca class="Ng" y <p class="m0">※mensaje</p>
+      $errors      ViewErrorBag          title, comment, filetype → aria-invalid y el error de x-ui.field «※mensaje»
                                          (mensaje del Form Request sin «※», p. ej. 必須項目です。)
+    UI moderna (paso 1, S4): mismos campos, ids (#filetype, #pic_forms, #flv_forms, #swf_forms, #send) y valores.
 
     Old input: tras un error de validación se reutilizan los valores enviados (old()).
     Request leído directamente: tb_display_cd (alta desde el listado: va en un hidden que el legacy no tenía).
@@ -27,7 +28,6 @@
     Campos enviados (los mismos que lee screen_saver_register.php / pic_up.php):
       categorize_value_0_new, categorize_value_0, title, comment, filetype, photo{0..4,10,20},
       pic_extension[x], pic_flg[x], play_frame_sec, pic_max (5), pic_cate_folder, hb_which (solo alta), cd, act.
-    {!! !!} solo imprime atributos fijos escritos en la vista (class="Ng", style="display:none"), nunca datos.
 --}}
 @extends('layouts.legacy-popup')
 
@@ -89,146 +89,120 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■放映ファイル管理 {{ $mode }}</p>
+@php
+    // Mensaje de error como el legacy («※» + texto del Form Request)
+    $err = fn (string $field) => $errors->has($field) ? '※' . $errors->first($field) : null;
+@endphp
+<div class="cnt-page">
+<x-ui.page-header :title="'放映ファイル管理 ' . $mode" />
 
-<div>
 <form method="post" name="form1" id="form1" class="form" action="{{ $isNew ? route('admin.terminales.signage-materials.store') : route('admin.terminales.signage-materials.update', $materialCd) }}" enctype="multipart/form-data">
 @csrf
+<x-ui.card title="放映ファイル管理">
 
-<fieldset>
-<legend>放映ファイル管理</legend>
-
-<table class="tableBox">
-
-	<tr>
-		<th><label for="categorize_value_0">カテゴリ</label></th>
-		<td{!! $errors->has('categorize_value_0') ? ' class="Ng"' : '' !!}>
-		<input type="text" name="categorize_value_0_new" id="categorize_value_0_new" maxlength="10" value="{{ old('categorize_value_0_new') }}" />
-
-		<select name="categorize_value_0" id="categorize_value_0" />
-
+<x-ui.field label="カテゴリ" for="categorize_value_0" :error="$err('categorize_value_0')">
+	<div class="cnt-inline">
+	<input type="text" name="categorize_value_0_new" id="categorize_value_0_new" maxlength="10" class="ui-input" value="{{ old('categorize_value_0_new') }}" aria-label="カテゴリ (新規)" />
+	<select name="categorize_value_0" id="categorize_value_0" class="ui-select"@if ($errors->has('categorize_value_0')) aria-invalid="true"@endif>
 <option value="">選択して下さい</option>
 @foreach ($categories as $category)
 <option value="{{ $category }}"{{ old('categorize_value_0', $isNew ? '' : $material->categorize_value_0) == $category ? ' selected' : '' }}>{{ $category }}</option>
 @endforeach
-		</select>
+	</select>
+	</div>
+</x-ui.field>
 
-		@error('categorize_value_0')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
+<x-ui.field label="タイトル" for="title" required :error="$err('title')">
+	<input type="text" name="title" id="title" maxlength="100" class="ui-input" value="{{ old('title', $isNew ? '' : $material->title) }}"@if ($errors->has('title')) aria-invalid="true"@endif />
+</x-ui.field>
 
+<x-ui.field label="コメント" for="comment" required :error="$err('comment')">
+	<input type="text" name="comment" id="comment" maxlength="100" class="ui-input" value="{{ old('comment', $isNew ? '' : $material->comment) }}"@if ($errors->has('comment')) aria-invalid="true"@endif />
+</x-ui.field>
 
-	<tr>
-		<th><label for="title">タイトル<em>※</em></label></th>
-		<td{!! $errors->has('title') ? ' class="Ng"' : '' !!}>
-		<input type="text" name="title" id="title" maxlength="100" class="writeArea" value="{{ old('title', $isNew ? '' : $material->title) }}" />
-		@error('title')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
-	<tr>
-		<th><label for="comment">コメント<em>※</em></label></th>
-		<td{!! $errors->has('comment') ? ' class="Ng"' : '' !!}>
-		<input type="text" name="comment" id="comment" maxlength="100" class="writeArea" value="{{ old('comment', $isNew ? '' : $material->comment) }}" />
-		@error('comment')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
-
-
-	<tr>
-		<th><label for="filetype">ファイルタイプ<em>※</em></label></th>
-		<td{!! $errors->has('filetype') ? ' class="Ng"' : '' !!}>
-		<select name="filetype" id="filetype" id="filetype" />
-
+<x-ui.field label="ファイルタイプ" for="filetype" required :error="$err('filetype')">
+	<select name="filetype" id="filetype" class="ui-select"@if ($errors->has('filetype')) aria-invalid="true"@endif>
 		<option{{ $filetype == '画像ファイル' ? ' selected' : '' }}>画像ファイル</option>
 		<option{{ $filetype == 'SWFファイル' ? ' selected' : '' }}>SWFファイル</option>
 		<option{{ $filetype == 'FLVファイル' ? ' selected' : '' }}>FLVファイル</option>
+	</select>
+</x-ui.field>
 
-		</select>
-		@error('filetype')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
-
-	<tr>
-		<th><label for="files">ファイル</label></th>
-		<td{!! $errors->has('files') ? ' class="Ng"' : '' !!}>
-
+<x-ui.field label="ファイル" :error="$err('files')">
 {{-- ////////////////////////// 画像 --}}
-<div  style="display:{{ ($filetype == '画像ファイル' || $filetype == '') ? 'block' : 'none' }}" id="pic_forms">
-
+<div style="display:{{ ($filetype == '画像ファイル' || $filetype == '') ? 'block' : 'none' }}" id="pic_forms">
+<div class="cnt-files">
 @for ($x = 0; $x < $picMax; $x++)
-{{ $x + 1 }}@if (($picFlags[$x] ?? null) == '1')<img src="{{ asset($picFolder . '/' . $x . 's' . ($picExtensions[$x] ?? '')) }}?t={{ time() }}" alt="{{ $picTexts[$x] ?? '' }}" title="{{ $picTexts[$x] ?? '' }}" class="mB10" />@endif
-
-    	<input type="file" name="photo{{ $x }}" /> 1280 x 1024
-
-	<input type="hidden" name="pic_extension[{{ $x }}]" value="{{ $picExtensions[$x] ?? '' }}" />
-	表示する：<input type="radio" name="pic_flg[{{ $x }}]" value="1"{{ ($picFlags[$x] ?? null) == '1' ? ' checked' : '' }} />
-	しない：<input type="radio" name="pic_flg[{{ $x }}]" value="0"{{ ($picFlags[$x] ?? null) != '1' ? ' checked' : '' }} /><br />
-
+	<div class="cnt-file">
+		<span class="cnt-file__num">{{ $x + 1 }}</span>
+		@if (($picFlags[$x] ?? null) == '1')<img src="{{ asset($picFolder . '/' . $x . 's' . ($picExtensions[$x] ?? '')) }}?t={{ time() }}" alt="{{ $picTexts[$x] ?? '' }}" title="{{ $picTexts[$x] ?? '' }}" class="cnt-file__img" />@endif
+		<div class="cnt-file__body">
+			<input type="file" name="photo{{ $x }}" class="ui-input" aria-label="画像 {{ $x + 1 }}" />
+			<span class="cnt-muted">1280 x 1024</span>
+			<input type="hidden" name="pic_extension[{{ $x }}]" value="{{ $picExtensions[$x] ?? '' }}" />
+			<div class="cnt-options">
+				<x-ui.radio name="pic_flg[{{ $x }}]" value="1" label="表示する" :checked="($picFlags[$x] ?? null) == '1'" />
+				<x-ui.radio name="pic_flg[{{ $x }}]" value="0" label="しない" :checked="($picFlags[$x] ?? null) != '1'" />
+			</div>
+		</div>
+	</div>
 @endfor
-
+</div>
 <input type="hidden" name="pic_max" value="{{ $picMax }}">
 <input type="hidden" name="pic_cate_folder" value="../../../hp/uploads/c7/screen_saver">
 </div>{{-- ////////////////////////// 画像 END --}}
 
-<div  style="display:{{ $filetype == 'FLVファイル' ? 'block' : 'none' }}" id="flv_forms">
+<div style="display:{{ $filetype == 'FLVファイル' ? 'block' : 'none' }}" id="flv_forms">
 {{-- ////////////////////////// FLV (el legacy reservaba aquí el reproductor: «プレイヤー設置予定地») --}}
-    	<input type="file" name="photo10" />　flvファイル
-
-	<input type="hidden" name="pic_extension[10]" value="{{ $picExtensions[0] ?? '' }}" />
-	表示する：<input type="radio" name="pic_flg[10]" value="1"{{ ($picFlags[0] ?? null) == '1' ? ' checked' : '' }} />
-	しない：<input type="radio" name="pic_flg[10]" value="0"{{ ($picFlags[0] ?? null) != '1' ? ' checked' : '' }} /><br />
-
-
+	<div class="cnt-file__body">
+		<input type="file" name="photo10" class="ui-input" aria-label="flvファイル" />
+		<span class="cnt-muted">flvファイル</span>
+		<input type="hidden" name="pic_extension[10]" value="{{ $picExtensions[0] ?? '' }}" />
+		<div class="cnt-options">
+			<x-ui.radio name="pic_flg[10]" value="1" label="表示する" :checked="($picFlags[0] ?? null) == '1'" />
+			<x-ui.radio name="pic_flg[10]" value="0" label="しない" :checked="($picFlags[0] ?? null) != '1'" />
+		</div>
+	</div>
 </div>{{-- ////////////////////////// FLV END --}}
 
-
-<div  style="display:{{ $filetype == 'SWFファイル' ? 'block' : 'none' }}" id="swf_forms">
+<div style="display:{{ $filetype == 'SWFファイル' ? 'block' : 'none' }}" id="swf_forms">
 {{-- ////////////////////////// SWF: el legacy incrustaba <object>/<embed> de "<cd>/20<ext>"; Flash no se reproduce --}}
 @if (($picFlags[0] ?? null) == '1')
-@include('admin.terminales.partials.swf-placeholder', ['fileName' => '20' . ($picExtensions[0] ?? '')])<br />
+@include('admin.terminales.partials.swf-placeholder', ['fileName' => '20' . ($picExtensions[0] ?? '')])
 @endif
-
-    	<input type="file" name="photo20" />　swfファイル
-
-	<input type="hidden" name="pic_extension[20]" value="{{ $picExtensions[0] ?? '' }}" />
-	表示する：<input type="radio" name="pic_flg[20]" value="1"{{ ($picFlags[0] ?? null) == '1' ? ' checked' : '' }} />
-	しない：<input type="radio" name="pic_flg[20]" value="0"{{ ($picFlags[0] ?? null) != '1' ? ' checked' : '' }} /><br />
-
-	再生時間： <input type="text" name="play_frame_sec" id="play_frame_sec" maxlength="3" class="inputS " value="{{ old('play_frame_sec', $isNew ? '' : $material->play_frame_sec) }}" />秒
-
+	<div class="cnt-file__body">
+		<input type="file" name="photo20" class="ui-input" aria-label="swfファイル" />
+		<span class="cnt-muted">swfファイル</span>
+		<input type="hidden" name="pic_extension[20]" value="{{ $picExtensions[0] ?? '' }}" />
+		<div class="cnt-options">
+			<x-ui.radio name="pic_flg[20]" value="1" label="表示する" :checked="($picFlags[0] ?? null) == '1'" />
+			<x-ui.radio name="pic_flg[20]" value="0" label="しない" :checked="($picFlags[0] ?? null) != '1'" />
+		</div>
+		<div class="cnt-inline">
+			<label for="play_frame_sec" class="ui-field__label">再生時間</label>
+			<input type="text" name="play_frame_sec" id="play_frame_sec" maxlength="3" class="ui-input cnt-w-num" value="{{ old('play_frame_sec', $isNew ? '' : $material->play_frame_sec) }}" inputmode="numeric" />秒
+		</div>
+	</div>
 </div>{{-- ////////////////////////// SWF END --}}
-
-
-		@error('files')<p class="m0">※{{ $message }}</p>@enderror</td>
-	</tr>
-
+</x-ui.field>
 
 @if ($isNew)
-
-	<tr>
-		<th><label for="filetype">追加方法<em>※</em></label></th>
-		<td>
-
-	先頭に追加：<input type="radio" name="hb_which" value="1" checked />
-	最後に追加：<input type="radio" name="hb_which" value="0" /><br />
-
-	</tr>
+<x-ui.field label="追加方法" required>
+	<div class="cnt-options">
+		<x-ui.radio name="hb_which" value="1" label="先頭に追加" :checked="true" />
+		<x-ui.radio name="hb_which" value="0" label="最後に追加" />
+	</div>
+</x-ui.field>
 @endif
 
-</table>
-</fieldset>
-
-<div class="btnBox">
+<x-slot:footer>
 <input type="hidden" name="cd" id="cd" value="{{ $materialCd }}" />
 {{-- No está en el legacy: sin él los materiales nuevos nunca salían en el listado filtrado por display --}}
 <input type="hidden" name="tb_display_cd" id="tb_display_cd" value="{{ old('tb_display_cd', $isNew ? request('tb_display_cd') : $material->tb_display_cd) }}" />
 <input type="hidden" name="act" id="act" value="up" />
-<input type="submit" name="send" id="send" class="btn" value="この内容で登録する" />
-</div>
-
+<x-ui.button variant="primary" type="submit" name="send" id="send" value="この内容で登録する">この内容で登録する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-<!-- / .form --></div>
-
-<!-- / .contents --></div>
+</div>
 @endsection

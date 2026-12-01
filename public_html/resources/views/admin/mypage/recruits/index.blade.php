@@ -46,70 +46,63 @@ function kensuSet(parts){
     $kensu = $pager['kensu'];
     $page = $pager['page'];
 @endphp
-<div class="contents">
-<p class="h2Title">■求人情報一覧</p>
+<div class="cnt-page">
+<x-ui.page-header title="求人情報一覧" />
+
 @if ($pager['items']->isNotEmpty())
-<div id="form">
-<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)"><option value="" ></option>
+<form method="post" name="form1" id="form1" class="form" action="">
+@csrf
+<x-ui.card :description="$pager['total'] . '件の該当結果がありました。'" flush>
+<x-slot:actions>
+<label class="ui-field ui-field--inline crm-kensu" for="kensu_act">
+<span class="ui-field__label">表示件数</span>
+<select name="kensu_act" id="kensu_act" class="ui-select" onchange="kensuSet(this)"><option value="" ></option>
 @for ($i = 1; $i <= 6; $i++)
 <option value="{{ $i * 5 }}" {{ $kensu == $i * 5 ? 'selected' : '' }}>{{ $i * 5 }}</option>
 @endfor
-</select></p>
-</div>
-
-<p><span class="attention">{{ $pager['total'] }}件</span>の該当結果がありました。</p>
-
-<form method="post" name="form1" id="form1" class="form" action="">
-@csrf
-
-<table class="tableBox2">
+</select>
+</label>
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th>タイトル</th>
-    <th>担当者</th>
-    <th class="btn3">&nbsp;</th>
+    <th scope="col">タイトル</th>
+    <th scope="col">担当者</th>
+    <th scope="col"><span class="sr-only">詳細</span></th>
   </tr>
-
+</x-slot:head>
 @foreach ($pager['items'] as $recruit)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
   <tr>
-@endif
     <td>{{ $recruit->boshu_headline }}</td>
     <td>{{ $recruit->tantou }}</td>
-    <td align="center">
-	<ul>
-	<li><a href="{{ route('admin.mypage.recruits.show', ['cd' => $recruit->cd, 'page' => $page, 'kensu' => $kensu]) }}"><img src="{{ asset('legacy/system/img/icon_syosai.gif') }}" width="40" height="40" alt="詳細" /></a></li>
-	</ul>
-    </td>
+    <td><x-ui.button size="sm" icon="search" :href="route('admin.mypage.recruits.show', ['cd' => $recruit->cd, 'page' => $page, 'kensu' => $kensu])">詳細</x-ui.button></td>
   </tr>
 @endforeach
-</table>
-
+</x-ui.table>
+</x-ui.card>
+</form>
 @else
-求人データはありません。
+<x-ui.card><x-ui.empty icon="inbox" title="求人データはありません。" /></x-ui.card>
 @endif
 
-</form>
-
-<ul class="btnBox2">
+@if (($page != 1 && $kensu < $pager['total']) || $pager['maxPage'] > 1)
+<nav class="ui-pager" aria-label="ページ">
 @if ($page != 1 && $kensu < $pager['total'])
-<li class="btn"><a href="{{ $listUrl }}?page={{ $page - 1 }}&kensu={{ $kensu }}&se_flg=2"><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
+<a href="{{ $listUrl }}?page={{ $page - 1 }}&kensu={{ $kensu }}&se_flg=2" rel="prev"><x-ui.icon name="chevron-left" :size="16" />戻る</a>
 @endif
 @if ($pager['maxPage'] > 1)
 @for ($l = 1; $l <= $pager['maxPage']; $l++)
 @if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
+<span aria-current="page">{{ $l }}</span>
 @else
-<li><a href="{{ $listUrl }}?page={{ $l }}&kensu={{ $kensu }}&se_flg=2">{{ $l }}</a></li>
+<a href="{{ $listUrl }}?page={{ $l }}&kensu={{ $kensu }}&se_flg=2">{{ $l }}</a>
 @endif
 @endfor
 @endif
 @if ($pager['maxPage'] > 1 && $page < $pager['maxPage'])
-<li class="btn"><a href="{{ $listUrl }}?page={{ $page + 1 }}&kensu={{ $kensu }}&se_flg=2"><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
+<a href="{{ $listUrl }}?page={{ $page + 1 }}&kensu={{ $kensu }}&se_flg=2" rel="next">次へ<x-ui.icon name="chevron-right" :size="16" /></a>
 @endif
-</ul>
-
-
-<!-- / .contents --></div>
+</nav>
+@endif
+</div>
 @endsection
