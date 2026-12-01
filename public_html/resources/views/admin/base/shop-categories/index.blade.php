@@ -1,4 +1,6 @@
-{{-- 店舗グループ: system/category0/shop/shop_category.php (+ shop_category_frm.php) --}}
+{{-- 店舗グループ: system/category0/shop/shop_category.php (+ shop_category_frm.php)
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): alta/edición en tarjeta y lista en tabla con ▲▼; mismos formularios
+     (form1, form_<n>), URL literales del legacy (shop_category.php) y confirmaciones. --}}
 @extends('layouts.legacy')
 
 @section('title', '店舗グループ管理 - ' . $siteName)
@@ -40,94 +42,73 @@ function submitChk2 (val) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■店舗グループ 登録</p>
-
+<x-ui.page-header title="店舗グループ管理" />
 
 <form method="post" name="form1" id="form1" class="form" action="shop_category.php" onsubmit="return submitChk()">
-
-
-<fieldset>
-<legend>店舗グループ情報</legend>
-
-<table class="tableBox">
-
-<tr>
-<th>店舗グループ名</th>
-<td>
-<input type="text" name="title" id="title" class="writeArea" value="{{ $title }}" />
-</td>
-</tr>
-
-</table>
-
-</fieldset>
-
+<x-ui.card title="店舗グループ 登録" class="mb-5">
+<div class="ui-grid op-form">
+<div class="ui-field"><label class="ui-field__label" for="title">店舗グループ名</label><div class="op-form__ctl">
+<input type="text" name="title" id="title" class="writeArea ui-input" value="{{ $title }}" />
+</div></div>
+</div>
+<x-slot:footer>
 <div class="btnBox">
 @if ($edit)
-<input type="submit" name="enter" id="revise" class="btnStyleM" value="この内容で修正する" />
+<input type="submit" name="enter" id="revise" class="ui-btn ui-btn--primary" value="この内容で修正する" />
 <input type="hidden" name="act" value="up" />
 <input type="hidden" name="cd" id="cd" value="{{ $edit->cd }}" />
 @else
-<input type="submit" name="enter" id="reivse" class="btnStyleM" value="この内容で登録する" />
+<input type="submit" name="enter" id="reivse" class="ui-btn ui-btn--primary" value="この内容で登録する" />
 <input type="hidden" name="act" value="new" />
 @endif
 </div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■店舗グループ一覧</p>
+<x-ui.card title="店舗グループ一覧" flush>
 <div class="form">
 @if ($rows->isNotEmpty())
-
-<p class="textCenter">{{ $rows->count() }}件</span>の該当結果を表示しています。</p>
-
-<table class="tableBox2">
+<p class="m-0 px-5 pt-4 text-sm text-muted">{{ $rows->count() }}件</span>の該当結果を表示しています。</p>
+<div class="ui-table-wrap mt-3 rounded-none border-x-0 border-b-0 shadow-none">
+<table class="ui-table">
+<thead>
 	<tr>
-		<th>店舗グループ名</th>
-		<th>修正・削除</th>
-		<th>並び</th>
+		<th scope="col">店舗グループ名</th>
+		<th scope="col">修正・削除</th>
+		<th scope="col">並び</th>
 	</tr>
-
+</thead>
+<tbody>
 @foreach ($rows as $i => $row)
-	<tr{!! $i % 2 != 0 ? ' class="tableBg"' : '' !!}>
+	<tr>
 	<td>{{ $row->title }}</td>
-	<td class="textCenter" width="100">
-	<a href="shop_category.php?cd={{ $row->cd }}" class="btnStyle">修正</a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $i + 1 }}); return false;" class="btnStyle">削除</a>
-
+	<td class="whitespace-nowrap">
+	<span class="inline-flex gap-2">
+	<a href="shop_category.php?cd={{ $row->cd }}" class="ui-btn ui-btn--sm">修正</a>
+	<a href="javascript:void(0)" onclick="submitChk2({{ $i + 1 }}); return false;" class="ui-btn ui-btn--sm ui-btn--danger">削除</a>
+	</span>
 	<form method="post" name="form_{{ $i + 1 }}" id="form_{{ $i + 1 }}" class="displayNone" action="./shop_category.php">
 	<input type="hidden" name="act" class="btn" value="del">
 	<input type="hidden" name="cd" class="btn" value="{{ $row->cd }}">
 	<input type="submit" name="delete" class="btn" value="削除する">
 	</form>
 	</td>
-
-	<td style="width: 3em;">{{ $i + 1 }}
-	<ul style="paddng:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
-	<li><a href="#" onclick="location.href='shop_category.php?page=&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->sort }}&kind=up&page=&pcd='">▲</a></li>
-	<li><a href="#" onclick="location.href='shop_category.php?page=&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->sort }}&kind=down&page=&pcd='">▼</a></li>
-	</ul>
-
+	<td class="whitespace-nowrap">
+	<span class="op-sort">
+	<span class="op-sort__n">{{ $i + 1 }}</span>
+	<a href="#" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="上へ" onclick="location.href='shop_category.php?page=&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->sort }}&kind=up&page=&pcd='; return false;">▲</a>
+	<a href="#" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="下へ" onclick="location.href='shop_category.php?page=&kensu=&thisCd={{ $row->cd }}&thisRow={{ $row->sort }}&kind=down&page=&pcd='; return false;">▼</a>
+	</span>
 	</td>
   </tr>
 @endforeach
-
+</tbody>
 </table>
-@else
-店舗グループは登録されていません。
-@endif
-
-<ul class="btnBox2">
-</ul>
-
 </div>
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="inbox" title="店舗グループは登録されていません。" />
+@endif
+</div>
+</x-ui.card>
 @endsection

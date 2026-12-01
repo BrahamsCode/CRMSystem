@@ -14,7 +14,7 @@ beforeEach(function () {
 it('da de alta, edita, ordena y borra grupos de tiendas', function () {
     $url = '/system/category0/shop/shop_category.php';
 
-    $this->get($url)->assertOk()->assertSee('■店舗グループ 登録')->assertSee('店舗グループは登録されていません。');
+    $this->get($url)->assertOk()->assertSee('店舗グループ 登録</h2>', false)->assertSee('店舗グループは登録されていません。');
 
     $this->post($url, ['act' => 'new', 'title' => ' 関西ｸﾞﾙｰﾌﾟ '])->assertOk()->assertSee('登録中です。')->assertSee('URL=shop_category.php?act=', false);
     $this->post($url, ['act' => 'new', 'title' => '関東'])->assertOk();

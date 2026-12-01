@@ -55,7 +55,7 @@ it('スタッフ一覧: sin act solo el formulario de búsqueda con los campos d
     $this->get('/admin/operaciones/staff')
         ->assertOk()
         ->assertSee('<title>スタッフ一覧 - shop</title>', false)
-        ->assertSee('■スタッフ検索')
+        ->assertSee('スタッフ検索') // título de la tarjeta (UI moderna; antes ■スタッフ検索)
         ->assertSee('<input type="hidden" name="age_type" value="between">', false)
         ->assertSee('<input type="hidden" name="entranceday_type" value="date_hiduke">', false)
         ->assertSee('<option value="2">支店</option>', false)
@@ -79,8 +79,8 @@ it('スタッフ一覧: busca, pagina de 10 en 10 (orden cd DESC) y conserva la 
         ->assertSee('1件～5件目/10件中')
         ->assertSeeInOrder(['S19', 'S18', 'S17', 'S16', 'S15'])
         ->assertDontSee('S14')
-        ->assertSee('<li class="now"><b>1</b></li>', false)
-        ->assertSee('onclick="ChangePage(2)"', false);
+        ->assertSee('<span aria-current="page">1</span>', false) // UI moderna: aspecto de x-ui.pager
+        ->assertSee('onclick="ChangePage(2); return false;"', false); // sin saltar a # antes de enviar
 
     // ページオーバー: la última página
     $this->get('/admin/operaciones/staff?act=return&kensu=5&page=9')
@@ -160,8 +160,8 @@ it('スタッフ登録情報: las 3 pestañas, tienda, tarjeta y botones', funct
     $this->get('/admin/operaciones/staff/11?act=up&page=2&kensu=10')
         ->assertOk()
         ->assertSee('<title>スタッフ登録情報 - shop</title>', false)
-        ->assertSee('<td>S11</td>', false)
-        ->assertSee('<td>支店</td>', false)
+        ->assertSee('<dd>S11</dd>', false)
+        ->assertSee('<dd>支店</dd>', false)
         ->assertSee('大阪府')
         ->assertSee('no_photo.gif')
         ->assertSee('修正する')
@@ -171,7 +171,7 @@ it('スタッフ登録情報: las 3 pestañas, tienda, tarjeta y botones', funct
 
     $this->get('/admin/operaciones/staff/11?tab=2')
         ->assertSee('割り当て済み')
-        ->assertSee('<td>0123ABCD</td>', false)
+        ->assertSee('<dd>0123ABCD</dd>', false)
         ->assertSee('12.5%')
         ->assertSee('受ける');
 

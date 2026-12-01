@@ -6,7 +6,9 @@
      aquí usa mail_mag_select como el resto.
      Variables:
        $fields   filas de tb_koumoku con tb_name = 'tb_staff', ordenadas por cd
-       $siteName nombre del sitio para el <title> --}}
+       $siteName nombre del sitio para el <title>
+     UI moderna (2026-12-01): una casilla por campo en rejilla (.op-fields) en lugar de la tabla de 5 campos por fila;
+     ■ verde/amarillo con tokens; mismos nombres (item_cd<n>, item_cd3_<n>, item_cd4_<n>) y casos 必須. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'operaciones')
@@ -18,67 +20,49 @@
     $checked = fn ($value) => (int) $value === 1 ? ' checked="checked"' : '';
     $max = $fields->count();
 @endphp
-<div class="contents">
-<p class="h2Title">■スタッフ検索項目設定</p>
+<x-ui.page-header title="スタッフ検索項目設定" />
 
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.operaciones.staff-fields.update') }}">
 @csrf
 @method('PUT')
 
-<fieldset>
-<legend>スタッフ情報</legend>
-<font color="#B3EFB3">■</font>…検索条件項目　<font color="#FFFFCC">■</font>…CSV出力項目<br />
-<table class="tableBox">
+<x-ui.card title="スタッフ情報">
+<p class="mb-4 flex flex-wrap gap-4 text-sm"><span><span class="op-opt__mark op-opt--search">■</span>…検索条件項目</span><span><span class="op-opt__mark op-opt--csv">■</span>…CSV出力項目</span></p>
+<div class="op-fields">
 @foreach ($fields as $field)
 @php($no = $loop->iteration)
-@if ($no % 5 == 1)
-	<tr>
-	<th>
-@else
-	<th>
-@endif
-		<small>{{ $field->tb_koumoku_name }}</small></th>
+<div class="op-fields__item">
+<span class="op-fields__name">{{ $field->tb_koumoku_name }}</span>
+<span class="op-fields__opts">
 @if ($field->tb_koumoku_name === 'メールアドレス1')
-				<td bgcolor="#C2E4EF" class="textCenter">必須<input type="hidden" name="item_cd3_{{ $no }}" value="1" />
-<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></td>
-
-		<td bgcolor="#FFFFCC"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} /></td>
+<span class="op-opt op-opt--search">必須<input type="hidden" name="item_cd3_{{ $no }}" value="1" />
+<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></span>
+<label class="op-opt op-opt--csv"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} aria-label="{{ $field->tb_koumoku_name }} CSV出力項目" /></label>
 @elseif ($field->tb_koumoku_name === 'メルマガ区分')
-				<td colspan="3" bgcolor="#C2E4EF" class="textCenter"><input type="hidden" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1" />
-<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></td>
-
-		<td bgcolor="#FFFFCC"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} /></td>
+<span class="op-opt op-opt--search"><input type="hidden" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1" />
+<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></span>
+<label class="op-opt op-opt--csv"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} aria-label="{{ $field->tb_koumoku_name }} CSV出力項目" /></label>
 @elseif ($field->tb_koumoku_name === 'スタッフID')
-				<td colspan="1" bgcolor="#B3EFB3" class="textCenter"><input type="checkbox" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1"{!! $checked($field->mail_mag_select) !!} />
-<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></td>
-
-		<td bgcolor="#FFFFCC">必須<input type="hidden" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1" /></td>
+<label class="op-opt op-opt--search"><input type="checkbox" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1"{!! $checked($field->mail_mag_select) !!} aria-label="{{ $field->tb_koumoku_name }} 検索条件項目" />
+<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></label>
+<span class="op-opt op-opt--csv">必須<input type="hidden" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1" /></span>
 @else
-		<td bgcolor="#B3EFB3" class="textCenter"><input type="checkbox" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1"{!! $checked($field->mail_mag_select) !!} />
-<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></td>
-
-		<td bgcolor="#FFFFCC"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} /></td>
+<label class="op-opt op-opt--search"><input type="checkbox" name="item_cd3_{{ $no }}" id="item_cd3_{{ $no }}" value="1"{!! $checked($field->mail_mag_select) !!} aria-label="{{ $field->tb_koumoku_name }} 検索条件項目" />
+<input type="hidden" name="item_cd{{ $no }}" id="item_cd{{ $no }}" value="{{ $field->cd }}" /></label>
+<label class="op-opt op-opt--csv"><input type="checkbox" name="item_cd4_{{ $no }}" id="item_cd4_{{ $no }}" value="1"{!! $checked($field->koumoku_select) !!} aria-label="{{ $field->tb_koumoku_name }} CSV出力項目" /></label>
 @endif
-@if ($no % 5 == 0)
-	</th>
-	</tr>
-@else
-	</th>
-	@if ($loop->last)
-	<th colspan="{{ 5 * (5 - ($max % 5)) }}"></th>
-	@endif
-@endif
+</span>
+</div>
 @endforeach
-</table>
-</fieldset>
+</div>
 
+<x-slot:footer>
 <div class="btnBox">
 <input type="hidden" name="item_max_no" value="{{ $max }}">
-<input type="submit" name="enter" id="enter" class="btnStyleM" value="この内容で変更する">
+<input type="submit" name="enter" id="enter" class="ui-btn ui-btn--primary" value="この内容で変更する">
 </div>
+</x-slot:footer>
+</x-ui.card>
 
 </form>
-
-<!-- / .contents -->
-</div>
 @endsection

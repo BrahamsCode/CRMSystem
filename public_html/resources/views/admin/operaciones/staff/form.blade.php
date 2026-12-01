@@ -3,6 +3,9 @@
      Los valores de $data están en crudo: se escapan al pintarlos.
      En lugar de category5/staff/js/staff_entry.js (URL relativas inc/upload.php e inc/disp_pic.php) la subida
      de la foto se configura aquí con las rutas de Laravel; mismo comportamiento (AjaxUpload, 画像解除).
+     UI moderna (2026-12-01): cada bloque (スタッフ情報1/2, 交通費情報, ホームページ情報, ログイン) es una tarjeta con
+     los campos en rejilla (ui-grid de .ui-field) en lugar de la tabla th/td; mismos nombres, ids, valores, ayudas
+     (tooltip), JS (AjaxUpload, zip.php, deletePic) y marca de error (.Ng de LegacyCheck en el contenedor del control).
      Variables: $data, $act ('new'|'up'), $staff, $isAdminAccount, $check (LegacyCheck), $imageUrl, $shops,
        $groups, $hasHomepage, $belongposts, $employmentSystems, $officialPositions --}}
 @extends('layouts.legacy')
@@ -80,27 +83,23 @@ function deletePic() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }}@if ($isConfirm) 確認@endif</p>
-<p><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
+<x-ui.page-header :title="$pageTitle . ($isConfirm ? ' 確認' : '')">
+<p class="ui-page-header__desc"><span class="attention text-danger">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
+</x-ui.page-header>
 
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.operaciones.staff.confirm') }}">
 @csrf
-<fieldset>
-<legend>スタッフ情報1</legend>
-<table class="tableBox">
-	<tr>
+<x-ui.card title="スタッフ情報1" class="mb-5">
+<div class="flex flex-col gap-6 lg:flex-row">
+<div class="ui-grid op-form flex-1">
 @php
     $singleShop = $shops->count() === 1;
     $columns = $singleShop ? ' colspan="3"' : '';
     $dispClass = $singleShop ? ' class="displayNone"' : '';
     $displayId = sprintf('%06d', (int) $v('id'));
 @endphp
-		<th><label for="id">スタッフID</label></th>
-		<td{!! $columns !!}{!! $check->ng('id') !!}>{{ $displayId }}<input type="hidden" name="id" id="id" class="inputS" value="{{ $displayId }}" style="ime-mode:disabled" />{!! $check->messages('id') !!}</td>
-		<th{!! $dispClass !!}><label for="shop_cd">店舗<em>※</em></label></th>
-		<td{!! $dispClass !!}{!! $check->ng('shop_cd') !!}>
+		<div class="ui-field{{ $singleShop ? ' op-form__wide' : '' }}"><span class="ui-field__label"><label for="id">スタッフID</label></span><div{!! $check->ng('id') !!}><div class="op-form__ctl">{{ $displayId }}<input type="hidden" name="id" id="id" class="inputS" value="{{ $displayId }}" style="ime-mode:disabled" />{!! $check->messages('id') !!}</div></div></div>
+		<div class="ui-field{{ $singleShop ? ' displayNone' : '' }}"><span class="ui-field__label"><label for="shop_cd">店舗<em>※</em></label></span><div{!! $check->ng('shop_cd') !!}><div class="op-form__ctl">
 @can('nucleo.master')
 		<select name="shop_cd">
 @foreach ($shops as $cd => $name)
@@ -111,214 +110,130 @@ function deletePic() {
 		{!! e(auth('admin')->user()->shop?->kaishamei, false) !!}
 		<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $v('shop_cd') }}" />
 @endcan
-		</td>
-		<th style="width:20%;text-align:center;">スタッフ写真</th>
-	</tr>
-	<tr>
-		<th><label for="name_kana"><small>名前(カナ)</small></label></th>
-		<td colspan="3"{!! $check->ng('name_kana') !!}><input type="text" name="name_kana" id="name_kana" class="inputL inputSmall" value="{{ $v('name_kana') }}" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="name_kana"><small>名前(カナ)</small></label></span><div{!! $check->ng('name_kana') !!}><div class="op-form__ctl"><input type="text" name="name_kana" id="name_kana" class="inputL inputSmall" value="{{ $v('name_kana') }}" />
 		{{ $tip(4) }}{!! $check->messages('name_kana') !!}
-		</td>
-		<td rowspan="9" class="textCenter" valign="top" style="width:20%;text-align:center;">
-		<div id="gazou" style="text-align:center;">@if ($imageUrl)<img src="{{ $imageUrl }}" alt="スタッフ写真" class="mB10" /><a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像解除</a>@else<img src="/system/img/no_photo.gif" alt="No Photo" class="mB10" />@endif</div>
-		<p id="photo">&nbsp;</p><input type="hidden" name="pic_name" id="pic_name" value="{{ $v('pic_name') }}" />
-		{{ $tip(13) }}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="name">名前<em>※</em></label></th>
-		<td colspan="3"{!! $check->ng('name') !!}><input type="text" name="name" id="name" class="inputL" value="{{ $v('name') }}" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="name">名前<em>※</em></label></span><div{!! $check->ng('name') !!}><div class="op-form__ctl"><input type="text" name="name" id="name" class="inputL" value="{{ $v('name') }}" />
 		{{ $tip(3) }}{!! $check->messages('name') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="sex1">性別</label></th>
-		<td>
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="sex1">性別</label></span><div class="op-form__ctl">
 		<ul class="checkBtn">
 		<li><input type="radio" name="sex" id="sex1" value="男性" @checked($v('sex') === '男性') /><label for="sex1">男性</label></li>
 		<li><input type="radio" name="sex" id="sex2" value="女性" @checked($v('sex') === '女性') /><label for="sex2">女性</label></li>
 		</ul>
-		</td>
-		<th>血液型</th>
-		<td>
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label">血液型</span><div class="op-form__ctl">
 		<select name="bloodtype" id="bloodtype" class="selectBox">
 		<option value="">&nbsp;</option>
 @foreach (['A', 'B', 'O', 'AB'] as $type)
 		<option value="{{ $type }}" @selected($v('bloodtype') === $type)>{{ $type }}</option>
 @endforeach
 		</select>型
-		</td>
-	</tr>
-	<tr>
-		<th><label for="birthday">生年月日</label></th>
-		<td{!! $check->ng('birthday') !!}><input type="text" name="birthday" id="birthday" class="inputM" value="{{ $v('birthday') }}" style="ime-mode:disabled" />
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="birthday">生年月日</label></span><div{!! $check->ng('birthday') !!}><div class="op-form__ctl"><input type="text" name="birthday" id="birthday" class="inputM" value="{{ $v('birthday') }}" style="ime-mode:disabled" />
 		{{ $tip(1) }}{!! $check->messages('birthday') !!}
-		</td>
-		<th><label for="age">年齢</label></th>
-		<td{!! $check->ng('age') !!}><input type="text" name="age" id="age" class="input3S" value="{{ $v('age') }}" style="ime-mode:disabled" />歳
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="age">年齢</label></span><div{!! $check->ng('age') !!}><div class="op-form__ctl"><input type="text" name="age" id="age" class="input3S" value="{{ $v('age') }}" style="ime-mode:disabled" />歳
 		{{ $tip(0) }}{!! $check->messages('age') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="zip">郵便番号</label></th>
-		<td colspan="3"{!! $check->ng('zip') !!}><input type="text" name="zip" id="zip" class="inputM" value="{{ $v('zip') }}" style="ime-mode:disabled" />		   <input type="button" name="zip_search" id="zip_search" value="住所検索" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="zip">郵便番号</label></span><div{!! $check->ng('zip') !!}><div class="op-form__ctl"><input type="text" name="zip" id="zip" class="inputM" value="{{ $v('zip') }}" style="ime-mode:disabled" />		   <input type="button" name="zip_search" id="zip_search" class="ui-btn ui-btn--sm" value="住所検索" />
 		{{ $tip(0) }}{!! $check->messages('zip') !!}
-		</td>
-	</tr>
-	<tr>
-		<th>都道府県</th>
-		<td colspan="3"><select name="pref" id="pref" class="selectBox">
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label">都道府県</span><div class="op-form__ctl"><select name="pref" id="pref" class="selectBox">
 		{{ \App\Support\LegacyHtml::prefOptions($v('pref')) }}
-		</select></td>
-	</tr>
-	<tr>
-		<th><label for="add_kana"><small>市区町村(カナ)</small></label></th>
-		<td colspan="3"{!! $check->ng('add_kana') !!}><input type="text" name="add_kana" id="add_kana" class="writeArea inputSmall" value="{{ $v('add_kana') }}" />
+		</select></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="add_kana"><small>市区町村(カナ)</small></label></span><div{!! $check->ng('add_kana') !!}><div class="op-form__ctl"><input type="text" name="add_kana" id="add_kana" class="writeArea inputSmall" value="{{ $v('add_kana') }}" />
 		{{ $tip(41) }}{!! $check->messages('add_kana') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add">市区町村</label></th>
-		<td colspan="3"><input type="text" name="add" id="add" class="writeArea" value="{{ $v('add') }}" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="add">市区町村</label></span><div class="op-form__ctl"><input type="text" name="add" id="add" class="writeArea" value="{{ $v('add') }}" />
 		{{ $tip(40) }}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_number">丁目・番地</label></th>
-		<td colspan="3">
+		</div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="add_number">丁目・番地</label></span><div class="op-form__ctl">
 		<input type="text" name="add_number" id="add_number" class="inputL" value="{{ $v('add_number') }}" />
 		{{ $tip(2) }}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_build_kana"><small>マンション・ビル名(カナ)</small></label></th>
-		<td colspan="4"{!! $check->ng('add_build_kana') !!}><input type="text" name="add_build_kana" id="add_build_kana" class="writeArea inputSmall" value="{{ $v('add_build_kana') }}" />
+		</div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="add_build_kana"><small>マンション・ビル名(カナ)</small></label></span><div{!! $check->ng('add_build_kana') !!}><div class="op-form__ctl"><input type="text" name="add_build_kana" id="add_build_kana" class="writeArea inputSmall" value="{{ $v('add_build_kana') }}" />
 		{{ $tip(11) }}{!! $check->messages('add_build_kana') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="add_build">マンション・ビル名</label></th>
-		<td colspan="4"><input type="text" name="add_build" id="add_build" class="writeArea" value="{{ $v('add_build') }}" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="add_build">マンション・ビル名</label></span><div class="op-form__ctl"><input type="text" name="add_build" id="add_build" class="writeArea" value="{{ $v('add_build') }}" />
 		{{ $tip(10) }}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="email1">メールアドレス1</label></th>
-		<td{!! $check->ng('email1') !!}><input type="text" name="email1" id="email1" class="inputL" value="{{ $v('email1') }}" style="ime-mode:disabled" />{!! $check->messages('email1') !!}</td>
-		<th><label for="email2">メールアドレス2</label></th>
-		<td colspan="2"{!! $check->ng('email2') !!}><input type="text" name="email2" id="email2" class="inputL" value="{{ $v('email2') }}" style="ime-mode:disabled" />{!! $check->messages('email2') !!}</td>
-	</tr>
-	<tr>
-		<th><label for="mmail1">メールアドレス(携帯1)</label></th>
-		<td{!! $check->ng('mmail1') !!}><input type="text" name="mmail1" id="mmail1" class="inputL" value="{{ $v('mmail1') }}" style="ime-mode:disabled" />{!! $check->messages('mmail1') !!}</td>
-		<th><label for="mmail2">メールアドレス(携帯2)</label></th>
-		<td colspan="2"{!! $check->ng('mmail2') !!}><input type="text" name="mmail2" id="mmail2" class="inputL" value="{{ $v('mmail2') }}" style="ime-mode:disabled" />{!! $check->messages('mmail2') !!}</td>
-	</tr>
-	<tr>
-		<th><label for="tel">電話番号</label></th>
-		<td{!! $check->ng('tel') !!}><input type="text" name="tel" id="tel" class="inputM" value="{{ $v('tel') }}" style="ime-mode:disabled" />
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="email1">メールアドレス1</label></span><div{!! $check->ng('email1') !!}><div class="op-form__ctl"><input type="text" name="email1" id="email1" class="inputL" value="{{ $v('email1') }}" style="ime-mode:disabled" />{!! $check->messages('email1') !!}</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="email2">メールアドレス2</label></span><div{!! $check->ng('email2') !!}><div class="op-form__ctl"><input type="text" name="email2" id="email2" class="inputL" value="{{ $v('email2') }}" style="ime-mode:disabled" />{!! $check->messages('email2') !!}</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="mmail1">メールアドレス(携帯1)</label></span><div{!! $check->ng('mmail1') !!}><div class="op-form__ctl"><input type="text" name="mmail1" id="mmail1" class="inputL" value="{{ $v('mmail1') }}" style="ime-mode:disabled" />{!! $check->messages('mmail1') !!}</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="mmail2">メールアドレス(携帯2)</label></span><div{!! $check->ng('mmail2') !!}><div class="op-form__ctl"><input type="text" name="mmail2" id="mmail2" class="inputL" value="{{ $v('mmail2') }}" style="ime-mode:disabled" />{!! $check->messages('mmail2') !!}</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="tel">電話番号</label></span><div{!! $check->ng('tel') !!}><div class="op-form__ctl"><input type="text" name="tel" id="tel" class="inputM" value="{{ $v('tel') }}" style="ime-mode:disabled" />
 		{{ $tip(0) }}{!! $check->messages('tel') !!}
-		</td>
-		<th><label for="fax">ファックス番号</label></th>
-		<td colspan="2"{!! $check->ng('fax') !!}><input type="text" name="fax" id="fax" class="inputM" value="{{ $v('fax') }}" style="ime-mode:disabled" />
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="fax">ファックス番号</label></span><div{!! $check->ng('fax') !!}><div class="op-form__ctl"><input type="text" name="fax" id="fax" class="inputM" value="{{ $v('fax') }}" style="ime-mode:disabled" />
 		{{ $tip(0) }}{!! $check->messages('fax') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="mtel1">携帯電話番号1</label></th>
-		<td{!! $check->ng('mtel1') !!}><input type="text" name="mtel1" id="mtel1" class="inputM" value="{{ $v('mtel1') }}" style="ime-mode:disabled" />		{{ $tip(0) }}{!! $check->messages('mtel1') !!}
-		</td>
-		<th><label for="mtel2">携帯電話番号2</label></th>
-		<td colspan="2"{!! $check->ng('mtel2') !!}><input type="text" name="mtel2" id="mtel2" class="inputM" value="{{ $v('mtel2') }}" style="ime-mode:disabled" />		{{ $tip(0) }}{!! $check->messages('mtel2') !!}
-		</td>
-	</tr>
-</table>
-</fieldset>
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="mtel1">携帯電話番号1</label></span><div{!! $check->ng('mtel1') !!}><div class="op-form__ctl"><input type="text" name="mtel1" id="mtel1" class="inputM" value="{{ $v('mtel1') }}" style="ime-mode:disabled" />		{{ $tip(0) }}{!! $check->messages('mtel1') !!}
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="mtel2">携帯電話番号2</label></span><div{!! $check->ng('mtel2') !!}><div class="op-form__ctl"><input type="text" name="mtel2" id="mtel2" class="inputM" value="{{ $v('mtel2') }}" style="ime-mode:disabled" />		{{ $tip(0) }}{!! $check->messages('mtel2') !!}
+		</div></div></div>
+</div>
+<div class="ui-field op-form__photo"><span class="ui-field__label">スタッフ写真</span>
+		<div id="gazou">@if ($imageUrl)<img src="{{ $imageUrl }}" alt="スタッフ写真" class="mB10" /><a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像解除</a>@else<img src="/system/img/no_photo.gif" alt="No Photo" class="mB10" />@endif</div>
+		<p id="photo">&nbsp;</p><input type="hidden" name="pic_name" id="pic_name" value="{{ $v('pic_name') }}" />
+		{{ $tip(13) }}
+</div>
+</div>
+</x-ui.card>
 
-<fieldset>
-<legend>スタッフ情報2</legend>
-<table class="tableBox">
-	<tr>
-		<th><label for="entranceday">入社日</label></th>
-		<td{!! $check->ng('entranceday') !!}><input type="text" name="entranceday" id="entranceday" class="inputM" value="{{ $v('entranceday') }}" style="ime-mode:disabled" />
+<x-ui.card title="スタッフ情報2" class="mb-5">
+<div class="ui-grid op-form">
+		<div class="ui-field"><span class="ui-field__label"><label for="entranceday">入社日</label></span><div{!! $check->ng('entranceday') !!}><div class="op-form__ctl"><input type="text" name="entranceday" id="entranceday" class="inputM" value="{{ $v('entranceday') }}" style="ime-mode:disabled" />
 		{{ $tip(1) }}{!! $check->messages('entranceday') !!}
-		</td>
-		<th><label for="retirementday">退社日</label></th>
-		<td{!! $check->ng('retirementday') !!}><input type="text" name="retirementday" id="retirementday" class="inputM" value="{{ $v('retirementday') }}" style="ime-mode:disabled" />
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="retirementday">退社日</label></span><div{!! $check->ng('retirementday') !!}><div class="op-form__ctl"><input type="text" name="retirementday" id="retirementday" class="inputM" value="{{ $v('retirementday') }}" style="ime-mode:disabled" />
 		{{ $tip(1) }}{!! $check->messages('retirementday') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="belongpost">所属部署</label></th>
-		<td colspan="3">
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="belongpost">所属部署</label></span><div class="op-form__ctl">
 		<select name="belongpost" id="belongpost" class="selectBox">
 		@include('admin.operaciones.partials.options', ['placeholder' => '▼所属部署選択', 'options' => $belongposts, 'selected' => $v('belongpost')])
 		</select>
 		<input type="text" name="belongpost1" id="belongpost1" class="inputL" value="{{ $v('belongpost1') }}" />
 		{{ $tip(50) }}
-		</td>
-	</tr>
-	<tr>
-		<th>雇用形態</th>
-		<td>
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label">雇用形態</span><div class="op-form__ctl">
 		<select name="employmentsystem" id="employmentsystem" class="selectBox">
 		@include('admin.operaciones.partials.options', ['placeholder' => '▼雇用形態選択', 'options' => $employmentSystems, 'selected' => $v('employmentsystem')])
-		</select></td>
-		<th>役職</th>
-		<td>
+		</select></div></div>
+		<div class="ui-field"><span class="ui-field__label">役職</span><div class="op-form__ctl">
 		<select name="officialposition" id="officialposition" class="selectBox">
 		@include('admin.operaciones.partials.options', ['placeholder' => '▼役職選択', 'options' => $officialPositions, 'selected' => $v('officialposition')])
-		</select></td>
-	</tr>
-	<tr>
-		<th><label for="salary">給料単価</label></th>
-		<td{!! $check->ng('salary') !!}><input type="text" name="salary" id="salary" class="inputM" value="{{ $v('salary') }}" style="ime-mode:disabled" />円
+		</select></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="salary">給料単価</label></span><div{!! $check->ng('salary') !!}><div class="op-form__ctl"><input type="text" name="salary" id="salary" class="inputM" value="{{ $v('salary') }}" style="ime-mode:disabled" />円
 		{{ $tip(0) }}{!! $check->messages('salary') !!}
-		</td>
-		<th><label for="paidholiday">有給日数</label></th>
-		<td{!! $check->ng('paidholiday') !!}><input type="text" name="paidholiday" id="paidholiday" class="inputS" value="{{ $v('paidholiday') }}" style="ime-mode:disabled" />日
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="paidholiday">有給日数</label></span><div{!! $check->ng('paidholiday') !!}><div class="op-form__ctl"><input type="text" name="paidholiday" id="paidholiday" class="inputS" value="{{ $v('paidholiday') }}" style="ime-mode:disabled" />日
 		{{ $tip(0) }}{!! $check->messages('paidholiday') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="kingaku_buai">歩合</label></th>
-		<td colspan="3"><input type="text" name="kingaku_buai" id="kingaku_buai" class="inputM" value="{{ $v('kingaku_buai') }}" style="ime-mode:disabled" />%</td>
-	</tr>
-	<tr>
-		<th>指名許諾</th>
-		<td colspan="3">
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="kingaku_buai">歩合</label></span><div class="op-form__ctl"><input type="text" name="kingaku_buai" id="kingaku_buai" class="inputM" value="{{ $v('kingaku_buai') }}" style="ime-mode:disabled" />%</div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label">指名許諾</span><div class="op-form__ctl">
 		<ul>
 		<li><label for="reserve_flg1"><input type="radio" name="reserve_flg" id="reserve_flg1" class="checkBtn" value="0" @checked($v('reserve_flg') !== '1') />受けない</label></li>
 		<li><label for="reserve_flg2"><input type="radio" name="reserve_flg" id="reserve_flg2" class="checkBtn" value="1" @checked($v('reserve_flg') === '1') />受ける</label></li>
 		</ul>
-		</td>
-	</tr>
-	<tr>
-		<th>共通アカウント</th>
-		<td>
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label">共通アカウント</span><div class="op-form__ctl">
 		<ul>
 		<li><label for="common_flg1"><input type="radio" name="common_flg" id="common_flg1" class="checkBtn" value="" @checked($v('common_flg') !== '1') />しない</label></li>
 		<li><label for="common_flg2"><input type="radio" name="common_flg" id="common_flg2" class="checkBtn" value="1" @checked($v('common_flg') === '1') />する</label></li>
 		</ul>
-		</td>
-		<th><label for="rank">表示優先度（並び順）</label></th>
-		<td{!! $check->ng('rank') !!}><input type="text" name="rank" id="rank" class="inputS" value="{{ $v('rank') }}" style="ime-mode:disabled" />
+		</div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="rank">表示優先度（並び順）</label></span><div{!! $check->ng('rank') !!}><div class="op-form__ctl"><input type="text" name="rank" id="rank" class="inputS" value="{{ $v('rank') }}" style="ime-mode:disabled" />
 		{{ $tip(0) }}{!! $check->messages('rank') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="remarks">備考欄</label></th>
-		<td colspan="3"><textarea name="remarks" id="remarks" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('remarks') }}</textarea></td>
-	</tr>
-</table>
-</fieldset>
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="remarks">備考欄</label></span><div class="op-form__ctl"><textarea name="remarks" id="remarks" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('remarks') }}</textarea></div></div>
+</div>
+</x-ui.card>
 
-<fieldset>
-<legend>交通費情報</legend>
-<table class="tableBox">
-	<tr>
-		<th><label for="near_station1">最寄り駅</label></th>
-		<td colspan="3"{!! $check->ng('near_station4') !!}>
+<x-ui.card title="交通費情報" class="mb-5">
+<div class="ui-grid op-form">
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="near_station1">最寄り駅</label></span><div{!! $check->ng('near_station4') !!}><div class="op-form__ctl">
 		<ul class="textBox">
 		<li><input type="text" name="near_station1" id="near_station1" class="inputM" value="{{ $v('near_station1') }}" />線</li>
 		<li><input type="text" name="near_station2" id="near_station2" class="inputM" value="{{ $v('near_station2') }}" />駅から</li>
@@ -331,100 +246,65 @@ function deletePic() {
 		</select>
 		</li>
 		<li><input type="text" name="near_station4" id="near_station4" class="input3S" value="{{ $v('near_station4') }}" style="ime-mode:disabled" />分</li>
-		</ul>{!! $check->messages('near_station4') !!}</td>
-	</tr>
-	<tr>
-		<th><label for="traf_transport">交通機関</label></th>
-		<td colspan="3"><input type="text" name="traf_transport" id="traf_transport" class="writeArea" value="{{ $v('traf_transport') }}" /></td>
-	</tr>
-	<tr>
-		<th><label for="traf_section1_1">区間</label></th>
-		<td colspan="3"><input type="text" name="traf_section1_1" id="traf_section1_1" class="inputM" value="{{ $v('traf_section1_1') }}" />
+		</ul>{!! $check->messages('near_station4') !!}</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="traf_transport">交通機関</label></span><div class="op-form__ctl"><input type="text" name="traf_transport" id="traf_transport" class="writeArea" value="{{ $v('traf_transport') }}" /></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="traf_section1_1">区間</label></span><div class="op-form__ctl"><input type="text" name="traf_section1_1" id="traf_section1_1" class="inputM" value="{{ $v('traf_section1_1') }}" />
 		～
-		<input type="text" name="traf_section1_2" id="traf_section1_2" class="inputM mL5" value="{{ $v('traf_section1_2') }}" /></td>
-	</tr>
-	<tr>
-		<th><label for="traf_charge">往復料金</label></th>
-		<td{!! $check->ng('traf_charge') !!}><input type="text" name="traf_charge" id="traf_charge" class="inputM" value="{{ $v('traf_charge') }}" style="ime-mode:disabled" />
+		<input type="text" name="traf_section1_2" id="traf_section1_2" class="inputM mL5" value="{{ $v('traf_section1_2') }}" /></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="traf_charge">往復料金</label></span><div{!! $check->ng('traf_charge') !!}><div class="op-form__ctl"><input type="text" name="traf_charge" id="traf_charge" class="inputM" value="{{ $v('traf_charge') }}" style="ime-mode:disabled" />
 		円
 		{{ $tip(0) }}{!! $check->messages('traf_charge') !!}
-		</td>
-		<th><label for="traf_regularfee">通勤定期代</label></th>
-		<td{!! $check->ng('traf_regularfee') !!}><input type="text" name="traf_regularfee" id="traf_regularfee" class="inputM" value="{{ $v('traf_regularfee') }}" style="ime-mode:disabled" />
+		</div></div></div>
+		<div class="ui-field"><span class="ui-field__label"><label for="traf_regularfee">通勤定期代</label></span><div{!! $check->ng('traf_regularfee') !!}><div class="op-form__ctl"><input type="text" name="traf_regularfee" id="traf_regularfee" class="inputM" value="{{ $v('traf_regularfee') }}" style="ime-mode:disabled" />
 		円
 		{{ $tip(0) }}{!! $check->messages('traf_regularfee') !!}
-		</td>
-	</tr>
-	<tr>
-		<th><label for="traf_remarks">交通費備考欄</label></th>
-		<td colspan="3"><textarea name="traf_remarks" id="traf_remarks" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('traf_remarks') }}</textarea></td>
-	</tr>
-</table>
-</fieldset>
+		</div></div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="traf_remarks">交通費備考欄</label></span><div class="op-form__ctl"><textarea name="traf_remarks" id="traf_remarks" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('traf_remarks') }}</textarea></div></div>
+</div>
+</x-ui.card>
 
 @if ($hasHomepage)
-<fieldset>
-<legend>ホームページ情報</legend>
-<table class="tableBox">
-	<tr>
-		<th>ホームページ表示</th>
-		<td colspan="4">
+<x-ui.card title="ホームページ情報" class="mb-5">
+<div class="ui-grid op-form">
+		<div class="ui-field op-form__wide"><span class="ui-field__label">ホームページ表示</span><div class="op-form__ctl">
 		<ul>
 		<li><label for="hyouji_flg1"><input type="radio" name="hyouji_flg" id="hyouji_flg1" class="checkBtn" value="1" @checked($v('hyouji_flg') === '1') />表示する</label></li>
 		<li><label for="hyouji_flg2"><input type="radio" name="hyouji_flg" id="hyouji_flg2" class="checkBtn" value="9" @checked($v('hyouji_flg') === '9') />表示しない</label></li>
 		</ul>
-		</td>
-	</tr>
-	<tr>
-		<th>写真表示</th>
-		<td colspan="4">
+		</div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label">写真表示</span><div class="op-form__ctl">
 		<ul>
 		<li><label for="photo_hyouji_flg1"><input type="radio" name="photo_hyouji_flg" id="photo_hyouji_flg1" class="checkBtn" value="1" @checked($v('photo_hyouji_flg') === '1') />表示する</label></li>
 		<li><label for="photo_hyouji_flg2"><input type="radio" name="photo_hyouji_flg" id="photo_hyouji_flg2" class="checkBtn" value="9" @checked($v('photo_hyouji_flg') === '9') />表示しない</label></li>
 		</ul>
-		</td>
-	</tr>
-	<tr>
-		<th><label for="comment">コメント</label></th>
-		<td colspan="4"><textarea name="comment" id="comment" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('comment') }}</textarea></td>
-	</tr>
-</table>
-</fieldset>
+		</div></div>
+		<div class="ui-field op-form__wide"><span class="ui-field__label"><label for="comment">コメント</label></span><div class="op-form__ctl"><textarea name="comment" id="comment" class="writeArea" rows="3" onkeyup="resize_textarea(event)">{{ $v('comment') }}</textarea></div></div>
+</div>
+</x-ui.card>
 @endif
 
-<fieldset>
-<legend>ログイン</legend>
-<table class="tableBox">
-	<tr>
-	<th>ログインID</th>
-	<td>@if ($isAdminAccount){{ '管理者用ID' }}@else{{ $displayId }}@endif</td>
-	</tr>
-	<tr>
-	<th>パスワード</th>
-	<td{!! $check->ng('login_pass') !!}>@if ($isAdminAccount)管理者用パスワード<input type="hidden" name="login_pass" id="login_pass" value="dummy" />@else<input type="text" name="login_pass" id="login_pass" class="inputL" value="{{ $v('login_pass') }}" style="ime-mode:disabled" />@endif{!! $check->messages('login_pass') !!}</td>
-	</tr>
+<x-ui.card title="ログイン" class="mb-5">
+<div class="ui-grid op-form">
+	<div class="ui-field"><span class="ui-field__label">ログインID</span><div class="op-form__ctl">@if ($isAdminAccount){{ '管理者用ID' }}@else{{ $displayId }}@endif</div></div>
+	<div class="ui-field"><span class="ui-field__label">パスワード</span><div{!! $check->ng('login_pass') !!}><div class="op-form__ctl">@if ($isAdminAccount)管理者用パスワード<input type="hidden" name="login_pass" id="login_pass" value="dummy" />@else<input type="text" name="login_pass" id="login_pass" class="inputL" value="{{ $v('login_pass') }}" style="ime-mode:disabled" />@endif{!! $check->messages('login_pass') !!}</div></div></div>
 @unless ($isAdminAccount)
-	<tr>
-		<th>グループ</th>
-		<td>
+		<div class="ui-field"><span class="ui-field__label">グループ</span><div class="op-form__ctl">
 			<select name="tb_staff_group_cd" id="tb_staff_group_cd">
 			<option value="">▼グループ選択</option>
 @foreach ($groups as $cd => $name)
 			<option value="{{ $cd }}" @selected((string) $cd === $v('tb_staff_group_cd'))>{{ $name }}</option>
 @endforeach
 			</select>
-		</td>
-	</tr>
+		</div></div>
 @endunless
-</table>
-</fieldset>
+</div>
+</x-ui.card>
 
-<div class="btnBox">
+<div class="btnBox flex justify-end">
 <input type="hidden" name="cd" id="cd" value="{{ $staff?->cd }}">
 <input type="hidden" name="act" id="act" class="btn" value="{{ $act }}">
-<input type="submit" name="enter" id="enter" class="btnStyleM" value="この内容で確認する" />
+<input type="submit" name="enter" id="enter" class="ui-btn ui-btn--primary" value="この内容で確認する" />
 </div>
 </form>
 
-<!-- / .contents --></div>
 @endsection

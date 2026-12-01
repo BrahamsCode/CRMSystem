@@ -36,7 +36,7 @@ it('lista y busca tiendas, con el árbol de áreas', function () {
     $this->get('/system/category0/shop/shop_list.php')
         ->assertOk()
         ->assertSee('<title>店舗一覧 -総合業務管理システム-</title>', false)
-        ->assertSee('■店舗検索')
+        ->assertSee('店舗検索</h2>', false)
         ->assertSee('<span class="attention">2件</span>', false)
         ->assertSee('梅田店')
         ->assertSee('POS</span>', false)
@@ -63,7 +63,7 @@ it('muestra el detalle de una tienda', function () {
 
     $this->get('/system/category0/shop/shop_detail.php?shop_cd=1')
         ->assertOk()
-        ->assertSee('■店舗・営業所詳細')
+        ->assertSee('店舗・営業所詳細</h1>', false)
         ->assertSee('店舗・営業所 情報')
         ->assertSee('0612345678')
         ->assertSee('9時 30分')
@@ -76,7 +76,7 @@ it('valida en 確認 y vuelve a mostrar el formulario marcado', function () {
 
     $this->post('/system/category0/shop/shop_new_confirm.php', shopForm(['kaishamei' => '', 'zip' => '123', 'email' => 'mal', 'kaishamei_kana' => 'abc']))
         ->assertOk()
-        ->assertSee('<td colspan="3" class="Ng"><input type="text" name="kaishamei"', false)
+        ->assertSee('<div class="Ng"><div class="op-form__ctl"><input type="text" name="kaishamei"', false)
         ->assertSee('※必須入力項目です。')
         ->assertSee('※は半角数字7文字で入力して下さい。')
         ->assertSee('※メールアドレスが不適切な形式です。')
@@ -115,7 +115,7 @@ it('da de alta una tienda: 確認 → 登録 (hatuban) → 完了, y avisa al so
 
 it('no deja dar de alta tiendas sin IP de desarrollo ni support_master, pero sí editar', function () {
     $this->get('/system/category0/shop/shop_new.php')->assertForbidden();
-    $this->post('/system/category0/shop/shop_new.php', ['shop_cd' => 1])->assertOk()->assertSee('■店舗登録情報 修正')->assertSee('value="本店"', false);
+    $this->post('/system/category0/shop/shop_new.php', ['shop_cd' => 1])->assertOk()->assertSee('店舗登録情報 修正</h1>', false)->assertSee('value="本店"', false);
 
     $this->post('/system/category0/shop/shop_new_register.php', shopForm(['shop_cd' => 1, 'act' => 'up', 'kaishamei' => '本店改']))->assertOk();
     expect(Shop::find(1)->kaishamei)->toBe('本店改')->and((int) Shop::find(1)->update_date)->toBeGreaterThan(0);

@@ -24,7 +24,7 @@ it('lista los項目 y actualiza 表示', function () {
     config(['crm.developer_ips' => ['127.0.0.1']]);
 
     $this->get('/system/category0/config/authority_contents_list.php')->assertOk()
-        ->assertSee('■権限項目一覧')
+        ->assertSee('権限項目一覧</h1>', false)
         ->assertSeeInOrder(['顧客名', '顧客管理', '一行目<br />', '&lt;b&gt;二行目', '会員登録', '販売促進管理'], false)
         ->assertSee('name="hyouji_flg_array[1]" value="1"  checked="checked"', false);
 

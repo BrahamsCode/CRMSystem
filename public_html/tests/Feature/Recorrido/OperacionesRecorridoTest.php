@@ -4,6 +4,7 @@ use App\Models\Operaciones\KintaiHiduke;
 use App\Models\Operaciones\ShopWork;
 use App\Models\Operaciones\WorkTime;
 use App\Models\Staff;
+use App\Services\Operaciones\KintaiService;
 use App\Services\Operaciones\LegacyMonth;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Aleatorio\OperacionesAleatorioSeeder;
@@ -31,7 +32,8 @@ const RECORRIDO_OPERACIONES_NOW = '2026-11-30 10:00';
 /** Siembra la base y los datos aleatorios; devuelve la semilla */
 function sembrarRecorridoOperaciones(): int
 {
-    test()->travelTo(CarbonImmutable::parse(RECORRIDO_OPERACIONES_NOW, LegacyMonth::TIMEZONE));
+    // CRM_NOW repite otra hora simulada (p. ej. «2026-12-01 04:59», antes del corte kijun de un día 1)
+    test()->travelTo(CarbonImmutable::parse(getenv('CRM_NOW') ?: RECORRIDO_OPERACIONES_NOW, LegacyMonth::TIMEZONE));
     $seed = seedNucleoAleatorio();
     // Del demo de S5, personal e integraciones: su 勤怠 (92 días de todo el staff) tarda minutos y el aleatorio
     // ya cubre los mismos casos
@@ -182,6 +184,18 @@ function jornadaOperaciones(KintaiHiduke $hiduke, int $shopCd): CarbonImmutable
     return CarbonImmutable::createFromTimestamp((int) $hiduke->hiduke - ($hour * 60 + $minute) * 60, LegacyMonth::TIMEZONE)->startOfDay();
 }
 
+/**
+ * Una fila al azar que se repite con la semilla. inRandomOrder(mt_rand()) no sirve en PostgreSQL: es RANDOM() y
+ * no usa la semilla.
+ */
+function alAzarOperaciones(Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Model
+{
+    $rows = $query->orderBy('cd')->get();
+    expect($rows)->not->toBeEmpty('alAzarOperaciones: la consulta no devuelve filas');
+
+    return $rows[mt_rand(0, $rows->count() - 1)];
+}
+
 /** Cuerpo de un CSV del legacy (Shift_JIS) en UTF-8; falla si no es Shift_JIS */
 function csvOperaciones($response, string $msg): string
 {
@@ -223,8 +237,17 @@ it('usa cada pantalla de operaciones con los datos aleatorios (master)', functio
     $this->get('/admin/operaciones/staff?kensu=5&page=3')->assertOk();
 
     // 勤怠 del terminal: lista del día y edición de jornadas al azar, CSV diario y mensual
-    $jornadas = KintaiHiduke::query()->whereIn('tb_staff_cd', $new->pluck('cd'))->inRandomOrder(mt_rand())->limit(12)->get();
-    expect($jornadas)->not->toBeEmpty($msg);
+    // Elección repetible con la semilla: inRandomOrder(mt_rand()) en PostgreSQL es RANDOM() y no usa la semilla,
+    // así que cada corrida probaba jornadas distintas. shuffle() usa el mismo motor que mt_srand (PHP ≥ 8.2).
+    $pool = KintaiHiduke::query()->whereIn('tb_staff_cd', $new->pluck('cd'))->orderBy('cd')->get()->all();
+    expect($pool)->not->toBeEmpty($msg);
+    shuffle($pool);
+    $jornadas = collect($pool)->take(12);
+    // Siempre una de descanso (欠勤, 有給…): el CSV no la escribe y su mes puede quedar solo con la cabecera
+    $rest = collect($pool)->first(fn (KintaiHiduke $h) => KintaiService::isRestDay((string) $h->kintai_flg));
+    if ($rest && ! $jornadas->contains('cd', $rest->cd)) {
+        $jornadas->push($rest);
+    }
     foreach ($jornadas as $j) {
         $member = $new->firstWhere('cd', $j->tb_staff_cd);
         $date = jornadaOperaciones($j, (int) $member->shop_cd);
@@ -233,7 +256,12 @@ it('usa cada pantalla de operaciones con los datos aleatorios (master)', functio
         $this->get("/admin/operaciones/kintai/{$j->cd}/edit?{$q}&staff={$member->cd}")->assertOk();
         $daily = csvOperaciones($this->get("/admin/operaciones/kintai/csv?{$q}"), "{$msg} CSV diario {$q}");
         $monthly = csvOperaciones($this->get("/admin/operaciones/kintai/csv/monthly?yy={$date->year}&mm={$date->month}&staff={$member->cd}"), "{$msg} CSV mensual");
-        expect(substr_count($daily, "\n"))->toBeGreaterThan(1, $msg)->and(substr_count($monthly, "\n"))->toBeGreaterThan(1, $msg);
+        // Diario: la jornada es de la tienda y del día, así que salen al menos el título y la cabecera. Mensual: las
+        // jornadas de descanso no se escriben (como el legacy); una de trabajo da al menos cabecera y su fila.
+        expect(substr_count($daily, "\n"))->toBeGreaterThan(1, "{$msg} CSV diario {$q}")->and($monthly)->toContain('年月日');
+        if (! KintaiService::isRestDay((string) $j->kintai_flg)) {
+            expect(substr_count($monthly, "\n"))->toBeGreaterThan(1, "{$msg} CSV mensual de la jornada {$j->cd} ({$j->kintai_flg})");
+        }
 
         // 勤怠一覧 (working): día, variante y NG de esa fecha y tienda; CSV del día
         $dd = "{$date->year}/{$date->month}/{$date->day}";
@@ -566,7 +594,7 @@ it('POST principales con datos aleatorios válidos e inválidos: staff, grupos, 
 
     // 勤怠一覧: corrección de un día de una タイムカード aleatoria (noche: 22:30 → 2:15 del día siguiente) y 出勤区分 por
     // AJAX. Como el legacy, solo actualiza filas de tb_work_time que ya existen (las crea el terminal)
-    $work = WorkTime::query()->whereIn('staff_cd', Staff::withDeleted()->where('email1', 'like', 'qa-operaciones-%')->pluck('cd'))->inRandomOrder(mt_rand())->firstOrFail();
+    $work = alAzarOperaciones(WorkTime::query()->whereIn('staff_cd', Staff::withDeleted()->where('email1', 'like', 'qa-operaciones-%')->pluck('cd')));
     $wd = $work->month()->day(mt_rand(1, $work->month()->daysInMonth()));
     $dd = "{$wd->year}/{$wd->month}/{$wd->day}";
     $this->post("/admin/operaciones/working/update?shop_cd={$work->shop_cd}&dd={$dd}&scd={$work->staff_cd}&sh=22&sm=30&th=02&tm=15&sf=出勤&sk=退社")->assertOk();
@@ -579,8 +607,8 @@ it('POST principales con datos aleatorios válidos e inválidos: staff, grupos, 
     $this->post('/admin/operaciones/working/calendar', ['year' => (string) $wd->year, 'mon' => (string) $wd->month, 'shop_work_flg' => 'up', (string) $wd->day => '0'])->assertRedirect();
 
     // 勤怠データ編集 de una jornada aleatoria con entrada y salida: nueva salida pasada la medianoche; borrar un 外出 y la jornada
-    $hiduke = KintaiHiduke::query()->whereIn('tb_staff_cd', Staff::withDeleted()->where('email1', 'like', 'qa-operaciones-%')->pluck('cd'))
-        ->whereIn('cd', DB::table('kintai_tb_kintai')->where('kintai_flg', '2')->select('kintai_tb_hiduke_cd'))->inRandomOrder(mt_rand())->firstOrFail();
+    $hiduke = alAzarOperaciones(KintaiHiduke::query()->whereIn('tb_staff_cd', Staff::withDeleted()->where('email1', 'like', 'qa-operaciones-%')->pluck('cd'))
+        ->whereIn('cd', DB::table('kintai_tb_kintai')->where('kintai_flg', '2')->select('kintai_tb_hiduke_cd')));
     $records = DB::table('kintai_tb_kintai')->where('kintai_tb_hiduke_cd', $hiduke->cd)->where('disp_flg', '1')->get()->keyBy('kintai_flg');
     $hd = jornadaOperaciones($hiduke, (int) Staff::withDeleted()->find($hiduke->tb_staff_cd)->shop_cd);
     $kq = ['yy' => (string) $hd->year, 'mm' => (string) $hd->month, 'dd' => (string) $hd->day, 'shop' => (string) Staff::withDeleted()->find($hiduke->tb_staff_cd)->shop_cd, 'staff' => (string) $hiduke->tb_staff_cd];

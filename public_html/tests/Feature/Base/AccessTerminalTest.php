@@ -25,7 +25,7 @@ it('lista los terminales activos y guarda tienda, On/Off y el borrado de las シ
     config(['crm.developer_ips' => ['127.0.0.1']]);
 
     $this->get('/system/category0/config/slim_list.php')->assertOk()
-        ->assertSee('■CRM端末の店舗コード転送マッピング')
+        ->assertSee('CRM端末の店舗コード転送マッピング</h2>', false)
         ->assertSeeInOrder(['old01', '使用不可', 'name="tb_access_mapping[0][disp_flg]"', 'acs0001', '使用可能', "delOpenPopWindow('10','acs0001.crm-s.net')"], false)
         ->assertDontSee('gone');
 

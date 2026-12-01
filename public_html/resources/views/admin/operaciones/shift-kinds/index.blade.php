@@ -1,5 +1,7 @@
 {{-- Legacy: sección シフト区分管理 de system/category5/kintai/config.php (+ staff_shift_kind_register.php).
      Formulario de alta/edición (nombre y カラー con el ColorPicker del legacy) y lista con 修正・削除 y ▲▼.
+     UI moderna (x-ui.*, 2026-12-01): alta/edición en tarjeta, lista en tabla con ▲▼; mismo ColorPicker (#color, #colorSelector),
+     formularios (form1, form_<n>) y confirmaciones. El color de cada 区分 es un dato: va en style.
      Variables: $kind (StaffShiftKind|null en edición), $kinds (activos en orden), $siteName --}}
 @extends('layouts.legacy')
 
@@ -54,71 +56,64 @@ function submitChk2 (val) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }} 登録</p>
+<x-ui.page-header :title="$pageTitle" />
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $kind ? route('admin.operaciones.shift-kinds.update', $kind->cd) : route('admin.operaciones.shift-kinds.store') }}" onsubmit="return submitChk()">
 @csrf
 @if ($kind)
 @method('PUT')
 @endif
-<fieldset>
-<legend>{{ $pageTitle }}情報</legend>
-<table class="tableBox">
-<tr>
-<th>{{ $pageTitle }}名</th>
-<td>
-<input type="text" name="name" id="name" class="writeArea" value="{{ old('name', $kind?->name) }}" />
-</td>
-</tr>
-<tr>
-<th>{{ $pageTitle }}　カラー</th>
-<td>
-<input type="text" name="color" id="color" class="writeArea" value="{{ old('color', $kind?->color) }}" />
-<div id="colorSelector" style="width: 20px;height: 20px;background-color: {{ old('color', $kind?->color) }};border: 2px solid #aaa;display: inline-block;"></div>
-</td>
-</tr>
-</table>
-</fieldset>
-
+<x-ui.card :title="$pageTitle . ' 登録'" class="mb-5">
+<div class="ui-grid op-form">
+<div class="ui-field"><label class="ui-field__label" for="name">{{ $pageTitle }}名</label><div class="op-form__ctl">
+<input type="text" name="name" id="name" class="writeArea ui-input" value="{{ old('name', $kind?->name) }}" />
+</div></div>
+<div class="ui-field"><label class="ui-field__label" for="color">{{ $pageTitle }}　カラー</label><div class="op-form__ctl flex-nowrap">
+<input type="text" name="color" id="color" class="writeArea ui-input" value="{{ old('color', $kind?->color) }}" />
+<div id="colorSelector" class="op-swatch op-swatch--lg" style="background-color: {{ old('color', $kind?->color) }};" role="button" tabindex="0" aria-label="カラー"></div>
+</div></div>
+</div>
+<x-slot:footer>
 <div class="btnBox">
 @if ($kind)
-<input type="submit" name="enter" id="revise" class="btnStyleM" value="この内容で修正する" />
+<input type="submit" name="enter" id="revise" class="ui-btn ui-btn--primary" value="この内容で修正する" />
 <input type="hidden" name="cd" id="cd" value="{{ $kind->cd }}" />
 @else
-<input type="submit" name="enter" id="reivse" class="btnStyleM" value="この内容で登録する" />
+<input type="submit" name="enter" id="reivse" class="ui-btn ui-btn--primary" value="この内容で登録する" />
 @endif
 </div>
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
+<x-ui.card :title="$pageTitle . '一覧'" :description="$kinds->isNotEmpty() ? $kinds->count() . '件の該当結果を表示しています。' : null" flush>
 <div class="form">
 @if ($kinds->isNotEmpty())
-<p class="textCenter">{{ $kinds->count() }}件</span>の該当結果を表示しています。</p>
-
-<table class="tableBox2">
+<div class="ui-table-wrap rounded-none border-0 shadow-none">
+<table class="ui-table">
+<thead>
 	<tr>
-		<th>{{ $pageTitle }}名</th>
-		<th>カラー</th>
-		<th>修正・削除</th>
-		<th>並び</th>
+		<th scope="col">{{ $pageTitle }}名</th>
+		<th scope="col">カラー</th>
+		<th scope="col">修正・削除</th>
+		<th scope="col">並び</th>
 	</tr>
+</thead>
+<tbody>
 @foreach ($kinds as $row)
 @php($memCnt = $loop->iteration)
-	<tr @class(['tableBg' => $loop->index % 2 != 0])>
-	<td>{{ $row->name }}</td>
+	<tr>
+	<td class="font-bold">{{ $row->name }}</td>
 	<td>
 @if (filled($row->color))
-		<div style="width: 20px;height: 20px;background-color: {{ $row->color }};border: 2px solid #aaa;display: inline-block;"></div>
+		<span class="op-swatch" style="background-color: {{ $row->color }};"></span>
 @endif
 	</td>
-	<td class="textCenter" width="100">
-	<a href="{{ route('admin.operaciones.shift-kinds.index', ['cd' => $row->cd]) }}" class="btnStyle">修正</a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;" class="btnStyle">削除</a>
+	<td class="whitespace-nowrap">
+	<span class="inline-flex gap-2">
+	<a href="{{ route('admin.operaciones.shift-kinds.index', ['cd' => $row->cd]) }}" class="ui-btn ui-btn--sm">修正</a>
+	<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;" class="ui-btn ui-btn--sm ui-btn--danger">削除</a>
+	</span>
 	<form method="post" name="form_{{ $memCnt }}" id="form_{{ $memCnt }}" class="displayNone" action="{{ route('admin.operaciones.shift-kinds.destroy', $row->cd) }}">
 	@csrf
 	@method('DELETE')
@@ -126,29 +121,25 @@ function submitChk2 (val) {
 	<input type="submit" name="delete" class="btn" value="削除する">
 	</form>
 	</td>
-	<td style="width: 3em;">{{ $loop->iteration }}
-	<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
+	<td class="whitespace-nowrap">
+	<span class="op-sort">
+	<span class="op-sort__n">{{ $loop->iteration }}</span>
 @unless ($loop->first)
-	<li><a href="{{ route('admin.operaciones.shift-kinds.sort', ['thisCd' => $row->cd, 'kind' => 'up']) }}">▲</a></li>
-@else
-	&nbsp;
+	<a href="{{ route('admin.operaciones.shift-kinds.sort', ['thisCd' => $row->cd, 'kind' => 'up']) }}" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="上へ">▲</a>
 @endunless
 @unless ($loop->last)
-	<li><a href="{{ route('admin.operaciones.shift-kinds.sort', ['thisCd' => $row->cd, 'kind' => 'down']) }}">▼</a></li>
+	<a href="{{ route('admin.operaciones.shift-kinds.sort', ['thisCd' => $row->cd, 'kind' => 'down']) }}" class="ui-btn ui-btn--sm ui-btn--ghost" aria-label="下へ">▼</a>
 @endunless
-	</ul>
+	</span>
 	</td>
   </tr>
 @endforeach
+</tbody>
 </table>
-@else
-{{ $pageTitle }}は登録されていません。
-@endif
-
-<ul class="btnBox2">
-</ul>
-
 </div>
-
-<!-- / .contents --></div>
+@else
+<x-ui.empty icon="inbox" :title="$pageTitle . 'は登録されていません。'" />
+@endif
+</div>
+</x-ui.card>
 @endsection

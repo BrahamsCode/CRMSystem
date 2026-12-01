@@ -1,4 +1,6 @@
-{{-- 権限管理: system/category0/config/authority.php --}}
+{{-- 権限管理: system/category0/config/authority.php
+     UI moderna (x-ui.*, 2026-12-01; S5 en préstamo): selector de grupo en tarjeta y #kengen_data (AJAX de
+     ajax_group_authority.php) en otra; mismo form1, mismos endpoints y mensaje #mess (ahora x-ui.alert). --}}
 @extends('layouts.legacy')
 
 @section('title', '権限管理 - ' . $siteName)
@@ -13,11 +15,19 @@
 .tipComment {
 	display: block;
 	position: absolute;
-	bottom: 0;
+	top: 100%;
+	left: 0;
+	z-index: 10;
 	width: 300px;
-	padding: 5px;
-	background: #FFFFFF;
-	border: 1px solid #999999;
+	max-width: 70vw;
+	padding: 8px 10px;
+	background: var(--crm-surface);
+	color: var(--crm-ink);
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-ctl);
+	box-shadow: var(--crm-shadow-md);
+	font-size: 12px;
+	font-weight: 400;
 }
 .tipTitle .tipComment {
 	display: none;
@@ -75,23 +85,25 @@ function hideMess() {
 @endsection
 
 @section('content')
+<x-ui.page-header title="権限一覧" />
+
 <form name="form1" id="form1" action="authority.php">
 
-<div class="contents">
-<p class="h2Title">■権限一覧</p>
-<select name="staff_group" id="staff_group" onchange="getGroupData();">
+<x-ui.card class="mb-5">
+<x-ui.field label="グループ" for="staff_group" class="mb-0">
+<select name="staff_group" id="staff_group" class="ui-select w-auto min-w-56" onchange="getGroupData();">
 <option value="">▼グループ選択</option>
 @foreach ($groups as $group)
 <option value="{{ $group->cd }}" >{{ $group->name }}</option>
 @endforeach
 </select>
-<!-- / .contents --></div>
+</x-ui.field>
+</x-ui.card>
 
-<div id="kengen_data" class="contents">
-<!-- / .contents --></div>
+<div id="kengen_data"></div>
 
 <input type="hidden" name="act" value="update">
 </form>
 
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+<div id="mess" class="ui-alert ui-alert--success mt-4" role="status" style="display:none;"></div>
 @endsection

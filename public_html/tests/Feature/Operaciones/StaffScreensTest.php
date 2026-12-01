@@ -18,7 +18,7 @@ it('スタッフグループ設定: carga con sesión de master, con el HTML del
     $this->get('/admin/operaciones/staff-groups')
         ->assertOk()
         ->assertSee('<title>スタッフグループ管理 - shop</title>', false)
-        ->assertSee('■スタッフグループ 登録')
+        ->assertSee('スタッフグループ 登録</h2>', false) // título de la tarjeta (UI moderna)
         ->assertSee('1件</span>の該当結果を表示しています。', false)
         ->assertSee('<td>ホール</td>', false)
         ->assertSee('<p class="loginName5">', false)
@@ -77,13 +77,13 @@ it('スタッフ検索項目設定: pinta las filas de tb_staff y guarda 検索 
 
     $html = $this->get('/admin/operaciones/staff-fields')
         ->assertOk()
-        ->assertSee('■スタッフ検索項目設定')
+        ->assertSee('スタッフ検索項目設定</h1>', false) // UI moderna (antes ■スタッフ検索項目設定)
         ->assertSee('<input type="hidden" name="item_max_no" value="2">', false)
         ->getContent();
 
     // スタッフID: la casilla de búsqueda refleja mail_mag_select (el legacy pintaba koumoku_select)
-    expect($html)->toContain('name="item_cd3_1" id="item_cd3_1" value="1" />')
-        ->and($html)->toContain('name="item_cd3_2" id="item_cd3_2" value="1" checked="checked" />');
+    expect($html)->toContain('name="item_cd3_1" id="item_cd3_1" value="1" aria-label=')
+        ->and($html)->toContain('name="item_cd3_2" id="item_cd3_2" value="1" checked="checked" aria-label=');
 
     $this->put('/admin/operaciones/staff-fields', [
         'item_max_no' => 2,
@@ -106,7 +106,7 @@ it('インフォメーション管理: alta y edición con get_form2, lista y ba
 
     $this->get('/admin/operaciones/information')
         ->assertOk()
-        ->assertSee('■インフォメーション登録')
+        ->assertSee('インフォメーション登録</h2>', false) // título de la tarjeta (UI moderna)
         ->assertSee('インフォメーションは登録されていません。');
 
     $this->post('/admin/operaciones/information', [
@@ -120,7 +120,7 @@ it('インフォメーション管理: alta y edición con get_form2, lista y ba
         ->and($info->officialposition)->toBe('店長 チーフ');
 
     $this->get('/admin/operaciones/information')
-        ->assertSee('<td>15時 &lt;b&gt;集合&lt;/b&gt;</td>', false)
+        ->assertSee('<td class="min-w-48">15時 &lt;b&gt;集合&lt;/b&gt;</td>', false)
         ->assertSee('全店舗');
 
     $this->put("/admin/operaciones/information/{$info->cd}", ['shop_cd' => '1', 'comment' => '変更']);

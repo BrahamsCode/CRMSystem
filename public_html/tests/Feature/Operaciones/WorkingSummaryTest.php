@@ -108,10 +108,10 @@ it('スタッフ一覧: día de trabajo, horas redondeadas, búsqueda en sesión
     $this->get('/admin/operaciones/working/monthly')
         ->assertOk()
         ->assertSee('<title>スタッフ一覧 - shop</title>', false)
-        ->assertSee('<p class="h2Title">■スタッフ一覧</p>', false)
-        ->assertSee('<small>名前</small>', false)
-        ->assertSee('<span class="attention">1件～10件目/2件中</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10日', false)
-        ->assertSeeInOrder(['S002', '山田', '08時52分', '19時20分', '10時間15分', '2回', '遅刻', '残業', '編集', '管理者', '<font color="#FF7700">休</font>'], false)
+        ->assertSee('スタッフ一覧</h1>', false) // UI moderna (antes <p class="h2Title">■…)
+        ->assertSee('<span class="ui-field__label basis-full">名前</span>', false)
+        ->assertSee('<span class="attention">1件～10件目/2件中</span><span class="ml-4">10日</span>', false)
+        ->assertSeeInOrder(['S002', '山田', '08時52分', '19時20分', '10時間15分', '2回', '遅刻', '残業', '編集', '管理者', '<span class="text-warning font-bold">休</span>'], false)
         ->assertSee('勤怠一覧'); // menú 勤怠管理
 
     // この条件で抽出する: guarda la búsqueda y vuelve a la lista
@@ -128,7 +128,7 @@ it('スタッフ一覧: día de trabajo, horas redondeadas, búsqueda en sesión
     // 表示件数 1: dos páginas, la 2 funciona (el legacy siempre mostraba la 1)
     $this->get('/admin/operaciones/working/monthly?kensu=1&se_flg=1&act=up&page=2')
         ->assertSee('2件～2件目/2件中')
-        ->assertSee('<li class="now"><b>2</b></li>', false)
+        ->assertSee('<span aria-current="page">2</span>', false)
         ->assertSee('管理者');
 
     // El marcador del legacy lleva a la pantalla nueva
@@ -143,7 +143,7 @@ it('スタッフ勤怠集計一覧: días, horas y 欠勤 con el 営業日設定
     $this->get('/admin/operaciones/working/totals')
         ->assertOk()
         ->assertSee('<title>スタッフ勤怠集計一覧 - shop</title>', false)
-        ->assertSee('<th>今月の休日出勤時間</th>', false)
+        ->assertSee('<th scope="col">今月の休日出勤時間</th>', false)
         // 出勤日数 1 (solo 出勤), 26時間30分, 欠勤 28 − 2 休日 − 1 = 25, primer 外出 / 帰社 del día 10
         ->assertSeeInOrder(['S002', '<td>1</td>', '<td>26時間30分</td>', '<td>25</td>', '<td>12時03分</td>', '<td>12時58分</td>', '管理者', '<td>0</td>', '<td>0時間0分</td>', '<td>26</td>'], false);
 
@@ -164,12 +164,12 @@ it('帳票管理: solo con la bandera; mes de un empleado con totales', function
     $this->get('/admin/operaciones/working/report')
         ->assertOk()
         ->assertSee('<title>日別シフト管理 - shop</title>', false)
-        ->assertSee('<p class="h2Title">■帳票管理</p>', false)
+        ->assertSee('帳票管理</h1>', false) // UI moderna
         ->assertSee('/system/category5/schedule/js/bootstrap-datepicker.js', false)
         ->assertSee('value="2026/02"', false)
         ->assertSee('<option value="2" >山田</option>', false)
         ->assertSee('<td>---</td>', false)
-        ->assertSee('<td>00:00</td>', false);
+        ->assertSee('<span class="ui-stat__value">00:00', false); // totales en x-ui.stat (UI moderna)
 
     $this->get('/admin/operaciones/working/report?ym=2026/02&shop_cd=1&staff_cd=2')
         ->assertOk()
@@ -179,7 +179,7 @@ it('帳票管理: solo con la bandera; mes de un empleado con totales', function
         ->assertSeeInOrder(['<td>12</td>', '<td>08:59(09:00)</td>', '<td>15:10(15:00)</td>'], false)
         ->assertSee('<td style="color:red">日</td>', false)
         // 就業時間合計 628 + 625 + 371 min, 時間外 0, 休出勤 (legacy: 外出 × 休憩) 2 × 60, 出勤日数 3
-        ->assertSeeInOrder(['<td>27:04</td>', '<td>00:00</td>', '<td>02:00</td>', '<td>3</td>'], false);
+        ->assertSeeInOrder(['<span class="ui-stat__value">27:04', '<span class="ui-stat__value">00:00', '<span class="ui-stat__value">02:00', '<span class="ui-stat__value">3'], false);
 
     // Empleado de otra tienda: no se muestra
     staffUser(3, ['shop_cd' => 9, 'name' => '他店']);

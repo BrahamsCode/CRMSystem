@@ -112,3 +112,80 @@ html body:has(.op-shift) { background: var(--crm-paper); color: var(--crm-ink); 
 .ui-modal .op-shift-modal .modal-footer .ui-btn + .ui-btn { margin-left: 0; }
 .ui-modal .op-shift-modal .form-group { margin: 0; }
 .ui-modal .op-shift-modal .staffName { font-weight: 700; }
+
+/* ── Fichas de solo lectura (スタッフ登録情報, 確認, 復元…): lista de definición en rejilla ───────────────────────────
+   2 columnas desde 640 px (el legacy: tabla de 4 columnas th/td); .is-wide ocupa la fila entera. */
+.op-dl { display: grid; gap: 16px 32px; margin: 0; }
+@media (min-width: 640px) {
+	.op-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.op-dl > div { min-width: 0; }
+.op-dl > .is-wide { grid-column: 1 / -1; }
+.op-dl dt { margin: 0 0 4px; color: var(--crm-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.op-dl dd { margin: 0; color: var(--crm-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.op-dl dd ul { margin: 0; padding: 0; list-style: none; }
+/* ── Formularios en rejilla (スタッフ新規登録 / 修正…): un .ui-field por par th/td del legacy ─────────────────────────
+   .op-form__ctl lleva la marca .Ng de LegacyCheck (el puente la pinta en rojo) y agrupa controles en línea. */
+.op-form { align-items: start; }
+.op-form > .op-form__wide { grid-column: 1 / -1; }
+.op-form__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.op-form .Ng { padding: 8px 10px; border-radius: var(--crm-radius-ctl); }
+.op-form__ctl > p, .op-form__ctl > .m0 { flex-basis: 100%; margin: 0; }
+.op-form__ctl ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.op-form__ctl ul li { display: inline-flex; align-items: center; gap: 4px; }
+.op-form__ctl :is(.inputL, .writeArea) { width: 100%; max-width: 100%; }
+.op-form__photo { width: 100%; text-align: center; }
+@media (min-width: 1024px) { .op-form__photo { width: 200px; flex-shrink: 0; } }
+.op-form__photo #gazou img { max-width: 160px; height: auto; border-radius: var(--crm-radius-ctl); }
+/* ── Listas con ▲▼ (シフト区分, スタッフグループ…) y muestra de color (el color es un dato del registro) ────────────── */
+.op-sort { display: inline-flex; align-items: center; gap: 4px; }
+.op-sort__n { min-width: 2em; color: var(--crm-muted); font-variant-numeric: tabular-nums; }
+.op-swatch { display: inline-block; width: 22px; height: 22px; border: 1px solid var(--crm-line-strong); border-radius: 6px; vertical-align: middle; }
+.op-swatch--lg { width: 36px; height: 36px; flex-shrink: 0; cursor: pointer; }
+/* ── スタッフ検索項目設定: una casilla por campo; verde = 検索条件項目, amarillo = CSV出力項目 (los ■ del legacy) ─────── */
+.op-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.op-fields__item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface); }
+.op-fields__name { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.op-fields__opts { display: inline-flex; flex-shrink: 0; gap: 4px; }
+.op-opt { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 30px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.op-opt--search { background: var(--crm-success-soft); color: var(--crm-success); }
+.op-opt--csv { background: var(--crm-warning-soft); color: var(--crm-warning); }
+.op-opt__mark { padding: 0 2px; border-radius: 3px; }
+.op-photo img { max-width: 160px; height: auto; border-radius: var(--crm-radius-ctl); border: 1px solid var(--crm-line); }
+.op-center :is(th, td) { text-align: center; }
+/* 帳票: el servicio da el color del día en style (red/blue); con los tokens se lee en claro y en oscuro */
+.op-center td[style="color:red"] { color: var(--crm-danger) !important; }
+.op-center td[style="color:blue"] { color: var(--crm-info) !important; }
+/* ── admin/base (en préstamo de S1): ajustes en filas etiqueta | control (システム管理…), apiladas en móvil ───────────── */
+.op-rows > div, .op-row { display: grid; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--crm-line); }
+:is(.ui-card__body > .op-rows > div, .ui-card__body > .op-row):first-child { padding-top: 0; border-top: 0; }
+.ui-card__body > form:first-of-type > .op-row:first-child { padding-top: 0; border-top: 0; }
+:is(.op-rows > div, .ui-card__body > .op-row):last-child { padding-bottom: 0; }
+@media (min-width: 640px) { .op-rows > div, .op-row { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; } }
+:is(.op-rows__label, .op-row__label) { padding-top: 6px; color: var(--crm-ink); font-size: 13px; font-weight: 700; }
+:is(.op-rows__ctl, .op-row__ctl) { min-width: 0; }
+.op-row__ctl { line-height: 1.9; }
+.op-row__ctl textarea { width: 100%; min-height: 8rem; }
+.op-row__ctl .attention { line-height: 1.6; }
+.op-rows__ctl form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.op-rows__ctl form > :is(p, div) { flex-basis: 100%; margin: 0; }
+.op-rows__ctl :is(input[type="text"].ui-input) { max-width: 100%; }
+/* メニュー表示管理: una caja por categoría con sus hijos y nietos */
+.op-menu { display: grid; gap: 12px; }
+@media (min-width: 900px) { .op-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.op-menu__cat { min-width: 0; margin: 0; padding: 10px 14px 12px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); }
+.op-menu__cat legend { padding: 0 6px; font-weight: 700; }
+.op-menu__items, .op-menu__items ul { margin: 0; padding: 0; list-style: none; }
+.op-menu__items { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.op-menu__items ul { margin: 4px 0 0 20px; font-size: 13px; color: var(--crm-muted); }
+.op-menu label { display: inline-flex; align-items: center; gap: 6px; }
+/* エリア管理: árbol dTree (dtree.css del legacy) a la izquierda desde 1024 px; filas 非表示 en gris (el legacy: celda #666) */
+.op-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .op-area { grid-template-columns: 260px minmax(0, 1fr); } }
+.op-tree .dtree { overflow-x: auto; color: var(--crm-muted); font: inherit; font-size: 13px; line-height: 1.5; }
+.op-tree .dtree a, .op-tree .dtree a.node:hover, .op-tree .dtree a.nodeSel:hover { color: var(--crm-ink); }
+.op-tree .dtree a.nodeSel { border-radius: 4px; background: var(--crm-accent-soft); color: var(--crm-accent-soft-fg); }
+.op-off > td { background: var(--crm-surface-2); color: var(--crm-muted); }
+.op-row__ctl .input2S { min-width: 5.5em; }
+/* el reset del puente (:where(div){margin:auto}) centraría las celdas de estas rejillas */
+:is(.op-area, .op-rows > div, .op-row) > div { margin: 0; }

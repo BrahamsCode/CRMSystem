@@ -1,5 +1,6 @@
 {{-- Legacy: system/category5/staff/staff_entry_complete.php (スタッフ登録情報 tras registrar).
-     Variables: $data (tb_staff des-escapado), $staff, $isAdminAccount, $imageUrl, $shopNames, $groupNames, $hasHomepage --}}
+     Variables: $data (tb_staff des-escapado), $staff, $isAdminAccount, $imageUrl, $shopNames, $groupNames, $hasHomepage
+     UI moderna (2026-12-01): cabecera x-ui.page-header con los botones, ficha en tarjetas (partials/summary). --}}
 @extends('layouts.legacy')
 
 @section('menu', 'operaciones')
@@ -15,24 +16,20 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■スタッフ登録情報</p>
-
-@php($buttons = '<a href="'.e(route('admin.operaciones.staff.create')).'" class="btnStyleM">続けて新規登録する</a>'."\n"
-    .'<a href="'.e(route('admin.operaciones.staff.index', ['act' => 'return'])).'" class="btnStyleM">スタッフ一覧から検索する</a>')
-<div class="btnBox">
+@php($buttons = '<a href="'.e(route('admin.operaciones.staff.create')).'" class="ui-btn ui-btn--primary">続けて新規登録する</a>'."\n"
+    .'<a href="'.e(route('admin.operaciones.staff.index', ['act' => 'return'])).'" class="ui-btn">スタッフ一覧から検索する</a>')
+<x-ui.page-header title="スタッフ登録情報">
+<x-slot:actions>
 {!! $buttons !!}
-</div>
+</x-slot:actions>
+</x-ui.page-header>
 
 <div class="form">
 @include('admin.operaciones.staff.partials.summary')
 
-<div class="btnBox">
+<div class="btnBox flex flex-wrap justify-end gap-2">
 {!! $buttons !!}
 </div>
 
 <!-- / .form --></div>
-
-<!-- / .contents --></div>
 @endsection
