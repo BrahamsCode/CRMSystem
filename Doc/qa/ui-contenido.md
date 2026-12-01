@@ -220,7 +220,32 @@ Se mantienen tal cual, sin tema nuevo.
 | `admin/ventas/expenses` (経費) | 87041d7 |
 | `admin/ventas/products/*` (商品) | ef5cf76 |
 
-### P3, partes 3/4 y 4/4 (inventario; falta que S0 confirme qué deja S1)
+### P3, partes 3/4 y 4/4 (terminado lo de S4)
+
+Reparto final de S0: los 9 popups de reservas (`settings/*`, `menus`, `menu_categories`, `facilities`, `free_yoyaku` y `staff_works`) pasan a S3. S4 se queda con el resto, más `slots/edit` (P2), que comparte parciales con `slots/bulk`.
+
+| vista | commit |
+|---|---|
+| `admin/ventas/discounts` (+ `discounts_list`) | 3d16350 |
+| `admin/ventas/menus` (+ `menus_list`) | 4d0ea65 |
+| `admin/clientes/table-export/index` | f432c5c |
+| `admin/clientes/import/create` | 7435133 |
+| `admin/clientes/field-settings/index` + `settings/processing` | f0435f4 |
+| `admin/clientes/entries/calendar` | 9e83336 |
+| `admin/clientes/point-settings/index` | b481426, bd09e3f |
+| `admin/reservas/simple/config` | d329e98 |
+| `admin/reservas/model_changes` | d2806b8 |
+| `admin/reservas/simple/categories` | 997756c |
+| `admin/reservas/slots/edit` (+ `slots/partials/*`) | b88a0b3 |
+| `admin/reservas/slots/bulk` | af8c868 |
+| `admin/reservas/slots/deleted` | 2cfbf02 |
+
+**Notas de la tanda:**
+- **Leyendas de colores** (表示・検索・CSV項目設定, 予約項目設定): la rejilla con `bgcolor` pasa a una fila por 項目. Cada columna lleva por cabecera el texto de su leyenda, como badge con tokens.
+- **Fallo previo de S2, avisado a S0:** `PointSettingImageStore::files()` usa `strstr(...) ?: basename`. Con `0.jpg`, strstr devuelve `'0'` (falsy) y la imagen de 全店舗用 nunca se muestra, aunque se guarda bien.
+- **Entorno:** en `crmsystem2_contenido` las secuencias van por detrás de los datos copiados, así que `create()` repite cd que ya existen (`tb_reserve_name`, `tb_yoyaku_uketsuke_day`). Los registros QA se marcaron con `disp_flg` 9 por cd y otro campo, para no tocar la fila gemela.
+
+### P3, inventario inicial (histórico)
 
 **Origen:** `Doc/qa/ui-clientes.md` en `origin/l13/clientes` (d267783), filas P3 sin commit en «migrada».
 **Ya hechas por S1:** la parte 1/4 (3d67c93) y la 2/4 (89e85dc), es decir config, custom-*, masters, ranks y service-categories.
