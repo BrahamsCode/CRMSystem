@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM: UI moderna y UI anterior</title>
+<style>
+  :root { color-scheme: light dark; --fondo: #f6f7f9; --tarjeta: #fff; --texto: #1d2330; --suave: #5b6475; --acento: #d63a3a; --linea: #e3e6eb; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #14171c; --tarjeta: #1d2128; --texto: #e8eaee; --suave: #9aa3b2; --linea: #2c313a; } }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--suave); margin: 4px 0 16px; }
+  .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 18px; }
+  .tarjeta h2 { font-size: 16px; margin: 0 0 6px; }
+  a.boton { display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 10px; background: var(--acento); color: #fff; text-decoration: none; font-weight: 600; }
+  a.marcador { display: inline-block; padding: 10px 18px; border-radius: 999px; border: 2px dashed var(--acento); color: var(--acento); font-weight: 700; text-decoration: none; cursor: grab; }
+  code { background: var(--linea); padding: 1px 6px; border-radius: 6px; }
+  ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CRM Laravel 13: UI moderna y UI anterior</h1>
+  <p>Las dos usan la misma base de datos (<code>crmsystem2</code>), las mismas rutas y los mismos campos: solo cambia el diseño.</p>
+
+  <div class="fila">
+    <div class="tarjeta">
+      <h2>UI moderna</h2>
+      <p>Rama <code>laravel13</code> · carpeta <code>CRMSystem</code></p>
+      <a class="boton" href="http://localhost:8081/system/login.php">Abrir :8081</a>
+    </div>
+    <div class="tarjeta">
+      <h2>UI anterior (igual que el legacy)</h2>
+      <p>Rama <code>l13/ui-legacy</code> (tag <code>ui-legacy-final</code>) · carpeta <code>CRMSystem-ui-legacy</code></p>
+      <a class="boton" href="http://127.0.0.1:8090/system/login.php">Abrir :8090</a>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Cambiar de diseño con un clic, en la misma pantalla</h2>
+    <ol>
+      <li>Muestra la barra de marcadores de Chrome (<code>Ctrl + Shift + B</code>).</li>
+      <li>Arrastra este botón a la barra: <a class="marcador" href="javascript:(()=>{const u=new URL(location.href);if(u.port==='8090'){u.hostname='localhost';u.port='8081'}else{u.hostname='127.0.0.1';u.port='8090'}location.href=u.href})()">⇄ 新旧デザイン</a></li>
+      <li>Inicia sesión una vez en cada una (cada UI guarda su propia sesión).</li>
+      <li>En cualquier pantalla del CRM, pulsa <strong>⇄ 新旧デザイン</strong>: abre la misma pantalla en el otro diseño.</li>
+    </ol>
+    <p>Se usan <code>localhost</code> y <code>127.0.0.1</code> a propósito: así las dos sesiones no se pisan.</p>
+  </div>
+</main>
+</body>
+</html>

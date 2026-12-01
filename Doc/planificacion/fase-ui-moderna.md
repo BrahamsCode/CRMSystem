@@ -2,7 +2,7 @@
 
 **Asignada por S0 el 2026-11-30.** Antony, después de ver :8081 en Chrome, dijo: «yo esperaba un css nuevo… que tenga un css muy moderno por favor». Cambia la regla de `CONVENCIONES.md` §0 «misma UI que el legacy». La BD y la función **no cambian**. Lo que cambia es la cara: CSS nuevo, layout nuevo y responsive.
 
-**UI anterior congelada (pedido de Antony, para mostrar la antigua y la moderna):** rama `l13/ui-legacy` y tag `ui-legacy-final`, ambas en 8786f5e: laravel13 justo antes de esta fase, con todas las funciones y la UI igual al legacy. No se toca: nadie hace commit ni merge en ella.
+**UI anterior congelada (pedido de Antony, para mostrar la antigua y la moderna):** rama `l13/ui-legacy` y tag `ui-legacy-final`, ambas en 8786f5e: laravel13 justo antes de esta fase, con todas las funciones y la UI igual al legacy. No se toca: nadie hace commit ni merge en ella. Se ve en `http://127.0.0.1:8090` (worktree `CRMSystem-ui-legacy`, contenedor `crm-ui-legacy`, misma BD que :8081), que levantan solos `INICIAR-CRM.bat` y `VER-UI.bat` con `scripts/ui-legacy.ps1`. Para pasar de una UI a la otra en la misma pantalla está el marcador de `scripts/cambiar-ui.html`.
 
 ## Objetivo
 

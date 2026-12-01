@@ -123,6 +123,8 @@ Resumen de [legacy-crm2/INTEGRATIONS.md](legacy-crm2/INTEGRATIONS.md):
 
 Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel), puertos configurables en `docker/.env` para levantar los dos proyectos a la vez, `php.ini` mínimo en `conf.d` (el de crm2-php8 es el `php.ini` completo del legacy), base `_testing` creada por `initdb/`, extensión `bcmath`.
 
+**UI anterior en :8090** (2026-12-01): contenedor `crm-ui-legacy` (imagen `crmsystem2-app`, `php -S`, red `crmsystem2_default`, BD `crmsystem2`, vendor del volumen `crmsystem2_vendor` y `.env` de `CRMSystem/` en solo lectura) sobre el worktree `CRMSystem-ui-legacy` (rama congelada `l13/ui-legacy`). Lo crea o arranca `scripts/ui-legacy.ps1`, que llama `INICIAR-CRM.bat`.
+
 **Al cambiar a PostgreSQL 18 la BD empieza vacía** (el volumen de PG 15 no es compatible): `php artisan migrate --seed`. El volumen viejo `crmsystem2_dbdata` sigue existiendo hasta borrarlo a mano.
 
 ## 7. Estado
@@ -141,6 +143,7 @@ Diferencias con crm2-php8, a propósito: `DocumentRoot /var/www/public` (Laravel
 
 | Cuándo | `laravel13` | Qué | Pruebas |
 |---|---|---|---|
+| 2026-12-01 tarde | eec8fda (local, sin push) | **Paso 1 de la UI moderna fusionado en local** (nucleo, operaciones, promocion, contenido y clientes, con conflictos resueltos). **Las dos UI a la vez:** moderna en :8081 y anterior (rama congelada `l13/ui-legacy`) en `http://127.0.0.1:8090`, misma BD. Las levantan solos `INICIAR-CRM.bat` y `VER-UI.bat` (`scripts/ui-legacy.ps1`); `scripts/cambiar-ui.html` trae el marcador «⇄ 新旧デザイン» para cambiar de diseño en la misma pantalla. Barra Bookmark de :8081: son datos del seeder aleatorio, no código (S0-coordinador, próximo paso 3) | Cada rama en verde en su grupo; las de lo fusionado esperan el sí de Antony |
 | 2026-12-01 madrugada | 0f0557a (S1) | **UI moderna, paso 0 integrado.** Layout moderno detrás de `layouts.legacy` (rail, menú plegable, barra superior, cajón, oscuro, 5 temas), `moderno-simple`, 24 componentes `x-ui.*`, CSS puente, login, select y portadas nuevos, galería `/system/ui-kit`, etapa `assets` en el Dockerfile, guía `UI-MODERNA.md`. Build hecho en :8081. Inventarios S2–S5 en `Doc/qa/ui-*.md`. UI anterior congelada en `l13/ui-legacy` | Suite en serie: 1223 + 5 skip + 2 rotas (`PushNewTest` de S3, fecha fija 2026/12/01 ya pasada; no es del layout) |
 | 2026-11-30 noche | be8e475 | **Arranca la fase de UI moderna.** Antony vio :8081 en Chrome y pidió «un css nuevo, muy moderno». Plan en `Doc/planificacion/fase-ui-moderna.md`. Se actualizan CONVENCIONES §0 y CLAUDE.md. S1: base común. S2–S5: inventario de vistas | — |
 | 2026-11-30 19:20 | 5bbfe51 (S5) | **CIERRE de la fase de pruebas con datos aleatorios.** `add.shift.js` versionado (`?v=filemtime`) en 日別 y 月別シフト, con su prueba. Resultado para Antony en `Doc/FUNCIONALIDADES-LEGACY.md` §3b: todas las funciones migradas verificadas con datos aleatorios, 12 fallos arreglados, 7 pendientes de Antony o Japón y 10 (f) para confirmar | Operaciones + recorrido 109 + 1 skip; suite en serie anterior: 1213 + 5 skip |

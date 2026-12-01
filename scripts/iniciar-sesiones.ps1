@@ -82,6 +82,9 @@ if ($hayDocker -and -not $SinDocker) {
         if ($LASTEXITCODE -ne 0) { Write-Aviso 'docker compose up fallo. Las sesiones abren igual; revisar Docker Desktop.' }
         Pop-Location
     }
+    # 4b. UI anterior en :8090 (rama congelada l13/ui-legacy), junto a la moderna de :8081. Ver scripts/ui-legacy.ps1
+    $scriptUiLegacy = Join-Path $PSScriptRoot 'ui-legacy.ps1'
+    if ($SoloVerificar) { & $scriptUiLegacy -SoloVerificar } else { & $scriptUiLegacy }
 }
 
 # 5. Worktrees de S1 a S5
