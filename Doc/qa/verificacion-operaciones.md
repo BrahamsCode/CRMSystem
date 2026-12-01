@@ -2,7 +2,7 @@
 
 **Fase:** pruebas con datos aleatorios ([plan](../planificacion/fase-pruebas-aleatorias.md)), 2026-11-30, sobre `laravel13` 8f6d5e9.
 **Datos:** `database/seeders/Aleatorio/OperacionesAleatorioSeeder.php` (tarea A), encima de `DemoSeeder` y del `NucleoAleatorioSeeder` de S1.
-**Prueba:** `tests/Feature/Recorrido/OperacionesRecorridoTest.php` (tarea B). Cada ejecución usa una semilla al azar, que sale en el mensaje si algo falla; `CRM_SEED=<n>` la repite.
+**Prueba:** `tests/Feature/Recorrido/OperacionesRecorridoTest.php` (tarea B). Cada ejecución usa una semilla al azar, que sale en el mensaje si algo falla; `CRM_SEED=<n>` la repite. La hora simulada es 2026-11-30 10:00 (Asia/Tokyo); `CRM_NOW="2026-12-01 04:59"` la cambia. Las filas al azar se eligen con `mt_rand`/`shuffle` sobre filas ordenadas por `cd`, para que la misma semilla elija las mismas: `inRandomOrder(mt_rand())` en PostgreSQL es `RANDOM()` y no usa la semilla, y por eso el CSV de 勤怠 fallaba a veces (2026-12-01, semilla 71390090: una jornada de descanso, única de su mes, deja el CSV mensual solo con la cabecera, como en el legacy).
 
 ## Resumen
 
