@@ -65,7 +65,7 @@ it('新規作成: sin búsqueda vuelve a la portada; con búsqueda pinta el form
     $this->post(route('admin.promocion.push.create'), ['search_uniqid' => $uniqid, 'act' => 'up'])
         ->assertOk()
         ->assertSee('<title>プッシュ通知 - ', false)
-        ->assertSee('■プッシュ通知')
+        ->assertSee('<h2 class="ui-card__title">プッシュ通知</h2>', false)
         ->assertSee('value="{名前}"', false)
         ->assertSee('id="scheduled_flg1"', false)
         ->assertSee('name="search_uniqid" value="'.$uniqid.'"', false)

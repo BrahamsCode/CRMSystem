@@ -46,7 +46,7 @@
 @endsection
 
 @section('js')
-<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/category3/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/category3/js/testMail.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function() {

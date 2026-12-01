@@ -1,4 +1,4 @@
-{{-- プッシュ通知 完了 — legacy: system/category3/push/push_complete.php (a los 2 s, $link) --}}
+{{-- プッシュ通知 完了 — legacy: system/category3/push/push_complete.php (a los 2 s, $link). UI moderna: x-ui.card + x-ui.empty --}}
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -18,13 +18,7 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■プッシュ通知</p>
-
-
-<div class="center">
-<p>完了しました。</p>
-</div>
-
-<!-- / .contents --></div>
+<x-ui.card title="プッシュ通知">
+<x-ui.empty icon="check-circle" title="完了しました。" />
+</x-ui.card>
 @endsection
