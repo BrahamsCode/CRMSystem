@@ -47,32 +47,32 @@ Los fragmentos AJAX y los parciales van en la misma tanda que su pantalla madre.
 | `inc/ajax/test_mail_list` | (テストメール送信先) | fragmento en `#testMail_dialog` | `setCds`, `testMailKettei`; `.testMail` | 3 | 1 | 21c881e |
 | `inc/mail_send_frm` (`mail_new_send`) | ■{メール}配信 (完了) | ficha (resultado) | ninguno | 8 (振分 por tienda) | 1 | 21c881e |
 | `inc/mail_future_list_frm` (`mail_future_list`) | ■予約{メール}配信 / 自動メール配信 / リマインダーメール配信 | lista | `kensuSet`; `setMailStatus` (`$.ajax` a `inc/ajax_change_status`); `document.form_search` | 6 | 1 | 21c881e |
-| `inc/mailmag_list` (`mail_past`) | ■{メール}配信検索 / 過去{メール}配信 | lista | `kensuSet`; borrado múltiple con `#checkAll`, `.delCheckbox`, `deleteChk`, `deleteMulti` (`$.ajax`); `document.last_search` | **10** | 2 |  |
-| `inc/mailmag_shousai2` (`mail_past_shousai`) | 過去{メール}配信詳細 | ficha + informe | `excanvas.js` + `circle.js` (`html5jp.graph.circle`) → `<canvas id=total / nendai_betsu / shokugyo_betsu>` | 3 | 2 |  |
+| `inc/mailmag_list` (`mail_past`) | ■{メール}配信検索 / 過去{メール}配信 | lista | `kensuSet`; borrado múltiple con `#checkAll`, `.delCheckbox`, `deleteChk`, `deleteMulti` (`$.ajax`); `document.last_search` | **10** | 2 | fe5b3a8 |
+| `inc/mailmag_shousai2` (`mail_past_shousai`) | 過去{メール}配信詳細 | ficha + informe | `excanvas.js` + `circle.js` (`html5jp.graph.circle`) → `<canvas id=total / nendai_betsu / shokugyo_betsu>` | 3 | 2 | fe5b3a8 |
 | `inc/mailmag_sended_list` (`mail_sended_list`) | 過去{メール}配信 (配信先一覧) | lista | ninguno | 6 | 3 |  |
 | `inc/mailmag_graph2` (`mailmag_analyze/*`) | クリック解析 | informe | `excanvas.js` + `circle.js` → canvas `#total`, `#nendai_betsu`, `#shokugyo_betsu` | no | 3 |  |
-| `mail_mag/mail_kaijo` | 予約配信メール 配信解除 | formulario (confirmación) + fin | ninguno | no | 2 |  |
-| `mail_mag/customer_list` | 顧客一覧 | popup lista | ninguno | 5 | 2 |  |
+| `mail_mag/mail_kaijo` | 予約配信メール 配信解除 | formulario (confirmación) + fin | ninguno | no | 2 | fe5b3a8 |
+| `mail_mag/customer_list` | 顧客一覧 | popup lista | ninguno | 5 | 2 | fe5b3a8 |
 | `mail/html`, `mail/plain` | (cuerpo del correo) | plantilla de correo | — | — | **—** (fuera de la fase) |  |
 
 ### Reglas de envío automático
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `auto/auto_new` | 自動{メール}情報 | asistente | `formToWizard.js` → `#steps`, `#step`, `#stepDesc` (genera los pasos a partir de los `fieldset`); `auto_mail_select.js` → `#step1_1`, `#step1_2`, `#week_set`, `#month_set`; `.chkbox`; `submitChk` en `#form1` | no | 2 |  |
-| `auto/auto_new_confirm` | 自動{メール}配信条件確認 | asistente (confirmación) | `formToWizard.js`; `#form1` | no | 2 |  |
-| `follow/follow_new` | フォロー{メール}情報 修正 | asistente | `formToWizard.js`; en línea → `#step2_lb1`, `#step2_lb2`, `#step2_yoyakuflg`, `#step2_zengo`, `#yoyakuflgTr`, `.youto_radio`; `submitChk` en `document.form1` | no | 2 |  |
-| `follow/follow_new_confirm` | フォロー{メール}配信条件確認 | asistente (confirmación) | ninguno | no | 2 |  |
-| `reminder/reminder_new` | リマインダーメール新規作成 | asistente | `formToWizard.js`; `submitChk` en `document.form1` | no | 2 |  |
-| `reminder/reminder_new_confirm` | リマインダーメール配信条件確認 | asistente (confirmación) | ninguno | no | 2 |  |
+| `auto/auto_new` | 自動{メール}情報 | asistente | `formToWizard.js` → `#steps`, `#step`, `#stepDesc` (genera los pasos a partir de los `fieldset`); `auto_mail_select.js` → `#step1_1`, `#step1_2`, `#week_set`, `#month_set`; `.chkbox`; `submitChk` en `#form1` | no | 2 | fe5b3a8 |
+| `auto/auto_new_confirm` | 自動{メール}配信条件確認 | asistente (confirmación) | `formToWizard.js`; `#form1` | no | 2 | fe5b3a8 |
+| `follow/follow_new` | フォロー{メール}情報 修正 | asistente | `formToWizard.js`; en línea → `#step2_lb1`, `#step2_lb2`, `#step2_yoyakuflg`, `#step2_zengo`, `#yoyakuflgTr`, `.youto_radio`; `submitChk` en `document.form1` | no | 2 | fe5b3a8 |
+| `follow/follow_new_confirm` | フォロー{メール}配信条件確認 | asistente (confirmación) | ninguno | no | 2 | fe5b3a8 |
+| `reminder/reminder_new` | リマインダーメール新規作成 | asistente | `formToWizard.js`; `submitChk` en `document.form1` | no | 2 | fe5b3a8 |
+| `reminder/reminder_new_confirm` | リマインダーメール配信条件確認 | asistente (confirmación) | ninguno | no | 2 | fe5b3a8 |
 
 ### テンプレート y テストアドレス (`mail_mag/`)
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `mail_mag/mail_template` | テンプレート管理 | lista | `popInline.js` + `popInline.css` → `#popWindow`, `#popWinWrap`, `#popWinContents`, `#popWinContentsIframe`, `#basicContainer`, `#appendArea`, `.main1`; en línea: `#categorySelect`, `#categoryBtn`, `#newTemplateBtn`; la lista se carga con `.load()` en `.tableDisp` | no (el fragmento, 8) | 2 |  |
-| `mail_mag/ajax_mail_template` | (テンプレート一覧) | fragmento en `.tableDisp` | `statusControl` (編集/削除); los botones son `input[value=削除]` | **8** | 2 |  |
-| `mail_mag/mail_template_entry` | テンプレート登録 | popup formulario (en el iframe de popInline) | `tiny_mce.js` (デコメ), `scrollsmoothly.js`, `default.js` → `#title`, `#naiyou`, `#tb_mail_template_category_cd`, `.selectMailType`, `.normalMailArea`, `.decoMailArea`, `#popCloseBtn`. **Enlaza `import.css` del legacy** | 2 | 2 |  |
+| `mail_mag/mail_template` | テンプレート管理 | lista | `popInline.js` + `popInline.css` → `#popWindow`, `#popWinWrap`, `#popWinContents`, `#popWinContentsIframe`, `#basicContainer`, `#appendArea`, `.main1`; en línea: `#categorySelect`, `#categoryBtn`, `#newTemplateBtn`; la lista se carga con `.load()` en `.tableDisp` | no (el fragmento, 8) | 2 | fe5b3a8 |
+| `mail_mag/ajax_mail_template` | (テンプレート一覧) | fragmento en `.tableDisp` | `statusControl` (編集/削除); los botones son `input[value=削除]` | **8** | 2 | fe5b3a8 |
+| `mail_mag/mail_template_entry` | テンプレート登録 | popup formulario (en el iframe de popInline) | `tiny_mce.js` (デコメ), `scrollsmoothly.js`, `default.js` → `#title`, `#naiyou`, `#tb_mail_template_category_cd`, `.selectMailType`, `.normalMailArea`, `.decoMailArea`, `#popCloseBtn`. **Enlaza `import.css` del legacy** | 2 | 2 | fe5b3a8 |
 | `mail_mag/mail_template_category` | テンプレートカテゴリ管理 | popup lista + formulario | `scrollsmoothly.js`, `default.js`; `#name`; `.tableDisp` con `.load()`. **Enlaza `import.css` y `popInline.css`** | 2 | 3 |  |
 | `mail_mag/ajax_mail_template_category` | (カテゴリ一覧) | fragmento | `statusControl`, `rHref` | 5 | 3 |  |
 | `mail_mag/test_mail_address` | テストメールアドレス管理 | lista + formulario | `ajaxupload-3.5.js`; `#shop` en `document.shop_select`; `document.form1`, `form_<n>`; el alta se carga con `.load()` | 2 | 3 |  |
@@ -86,11 +86,11 @@ Los fragmentos AJAX y los parciales van en la misma tanda que su pantalla madre.
 |---|---|---|---|---|---|---|
 | `push/push_new` | プッシュ通知 | formulario | Es el segundo más cargado:<br>• `push_new.js` → `#sendForm`, `#cd`, `#type_flg`, `#gazou`, `#imgAddButton`, `#textAddButton`, `#contents_img_path`, `#registered_flg`, `#pic_flg1_<n>`, `#pic_flg2_<n>`<br>• `jquery.colorbox.js`, `ui.datepicker-ja.js` + `gcalendar-holidays.js`, `myFlexSelect.js`, `popupwindow-1.8.js`, `ajaxupload-3.5.js`<br>• `.dialog()` → `#preview_dialog`, `#confirmChange`<br>• en línea → `#easySearchWord`, `#searchMemberWrapper`, `#result`, `#previewBtn`, `#testSendBtn`, `#sendBtn`, `#title`, `.post_type`, `.point_toggle_target`, `#point_expiration_days`<br>**Enlaza CSS y JS con la ruta literal `/system/…`**, sin `asset('legacy/…')` | 3 | 1 | 2e1fcfd |
 | `push/push_complete` | プッシュ通知 (完了) | fin | ninguno | no | 1 | 2e1fcfd |
-| `push/push_follow_list` | {フォロー}一覧 | lista | `kensuSet`; `setMailStatus` (`$.ajax`); `.dialog()` → `#confirmChange`; `jAlert`; `document.form_search` | 6 | 2 |  |
-| `push/push_past` | 過去配信検索 / 過去プッシュ配信 | lista | `kensuSet`; orden con `#sort_type`, `#sort_value`, `#kensu_act`; `document.last_search` | 6 | 2 |  |
-| `push/push_past_shousai` | 過去配信詳細 / ■集計グラフ | ficha + informe | `Chart.min.js` → `#pieArea_<n>`, `#pieLegend_<n>` | **8** | 2 |  |
-| `push/push_history` | プッシュ通知履歴 | lista | `kensuSet`; `document.form_search` | **11** | 2 |  |
-| `push/push_history_detail` | プッシュ通知履歴 詳細 | lista | `kensuSet`; `document.form_kensu` | **7** | 2 |  |
+| `push/push_follow_list` | {フォロー}一覧 | lista | `kensuSet`; `setMailStatus` (`$.ajax`); `.dialog()` → `#confirmChange`; `jAlert`; `document.form_search` | 6 | 2 | fe5b3a8 |
+| `push/push_past` | 過去配信検索 / 過去プッシュ配信 | lista | `kensuSet`; orden con `#sort_type`, `#sort_value`, `#kensu_act`; `document.last_search` | 6 | 2 | fe5b3a8 |
+| `push/push_past_shousai` | 過去配信詳細 / ■集計グラフ | ficha + informe | `Chart.min.js` → `#pieArea_<n>`, `#pieLegend_<n>` | **8** | 2 | fe5b3a8 |
+| `push/push_history` | プッシュ通知履歴 | lista | `kensuSet`; `document.form_search` | **11** | 2 | fe5b3a8 |
+| `push/push_history_detail` | プッシュ通知履歴 詳細 | lista | `kensuSet`; `document.form_kensu` | **7** | 2 | fe5b3a8 |
 | `push/_kensu`, `push/_pager` | (件数 / ページ送り) | parcial | `kensuSet`. Las imágenes de ページ送り pasan a `x-ui.pager` | — | 2 |  |
 
 ### 来店履歴 (`visit/`)
@@ -107,21 +107,21 @@ Los fragmentos AJAX y los parciales van en la misma tanda que su pantalla madre.
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `mycoupon/mycoupon_list` | クーポン 抽出 / クーポン 一覧 | lista | `kensuSet`; `document.form_search` | **8** | 2 |  |
-| `mycoupon/mycoupon_detail` | クーポン 詳細 / クーポン解析 | ficha + informe | `delChk`; `document.reserve_list` | 4 | 2 |  |
-| `mycoupon/mycoupon_frm` (`mycoupon_new`, `mycoupon_update`) | {クーポン} 新規登録 / 修正 | formulario | `myFlexSelect.js` → `#shouhi_point`; `ui.datepicker-ja.js` + `gcalendar-holidays.js` → `#time_limit`; en línea → `#form1`, `#coupon_kubun`, `#limit_flg`, `#time_limit_type1`, `#attention0`–`#attention3`, `#kujibiki_name_block`, `#saitouroku_flg_block`; `replace_value` | 2 | 2 |  |
-| `mycoupon/mycoupon_register` | {クーポン} 登録 (完了) | fin | ninguno | no | 2 |  |
-| `mycoupon/mycoupon_delete` | マイクーポン 削除 | fin | ninguno | no | 2 |  |
-| `mycoupon/mycoupon_stats` | クーポン 抽出 / 利用状況 | informe | `ui.datepicker-ja.js` + `gcalendar-holidays.js` → `#search_start` | 6 | 2 |  |
-| `mycoupon/mycoupon_stats_detail` | クーポン 利用状況 詳細 | informe | `window.open` (ficha del cliente) | 5 | 2 |  |
-| `mycoupon/mycoupon_ranking` | マイクーポン 使用数ランキング | informe | `changeShopSelect` → `#shopSelectForm` | 5 | 2 |  |
+| `mycoupon/mycoupon_list` | クーポン 抽出 / クーポン 一覧 | lista | `kensuSet`; `document.form_search` | **8** | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_detail` | クーポン 詳細 / クーポン解析 | ficha + informe | `delChk`; `document.reserve_list` | 4 | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_frm` (`mycoupon_new`, `mycoupon_update`) | {クーポン} 新規登録 / 修正 | formulario | `myFlexSelect.js` → `#shouhi_point`; `ui.datepicker-ja.js` + `gcalendar-holidays.js` → `#time_limit`; en línea → `#form1`, `#coupon_kubun`, `#limit_flg`, `#time_limit_type1`, `#attention0`–`#attention3`, `#kujibiki_name_block`, `#saitouroku_flg_block`; `replace_value` | 2 | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_register` | {クーポン} 登録 (完了) | fin | ninguno | no | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_delete` | マイクーポン 削除 | fin | ninguno | no | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_stats` | クーポン 抽出 / 利用状況 | informe | `ui.datepicker-ja.js` + `gcalendar-holidays.js` → `#search_start` | 6 | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_stats_detail` | クーポン 利用状況 詳細 | informe | `window.open` (ficha del cliente) | 5 | 2 | fe5b3a8 |
+| `mycoupon/mycoupon_ranking` | マイクーポン 使用数ランキング | informe | `changeShopSelect` → `#shopSelectForm` | 5 | 2 | fe5b3a8 |
 
 ### ポイント (`point/`)
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `point/point_aggregate` | ポイント集計 | informe | `ui.datepicker-ja.js` → `#startDate`, `#endDate`; en línea → `#form1`, `#clearBtn`, `#enter`; `$.ajax` a `ajax_point_aggregate` pinta en `#result` | **12** | 2 |  |
-| `point/csv_grant_points` | ポイント一括付与 | formulario (subida CSV) | en línea → `#form1`, `#csvFile`, `#sendBtn`; `jAlert`/`jConfirm`; `$.get` | 2 | 2 |  |
+| `point/point_aggregate` | ポイント集計 | informe | `ui.datepicker-ja.js` → `#startDate`, `#endDate`; en línea → `#form1`, `#clearBtn`, `#enter`; `$.ajax` a `ajax_point_aggregate` pinta en `#result` | **12** | 2 | fe5b3a8 |
+| `point/csv_grant_points` | ポイント一括付与 | formulario (subida CSV) | en línea → `#form1`, `#csvFile`, `#sendBtn`; `jAlert`/`jConfirm`; `$.get` | 2 | 2 | fe5b3a8 |
 | `point/point_config` | ポイント仕様管理 / マイコレ設定 | formulario (largo, 15 tablas) | `jquery.alerts.js` (`jConfirm`) + CSS; `popInline.js` + CSS (abre `point/mail_template/*`) → ids de popInline; en línea → `#point_yukoukigen_form`, `#pointAlertMail`, `.point_shikkou_alert_dialog`, `replace_value`; `$.ajax` a `ajax_point_yukoukigen_kakunin` | **7** | 3 |  |
 | `point/mail_template` (`mail_template/{alert,shikkou,shikkou_alert}`) | ■ポイント有効期限切れ事前通知 / 失効通知メール内容登録 | popup formulario | `submitChk`; `#title`, `#naiyou`, `#popCloseBtn` (`popUpWinReloadClose`/`popUpWinClose` del padre) | 2 | 3 |  |
 | `point/point_rules_list` | ポイント発行ルール一覧 | lista | `kensuSet`; `deleteRule` → `#delete_form` | **7** | 3 |  |
@@ -149,7 +149,7 @@ Los fragmentos AJAX y los parciales van en la misma tanda que su pantalla madre.
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `dm/customer_list` | DM発行顧客検索条件 / 顧客一覧 | lista (búsqueda) + impresión (ラベル PDF `aterna_a4_12`) | `ui.datepicker-ja.js` + `gcalendar-holidays.js`, `myFlexSelect.js` y sus CSS para el `search_set1` de clientes (S2); `kensuSet`; `document.form_search` | 6 | 2 |  |
+| `dm/customer_list` | DM発行顧客検索条件 / 顧客一覧 | lista (búsqueda) + impresión (ラベル PDF `aterna_a4_12`) | `ui.datepicker-ja.js` + `gcalendar-holidays.js`, `myFlexSelect.js` y sus CSS para el `search_set1` de clientes (S2); `kensuSet`; `document.form_search` | 6 | 2 | fe5b3a8 |
 
 ### アンケート / お客様アンケート (`anketo/`, `anketo2/`)
 
@@ -157,8 +157,8 @@ Las vistas de `anketo/` sirven a las dos familias (`/anketo/…`, ac8, y `/anket
 
 | vista | pantalla (ja) | tipo | JS del legacy y de qué depende | tablas anchas | prioridad | migrada (commit) |
 |---|---|---|---|---|---|---|
-| `anketo2/anketo_answer_list` | お客様アンケート回答検索 / 回答一覧 | lista | `kensuSet`; `#check_all`, `.reply_mail_check` y `#mail_send_form` para 返信メール; `jAlert`; `window.open` (popup de detalle); `#yoyakuCustomerPopCloseBtn` | **10** | 2 |  |
-| `anketo2/anketo_answer_detail` | 回答内容詳細 | popup ficha | ninguno | 2 | 2 |  |
+| `anketo2/anketo_answer_list` | お客様アンケート回答検索 / 回答一覧 | lista | `kensuSet`; `#check_all`, `.reply_mail_check` y `#mail_send_form` para 返信メール; `jAlert`; `window.open` (popup de detalle); `#yoyakuCustomerPopCloseBtn` | **10** | 2 | fe5b3a8 |
+| `anketo2/anketo_answer_detail` | 回答内容詳細 | popup ficha | ninguno | 2 | 2 | fe5b3a8 |
 | `anketo/anketo_cate_list` | {アンケート}一覧 / 過去アンケート配信 | lista | `kensuSet`; `$.ajax` | **11** | 3 |  |
 | `anketo/anketo_cate_frm` | {アンケート} 新規登録 / 修正 | formulario | ninguno | no | 3 |  |
 | `anketo/anketo_cate_detail` | {アンケート} 詳細 | ficha | ninguno | 2 | 3 |  |
@@ -221,5 +221,28 @@ Si alguno se sustituye por Alpine, `x-ui.modal` o `<input type=date>`, necesita 
 - **会員一覧**: pasa de la ventana `$pop` de `popupwindow-1.8.js` (cuya hoja está en `/system/css/`) a un `x-ui.modal` con iframe a la misma URL.
 
 **Pendiente de otras sesiones:**
-- El buscador de clientes de S2 (`search_set1` y compañía) ensancha la página a unos 3800 px. En las vistas de promoción va dentro de un contenedor con scroll propio hasta que S2 lo migre.
+- ~~El buscador de clientes de S2 ensanchaba la página.~~ S2 lo migró (c59254a) y en la tanda 2 se quitó el contenedor provisional; ver abajo lo que queda.
 - En :18083 las imágenes de `storage/` salen con `APP_URL` sin puerto. Es del entorno, no del código.
+
+## Paso 1 — tanda 2 (hecha, 2026-12-01, fe5b3a8)
+
+**35 vistas migradas:**
+- listas e historiales de mail: `mailmag_list`, `mailmag_shousai2`, `mail_kaijo`, `customer_list`;
+- asistentes de フォロー / 自動 / リマインド y sus confirmaciones, con estilos comunes en `inc/_estilos_asistente`;
+- historiales de プッシュ, con `push/_pager` sobre `x-ui.pager`;
+- テンプレート管理: `popInline.css` de `/system/css/` sustituido por `inc/_estilos_popinline`;
+- クーポン: lista, detalle con クーポン解析, alta y modificación, 登録中 / 削除中, 統計, 利用者照会 y ランキング;
+- ポイント集計, ポイント一括付与, DM発行 y アンケート回答一覧 / 詳細.
+
+**Comprobación en el navegador** (master; 1440 y 390 px; claro y oscuro): ninguna vista tiene scroll horizontal ni errores de JS. Flujos usados:
+- asistente 自動 (pasos, 確認, 書き直す);
+- ポイント集計 por AJAX: dos tablas, cada una con su propio scroll;
+- 統計 con 期間指定;
+- ranking al cambiar el 使用区分;
+- 戻る del detalle de cupón;
+- DM発行 con búsqueda;
+- アンケート回答一覧 con 20 filas.
+
+**Arreglos hechos por el camino:**
+- `x-ui.button href="{{ }}"` escapa dos veces: en estas vistas se usa `:href`.
+- El buscador de S2 ya no necesita el contenedor provisional. Aun así, sus `<select>` de tienda sin `max-width` ensanchan la página con el nombre de 255 caracteres de `crmsystem2` (también en `/admin/clientes`). En DM発行 y en el 発行条件 de mail se limitan con `#form_search select { max-width: 100% }`. Se avisó a S0 para S2.
