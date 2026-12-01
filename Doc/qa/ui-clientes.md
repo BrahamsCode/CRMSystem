@@ -143,11 +143,11 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/tabs/tab6` | ficha: マイクーポン | ficha (pestaña) | jConfirm | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab7` | ficha: マイアルバム | ficha (pestaña) | — | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab9` | ficha: カルテ (related_features) | ficha (pestaña) | tabs | no | P2 || tanda 3b |
-| `admin/reservas/lists/by_shop` | 予約一覧 (店舗別) | popup / lista | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; popInline | no | P2 |  |
+| `admin/reservas/lists/by_shop` | 予約一覧 (店舗別) | popup / lista | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; popInline | no | P2 | tanda 3e |
 | `admin/reservas/lists/calendar` | 予約・来店一覧 (カレンダー) | lista | — | sí: 7 col | P2 | S3 (préstamo): ef2bd40 |
 | `admin/reservas/lists/pop_calendar` | 年間カレンダー | popup | window.open | no | P2 | S3 (préstamo): ef2bd40 |
-| `admin/reservas/lists/print` | 予約一覧 印刷 | impresión | — | sí: 8 col | P2 |  |
-| `admin/reservas/printer` | 予約印刷 (impresora de tienda) | impresión | inline: #result #tb_shop_cd | no | P2 |  |
+| `admin/reservas/lists/print` | 予約一覧 印刷 | impresión | — | sí: 8 col | P2 | comprobado (página suelta, sin cambios) |
+| `admin/reservas/printer` | 予約印刷 (impresora de tienda) | impresión | inline: #result #tb_shop_cd | no | P2 | comprobado (página suelta, sin cambios) |
 | `admin/reservas/related_customer` | 顧客関連づけ | popup / formulario | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #easySearchWord #result; jConfirm | no | P2 | S3 (préstamo): ef2bd40 |
 | `admin/reservas/slots/edit` | 受付日設定 / 予約者一覧 | popup / formulario | inline: #mess; document.form2; jConfirm, window.open | no | P2 | S4 (préstamo): b88a0b3 |
 | `admin/ventas/expenses` | 経費管理 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #price #shop; document.form1 document.form_delete; datepicker, jAlert, jConfirm | no | P2 | S4 (préstamo): 87041d7 |
@@ -319,3 +319,16 @@ Tanda 3d (P2, 集計ツール):
 
 Corrida de grupo (turno de S0, 2026-12-01, sobre 968e726): Customers + Reservations + Sales + ClientesRecorridoTest + UiModernaArquitecturaTest, 337 en verde (9514 aserciones, 554 s).
 - `statistics/index` (顧客情報集計) y sus parciales: barras flex sin el `<style>` legacy (en línea solo el ancho % y el color de la paleta), tarjetas por año o grupo en rejilla, y buscador en rejilla. Usado: 県別 (47 grupos), 1440/390 sin scroll horizontal.
+
+Tanda 3e:
+- `lists/by_shop` (店舗毎予約数):
+  - sin time_table.css ni el `<style>` legacy;
+  - 前月/次月 con x-ui.button (mismo `span.hyoujiDate`);
+  - tabla en tarjeta con scroll propio y columna de tienda fija (sticky);
+  - colores del día 日/土 con tokens (`text-danger`/`text-info`) y número en rojo con clases;
+  - estilos de `.yoyakuShopTable` en `reservas.css` (llega con el import de S1). Se quita `.yoyakuField` porque su min-height de 300 px es del 予約表.
+- `lists/print` y `printer` (páginas sueltas, sin layout): comprobado que imprimen.
+  - El listado del 2027/01/01, 12 filas, sale a PDF A4 sin errores.
+  - 予約プリント consulta `printer/poll` cada 3 s (200).
+- ClientesRecorridoTest: las 8 elecciones con `inRandomOrder()` pasan a `recorridoAzar()`, ordenadas y con mt_rand sembrado (d2038d4).
+  - Con eso se reprodujo el fallo intermitente del CSV SJIS: el seeder daba de baja al azar a socios de casos límite.

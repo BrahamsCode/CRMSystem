@@ -63,9 +63,9 @@ it('view_shop: 店舗毎予約数 por tienda y día, con enlaces al 予約表', 
         ->toContain('本店')->toContain('駅前店')
         ->toContain('d=20261130')->toContain('d=20270101');
     // 本店 el 1: 2 reservas activas (la cancelada no cuenta); 駅前店 el 3: 1
-    expect($html)->toMatch('/d=20261201&amp;shop=1" style="font-size:16px;font-weight: bold; color: #EE0000;">2</')
-        ->toMatch('/d=20261203&amp;shop=2" style="font-size:16px;font-weight: bold; color: #EE0000;">1</')
-        ->toMatch('/d=20261202&amp;shop=1" style="">0</');
+    expect($html)->toMatch('/d=20261201&amp;shop=1" class="tt-count-on px-1.5 py-2 text-base font-bold text-danger">2</')
+        ->toMatch('/d=20261203&amp;shop=2" class="tt-count-on px-1.5 py-2 text-base font-bold text-danger">1</')
+        ->toMatch('/d=20261202&amp;shop=1" class="px-1.5 py-2 text-muted">0</');
 
     // URL legacy
     $this->get('/system/category9/yoyaku/view_shop.php')->assertOk()->assertSee('2026年12月', false);
