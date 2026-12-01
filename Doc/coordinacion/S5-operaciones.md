@@ -28,7 +28,13 @@ Plan: `Doc/planificacion/fase-pruebas-aleatorias.md` (fila S5).
     - `admin/base` es de S1 (CONVENCIONES §3), y `index` y `bookmarks/*` se quedan con S1. El resto de `admin/base` lo migra S5 en préstamo en el paso 1.
     - Pointer Events: sí. En el paso 1, añadir el arrastre táctil a `add.shift.js`, con el mismo resultado que con ratón y con su prueba.
     - Los riesgos de §2 de `ui-operaciones.md` ya están pasados a S1 para el layout.
-  - **Ahora:** esperar la base de S1 (paso 0) para empezar el paso 1.
+  - **Paso 1 terminado (S0, 2026-12-01).** Tandas en `l13/operaciones`:
+    - 1 y 2 (勤怠, 勤怠一覧): aec37ea.
+    - 3 (シフト, arrastre táctil en `add.shift.js` y arreglo de 印刷): ad2f89c y 65a0769.
+    - 4, 5 y 6 (staff, resto de 業務支援 y `admin/base` en préstamo de S1, salvo `index` y `bookmarks`): f2b0742 y d2c91a2.
+    - Detalle por vista en `Doc/qa/ui-operaciones.md`.
+  - `OperacionesRecorridoTest` repetible con la semilla (sin `inRandomOrder`, más `CRM_NOW`): b192ae7.
+  - **Ahora:** sin tarea. Siguen la integración de S0 (espera la autorización de Antony por la memoria) y el paso 2. No correr pruebas de grupo sin turno de S0.
 - **Fase anterior (endurecimiento):** cerrada. Informes en `Doc/qa/seguridad-operaciones.md` y `rendimiento-operaciones.md`, y revisiones cruzadas en `Doc/qa/revision-cruzada-*.md`.
 
 ## Después (cuando S0 apruebe el diseño y el núcleo esté integrado)
