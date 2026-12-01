@@ -1,0 +1,752 @@
+/*
+ * Shell del panel (layouts/moderna): rail de módulos, menú del módulo, barra superior, cajón en móvil y pie.
+ * Sin capa a propósito: tiene que ganar a los CSS de página sin capa (p. ej. Bootstrap 3 del módulo schedule,
+ * que redefine body, a y .btn). Medidas en px por el mismo motivo (BS3 fija html{font-size:10px}).
+ */
+
+/* border-box solo en el shell: el contenido legacy sigue en content-box */
+.crm-app,
+.crm-nav,
+.crm-nav *,
+.crm-top,
+.crm-top *,
+.crm-simple-top,
+.crm-simple-top *,
+.crm-foot,
+.crm-main {
+    box-sizing: border-box;
+}
+
+.crm-app {
+    display: flex;
+    min-height: 100vh;
+    background: var(--crm-paper);
+    color: var(--crm-ink);
+    font-family: var(--crm-font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.crm-skip {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--crm-radius-ctl);
+    background: var(--crm-accent);
+    color: var(--crm-on-accent) !important;
+    font-weight: 700;
+    text-decoration: none;
+    transition: top 0.15s;
+}
+.crm-skip:focus {
+    top: 12px;
+}
+
+/* ── Navegación: rail + menú del módulo (en móvil, juntos en el cajón) ─────────────────── */
+.crm-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-shrink: 0;
+    height: 100vh;
+    z-index: 40;
+}
+
+.crm-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: var(--crm-rail-w);
+    padding: 14px 0;
+    background: var(--crm-nav);
+    border-right: 1px solid var(--crm-nav-line);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.crm-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: var(--crm-accent);
+    color: var(--crm-on-accent) !important;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--crm-accent) 35%, transparent);
+    transition: transform 0.15s;
+}
+.crm-brand:hover {
+    transform: translateY(-1px);
+}
+
+.crm-rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    color: var(--crm-nav-fg) !important;
+    text-decoration: none !important;
+    transition: background 0.15s, color 0.15s;
+}
+.crm-rail-item:hover {
+    background: var(--crm-nav-active);
+    color: var(--crm-nav-strong) !important;
+}
+.crm-rail-item[aria-current='page'] {
+    background: var(--crm-nav-active);
+    color: var(--crm-nav-strong) !important;
+}
+.crm-rail-item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -13px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--crm-rail-color, var(--crm-accent));
+}
+.crm-rail-item .crm-rail-dot {
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--crm-rail-color);
+    box-shadow: 0 0 0 2px var(--crm-nav);
+}
+.crm-rail-label {
+    display: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Etiqueta flotante del rail (escritorio) */
+.crm-rail-item[data-label]:hover::after,
+.crm-rail-item[data-label]:focus-visible::after {
+    content: attr(data-label);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #12151c;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--crm-shadow-md);
+    pointer-events: none;
+    z-index: 60;
+}
+.crm-rail-spacer {
+    flex: 1;
+}
+.crm-rail-sep {
+    width: 28px;
+    height: 1px;
+    margin: 8px 0;
+    background: color-mix(in srgb, var(--crm-nav-fg) 25%, transparent);
+}
+
+/* Menú del módulo */
+.crm-side {
+    display: flex;
+    flex-direction: column;
+    width: var(--crm-side-w);
+    background: var(--crm-side);
+    border-right: 1px solid var(--crm-side-line);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.crm-side-head {
+    padding: 20px 20px 12px;
+}
+.crm-side-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--crm-font-head);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--crm-ink);
+}
+.crm-side-title .crm-side-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--crm-accent-soft);
+    color: var(--crm-accent-soft-fg);
+    flex-shrink: 0;
+}
+/* Nombre de quien entró (LOGIN NAME del legacy, p.loginName<N>) */
+.crm-side p[class^='loginName'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 8px 10px;
+    border-radius: var(--crm-radius-ctl);
+    background: var(--crm-surface-2);
+    color: var(--crm-muted);
+    font-size: 12.5px;
+    line-height: 1.3;
+}
+.crm-side p[class^='loginName'] b {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--crm-faint);
+}
+.crm-side p[class^='loginName'] span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--crm-ink);
+}
+
+.crm-side-nav {
+    padding: 4px 12px 24px;
+}
+.crm-group {
+    margin: 2px 0;
+}
+.crm-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--crm-radius-ctl);
+    background: transparent;
+    color: var(--crm-faint);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: left;
+    cursor: pointer;
+}
+.crm-group-toggle:hover {
+    background: var(--crm-surface-2);
+    color: var(--crm-ink);
+}
+.crm-group-toggle .ui-icon {
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+.crm-group[data-open='1'] > .crm-group-toggle {
+    color: var(--crm-ink);
+}
+.crm-group[data-open='1'] > .crm-group-toggle .ui-icon {
+    transform: rotate(180deg);
+}
+.crm-group-links {
+    margin: 2px 0 8px;
+    padding: 0;
+    list-style: none;
+}
+.crm-group-links a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 10px 7px 14px;
+    border-radius: var(--crm-radius-ctl);
+    color: var(--crm-muted) !important;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none !important;
+    transition: background 0.12s, color 0.12s;
+}
+.crm-group-links a::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: var(--crm-line-strong);
+}
+.crm-group-links a:hover {
+    background: var(--crm-surface-2);
+    color: var(--crm-ink) !important;
+}
+.crm-group-links a[aria-current='page'] {
+    background: var(--crm-accent-soft);
+    color: var(--crm-accent-soft-fg) !important;
+    font-weight: 700;
+}
+.crm-group-links a[aria-current='page']::before {
+    background: var(--crm-accent);
+}
+
+/* ── Columna principal ─────────────────────────────────────────────────────────────────── */
+.crm-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.crm-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--crm-top-h);
+    padding: 0 20px 0 var(--crm-pad);
+    background: color-mix(in srgb, var(--crm-surface) 94%, transparent);
+    border-bottom: 1px solid var(--crm-line);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+.crm-tb.crm-burger {
+    display: none;
+}
+.crm-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+    color: var(--crm-faint);
+    white-space: nowrap;
+}
+.crm-crumbs li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.crm-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--crm-faint) !important;
+    text-decoration: none !important;
+    border-radius: 6px;
+}
+.crm-crumbs a:hover {
+    color: var(--crm-ink) !important;
+}
+.crm-crumbs .crm-crumb-sep {
+    color: var(--crm-line-strong);
+}
+.crm-crumbs [aria-current='page'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--crm-ink);
+    font-weight: 700;
+}
+.crm-top-spacer {
+    flex: 1;
+}
+
+/* Botones de la barra superior */
+.crm-tb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    min-width: 40px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--crm-radius-ctl);
+    background: transparent;
+    color: var(--crm-muted) !important;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.crm-tb:hover,
+.crm-tb[aria-expanded='true'] {
+    background: var(--crm-surface-2);
+    color: var(--crm-ink) !important;
+}
+.crm-tb-chip {
+    border-color: var(--crm-line);
+    background: var(--crm-surface);
+    max-width: 260px;
+}
+.crm-tb-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crm-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--crm-accent);
+    color: var(--crm-on-accent);
+    font-size: 13px;
+    font-weight: 800;
+}
+.crm-user-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--crm-ink);
+    font-weight: 700;
+}
+
+/* Desplegables (ショートカット, tema, usuario) */
+.crm-dd {
+    position: relative;
+}
+.crm-dd-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 50;
+    width: 280px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--crm-line);
+    border-radius: 12px;
+    background: var(--crm-surface);
+    box-shadow: var(--crm-shadow-lg);
+}
+.crm-dd-head {
+    padding: 8px 10px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--crm-faint);
+}
+.crm-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--crm-ink) !important;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+.crm-dd-item:hover,
+.crm-dd-item:focus-visible {
+    background: var(--crm-surface-2);
+}
+.crm-dd-item .ui-icon {
+    flex-shrink: 0;
+    color: var(--crm-faint);
+}
+.crm-dd-item[aria-checked='true'] {
+    background: var(--crm-accent-soft);
+    color: var(--crm-accent-soft-fg) !important;
+    font-weight: 700;
+}
+.crm-dd-item[aria-checked='true'] .ui-icon {
+    color: currentColor;
+}
+.crm-dd-sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--crm-line);
+}
+.crm-dd-user {
+    padding: 10px 10px 8px;
+}
+.crm-dd-user strong {
+    display: block;
+    font-size: 14px;
+    color: var(--crm-ink);
+}
+.crm-dd-user small {
+    display: block;
+    font-size: 12.5px;
+    color: var(--crm-faint);
+}
+.crm-swatch {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+}
+.crm-swatch[data-swatch='coral'] { background: conic-gradient(#c8343a 0 25%, #a21caf 0 50%, #2563eb 0 75%, #15803d 0); }
+.crm-swatch[data-swatch='azul'] { background: #206bc4; }
+.crm-swatch[data-swatch='ambar'] { background: #b45309; }
+.crm-swatch[data-swatch='minimal'] { background: #18181b; }
+.crm-swatch[data-swatch='washi'] { background: #264c73; }
+.crm-dd-text strong {
+    display: block;
+    font-weight: 700;
+}
+.crm-dd-text small {
+    display: block;
+    color: var(--crm-faint);
+    font-size: 12px;
+}
+.crm-dd-panel--narrow {
+    width: 240px;
+}
+.crm-segment {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 2px 4px 6px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--crm-surface-2);
+}
+.crm-segment button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--crm-muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.crm-segment button[aria-pressed='true'] {
+    background: var(--crm-surface);
+    color: var(--crm-ink);
+    box-shadow: var(--crm-shadow-sm);
+}
+
+/* Contenido */
+.crm-main {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 24px var(--crm-pad) 32px;
+}
+.crm-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px var(--crm-pad) 24px;
+    color: var(--crm-faint);
+    font-size: 12px;
+}
+.crm-foot a {
+    color: var(--crm-faint) !important;
+}
+
+/* Popup (layouts.legacy-popup) y layout simple: sin rail ni menú */
+.crm-app--popup,
+.crm-app--simple {
+    display: block;
+}
+.crm-app--popup .crm-main {
+    padding: 20px;
+}
+.crm-simple-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--crm-top-h);
+    padding: 0 var(--crm-pad);
+    background: color-mix(in srgb, var(--crm-surface) 94%, transparent);
+    border-bottom: 1px solid var(--crm-line);
+    backdrop-filter: saturate(1.4) blur(10px);
+}
+.crm-simple-top .crm-brand {
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+.crm-simple-title {
+    margin: 0;
+    font-family: var(--crm-font-head);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--crm-ink);
+}
+.crm-app--simple .crm-main {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.crm-drawer-backdrop {
+    display: none;
+}
+
+/* ── Móvil y tableta: la navegación pasa a un cajón ────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+    :root {
+        --crm-pad: 16px;
+    }
+    .crm-nav {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        height: auto;
+        max-width: calc(100vw - 48px);
+        transform: translateX(-102%);
+        transition: transform 0.22s ease;
+        box-shadow: none;
+        z-index: 70;
+    }
+    .crm-app.is-drawer .crm-nav {
+        transform: none;
+        box-shadow: var(--crm-shadow-lg);
+    }
+    .crm-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgb(12 14 20 / 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+    }
+    .crm-app.is-drawer .crm-drawer-backdrop {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+    }
+    /* Sin menú de módulo, el rail se abre con nombres */
+    .crm-nav--rail-only .crm-rail {
+        width: 248px;
+        align-items: stretch;
+        padding: 14px 12px;
+    }
+    .crm-nav--rail-only .crm-rail-item {
+        justify-content: flex-start;
+        width: auto;
+        padding: 0 12px;
+    }
+    .crm-nav--rail-only .crm-rail-label {
+        display: inline;
+    }
+    .crm-nav--rail-only .crm-rail-item[aria-current='page']::before {
+        left: -12px;
+    }
+    .crm-nav--rail-only .crm-rail-sep {
+        width: auto;
+    }
+    .crm-rail-item[data-label]:hover::after {
+        display: none;
+    }
+    .crm-tb.crm-burger {
+        display: inline-flex;
+        margin-left: -6px;
+    }
+    .crm-top {
+        padding-right: 10px;
+    }
+    .crm-main {
+        padding-top: 16px;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .crm-hide-sm {
+        display: none !important;
+    }
+    .crm-crumbs li:not(:last-child) {
+        display: none;
+    }
+    .crm-dd-panel {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: calc(var(--crm-top-h) + 6px);
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crm-app *,
+    .crm-app *::before,
+    .crm-app *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ── Impresión: solo el contenido (las pantallas que el legacy imprimía) ──────────────── */
+@media print {
+    .crm-nav,
+    .crm-top,
+    .crm-simple-top,
+    .crm-foot,
+    .crm-drawer-backdrop,
+    .crm-skip {
+        display: none !important;
+    }
+    .crm-app,
+    .crm-main {
+        display: block;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000;
+    }
+}

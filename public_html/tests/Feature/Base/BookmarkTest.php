@@ -50,11 +50,12 @@ it('enlaza en la cabecera la pantalla de Laravel y oculta los accesos sin pantal
     ]);
 
     // Antes: href a la URL legacy (404 para las pantallas movidas a /admin)
-    $this->get('/system/select.php')->assertOk()
-        ->assertSee('<a href="/system/category1/customer/customer_new.php">新規会員登録</a>', false)
-        ->assertSee('<a href="/admin/operaciones/staff">売上登録</a>', false)
-        ->assertSee('<a href="/admin/promocion/mycoupon/mycoupon_list">クーポン管理</a>', false)
-        ->assertDontSee('掲載一覧');
+    // (desplegable ショートカット de la barra superior de la UI moderna: icono + nombre dentro del enlace)
+    $html = $this->get('/system/select.php')->assertOk()->assertDontSee('掲載一覧')->getContent();
+    $enlace = fn (string $href, string $name) => '#<a class="crm-dd-item" href="' . preg_quote($href, '#') . '">(?:(?!</a>).)*' . preg_quote($name, '#') . '</a>#su';
+    expect($html)->toMatch($enlace('/system/category1/customer/customer_new.php', '新規会員登録'))
+        ->and($html)->toMatch($enlace('/admin/operaciones/staff', '売上登録'))
+        ->and($html)->toMatch($enlace('/admin/promocion/mycoupon/mycoupon_list', 'クーポン管理'));
 
     $this->get('/system/category0/config/bookmark.php')->assertSee('クーポン管理の説明')->assertDontSee('フォトギャラリー掲載一覧');
     $this->get('/system/category0/config/bookmark_list.php')->assertSee('name="bookmark_5"', false)->assertDontSee('name="bookmark_6"', false);

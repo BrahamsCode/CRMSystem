@@ -44,6 +44,13 @@ it('valida con las reglas y mensajes de error_check.php', function () {
         ->and(LegacyCheck::replaceTel(''))->toBeNull();
 });
 
+it('LegacyCheck::text da los mensajes en texto plano para los componentes x-ui.* de la UI moderna', function () {
+    $check = (new LegacyCheck)->mailRequired('m', '')->add('m', '<p class="m0">※既に&quot;登録&quot;されています。</p>');
+
+    expect($check->text('m'))->toBe("※メールアドレスは必須入力項目です。\n※既に\"登録\"されています。")
+        ->and($check->text('otro'))->toBeNull();
+});
+
 it('createHatsuban: epoch + tienda + aleatorio, y determinista con Hatuban::fake()', function () {
     $cd = \App\Services\Nucleo\Hatuban::legacyCd(5);
     expect($cd)->toMatch('/^\d{10}005\d{6}$/');

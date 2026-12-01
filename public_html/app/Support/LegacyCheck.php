@@ -43,6 +43,20 @@ class LegacyCheck
         return implode('', $this->messages[$field] ?? []);
     }
 
+    /**
+     * Mensajes del campo en texto plano (uno por línea), para el `error` de los componentes x-ui.* de la UI moderna:
+     * `<x-ui.input name="title" :error="$check->text('title')" />`. Null si el campo no tiene mensajes.
+     */
+    public function text(string $field): ?string
+    {
+        $lines = array_filter(array_map(
+            fn (string $html) => trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+            $this->messages[$field] ?? [],
+        ));
+
+        return $lines ? implode("\n", $lines) : null;
+    }
+
     /** Error propio de la pantalla; $html va tal cual (p. ej. '<p class="m0">※既に…</p>') */
     public function add(string $field, string $html = '', bool $markNg = true): static
     {

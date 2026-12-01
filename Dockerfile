@@ -2,16 +2,23 @@
 # Imagen de PRODUCCIÓN (Render u otro hosting con contenedores). Doc/contratos/DESPLIEGUE.md.
 # PHP 8.5 como docker/dockerfile (desarrollo usa FPM + Apache aparte; aquí, un solo contenedor con mod_php).
 # Nada de esto lo usa el docker local (docker/docker-compose.yml) ni scripts/en-docker.sh.
+
+# -- Etapa 1: assets de la UI moderna (Vite + Tailwind 4 + Alpine; fuentes empaquetadas con npm, sin CDN) --
+# Solo entra lo que lee Vite: package*.json, vite.config.js, resources/ (CSS, JS y las vistas que escanea
+# Tailwind) y app/Support/Ui (iconos). public/build no va en git ni en el contexto (.dockerignore).
+FROM node:24-trixie-slim AS assets
+WORKDIR /app
+COPY public_html/package.json public_html/package-lock.json public_html/vite.config.js public_html/vite-huella.mjs ./
+RUN npm ci --no-audit --no-fund
+COPY public_html/resources ./resources
+COPY public_html/app/Support/Ui ./app/Support/Ui
+RUN npm run build && test -s public/build/manifest.json
+
+# -- Etapa 2: la aplicación (sin Node: solo se copia public/build de la etapa 1) --
 FROM php:8.5-apache-trixie
 
 # Copiar Composer
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
-
-# Copiar Node.js 24 para compilar assets (mismo que docker/dockerfile)
-COPY --from=node:24-trixie-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:24-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
-    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # Instalar extensiones PHP y dependencias del sistema
 # opcache ya viene compilado en el núcleo de PHP 8.5: no se instala aparte
@@ -60,11 +67,8 @@ COPY public_html /var/www
 # Instalar dependencias de Composer (optimizado para producción)
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-# Instalar dependencias de npm y compilar assets
-# (Vite y Tailwind están en devDependencies: con --omit=dev el build fallaba)
-RUN npm ci \
-    && npm run build \
-    && rm -rf node_modules
+# Assets compilados en la etapa «assets» (manifest.json, app-*.css/js y fuentes)
+COPY --from=assets /app/public/build /var/www/public/build
 
 # El código queda de root; Apache (www-data) solo escribe en storage/ y bootstrap/cache/
 RUN mkdir -p storage/app/public storage/app/private storage/framework/cache/data storage/framework/sessions \

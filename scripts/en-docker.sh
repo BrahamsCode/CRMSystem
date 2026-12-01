@@ -49,15 +49,6 @@ if [ ! -f "$ROOT/public_html/.env" ] && [ -f "$PRINCIPAL/public_html/.env" ]; th
   echo ".env copiado desde $PRINCIPAL/public_html"
 fi
 
-# Assets compilados de Vite (public/build, fuera de git): sin el manifiesto, cada prueba de pantalla
-# falla con ViteManifestNotFound y tarda 30-70 s. Se copian del principal si faltan; quien cambie
-# assets los recompila en su worktree (npm run build).
-if [ ! -f "$ROOT/public_html/public/build/manifest.json" ] && [ -f "$PRINCIPAL/public_html/public/build/manifest.json" ]; then
-  mkdir -p "$ROOT/public_html/public/build"
-  cp -r "$PRINCIPAL/public_html/public/build/." "$ROOT/public_html/public/build/"
-  echo "public/build copiado desde $PRINCIPAL/public_html"
-fi
-
 # Las pruebas usan la BD de pruebas de la sesión (phpunit.xml no la fuerza); el resto, la de desarrollo
 DB_USO="$DB_DEV"
 case "$*" in
@@ -85,6 +76,43 @@ if [ ! -f "$ROOT/public_html/storage/framework/cache/.uid1000" ] && [ "$(MSYS_NO
   MSYS_NO_PATHCONV=1 docker run --rm -v "$ROOT/public_html:/var/www" "$IMAGEN" chown -R 1000:1000 /var/www/vendor /var/www/storage /var/www/bootstrap/cache
 fi
 touch "$ROOT/public_html/storage/framework/cache/.uid1000" 2>/dev/null || true
+
+# Assets de Vite (public/build, fuera de git) al día con los fuentes de ESTE worktree (UI-MODERNA.md §8).
+# Sin manifiesto, cada prueba de pantalla falla con ViteManifestNotFound; con un build viejo (copiado del
+# principal o de antes de un merge), el CSS no corresponde a resources/. Huella = md5 de package-lock.json,
+# vite.config.js, resources/css y resources/js (la misma que guarda «npm run build» en public/build/.fuente,
+# vite-huella.mjs). Si no coincide: se copia el build del principal si tiene la misma huella; si no, se
+# compila aquí (con npm ci si falta node_modules). Las vistas Blade no entran: una clase de Tailwind nueva
+# en una vista pide «bash scripts/en-docker.sh npm run build» antes de mirarla en el navegador.
+huella_assets() {
+  (cd "$1/public_html" 2>/dev/null \
+    && find package-lock.json vite.config.js resources/css resources/js -type f 2>/dev/null | LC_ALL=C sort \
+    | while IFS= read -r f; do cat "$f"; done | md5sum | cut -d' ' -f1)
+}
+case "${1:-}" in
+  npm|npx|node|composer) ;;
+  *)
+    BUILD="$ROOT/public_html/public/build"
+    BUILD_PRINCIPAL="$PRINCIPAL/public_html/public/build"
+    HUELLA="$(huella_assets "$ROOT")"
+    if [ "$(cat "$BUILD/.fuente" 2>/dev/null)" != "$HUELLA" ]; then
+      if [ "$BUILD_PRINCIPAL" != "$BUILD" ] && [ -f "$BUILD_PRINCIPAL/manifest.json" ] && [ "$(cat "$BUILD_PRINCIPAL/.fuente" 2>/dev/null)" = "$HUELLA" ]; then
+        rm -rf "$BUILD" && mkdir -p "$BUILD" && cp -r "$BUILD_PRINCIPAL/." "$BUILD/"
+        echo "public/build copiado desde $PRINCIPAL/public_html (misma huella de fuentes)"
+      else
+        echo "Compilando los assets de Vite de este worktree (public/build no corresponde a resources/css y resources/js)…"
+        NPM_CI=""
+        [ -d "$ROOT/public_html/node_modules" ] || NPM_CI="npm ci --no-audit --no-fund && "
+        if ! MSYS_NO_PATHCONV=1 docker run --rm -i --user 1000:1000 -e HOME=/tmp -v "$ROOT/public_html:/var/www" -w /var/www "$IMAGEN" sh -c "${NPM_CI}npm run build" >/dev/null; then
+          echo "AVISO: no se pudo compilar (npm run build). Se sigue con el public/build que haya." >&2
+          if [ ! -f "$BUILD/manifest.json" ] && [ -f "$BUILD_PRINCIPAL/manifest.json" ]; then
+            mkdir -p "$BUILD" && cp -r "$BUILD_PRINCIPAL/." "$BUILD/" && echo "public/build copiado desde $PRINCIPAL/public_html (de otra huella)"
+          fi
+        fi
+      fi
+    fi
+    ;;
+esac
 
 # Como apache (uid 1000), el mismo usuario que PHP-FPM: si corre como root, lo que crea en storage/
 # (subidas de seeders, caché de vistas) deja de ser escribible para la web

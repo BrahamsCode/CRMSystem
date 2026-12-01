@@ -28,6 +28,13 @@ return [
     // Versión que muestra システム管理 (system/version.ini del legacy); vacía = tb_package_master
     'version' => env('CRM_VERSION', '2.2.2'),
 
+    /*
+     * Interfaz del panel del personal (fase de UI moderna, Doc/planificacion/fase-ui-moderna.md): 'moderna' (layout
+     * nuevo con Tailwind, por defecto) o 'legacy' (cabecera, menú y CSS del legacy). Solo para comparar durante la
+     * fase: se quita al cerrarla (paso 2).
+     */
+    'ui' => env('CRM_UI', 'moderna') === 'legacy' ? 'legacy' : 'moderna',
+
     // PDF (App\Support\LegacyPdf, mPDF): fuentes japonesas propias opcionales. Sin archivos, mPDF usa su Sun-ExtA.
     'pdf' => [
         'font_dir' => env('CRM_PDF_FONT_DIR', storage_path('fonts')),
