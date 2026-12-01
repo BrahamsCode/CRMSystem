@@ -1,6 +1,7 @@
 {{--
 	ポイント集計 — legacy: system/category3/point/point_aggregate.php
 	Mismo HTML y JS en línea; el AJAX va a la URL literal del legacy (ajax_point_aggregate.php), con el CSRF del layout.
+	UI moderna (paso 1): x-ui.card/field/button; mismo #result por AJAX, cada tabla con su propio scroll.
 --}}
 @extends('layouts.legacy')
 
@@ -11,25 +12,15 @@
 @section('css')
 <link href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" rel="stylesheet" type="text/css" />
 <style>
-#result .tableWrapper {
-	min-width: 660px;
-	overflow-x: auto;
-	overflow-y: hidden;
-}
-
-#result table {
-	width: auto;
-}
-
-#result table th {
-	font-size: 11px;
-	min-width: 80px;
-	text-align: center;
-	width: 80px;
-}
-#result table td {
-	font-size: 11px;
-}
+/* UI moderna: cada tabla con su propio scroll horizontal (la página no se desborda) */
+#result .tableWrapper { max-width: 100%; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); }
+#result .h3Title { margin: 16px 0 8px; font-weight: 700; color: var(--crm-ink); }
+#result hr { border: 0 !important; border-top: 1px solid var(--crm-line) !important; }
+#result table { width: auto; min-width: 100%; margin: 0; }
+#result table th { font-size: 11px; min-width: 80px; text-align: center; width: 80px; }
+#result table th:first-child { width: 180px; }
+#result table td { font-size: 11px; overflow-wrap: anywhere; }
+#result table td:first-child { display: table-cell; max-width: 180px; }
 </style>
 @endsection
 
@@ -245,37 +236,21 @@ function renderAggregate(data) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■ポイント集計</p>
-
-<form method="post" name="form1" id="form1" class="form MB20">
-
-
-<fieldset>
-
-<table class="tableBox">
-	<tr>
-		<th><label for="data1">集計期間</label></th>
-		<td>
-			<input type="text" name="startDate" value="" id="startDate" class="inputM" />&nbsp;～&nbsp;<input type="text" name="endDate" value="" id="endDate" class="inputM" />&emsp;
-			<input type="button" id="clearBtn" class="btn btnStyleM" style="font-size: 14px;" value="クリア" />
-			<br />例)2012/01/01～2012/02/29
-		</td>
-	</tr>
-</table>
-
-</fieldset>
-
-<div class="btnBox">
-<input type="button" name="enter" id="enter" class="btn btnStyleM" value="検索する" />
+<x-ui.card title="ポイント集計">
+<form method="post" name="form1" id="form1" class="form">
+<div class="flex flex-wrap items-end gap-3">
+<x-ui.field label="集計期間" for="startDate" class="mb-0">
+	<div class="flex flex-wrap items-center gap-2">
+	<input type="text" name="startDate" value="" id="startDate" class="inputM ui-input w-[9em]" autocomplete="off" /><span>～</span><input type="text" name="endDate" value="" id="endDate" class="inputM ui-input w-[9em]" autocomplete="off" aria-label="終了日" />
+	<x-ui.button id="clearBtn" value="クリア">クリア</x-ui.button>
+	</div>
+	<p class="mt-1 text-[12px] text-muted">例)2012/01/01～2012/02/29</p>
+</x-ui.field>
+<x-ui.button variant="primary" name="enter" id="enter" value="検索する" icon="search" class="mb-6">検索する</x-ui.button>
 </div>
-
 </form>
 
 <div id="result">
 </div>
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

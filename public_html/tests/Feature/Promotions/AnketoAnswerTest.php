@@ -109,9 +109,9 @@ it('お客様アンケート回答一覧: respuestas por cliente, búsqueda por 
     $this->get(route('admin.promocion.anketo2.answers', ['pcd' => 10, 'kensu2' => 20, 'page2' => 1, 'which' => 'sended']))
         ->assertOk()
         ->assertSee('<title>お客様アンケート回答一覧 - ', false)
-        ->assertSee('■お客様アンケート回答検索')
-        ->assertSee('<th>満足度</th>', false)
-        ->assertDontSee('<th>来店理由</th>', false)
+        ->assertSee('<h2 class="ui-card__title">お客様アンケート回答検索</h2>', false)
+        ->assertSee('<th scope="col">満足度</th>', false)
+        ->assertDontSee('<th scope="col">来店理由</th>', false)
         ->assertSee('1件～2件目/2件中')
         // la última respuesta primero
         ->assertSeeInOrder(['K102', '佐藤花子', '女性', '2026/11/25 18:30', '普通', 'K101', '山田太郎', '36', '1', '2026/11/20 10:00', '良い'], false)
@@ -138,7 +138,7 @@ it('お客様アンケート回答一覧: respuestas por cliente, búsqueda por 
 
     $this->get(route('admin.promocion.anketo2.answers.show', ['pcd' => 10, 'ccd' => 101, 'group' => '1']))
         ->assertOk()
-        ->assertSee('■回答内容詳細')
+        ->assertSee('<h2 class="ui-card__title">回答内容詳細</h2>', false)
         ->assertSeeInOrder(['満足度', '良い', '来店理由', '近い,美味しい,', 'ご意見', 'また&lt;来ます&gt;'], false);
 
     $this->get(route('admin.promocion.anketo2.answers', ['pcd' => 'x']))->assertRedirect(route('admin.promocion.anketo2.index'));

@@ -81,7 +81,7 @@ it('confirma y guarda la edición manteniendo los 例外顧客 y reprogramando',
 });
 
 it('pide confirmación y borra el programado con 予定解除', function () {
-    $this->post(route('admin.promocion.mail.cancel'), ['mailmagcd' => 10])->assertOk()->assertSee('「<font color="red">2026/12/01 09:30:00</font>」予定配信を解除致します。', false);
+    $this->post(route('admin.promocion.mail.cancel'), ['mailmagcd' => 10])->assertOk()->assertSee('「<strong class="text-danger">2026/12/01 09:30:00</strong>」予定配信を解除致します。', false);
     expect(DB::table('mailmag_master')->where('cd', 10)->exists())->toBeTrue();
 
     $this->post(route('admin.promocion.mail.cancel'), ['mailmagcd' => 10, 'dele' => '1'])->assertOk()->assertSee('配信予定を解除致しました。');
@@ -108,7 +108,7 @@ it('muestra el detalle con la クリックカウンタ y descarga sus clics en C
     ]);
 
     $this->get(route('admin.promocion.mail.show', ['mailmagcd' => 11]))->assertOk()
-        ->assertSee('■過去メール配信詳細')
+        ->assertSee('<h2 class="ui-card__title">過去メール配信詳細</h2>', false)
         ->assertSee('["男性", 1]', false)
         ->assertSee('["30代", 1]', false)
         ->assertSee('["その他", 1, "#CCCCCC"]', false)

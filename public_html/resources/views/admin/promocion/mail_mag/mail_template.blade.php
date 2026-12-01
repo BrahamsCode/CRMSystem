@@ -1,4 +1,6 @@
-{{-- テンプレート管理 — legacy: system/category3/mail_mag/mail_template.php --}}
+{{-- テンプレート管理 — legacy: system/category3/mail_mag/mail_template.php
+	UI moderna (paso 1): x-ui.card; popInline.js se conserva (las ventanas hijas llaman a popUpWinClose/popUpWinReloadClose) con
+	inc/_estilos_popinline en lugar de /system/css/popInline.css; la lista sigue cargándose en .tableDisp. --}}
 @extends('layouts.legacy')
 
 @section('menu', 'promocion')
@@ -6,7 +8,13 @@
 @section('title', 'テンプレート管理' . ' - ' . $siteName)
 
 @section('css')
-<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
+@include('admin.promocion.inc._estilos_popinline')
+<style>
+.sampleDecoView { max-width: 26em; max-height: 120px; overflow: auto; font-size: 12.5px; }
+.tpl-rank { display: flex; flex-direction: column; gap: 2px; }
+.tpl-rank button { width: 28px; height: 22px; padding: 0; border: 1px solid var(--crm-line); border-radius: 6px; background: var(--crm-surface); color: var(--crm-muted); font-size: 11px; cursor: pointer; }
+.tpl-rank button:hover { border-color: var(--crm-accent); color: var(--crm-accent-soft-fg); }
+</style>
 @endsection
 
 @section('js')
@@ -69,29 +77,25 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■テンプレート管理</p>
-
-
-<input type="button" id="categoryBtn" class="btnStyleS" value="カテゴリ管理" />
-<input type="button" id="newTemplateBtn" class="btnStyleS" value="テンプレート新規登録" />
-
-<p class="h3Title">テンプレート一覧</p>
-
+<x-ui.card title="テンプレート管理" flush>
+<x-slot:actions>
+<x-ui.button size="sm" id="categoryBtn" value="カテゴリ管理" icon="layers">カテゴリ管理</x-ui.button>
+<x-ui.button size="sm" variant="primary" id="newTemplateBtn" value="テンプレート新規登録" icon="plus">テンプレート新規登録</x-ui.button>
+</x-slot:actions>
+<div class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
+<h3 class="text-[14px] font-bold">テンプレート一覧</h3>
 @if ($categories->isNotEmpty())
-<select name="categorySelect" id="categorySelect">
+<select name="categorySelect" id="categorySelect" class="ui-select w-auto" aria-label="カテゴリ">
 <option value="">全て</option>
 @foreach ($categories as $category)
 <option value="{{ $category->cd }}">{{ $category->name }}</option>
 @endforeach
 </select>
 @else
-カテゴリーが存在しません。
+<span class="text-muted">カテゴリーが存在しません。</span>
 @endif
+</div>
 
 <div class="tableDisp"></div>
-
-
-<!-- / .contents -->
-</div>
+</x-ui.card>
 @endsection

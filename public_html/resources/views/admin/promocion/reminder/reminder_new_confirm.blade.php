@@ -1,6 +1,7 @@
 {{--
 	リマインダーメール配信条件確認 — legacy: system/category3/reminder/reminder_new_confirm.php
 	Variables: $data, $shopName, $searchUniqid
+	UI moderna (paso 1): x-ui.card y el CSS común inc/_estilos_asistente; mismos formularios.
 --}}
 @extends('layouts.legacy')
 
@@ -13,6 +14,10 @@
 	$scalars = array_filter($data, fn ($v) => ! is_array($v));
 @endphp
 
+@section('css')
+@include('admin.promocion.inc._estilos_asistente')
+@endsection
+
 @section('js')
 <script type="text/javascript">
 $(document).ready(function() {
@@ -23,8 +28,8 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<div class="contents form">
-<p class="h2Title">■リマインダーメール配信条件確認</p>
+<x-ui.card title="リマインダーメール配信条件確認">
+<div class="form wz">
 
 <fieldset>
 <legend>設定内容を確認してください</legend>
@@ -59,7 +64,7 @@ $(document).ready(function() {
 <span class="attention">次のセクションへ進むと、以上の設定を変更する事はできません。</span>
 </p>
 
-<div class="btnBox">
+<div class="btnBox wz-actions">
 <form method="post" action="{{ route('admin.promocion.reminder.rule') }}">
 @csrf
 @foreach ($scalars as $key => $val)
@@ -78,5 +83,6 @@ $(document).ready(function() {
 </form>
 </div>
 </fieldset>
-<!-- / .contents --></div>
+</div>
+</x-ui.card>
 @endsection

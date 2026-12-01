@@ -30,8 +30,8 @@
 .cs-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
 .cs-result .attention { color: var(--crm-accent-soft-fg); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cs-result__total .attention { font-size: 30px; }
-.cs-search { overflow-x: auto; }
-.cs-search fieldset { min-width: 0; }
+/* Los <select> de tienda del buscador de S2 (nombres largos) no deben ensanchar la página */
+#form_search select { max-width: 100%; }
 .cs-frame { display: block; width: 100%; height: min(70vh, 620px); border: 0; border-radius: var(--crm-radius-ctl); background: var(--crm-surface); }
 </style>
 @endsection
@@ -55,10 +55,7 @@ $(document).ready(function() {
 <form method="post" name="form_search" id="form_search" class="form" action="{{ $selectAction }}">
 @csrf
 
-{{-- Los bloques de S2 (tablas tableBox9) aún no son responsive: scroll propio para que la página no se ensanche --}}
-<div class="cs-search">
 @include($searchFormPartial)
-</div>
 
 <div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
 <input type="hidden" name="act" value="up" id="act" />

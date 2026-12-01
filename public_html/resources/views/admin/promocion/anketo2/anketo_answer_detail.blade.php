@@ -7,25 +7,20 @@
 @section('title', '')
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■回答内容詳細</p>
-
-<div class="form">
-
-<table class="tableBox2">
+<x-ui.card title="回答内容詳細" flush>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th width="25%">項目名</th>
-    <th>回答内容</th>
+    <th scope="col" class="w-1/4">項目名</th>
+    <th scope="col">回答内容</th>
   </tr>
+</x-slot:head>
 @foreach ($items as $row => $item)
-  <tr @if ($row % 2 == 0) class="tableBg" @endif>
-	<td>{{ $item->name }}</td>
-	<td>{{ str_replace('<>', ',', $answer[$item->cd] ?? '') }}</td>
+  <tr>
+	<td class="font-semibold">{{ $item->name }}</td>
+	<td class="[overflow-wrap:anywhere]">{{ str_replace('<>', ',', $answer[$item->cd] ?? '') }}</td>
   </tr>
 @endforeach
-</table>
-
-</div>
-
-<!-- / .contents --></div>
+</x-ui.table>
+</x-ui.card>
 @endsection

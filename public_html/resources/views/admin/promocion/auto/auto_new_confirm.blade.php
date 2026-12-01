@@ -1,6 +1,7 @@
 {{--
 	自動メール配信条件確認 — legacy: system/category3/auto/auto_new_confirm.php
 	Variables: $data (limpio), $hidden (arrays unidos con coma), $nextAction (auto_mail_customer_select), $toolName, $kind, $isPush, $activeAc
+	UI moderna (paso 1): x-ui.card y el CSS común inc/_estilos_asistente; mismos formularios.
 --}}
 @extends('layouts.legacy')
 
@@ -15,6 +16,10 @@
 	$weekdays = (array) ($data['step2_3'] ?? []);
 	$dow = ['日', '月', '火', '水', '木', '金', '土'];
 @endphp
+
+@section('css')
+@include('admin.promocion.inc._estilos_asistente')
+@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -32,8 +37,8 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<div class="contents form">
-<p class="h2Title">■自動{{ $toolName }}配信条件確認</p>
+<x-ui.card title="自動{{ $toolName }}配信条件確認">
+<div class="form wz">
 
 <fieldset>
 <legend>設定内容を確認してください</legend>
@@ -82,7 +87,7 @@ $(document).ready(function() {
 <span class="attention">次のセクションへ進むと、以上の設定を変更する事はできません。</span>
 </p>
 
-<div class="btnBox">
+<div class="btnBox wz-actions">
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.auto.rule') }}">
 @csrf
 @foreach ($hidden as $key => $val)
@@ -100,5 +105,6 @@ $(document).ready(function() {
 </form>
 </div>
 </fieldset>
-<!-- / .contents --></div>
+</div>
+</x-ui.card>
 @endsection

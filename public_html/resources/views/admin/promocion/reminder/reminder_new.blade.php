@@ -1,6 +1,7 @@
 {{--
 	リマインダーメール新規作成 — legacy: system/category3/reminder/reminder_new.php (sin POS: fuera de alcance)
 	Variables: $data, $isMaster, $staffShopName, $staffShopCd, $shops
+	UI moderna (paso 1): x-ui.card y el CSS común inc/_estilos_asistente (formToWizard.js y el marcado del formulario no cambian).
 --}}
 @extends('layouts.legacy')
 
@@ -11,6 +12,10 @@
 @php
 	$d = fn (string $k) => (string) ($data[$k] ?? '');
 @endphp
+
+@section('css')
+@include('admin.promocion.inc._estilos_asistente')
+@endsection
 
 @section('js')
 <script type="text/javascript" src="{{ asset('legacy/system/js/formToWizard.js') }}"></script>
@@ -39,11 +44,10 @@ $(document).ready(function() {
 
 @section('content')
 <div id="dummy"></div>
-<div class="contents">
-<p class="h2Title">■リマインダーメール新規作成 - {{ $siteName }}</p>
+<x-ui.card title="リマインダーメール新規作成 - {{ $siteName }}">
 <p>※リマインダーメールとは、指定の日時に予約確認メールを送る機能です。</p>
 
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.promocion.reminder.rule-confirm') }}" onsubmit="return submitChk()">
+<form method="post" name="form1" id="form1" class="form wz" action="{{ route('admin.promocion.reminder.rule-confirm') }}" onsubmit="return submitChk()">
 @csrf
 <fieldset>
 <legend>基本情報</legend>
@@ -120,5 +124,5 @@ $(document).ready(function() {
 </div>
 </fieldset>
 </form>
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

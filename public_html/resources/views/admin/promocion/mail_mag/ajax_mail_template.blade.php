@@ -1,26 +1,28 @@
-{{-- Lista de plantillas que carga mail_template por AJAX — legacy: system/category3/mail_mag/ajax_mail_template.php --}}
+{{-- Lista de plantillas que carga mail_template por AJAX — legacy: system/category3/mail_mag/ajax_mail_template.php
+	UI moderna (paso 1): ui-table; mismas llamadas statusControl(cate, tipo, cd, valor) y openPopWindow / roid.popUp. --}}
 @php
-	$rankStyle = 'text-align: center;line-height: 1em;cursor: pointer;';
 	$cate = (string) ($sendCate ?? '');
 @endphp
 @if ($templates->isNotEmpty())
-
-<table class="tableBox4">
-
+<div class="ui-table-wrap">
+<table class="ui-table">
+<thead>
 <tr>
 @if ($cate === '')
-<th>カテゴリ</th>
+<th scope="col">カテゴリ</th>
 @endif
-<th>タイトル</th>
-<th>タイプ</th>
-<th>内容</th>
-<th style="width:30px; text-align:center;">表示</th>
-<th style="width:40px; text-align:center;">編集</th>
-<th style="width:40px; text-align:center;">削除</th>
+<th scope="col">タイトル</th>
+<th scope="col">タイプ</th>
+<th scope="col">内容</th>
+<th scope="col">表示</th>
+<th scope="col">編集</th>
+<th scope="col">削除</th>
 @if ($cate === '')
-<th style="width:30px; text-align:center;">順番</th>
+<th scope="col">順番</th>
 @endif
 </tr>
+</thead>
+<tbody>
 @foreach ($templates as $template)
 @php
 	$entryUrl = route('admin.promocion.templates.entry', ['cd' => $template->cd]);
@@ -32,15 +34,13 @@
 @if ($cate === '')
 <td>{{ $template->category?->name }}</td>
 @endif
-<td>{{ $template->title }}</td>
+<td class="font-semibold">{{ $template->title }}</td>
 <td>
-<small>
 @if ($template->mail_type === 'deco')
-デコメール
+<x-ui.badge variant="accent">デコメール</x-ui.badge>
 @else
-通常メルマガ
+<x-ui.badge>通常メルマガ</x-ui.badge>
 @endif
-</small>
 </td>
 <td>
 <div class="sampleDecoView">
@@ -52,24 +52,28 @@
 @endif
 </div>
 </td>
-<td align="center">
-<input type="checkbox" name="hyouji{{ $template->cd }}" value="1" onchange="statusControl('{{ $cate }}', 'hyouji', '{{ $template->cd }}', '{{ $template->hyouji_flg }}')"@checked($template->hyouji_flg === '1') />
+<td>
+<input type="checkbox" name="hyouji{{ $template->cd }}" value="1" aria-label="表示" onchange="statusControl('{{ $cate }}', 'hyouji', '{{ $template->cd }}', '{{ $template->hyouji_flg }}')"@checked($template->hyouji_flg === '1') />
 </td>
-<td><input type="button" value="編集" class="btnStyle" onclick="{{ $popupScript }}" /></td>
-<td><input type="button" value="削除" class="btnStyle" onclick="statusControl('{{ $cate }}', 'del', '{{ $template->cd }}', '{{ $template->rank }}')" /></td>
+<td><x-ui.button size="sm" value="編集" icon="pencil" onclick="{{ $popupScript }}">編集</x-ui.button></td>
+<td><x-ui.button size="sm" variant="danger" value="削除" onclick="statusControl('{{ $cate }}', 'del', '{{ $template->cd }}', '{{ $template->rank }}')">削除</x-ui.button></td>
 @if ($cate === '')
 <td>
-<div style="{{ $rankStyle }}" onclick="statusControl('{{ $cate }}', 'rankup', '{{ $template->cd }}', '{{ $template->rank }}')">▲</div>
-<div style="{{ $rankStyle }}" onclick="statusControl('{{ $cate }}', 'rankdown', '{{ $template->cd }}', '{{ $template->rank }}')">▼</div>
+<div class="tpl-rank">
+<button type="button" aria-label="上へ" onclick="statusControl('{{ $cate }}', 'rankup', '{{ $template->cd }}', '{{ $template->rank }}')">▲</button>
+<button type="button" aria-label="下へ" onclick="statusControl('{{ $cate }}', 'rankdown', '{{ $template->cd }}', '{{ $template->rank }}')">▼</button>
+</div>
 </td>
 @endif
 </tr>
 @endforeach
+</tbody>
 </table>
-
-<div>
-※「全て」を選択している場合のみ、順番の変更が行えます。
 </div>
+
+<p class="px-5 py-3 text-[13px] text-muted">
+※「全て」を選択している場合のみ、順番の変更が行えます。
+</p>
 @else
-データがありません。
+<x-ui.empty icon="inbox" title="データがありません。" />
 @endif

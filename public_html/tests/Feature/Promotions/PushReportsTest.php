@@ -51,16 +51,16 @@ it('予定/フォロー/自動通知設定一覧: reglas activas y paradas de su
     $this->get(route('admin.promocion.push.follow-list', ['type_flg' => 'scheduled']))
         ->assertOk()
         ->assertSee('<title>予定通知設定一覧 - ', false)
-        ->assertSee('■予定通知設定一覧')
+        ->assertSee('<h2 class="ui-card__title">予定通知設定一覧</h2>', false)
         ->assertSee('1件～2件目/2件中')
         ->assertSeeInOrder(['2026/12/01<br/>09:30', '予定A', '2026-12-01 09:30', '起動中', '停止する', '予定B', '停止中', '起動する'], false)
         ->assertSee(e(route('admin.promocion.push.create', ['type_flg' => 'scheduled', 'cd' => 1])), false)
         ->assertDontSee('予定C');
 
     $this->get(route('admin.promocion.push.follow-list', ['type_flg' => 'auto']))
-        ->assertOk()->assertSee('■自動通知設定一覧')->assertSee('自動A')->assertSee('配信月：01月 03月　・　配信日：05日 月末')->assertDontSee('フォローA');
+        ->assertOk()->assertSee('<h2 class="ui-card__title">自動通知設定一覧</h2>', false)->assertSee('自動A')->assertSee('配信月：01月 03月　・　配信日：05日 月末')->assertDontSee('フォローA');
     $this->get(route('admin.promocion.push.follow-list', ['type_flg' => 'follow']))
-        ->assertOk()->assertSee('■フォロー通知設定一覧')->assertSee('フォローA');
+        ->assertOk()->assertSee('<h2 class="ui-card__title">フォロー通知設定一覧</h2>', false)->assertSee('フォローA');
     $this->get(route('admin.promocion.push.follow-list', ['type_flg' => 'otro']))->assertNotFound();
 });
 
@@ -82,9 +82,9 @@ it('過去配信内容一覧: búsqueda, tipo, contadores de apertura y enlace a
     $this->get(route('admin.promocion.push.past'))
         ->assertOk()
         ->assertSee('<title>過去配信内容一覧一覧 - ', false)
-        ->assertSee('■過去配信検索')
+        ->assertSee('<h2 class="ui-card__title">過去配信検索</h2>', false)
         ->assertSee('1件～2件目/2件中')
-        ->assertSeeInOrder(['700', 'l_e_point_40.png', '2026年11月20日 12:00:00', '冬のセール', '50%', '総配信数:2', '閲覧のべ人数:2', '閲覧実人数:1', '701', '通常のお知らせ', '0%'], false)
+        ->assertSeeInOrder(['700', 'title="ポイントチケット配信"', '2026年11月20日 12:00:00', '冬のセール', '50%', '総配信数:2', '閲覧のべ人数:2', '閲覧実人数:1', '701', '通常のお知らせ', '0%'], false)
         ->assertSee(route('admin.promocion.push.show').'?pushcd=700', false);
 
     $this->post(route('admin.promocion.push.past'), ['texto' => '通常'])->assertSee('通常のお知らせ')->assertDontSee('冬のセール');
@@ -103,7 +103,7 @@ it('過去プッシュ配信詳細: datos, bloques con imagen y enlace, gráfico
 
     $this->get($url)
         ->assertOk()
-        ->assertSee('■過去プッシュ配信詳細')
+        ->assertSee('<h2 class="ui-card__title">過去プッシュ配信詳細</h2>', false)
         ->assertSee('ポイントチケット配信')
         ->assertSee('50ポイント')
         ->assertSee('本文&lt;b&gt;', false)
@@ -117,11 +117,11 @@ it('過去プッシュ配信詳細: datos, bloques con imagen y enlace, gráfico
         ->assertSee('job_index', false);
 
     // Porciones: 1時間以内 (101), 未読 (102), 男性 (101), ocupación 会社員 (101), 30～39歳 (101)
-    $this->get($url.'&calc_index=%2B1+hour')->assertSee('■集計グラフ - 時間別集計 - 1時間以内')->assertSee('山田太郎')->assertDontSee('佐藤花子');
+    $this->get($url.'&calc_index=%2B1+hour')->assertSee('<h2 class="ui-card__title">集計グラフ - 時間別集計 - 1時間以内</h2>', false)->assertSee('山田太郎')->assertDontSee('佐藤花子');
     $this->get($url.'&calc_index=')->assertSee('時間別集計 - 未読')->assertSee('佐藤花子')->assertDontSee('山田太郎');
     $this->get($url.'&sex_index=man')->assertSee('性別集計 - 男性')->assertSee('山田太郎');
     $this->get($url.'&job_index='.urlencode('会社員'))->assertSee('職業集計 - 会社員')->assertSee('山田太郎');
-    $this->get($url.'&age_index=30')->assertSee('年代集計 - 30～39歳')->assertSee('山田太郎')->assertSee('<td>36</td>', false);
+    $this->get($url.'&age_index=30')->assertSee('年代集計 - 30～39歳')->assertSee('山田太郎')->assertSee('is-num">36</td>', false);
 
     $this->get(route('admin.promocion.push.show', ['pushcd' => 999]))->assertNotFound();
     $this->get('/system/category3/push/push_past_shousai.php?pushcd=700')->assertRedirect(route('admin.promocion.push.show').'?pushcd=700');
@@ -133,12 +133,12 @@ it('プッシュ集計 y su detalle: contadores, 会員件数 del wherestr y CSV
 
     $this->get(route('admin.promocion.push.history'))
         ->assertOk()
-        ->assertSee('■プッシュ集計')
-        ->assertSeeInOrder(['11月20日', '金', '12:00', '全員', '冬のセール', '本文&lt;b&gt;', '/hp/uploads/c3/push/700/foto.jpg', '<td>2</td>', '>2</a>', '>1</a>', '<td>1</td>', '<td>50.0</td>',
+        ->assertSee('<h2 class="ui-card__title">プッシュ集計</h2>', false)
+        ->assertSeeInOrder(['11月20日', '金', '12:00', '全員', '冬のセール', '本文&lt;b&gt;', '/hp/uploads/c3/push/700/foto.jpg', 'is-num">2</td>', '>2</a>', '>1</a>', 'is-num">1</td>', 'is-num">50.0</td>',
             '11月19日', '木', '通常のお知らせ'], false);
 
     $detail = route('admin.promocion.push.history.show', ['list_page' => 1, 'list_kensu' => 20, 'master_cd' => 700, 'type' => 'haishin']);
-    $this->get($detail)->assertOk()->assertSee('■プッシュ集計 - 詳細')->assertSee('山田太郎')->assertSee('佐藤花子')->assertSee('2025年04月01日');
+    $this->get($detail)->assertOk()->assertSee('<h2 class="ui-card__title">プッシュ集計 - 詳細</h2>', false)->assertSee('山田太郎')->assertSee('佐藤花子')->assertSee('2025年04月01日');
     $this->get(route('admin.promocion.push.history.show', ['master_cd' => 700, 'type' => 'eturan']))->assertSee('山田太郎')->assertDontSee('佐藤花子');
 
     $csv = $this->get($detail.'&csv_print=1')->assertOk();

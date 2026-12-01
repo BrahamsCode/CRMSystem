@@ -2,6 +2,8 @@
 	クーポン 新規登録 / 修正 — legacy: system/category3/mycoupon/mycoupon_frm.php (+ mycoupon_new.php, mycoupon_update.php)
 	Variables: $title, $mode, $action, $data (campos; texto ya con get_form), $errors [campo => HTML del legacy], $cd,
 	  $shops, $isMaster, $kubunOptions, $showPoints
+	UI moderna (paso 1): x-ui.card; misma tabla del formulario (tableBox cp-form) con clases ui-*; mismos ids para myFlexSelect
+	y el botón テンプレートを使用する.
 --}}
 @extends('layouts.legacy')
 
@@ -19,6 +21,7 @@
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
+@include('admin.promocion.mycoupon._estilos')
 @endsection
 
 @section('js')
@@ -129,18 +132,17 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $title }} {{ $mode }}</p>
+<x-ui.card :title="$title . ' ' . $mode">
 <div>
 <form method="post" name="form1" id="form1" class="form" action="{{ $action }}">
 @csrf
 <fieldset>
 <legend>{{ $title }}</legend>
-<table class="tableBox">
+<table class="tableBox cp-form">
 	<tr>
 		<th><label for="coupon_kubun">使用区分</label></th>
 		<td{!! $bg('coupon_kubun') !!}>
-		<select name="coupon_kubun" id="coupon_kubun">
+		<select name="coupon_kubun" id="coupon_kubun" class="ui-select w-auto">
 		@foreach ($kubunOptions as $value => $label)
 		<option value="{{ $value }}" @selected($kubun === (string) $value)>{{ $label }}</option>
 		@endforeach
@@ -155,7 +157,7 @@ $(document).ready(function() {
 		{{ $shops->first()?->kaishamei }}
 		<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $shops->first()?->cd }}">
 		@else
-		<select name="tb_shop_cd" id="tb_shop_cd">
+		<select name="tb_shop_cd" id="tb_shop_cd" class="ui-select">
 		<option value="">▼店舗選択</option>
 		<option value="-1" @selected($d('tb_shop_cd') === '-1')>全店舗</option>
 		@foreach ($shops as $shop)
@@ -169,13 +171,13 @@ $(document).ready(function() {
 	<tr>
 		<th><label for="title">タイトル<em>※</em></label></th>
 		<td{!! $bg('title') !!}>
-		<input type="text" name="title" id="title" maxlength="100" size="100" class="writeArea" value="{{ $d('title') }}" />
+		<input type="text" name="title" id="title" maxlength="100" size="100" class="writeArea ui-input" value="{{ $d('title') }}" />
 		{!! $errors['title'] ?? '' !!}</td>
 	</tr>
 	<tr>
 		<th><label for="comment">内容</label></th>
 		<td{!! $bg('comment') !!}>
-		<textarea name="comment" id="comment" class="writeArea" rows="4">{{ $d('comment') }}</textarea>
+		<textarea name="comment" id="comment" class="writeArea ui-textarea" rows="4">{{ $d('comment') }}</textarea>
 		{!! $errors['comment'] ?? '' !!}</td>
 	</tr>
 @if ($showPoints)
@@ -188,7 +190,7 @@ $(document).ready(function() {
 			$('#shouhi_point').myFlexSelect({ options: options });
 		});
 		</script>
-		<input type="text" name="shouhi_point" id="shouhi_point" maxlength="6" size="6" value="{{ $d('shouhi_point') }}" style="ime-mode:disabled;" onkeypress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)"@if ($kubun !== '2' && $kubun !== '10') disabled @endif />
+		<input type="text" name="shouhi_point" id="shouhi_point" maxlength="6" size="6" class="ui-input w-[6em]" value="{{ $d('shouhi_point') }}" style="ime-mode:disabled;" onkeypress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)"@if ($kubun !== '2' && $kubun !== '10') disabled @endif />
 		※使用区分がスタンプ・ポイント用の場合のみ選択必須となります。
 		{!! $errors['shouhi_point'] ?? '' !!}</td>
 	</tr>
@@ -196,15 +198,15 @@ $(document).ready(function() {
 	<tr>
 		<th><label for="limit_flg">有効期限<em>※</em></label></th>
 		<td{!! $bg('limit_flg') !!}>
-		<select name="limit_flg" id="limit_flg" clss="mR10">
+		<select name="limit_flg" id="limit_flg" class="ui-select w-auto">
 		@foreach (\App\Http\Controllers\Admin\Promotions\CouponController::LIMIT_LABELS as $i => $label)
 		<option value="{{ $i }}" @selected((int) $d('limit_flg') === $i)>{{ $label === '発行から○○日間' ? '発行から○○日間' : $label }}</option>
 		@endforeach
 		</select>
 		@if ($d('shouhi_point') !== '')<span class="attention mL5">※ユーザーがスタンプと交換してからの期限になります。</span>@endif
 		<span id="time_limit_span">
-		<span id="time_limit_type1"@if ($d('limit_flg') !== '4') style="display:none;"@endif>日数：<input type="text" name="time_limit_val1" maxlength="3" size="3" value="{{ $d('time_limit_val1') }}" style="ime-mode:disabled;" />&nbsp;日</span>
-		<br /><span id="time_limit_type2"@if ($d('limit_flg') !== '5') style="display:none;"@endif>日付：<input type="text" name="time_limit_val2" maxlength="10" size="12" value="{{ $d('time_limit_val2') }}" style="ime-mode:disabled;" />&nbsp; (例: 2009/12/01)</span>
+		<span id="time_limit_type1"@if ($d('limit_flg') !== '4') style="display:none;"@endif>日数：<input type="text" name="time_limit_val1" maxlength="3" size="3" value="{{ $d('time_limit_val1') }}" class="ui-input w-[5em]" style="ime-mode:disabled;" />&nbsp;日</span>
+		<br /><span id="time_limit_type2"@if ($d('limit_flg') !== '5') style="display:none;"@endif>日付：<input type="text" name="time_limit_val2" maxlength="10" size="12" value="{{ $d('time_limit_val2') }}" class="ui-input w-[9em]" style="ime-mode:disabled;" />&nbsp; (例: 2009/12/01)</span>
 		</span>
 		<input type="hidden" name="time_limit" id="time_limit" value="{{ $d('time_limit') }}" />
 		{!! $errors['limit_flg'] ?? '' !!}
@@ -220,7 +222,7 @@ $(document).ready(function() {
 	<tr id="kujibiki_name_block"@if ($kubun !== '9') style="display: none;"@endif>
 		<th><label for="kujibiki_name">ガチャリンランク</label></th>
 		<td>
-		<select name="kujibiki_name" id="kujibiki_name">
+		<select name="kujibiki_name" id="kujibiki_name" class="ui-select w-auto">
 		@foreach (\App\Http\Controllers\Admin\Promotions\CouponController::LOTTERY_RANKS as $rank)
 		<option value="{{ $rank }}" @selected($d('kujibiki_name') === $rank)>{{ $rank }}</option>
 		@endforeach
@@ -229,20 +231,20 @@ $(document).ready(function() {
 	</tr>
 	<tr>
 		<th><label for="attention0">注意事項</label></th>
-		<td{!! $bg('attention') !!}><input type="button" name="use_templete" id="use_templete" class="btnStyle" value="テンプレートを使用する" /><br />
+		<td{!! $bg('attention') !!}><x-ui.button size="sm" name="use_templete" id="use_templete" value="テンプレートを使用する" class="mb-2">テンプレートを使用する</x-ui.button><br />
 		@for ($i = 0; $i < 5; $i++)
-		<input type="text" name="attention[]" id="attention{{ $i }}" maxlength="100" size="100" value="{{ $attention[$i] ?? '' }}" class="writeArea" style="margin:2px 0;" /><br />
+		<input type="text" name="attention[]" id="attention{{ $i }}" maxlength="100" size="100" value="{{ $attention[$i] ?? '' }}" class="writeArea ui-input" style="margin:2px 0;" /><br />
 		@endfor
 		{!! $errors['attention'] ?? '' !!}</td>
 	</tr>
 </table>
 </fieldset>
-<div class="btnBox">
+<div class="mt-5 flex justify-end border-t border-line pt-4">
 <input type="hidden" name="cd" id="cd" value="{{ $cd }}" />
 <input type="hidden" name="act" id="act" value="up" />
-<input type="submit" name="send" id="send" class="btn btnStyleM" value="この内容で登録する" />
+<x-ui.button variant="primary" type="submit" name="send" id="send" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 </div>
 </form>
 </div>
-</div>
+</x-ui.card>
 @endsection

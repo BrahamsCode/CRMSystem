@@ -1,6 +1,7 @@
 {{--
 	プッシュ集計 - 詳細 — legacy: system/category3/push/push_history_detail.php
 	Variables: $rows (destinatarios), $kensu, $page, $maxrows, $query (list_page, list_kensu, master_cd, type), $activeAc
+	UI moderna (paso 1): x-ui.card/table y _pager; se conservan form_kensu, #kensu_act y los formularios 一覧に戻る / CSV出力.
 --}}
 @php
 	$pageTitle = 'プッシュ集計 - 詳細';
@@ -37,66 +38,56 @@ function kensuSet(parts){
 <input type="hidden" name="page" value="{{ $page }}" />
 </form>
 
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }}</p>
-
-<div>
-	<form action="{{ route('admin.promocion.push.history') }}" method="GET" style="margin-bottom: 20px;">
+<x-ui.card :title="$pageTitle" :description="$maxrows == 0 ? null : ($from + 1) . '件～' . min($from + $kensu, $maxrows) . '件目/' . $maxrows . '件中'" flush>
+<x-slot:actions>
+	<form action="{{ route('admin.promocion.push.history') }}" method="GET">
 		<input type="hidden" name="page" value="{{ $query['list_page'] ?? '' }}">
 		<input type="hidden" name="kensu" value="{{ $query['list_kensu'] ?? '' }}">
-		<input type="submit" value="一覧に戻る">
+		<x-ui.button size="sm" type="submit" value="一覧に戻る" icon="chevron-left">一覧に戻る</x-ui.button>
 	</form>
-	<form action="{{ $detailUrl }}" method="GET" style="margin-bottom: 20px;float: right; top: -45px; position: relative;">
+	<form action="{{ $detailUrl }}" method="GET">
 		<input type="hidden" name="csv_print" value="1">
 		<input type="hidden" name="list_page" value="{{ $query['list_page'] ?? '' }}">
 		<input type="hidden" name="list_kensu" value="{{ $query['list_kensu'] ?? '' }}">
 		<input type="hidden" name="master_cd" value="{{ $query['master_cd'] ?? '' }}">
 		<input type="hidden" name="type" value="{{ $query['type'] ?? '' }}">
-		<input type="submit" value="CSV出力">
+		<x-ui.button size="sm" type="submit" value="CSV出力" icon="download">CSV出力</x-ui.button>
 	</form>
-</div>
-
-@if ($maxrows == 0)
-
-	<p>該当のデータはありません。</p>
-
-@else
-
-	<div id="form">
-		<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">@include('admin.promocion.push._kensu')</select></p>
-	</div>
-
-	<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $maxrows) }}件目/{{ $maxrows }}件中</span></p>
-
-	<table class="tableBox2">
-		<tr>
-			<th>顧客名</th>
-			<th>電話番号</th>
-			<th>登録店舗</th>
-			<th>年齢</th>
-			<th>性別</th>
-			<th>職業</th>
-			<th>会員登録日</th>
-		</tr>
-		@foreach ($rows as $row)
-			<tr>
-				<td>{{ $row->name }}</td>
-				<td>{{ $row->tel }}</td>
-				<td>{{ $row->shop_name }}</td>
-				<td>{{ $row->age }}</td>
-				<td>{{ $row->kojin_sex }}</td>
-				<td>{{ $row->job }}</td>
-				<td>{{ $row->touroku_ymd }}</td>
-			</tr>
-		@endforeach
-	</table>
-
-	<ul class="btnBox2">
-		@include('admin.promocion.push._pager', ['url' => $detailUrl, 'params' => $query])
-	</ul>
-
+@if ($maxrows != 0)
+	<label for="kensu_act" class="text-[13px] text-muted">表示件数</label>
+	<select name="kensu_act" id="kensu_act" class="selectBox ui-select w-auto" onchange="kensuSet(this)">@include('admin.promocion.push._kensu')</select>
 @endif
-
-<!-- / .contents --></div>
+</x-slot:actions>
+@if ($maxrows == 0)
+	<x-ui.empty icon="inbox" title="該当のデータはありません。" />
+@else
+<x-ui.table>
+<x-slot:head>
+	<tr>
+		<th scope="col">顧客名</th>
+		<th scope="col">電話番号</th>
+		<th scope="col">登録店舗</th>
+		<th scope="col" class="is-num">年齢</th>
+		<th scope="col">性別</th>
+		<th scope="col">職業</th>
+		<th scope="col">会員登録日</th>
+	</tr>
+</x-slot:head>
+	@foreach ($rows as $row)
+		<tr>
+			<td class="font-semibold whitespace-nowrap">{{ $row->name }}</td>
+			<td class="whitespace-nowrap">{{ $row->tel }}</td>
+			<td>{{ $row->shop_name }}</td>
+			<td class="is-num">{{ $row->age }}</td>
+			<td>{{ $row->kojin_sex }}</td>
+			<td>{{ $row->job }}</td>
+			<td class="whitespace-nowrap">{{ $row->touroku_ymd }}</td>
+		</tr>
+	@endforeach
+</x-ui.table>
+<x-slot:footer>
+	@include('admin.promocion.push._pager', ['url' => $detailUrl, 'params' => $query])
+</x-slot:footer>
+@endif
+</x-ui.card>
 @endsection

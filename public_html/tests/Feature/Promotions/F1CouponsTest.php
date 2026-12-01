@@ -66,7 +66,7 @@ it('da de alta con hatuban, get_form y premio de ガチャリン, y modifica', f
         ->and($row->attention)->toBe('a<><>b')->and($row->disp_flg)->toBe('1')->and($row->coupon_kubun)->toBe('9');
     expect(DB::table('contents_master')->where('category', 'tb_c6_kujibiki')->where('field', 'coupon')->where('int_data', 30)->value('text_data'))->toBe('ゴールド');
 
-    $this->get(route('admin.promocion.coupons.edit', ['cd' => 1]))->assertOk()->assertSee('■マイクーポン 修正')
+    $this->get(route('admin.promocion.coupons.edit', ['cd' => 1]))->assertOk()->assertSee('<h2 class="ui-card__title">マイクーポン 修正</h2>', false)
         ->assertSee('name="time_limit_val2" maxlength="10" size="12" value="2026/12/31"', false)->assertSee('value="注意2"', false);
 
     $this->post(route('admin.promocion.coupons.edit'), ['act' => 'up', 'cd' => '1', 'tb_shop_cd' => '1', 'title' => '15%OFF', 'coupon_kubun' => '2', 'shouhi_point' => '5', 'limit_flg' => '5', 'time_limit' => '2027/01/15'])
@@ -86,8 +86,8 @@ it('muestra el detalle con la クーポン解析 de los usos', function () {
     DB::table('mailmag_master')->insert(['cd' => 50, 'type_flg' => 'coupon', 'type_data_cd' => 1, 'タイトル' => 'クーポン便', '配信総数' => 12, '配信日時' => '2026/11/01 10:00:00', 'search_display' => '店舗：本店<>性別：女性']);
 
     $this->get(route('admin.promocion.coupons.show', ['cd' => 1]))->assertOk()
-        ->assertSee('■クーポン 詳細')->assertSee('指定日付：2026/12/31まで')->assertSee('注意1<br/>', false)
-        ->assertSee('過去クーポン使用総数')->assertSee('<span style="font-size: 45px; font-weight: bold; color: #EE0000">1</span>', false)
+        ->assertSee('<h2 class="ui-card__title">クーポン 詳細</h2>', false)->assertSee('指定日付：2026/12/31まで')->assertSee('注意1<br/>', false)
+        ->assertSee('過去クーポン使用総数')->assertSee('<span class="text-[40px] font-extrabold text-danger">1</span>', false)
         ->assertSee('2026年11月')->assertSee('女性：1人,1', false)->assertSee('30～39歳：1人,1', false)->assertSee('会社員：1人,1', false)
         ->assertSee('クーポン便')->assertSee('店舗：本店<br />性別：女性', false)
         ->assertSee('修正する')->assertSee('削除する');
@@ -122,7 +122,7 @@ it('envía la クーポン por correo con el flujo común y la lista en sus 過�
     $mail = DB::table('mailmag_master')->where('cd', 80)->first();
     expect($mail->type_flg)->toBe('coupon')->and($mail->type_data_cd)->toBe(1);
 
-    $this->get(route('admin.promocion.coupons.mail.past'))->assertOk()->assertSee('■過去マイクーポンメール配信')->assertSee('<td>10%OFF</td>', false);
+    $this->get(route('admin.promocion.coupons.mail.past'))->assertOk()->assertSee('<h2 class="ui-card__title">過去マイクーポンメール配信</h2>', false)->assertSee('<td>10%OFF</td>', false);
 });
 
 /** Usos: cupón 4 dos veces hoy (cliente 7, tienda 1); cupón 1 el 20/11 (tienda 2) y hoy a las 4:00 (día anterior, tienda 1) */
@@ -155,7 +155,7 @@ it('cuenta los usos por periodo desde las 5:00 y lista sus usuarios', function (
 
     // 本日 (desde las 5:00): solo el cupón 4; el uso de las 4:00 es del día anterior
     $this->post(route('admin.promocion.coupons.stats'), ['shop_cd' => '-1'])->assertOk()
-        ->assertSee('■本日　利用されたクーポンの統計')->assertSee('<td>スタンプ</td>', false)->assertDontSee('<td>10%OFF</td>', false);
+        ->assertSee('<h2 class="ui-card__title">本日　利用されたクーポンの統計</h2>', false)->assertSee('<td>スタンプ</td>', false)->assertDontSee('<td>10%OFF</td>', false);
     $this->post(route('admin.promocion.coupons.stats'), ['shop_cd' => '-1', 'kikan_option' => '6', 'search_start' => '2026/11/20', 'search_end' => '2026/11/20'])->assertOk()
         ->assertSee('2026/11/20 ～ 2026/11/20')->assertSee('<td>10%OFF</td>', false)->assertDontSee('<td>スタンプ</td>', false);
 
