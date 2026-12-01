@@ -139,7 +139,7 @@ it('施術カテゴリー: carga con los textos del legacy (también en su URL l
     clientesSejutsuSeed();
 
     $this->get(route('admin.clientes.service-categories.index'))->assertOk()
-        ->assertSee('予約カテゴリー管理')->assertSee('■施術カテゴリー登録')->assertSee('■施術カテゴリー一覧')
+        ->assertSee('予約カテゴリー管理')->assertSee('<h2 class="ui-card__title">施術カテゴリー登録</h2>', false)->assertSee('<h2 class="ui-card__title">施術カテゴリー一覧</h2>', false)
         ->assertSee('最新から3件')->assertSee('カラー&amp;パーマ', false)->assertDontSee('削除済み')
         ->assertSee('<option value="-1" >全店舗</option>', false)->assertSee('value="この内容で登録する"', false);
     $this->get('/system/category1/biyou/sejutsu_cate.php?cd=1')->assertOk()

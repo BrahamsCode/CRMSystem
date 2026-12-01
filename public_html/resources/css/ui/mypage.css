@@ -1,0 +1,5 @@
+/*
+ * CSS propio del módulo マイページ (mypage/ del cliente), S4. UI moderna, paso 1 (Doc/contratos/UI-MODERNA.md §4, «CSS propio de un módulo»):
+ * solo lo que no sale con utilidades ni con x-ui.*, con clases propias de la pantalla y tokens --crm-* (sin colores
+ * sueltos). Lo importa app.css en su sitio fijo; nadie más toca app.css.
+ */

@@ -5,6 +5,7 @@ import collapse from '@alpinejs/collapse';
 
 import { enhanceLegacy } from './ui/legacy';
 import { themeStore } from './ui/theme';
+import './ui/fecha'; // window.YahhoCal: sustituye al calendario YUI del legacy (format1 de kartes, photos, 予約簡易)
 
 Alpine.plugin(collapse);
 

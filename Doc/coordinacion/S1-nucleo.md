@@ -87,6 +87,7 @@ Recibidos de S0 el 2026-11-26 (para la Cola, después de la Fase 1; S0 los asign
 
 ## Hecho
 
+- **UI moderna, préstamo S2 P3 y cola común (2026-12-01):** clientes P3 1/4 (`3d67c93`) y 2/4 (`89e85dc`); imports fijos de CSS por módulo en `app.css` (`95602c7`); puente: `margin-inline`, `max-width` en campos, fieldset `min-width: 0`, datepicker de jQuery UI con tokens (`5044df6`); título del topbar sin doble escape (`82291b4`); CKEditor en oscuro (`8b31867`); YahhoCal sustituido por `resources/js/ui/fecha.js` (`5deca17`). Pruebas de arquitectura nuevas: props `{{ }}` en `x-ui.*`, orden de imports, sin `js/cal/`. Partes 3/4 y 4/4 de la P3 pasaron a S4.
 - **policy.xml de ImageMagick (2026-11-30):** solo formatos de foto (leer JPEG/PNG/GIF/WEBP/HEIC/AVIF/TIFF/BMP, escribir JPEG/PNG/GIF/WEBP), todo lo demás prohibido (SVG, MVG, MSL, text, ephemeral, URL, PS, PDF, XPS, @archivo, delegados) y límites de recursos; `ImagickPolicyTest` (solo con la política montada); 26 pruebas de subida en verde en el contenedor con la política.
 - **Revisión cruzada de S4 y layout (2026-11-30):** consultas fijas del layout una vez por petición (`RequestMemo`, se vacía con escrituras y ROLLBACK) y árbol de エリア en una consulta (category3: 31 → 7). Arreglados #1, #2, #4, #6 y #7 de `revision-cruzada-nucleo.md`; #3, #5, #8 y #9 documentados. `LegacyCsv` con `charset=Shift_JIS`. La revisión cruzada de operaciones pasó a S4 (S0).
 - **Endurecimiento, Tarea A + previos (2026-11-30):**

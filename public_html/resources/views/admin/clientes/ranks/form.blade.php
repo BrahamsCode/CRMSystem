@@ -73,73 +73,44 @@ function numbersonly(myfield, e, dec) {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■顧客ランク {{ $mode }}</p>
-
-<div>
-<form method="post" name="form1" id="form1" class="form" action="{{ $rank ? route('admin.clientes.ranks.update', [$type, $rank->cd]) : route('admin.clientes.ranks.store', $type) }}">
+<form method="post" name="form1" id="form1" action="{{ $rank ? route('admin.clientes.ranks.update', [$type, $rank->cd]) : route('admin.clientes.ranks.store', $type) }}">
 @csrf
 @if ($rank)
 @method('PUT')
 @endif
+<x-ui.card :title="'顧客ランク ' . $mode" :description="$title">
+<fieldset class="m-0 border-0 p-0">
+<legend class="sr-only">{{ $title }}</legend>
 
-<fieldset>
-<legend>{{ $title }}</legend>
+<x-ui.field label="表示フラグ">
+<ul class="ui-choices">
+<li><label class="ui-check" for="hyouji_flg1"><input type="radio" name="hyouji_flg" id="hyouji_flg1" class="checkBtn" value="1" @checked($hyoujiFlg != '9') /><span>表示</span></label></li>
+<li><label class="ui-check" for="hyouji_flg2"><input type="radio" name="hyouji_flg" id="hyouji_flg2" class="checkBtn" value="9" @checked($hyoujiFlg == '9') /><span>非表示</span></label></li>
+</ul>
+</x-ui.field>
 
-<table class="tableBox">
+<x-ui.input name="name" label="ランク名" :value="old('name', $rank?->name)" required />
 
-	<tr>
-		<th><label for="hyouji_flg1">表示フラグ</label></th>
-		<td>
-		<ul>
-		<li><input type="radio" name="hyouji_flg" id="hyouji_flg1" class="checkBtn" value="1" @checked($hyoujiFlg != '9') />
-		<label for="hyouji_flg1">表示</label></li>
-		<li><input type="radio" name="hyouji_flg" id="hyouji_flg2" class="checkBtn" value="9" @checked($hyoujiFlg == '9') />
-		<label for="hyouji_flg2">非表示</label></li>
-		</ul>
-		</td>
-	</tr>
-
-	<tr>
-		<th><label for="name">ランク名<em>※</em></label></th>
-		<td{!! $errors->has('name') ? ' class="Ng"' : '' !!}>
-		<input type="text" name="name" id="name" class="inputL" value="{{ old('name', $rank?->name) }}" />
-		@if ($errors->has('name'))<br />{{ $errors->first('name') }}@endif
-		</td>
-	</tr>
-
-	<tr>
-		<th><label for="jyouken1">適用条件<em>※</em></label></th>
-		<td{!! $errors->has('jyouken') ? ' class="Ng"' : '' !!}>
-		期間内の{{ $rankName }}が&nbsp;
-		<input type="text" name="jyouken1" id="jyouken1" class="inputS" value="{{ old('jyouken1', $rank?->jyouken1) }}" maxlength="9" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" />{{ $rankUnit }}以上
-		&emsp;～&emsp;
-		<input type="text" name="jyouken2" id="jyouken2" class="inputS" value="{{ old('jyouken2', $rank?->jyouken2) }}" maxlength="9" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" />{{ $rankUnit }}未満
-		@if ($errors->has('jyouken'))<br />{{ $errors->first('jyouken') }}@endif</td>
-	</tr>
-
-</table>
+<x-ui.field label="適用条件" for="jyouken1" required :error="$errors->first('jyouken')" class="mb-0">
+<div class="flex flex-wrap items-center gap-2">
+<span>期間内の{{ $rankName }}が</span>
+<input type="text" name="jyouken1" id="jyouken1" class="ui-input w-32 tnum" value="{{ old('jyouken1', $rank?->jyouken1) }}" maxlength="9" inputmode="numeric" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" @if ($errors->has('jyouken')) aria-invalid="true" @endif /><span>{{ $rankUnit }}以上</span>
+<span class="text-faint">～</span>
+<label for="jyouken2" class="sr-only">適用条件 (上限)</label>
+<input type="text" name="jyouken2" id="jyouken2" class="ui-input w-32 tnum" value="{{ old('jyouken2', $rank?->jyouken2) }}" maxlength="9" inputmode="numeric" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" @if ($errors->has('jyouken')) aria-invalid="true" @endif /><span>{{ $rankUnit }}未満</span>
+</div>
+</x-ui.field>
 </fieldset>
 
-
-
-<div class="btnBox">
+<x-slot:footer>
 <input type="hidden" name="cd" id="cd" value="{{ $rank?->cd }}" />
 <input type="hidden" name="act" id="act" value="{{ $rank ? 'update' : 'new' }}" />
-<input type="button" name="dummy_back_input" id="dummy_back_input" class="btnStyleM" value="　　一覧に戻る　　" onclick="document.back_btn.submit()" />
-<input type="button" name="enter" id="enter" class="btn btnStyleM" value="この内容で登録する" onclick="document.form1.submit()" />
-</div>
-
-
-
+<x-ui.button variant="ghost" name="dummy_back_input" id="dummy_back_input" value="　　一覧に戻る　　" onclick="document.back_btn.submit()" icon="chevron-left">一覧に戻る</x-ui.button>
+<x-ui.button variant="primary" name="enter" id="enter" class="btn" value="この内容で登録する" onclick="document.form1.submit()" icon="check">この内容で登録する</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-<form name="back_btn" id="back_btn" action="{{ route('admin.clientes.ranks') }}" method="get" style="display: none">
+<form name="back_btn" id="back_btn" action="{{ route('admin.clientes.ranks') }}" method="get" class="displayNone">
 </form>
-
-
-
-<!-- / .form --></div>
-
-<!-- / .contents --></div>
 @endsection

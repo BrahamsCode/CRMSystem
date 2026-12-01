@@ -28,7 +28,7 @@ it('カードリーダーモード設定: carga en su URL legacy y, sin la fila 
     expect(DB::table('tb_felica_mode')->where('cd', 2)->exists())->toBeFalse();
 
     $this->get('/system/category1/config/felica_mode.php')->assertOk()
-        ->assertSee('■カードリーダーモード設定')->assertSee('運用モード')->assertSee('入室強制モード')->assertSee('退室強制モード')
+        ->assertSee('<h2 class="ui-card__title">カードリーダーモード設定</h2>', false)->assertSee('運用モード')->assertSee('入室強制モード')->assertSee('退室強制モード')
         ->assertSee('カード重複読込時間間隔の設定')->assertSee('テスト')
         ->assertSee('value="0" checked', false);
 
@@ -48,7 +48,7 @@ it('カードリーダーモード設定: carga en su URL legacy y, sin la fila 
         ->and(DB::table('tb_felica_mode')->count())->toBe(2);
 
     $this->get(route('admin.clientes.reader-mode'))->assertOk()
-        ->assertSee('<li class="modeSelected" onclick="modeSelect(0)">運用モード</li>', false)
+        ->assertSee('<li class="modeSelected" onclick="modeSelect(0)" role="button" tabindex="0" aria-pressed="true"', false)
         ->assertSee('<option value="1800" selected="selected">30分</option>', false);
 });
 
@@ -64,14 +64,14 @@ it('カード管理: lista tb_user_card con filtro, elige socio sin tarjeta y la
     DB::table('tb_play_time')->insert(['cd' => 1, 'staff_cd' => $free->cd, 'syukkinbi' => clientesC7Epoch('2026-05-01 00:00'), 'felica_no' => '']);
 
     $this->get('/system/category1/config/card_new.php')->assertOk()
-        ->assertSee('■カード管理')->assertSee('<span class="text3L attention">2</span>件見つかりました。', false)
-        ->assertSee('持主太郎')->assertSee('2026/05/02')->assertSee('value="生徒登録"', false)->assertSee('登録モード');
+        ->assertSee('<h2 class="ui-card__title">カード管理</h2>', false)->assertSee('<span class="text3L attention">2</span>件見つかりました。', false)
+        ->assertSee('持主太郎')->assertSee('2026/05/02')->assertSee('value="生徒登録">', false)->assertSee('登録モード');
 
     $this->get(route('admin.clientes.cards', ['card_flg' => '0']))->assertOk()
         ->assertSee('BBB222')->assertDontSee('AAA111');
 
     $this->post(route('admin.clientes.cards.select'), ['felica_no' => 'BBB222', 'card_no' => 'C-02', 'felica_add' => 'up'])->assertOk()
-        ->assertSee('■生徒選択一覧')->assertSee('カードナンバー:<span class="attention">C-02</span>', false)
+        ->assertSee('<h2 class="ui-card__title">生徒選択一覧</h2>', false)->assertSee('カードナンバー:<span class="attention">C-02</span>', false)
         ->assertSee('生徒花子')->assertSee('hanako@...')->assertDontSee('持主太郎');
 
     $this->post(route('admin.clientes.cards.store'), ['staff_cd' => $free->cd, 'felica_no' => 'BBB222', 'felica_set_flg' => 'up'])
@@ -88,14 +88,14 @@ it('カード管理: lista tb_user_card con filtro, elige socio sin tarjeta y la
     // 登録モード desde カード管理
     $this->post(route('admin.clientes.cards.mode'), ['felica_mode' => '9', 'felica_mode_up' => 'up'])->assertRedirect(route('admin.clientes.cards'));
     expect(DB::table('tb_felica_mode')->where('cd', 2)->value('mode'))->toBe('9');
-    $this->get(route('admin.clientes.cards'))->assertSee('<li class="modeSelected" onclick="modeSelect(3)">登録モード</li>', false);
+    $this->get(route('admin.clientes.cards'))->assertSee('<li class="modeSelected" onclick="modeSelect(3)" role="button" tabindex="0" aria-pressed="true"', false);
 });
 
 // ---------------------------------------------------------------- メールコメント
 
 it('メールコメント: guarda los dos comentarios con get_form2() en la fila cd = 2 y exige ambos', function () {
     $this->get('/system/category1/config/mail_comment.php')->assertOk()
-        ->assertSee('■メールコメント登録')->assertSee('入室コメント')->assertSee('※{生徒名}と入力された箇所には生徒の名前が挿入されます。');
+        ->assertSee('<h2 class="ui-card__title">メールコメント登録</h2>', false)->assertSee('入室コメント')->assertSee('※{生徒名}と入力された箇所には生徒の名前が挿入されます。');
 
     $this->post(route('admin.clientes.mail-comment.update'), ['nyushitsu_komento' => '入室', 'taishitsu_komento' => ''])
         ->assertRedirect(route('admin.clientes.mail-comment'));
@@ -117,7 +117,7 @@ it('学年設定: alta con hatuban (cate_order = cd), edición y borrado; クラ
     DB::table('hatuban')->insert(['koumoku' => 'tb_schoolyear_config', 'kazu' => 5]);
 
     $this->get('/system/category1/config/schoolyear_config.php')->assertOk()
-        ->assertSee('■学年登録')->assertSee('■学年一覧')->assertSee('学年は登録されていません。');
+        ->assertSee('<h2 class="ui-card__title">学年登録</h2>', false)->assertSee('<h2 class="ui-card__title">学年一覧</h2>', false)->assertSee('学年は登録されていません。');
 
     $this->post(route('admin.clientes.school-years.store'), ['cate_name' => '   ', 'act' => 'new'])->assertRedirect();
     $this->post(route('admin.clientes.school-years.store'), ['cate_name' => '小学1年 <A>', 'act' => 'new'])->assertOk()->assertSee('登録中です。');
@@ -135,7 +135,7 @@ it('学年設定: alta con hatuban (cate_order = cd), edición y borrado; クラ
 
     $this->post(route('admin.clientes.school-classes.store'), ['cate_name' => 'Aクラス', 'act' => 'new'])->assertOk();
     expect(DB::table('tb_schoolclass_config')->value('cate_name'))->toBe('Aクラス');
-    $this->get('/system/category1/config/schoolclass_config.php')->assertOk()->assertSee('■クラス一覧')->assertSee('Aクラス');
+    $this->get('/system/category1/config/schoolclass_config.php')->assertOk()->assertSee('<h2 class="ui-card__title">クラス一覧</h2>', false)->assertSee('Aクラス');
 });
 
 // ---------------------------------------------------------------- 入退室一覧

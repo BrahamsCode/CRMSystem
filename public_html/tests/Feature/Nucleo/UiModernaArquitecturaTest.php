@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use IlluminateSupportStr;
 
 /*
  * Prueba de arquitectura de la fase de UI moderna (Doc/planificacion/fase-ui-moderna.md, paso 0 punto 7;
@@ -48,4 +49,58 @@ it('los componentes x-ui.* no llevan colores sueltos: usan los tokens --crm-*', 
     // #rgb/#rrggbb o rgb(...) escritos en una vista de componentes o del layout moderno
     expect(vistasCon('/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(/', resource_path('views/components/ui'), resource_path('views/layouts/moderna')))
         ->toBe([]);
+});
+
+it('ninguna vista pasa {{ }} a un prop de x-ui.*: Blade lo escapa y el componente lo vuelve a escapar', function () {
+    // Props declarados en @props de cada componente (en camelCase, como los recibe la vista)
+    $props = collect(File::files(resource_path('views/components/ui')))
+        ->mapWithKeys(function ($f) {
+            preg_match('/@props\(\[(.*?)\]\)/s', $f->getContents(), $m);
+            preg_match_all("/'([A-Za-z]+)'(?:\s*=>)?/", $m[1] ?? '', $n);
+
+            return [str_replace('.blade.php', '', $f->getFilename()) => $n[1]];
+        });
+
+    // <x-ui.button href="{{ $url }}"> → & sale como &amp;amp;. Se escribe :href="$url" (los atributos que no son props
+    // pasan por $attributes y se escapan una sola vez: onclick="f({{ $n }})" está bien)
+    $malas = [];
+    foreach (['admin', 'layouts', 'components'] as $carpeta) {
+        foreach (File::allFiles(resource_path("views/$carpeta")) as $f) {
+            preg_match_all('/<x-ui\.([a-z-]+)((?:\s+[^\s=>"\']+(?:="[^"]*")?)*)\s*\/?>/', $f->getContents(), $tags, PREG_SET_ORDER);
+            foreach ($tags as [$tag, $componente, $atributos]) {
+                preg_match_all('/\s([a-z][a-z-]*)="([^"]*)"/', $atributos, $pares, PREG_SET_ORDER);
+                foreach ($pares as [, $nombre, $valor]) {
+                    if (str_contains($valor, '{{') && in_array(Str::camel($nombre), $props[$componente] ?? [], true)) {
+                        $malas[] = $f->getRelativePathname() . ": x-ui.$componente $nombre";
+                    }
+                }
+            }
+        }
+    }
+
+    expect($malas)->toBe([]);
+});
+
+it('app.css importa el CSS de cada módulo en su orden fijo, entre paginas.css y puente.css', function () {
+    $orden = ['paginas', 'clientes', 'reservas', 'ventas', 'promocion', 'mypage', 'contenido', 'operaciones', 'nucleo', 'puente'];
+    preg_match_all("#@import '\./ui/([a-z]+)\.css';#", File::get(resource_path('css/app.css')), $m);
+
+    expect(array_values(array_intersect($m[1], $orden)))->toBe($orden);
+    foreach ($orden as $modulo) {
+        expect(resource_path("css/ui/$modulo.css"))->toBeFile();
+    }
+});
+
+it('ninguna vista carga el calendario YUI del legacy (YahhoCal.js, js/cal/, calendar.css): window.YahhoCal lo da resources/js/ui/fecha.js', function () {
+    expect(vistasCon('#js/cal/|system/css/calendar\.css#', resource_path('views')))->toBe([]);
+
+    // El adaptador conserva la API que llaman las vistas (format1 → format.padZero + render) y el formato 2009/12/01
+    $fecha = File::get(resource_path('js/ui/fecha.js'));
+    expect(File::get(resource_path('js/app.js')))->toContain("import './ui/fecha'")
+        ->and($fecha)->toContain("format: { delimiter: '/', padZero: false }")
+        ->and($fecha)->toContain('render(inputId, monthId, dateId, insertId)')
+        ->and($fecha)->toContain('window.YahhoCal = createYahhoCal()');
+    foreach (['admin/clientes/kartes/form', 'admin/clientes/photos/form', 'admin/reservas/simple/form'] as $vista) {
+        expect(File::get(resource_path("views/$vista.blade.php")))->toContain('onclick="format1(this.id);"')->toContain('YahhoCal.render(id);');
+    }
 });

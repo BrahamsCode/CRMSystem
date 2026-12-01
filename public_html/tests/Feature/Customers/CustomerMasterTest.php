@@ -17,11 +17,11 @@ it('carga 顧客グループ desde el menú del legacy con formulario y lista va
     $this->get('/system/category1/customer/customer_group_category_new.php')
         ->assertOk()
         ->assertSee('顧客グループ管理 - ', false)
-        ->assertSee('■顧客グループ 登録')
+        ->assertSee('<h2 class="ui-card__title">顧客グループ 登録</h2>', false)
         ->assertSee('顧客グループ初期値')
         ->assertSee('この値を新規顧客の初期値として使用する')
         ->assertSee('この内容で登録する')
-        ->assertSee('■顧客グループ一覧')
+        ->assertSee('<h2 class="ui-card__title">顧客グループ一覧</h2>', false)
         ->assertSee('顧客グループは登録されていません。');
 });
 
@@ -105,7 +105,7 @@ it('初回来店動機: carga desde el menú, alta y borrado', function () {
     $this->get('/system/category1/customer/raiten_douki.php')
         ->assertOk()
         ->assertSee('来店動機管理 - ', false)
-        ->assertSee('■来店動機 登録')
+        ->assertSee('<h2 class="ui-card__title">来店動機 登録</h2>', false)
         ->assertDontSee('初期値')
         ->assertSee('来店動機は登録されていません。');
 
@@ -121,12 +121,12 @@ it('初回来店動機: carga desde el menú, alta y borrado', function () {
     expect(VisitMotive::withDeleted()->find($motive->cd)->disp_flg)->toBe('9');
 });
 
-it('顧客レベル: numera con hatuban y usa los botones de imagen', function () {
+it('顧客レベル: numera con hatuban y muestra 修正/削除', function () {
     DB::table('hatuban')->insert(['koumoku' => 'tb_customer_level', 'kazu' => 7]);
 
     $this->get('/system/category1/customer/customer_level_category_new.php')
         ->assertOk()
-        ->assertSee('■顧客レベル 登録')
+        ->assertSee('<h2 class="ui-card__title">顧客レベル 登録</h2>', false)
         ->assertSee('顧客レベルは登録されていません。');
 
     $this->post(route('admin.clientes.levels.store'), ['name' => 'ゴールド'])->assertRedirect(route('admin.clientes.levels'));
@@ -136,7 +136,7 @@ it('顧客レベル: numera con hatuban y usa los botones de imagen', function (
         ->and(DB::table('hatuban')->where('koumoku', 'tb_customer_level')->value('kazu'))->toBe(8);
 
     $this->get(route('admin.clientes.levels'))
-        ->assertSee('btn_revise_off.gif', false)
+        ->assertSee('onclick="submitChk2(1); return false;"', false)
         ->assertSee('1件の該当結果を表示しています。');
 });
 

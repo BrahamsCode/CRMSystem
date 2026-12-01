@@ -812,4 +812,110 @@
         display: inline-flex;
         margin: 0;
     }
+
+    /* Calendario emergente de window.YahhoCal (resources/js/ui/fecha.js), colgado de <body> */
+    .crm-cal {
+        position: absolute;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: 268px;
+        padding: 10px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        box-shadow: var(--crm-shadow-lg);
+        font-family: var(--crm-font-sans);
+        font-size: 13px;
+    }
+    .crm-cal[hidden] {
+        display: none;
+    }
+    .crm-cal button {
+        margin: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    .crm-cal__head {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 6px;
+    }
+    .crm-cal__title {
+        flex: 1;
+        font-weight: 800;
+        text-align: center;
+    }
+    .crm-cal__nav,
+    .crm-cal__close {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--crm-radius-ctl);
+        color: var(--crm-muted);
+        font-size: 18px;
+        line-height: 1;
+    }
+    .crm-cal__close {
+        font-size: 16px;
+    }
+    .crm-cal__nav:hover,
+    .crm-cal__close:hover {
+        background: var(--crm-surface-2);
+        color: var(--crm-ink);
+    }
+    .crm-cal__grid {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    .crm-cal__grid th {
+        padding: 4px 0;
+        border: 0;
+        background: none;
+        color: var(--crm-muted);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-align: center;
+    }
+    .crm-cal__grid td {
+        padding: 1px;
+        border: 0;
+        background: none;
+        text-align: center;
+    }
+    .crm-cal__day {
+        width: 100%;
+        height: 32px;
+        border-radius: var(--crm-radius-ctl);
+        font-variant-numeric: tabular-nums;
+    }
+    .crm-cal__day:hover {
+        background: var(--crm-surface-2);
+    }
+    .crm-cal .is-sun,
+    .crm-cal .is-sun .crm-cal__day {
+        color: var(--crm-danger);
+    }
+    .crm-cal .is-sat,
+    .crm-cal .is-sat .crm-cal__day {
+        color: var(--crm-info);
+    }
+    .crm-cal .crm-cal__day.is-today {
+        background: var(--crm-accent-soft);
+        color: var(--crm-accent-soft-fg);
+        font-weight: 800;
+    }
+    .crm-cal .crm-cal__day.is-selected {
+        background: var(--crm-accent);
+        color: var(--crm-on-accent);
+        font-weight: 800;
+    }
 }

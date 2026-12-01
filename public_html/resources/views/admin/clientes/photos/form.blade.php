@@ -21,10 +21,7 @@
 @endphp
 
 @section('css')
-<script type="text/javascript" src="{{ asset('legacy/system/js/cal/YahhoCal.js') }}"></script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/cal/GCalHolidays.js') }}"></script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/cal/yuiloader-dom-event.js') }}"></script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/cal/calendar-min.js') }}"></script>
+{{-- inc/cal.php (calendario): window.YahhoCal lo da resources/js/ui/fecha.js (sin YUI ni calendar.css); mismo format1 y formato 2009/12/01 --}}
 <script type="text/javascript">
 function format1(id) {
 	YahhoCal.format.padZero = true;
@@ -32,7 +29,6 @@ function format1(id) {
 }
 </script>
 
-<link type="text/css" rel="stylesheet" href="{{ asset('legacy/system/css/calendar.css') }}" media="all">
 @endsection
 
 @section('js')

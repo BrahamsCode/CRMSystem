@@ -57,140 +57,72 @@ function sortRow (url) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■{{ $pageTitle }} 登録</p>
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ $item ? route($routeName . '.update', $item->cd) : route($routeName . '.store') }}" onsubmit="return submitChk()">
+<form method="post" name="form1" id="form1" action="{{ $item ? route($routeName . '.update', $item->cd) : route($routeName . '.store') }}" onsubmit="return submitChk()">
 @csrf
 @if ($item)
 @method('PUT')
 @endif
-
-@if (! ($screen === 'motive'))
-<fieldset>
-<legend>{{ $pageTitle }}情報</legend>
-@endif
-
-<table class="tableBox">
-
-<tr>
-@if ($isLevel)
-<th>{{ $pageTitle }}名</th>
-@else
-<th><label for="name">{{ $pageTitle }}名</label></th>
-@endif
-<td>
-<input type="text" name="name" id="name" class="writeArea" value="{{ old('name', $item?->name) }}" />
-</td>
-</tr>
+<x-ui.card :title="$pageTitle . ' 登録'" :description="$screen === 'motive' ? null : $pageTitle . '情報'">
+<x-ui.input name="name" :label="$pageTitle . '名'" :value="old('name', $item?->name)" />
 @if ($isGroup)
-
-<tr>
-<th><label for="default_flg">{{ $pageTitle }}初期値</label></th>
-<td>
-<input type="checkbox" name="default_flg" id="default_flg" class="checkBtn" value="1" @checked(old('default_flg', $item?->default_flg) == '1') /><label for="default_flg">この値を新規顧客の初期値として使用する<span class="attention">(選択できるのは1項目のみで、以前の設定はクリアされます)</span></label>
-</td>
-</tr>
+<x-ui.field :label="$pageTitle . '初期値'" class="mb-0">
+<label class="ui-check" for="default_flg"><input type="checkbox" name="default_flg" id="default_flg" class="checkBtn" value="1" @checked(old('default_flg', $item?->default_flg) == '1') /><span>この値を新規顧客の初期値として使用する<span class="attention">(選択できるのは1項目のみで、以前の設定はクリアされます)</span></span></label>
+</x-ui.field>
 @endif
-
-</table>
-
-@if (! ($screen === 'motive'))
-</fieldset>
-@endif
-
-<div class="btnBox">
+<x-slot:footer>
 @if ($item)
-<input type="submit" name="enter" id="revise"@unless ($isLevel) class="btnStyleM"@endunless value="この内容で修正する" />
 <input type="hidden" name="act"@unless ($isGroup) id="act"@endunless value="up" />
 <input type="hidden" name="cd"@unless ($isGroup) id="cd"@endunless value="{{ $item->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する" icon="check">この内容で修正する</x-ui.button>
 @else
-<input type="submit" name="enter" id="reivse"@unless ($isLevel) class="btnStyleM"@endunless value="この内容で登録する" />
 <input type="hidden" name="act"@unless ($isGroup) id="act"@endunless value="new" />
+<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する" icon="plus">この内容で登録する</x-ui.button>
 @endif
-</div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
-<div class="form">
-@if ($items->count() > 0)
-
-@if ($isLevel)
-<p class="textCenter">{{ $items->count() }}件の該当結果を表示しています。</p>
-@else
-<p>{{ $items->count() }}件の該当結果を表示しています。<br /></p>
-@endif
-
-<table class="tableBox2">
-	<tr>
-		<th>{{ $pageTitle }}名</th>
+<x-ui.card :title="$pageTitle . '一覧'" :description="$items->count() > 0 ? $items->count() . '件の該当結果を表示しています。' : null" flush>
+<x-ui.table :empty="$pageTitle . 'は登録されていません。'">
+<x-slot:head><tr>
+<th scope="col">{{ $pageTitle }}名</th>
 @if ($isGroup)
-		<th>初期値</th>
+<th scope="col">初期値</th>
 @endif
-		<th>修正・削除</th>
-		<th>並び</th>
-	</tr>
-
+<th scope="col" class="is-num">修正・削除</th>
+<th scope="col">並び</th>
+</tr></x-slot:head>
 @foreach ($items as $row)
-@if ($loop->index % 2 != 0)
-	<tr class="tableBg">
-@else
-	<tr>
-@endif
-	<td>{{ $row->name }}</td>
+<tr>
+<td class="font-bold">{{ $row->name }}</td>
 @if ($isGroup)
-	<td width="50" class="attention">@if ($row->default_flg == '1')選択中@else&nbsp;@endif</td>
+<td>@if ($row->default_flg == '1')<x-ui.badge variant="accent">選択中</x-ui.badge>@endif</td>
 @endif
-	<td class="textCenter" width="{{ $isGroup ? 130 : 100 }}">
-@if ($isLevel)
-	<a href="{{ route($routeName, ['cd' => $row->cd]) }}"><img src="{{ asset('legacy/system/img/btn_revise_off.gif') }}" width="40" height="20" alt="修正" /></a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $loop->iteration }}); return false;"><img src="{{ asset('legacy/system/img/btn_delete_off.gif') }}" width="40" height="20" alt="削除" /></a>
-@else
-	<a href="{{ route($routeName, ['cd' => $row->cd]) }}" class="btnStyle">修正</a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $loop->iteration }}); return false;" class="btnStyle">削除</a>
-@endif
-
-	<form method="post" name="form_{{ $loop->iteration }}" id="form_{{ $loop->iteration }}" class="displayNone" action="{{ route($routeName . '.destroy', $row->cd) }}">
-	@csrf
-	@method('DELETE')
-	<input type="hidden" name="act" class="btn" value="del">
-	<input type="hidden" name="cd" class="btn" value="{{ $row->cd }}">
-	<input type="submit" name="delete" class="btn" value="削除する">
-	</form>
-	</td>
-
-	<td style="width: 3em;">{{ $loop->iteration }}
-	<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
-	<li><a href="#" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'up']) }}'); return false;">▲</a></li>
-	{{-- ▼ como el legacy (raiten_douki_frm.php): sus condiciones usan $page/$maxpage sin definir, así que ▲ y ▼ salen en todas las filas --}}
-	<li><a href="#" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'down']) }}'); return false;">▼</a></li>
-	</ul>
-
-	</td>
-  </tr>
-@endforeach
-
-</table>
-@else
-{{ $pageTitle }}は登録されていません。
-@endif
-
-<ul class="btnBox2">
-</ul>
-
+<td class="is-num whitespace-nowrap">
+<x-ui.button size="sm" variant="ghost" icon="pencil" :href="route($routeName, ['cd' => $row->cd])">修正</x-ui.button>
+<x-ui.button size="sm" variant="ghost" icon="trash" class="text-danger" onclick="submitChk2({{ $loop->iteration }}); return false;">削除</x-ui.button>
+<form method="post" name="form_{{ $loop->iteration }}" id="form_{{ $loop->iteration }}" class="displayNone" action="{{ route($routeName . '.destroy', $row->cd) }}">
+@csrf
+@method('DELETE')
+<input type="hidden" name="act" class="btn" value="del">
+<input type="hidden" name="cd" class="btn" value="{{ $row->cd }}">
+<input type="submit" name="delete" class="btn" value="削除する">
+</form>
+</td>
+<td>
+<div class="crm-rank">
+<span class="tnum">{{ $loop->iteration }}</span>
+<a href="#" class="crm-rank__btn" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'up']) }}'); return false;" aria-label="上へ">▲</a>
+{{-- ▼ como el legacy (raiten_douki_frm.php): sus condiciones usan $page/$maxpage sin definir, así que ▲ y ▼ salen en todas las filas --}}
+<a href="#" class="crm-rank__btn" onclick="sortRow('{{ route($routeName . '.sort', ['cd' => $row->cd, 'kind' => 'down']) }}'); return false;" aria-label="下へ">▼</a>
 </div>
+</td>
+</tr>
+@endforeach
+</x-ui.table>
+</x-ui.card>
 
-<!-- / .contents --></div>
-
-<form method="post" id="sort_form" action="" style="display:none">
+<form method="post" id="sort_form" action="" class="displayNone">
 @csrf
 </form>
 @endsection

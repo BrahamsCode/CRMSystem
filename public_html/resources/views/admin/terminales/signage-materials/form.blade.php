@@ -141,8 +141,8 @@ $(document).ready(function() {
 			<span class="cnt-muted">1280 x 1024</span>
 			<input type="hidden" name="pic_extension[{{ $x }}]" value="{{ $picExtensions[$x] ?? '' }}" />
 			<div class="cnt-options">
-				<x-ui.radio name="pic_flg[{{ $x }}]" value="1" label="表示する" :checked="($picFlags[$x] ?? null) == '1'" />
-				<x-ui.radio name="pic_flg[{{ $x }}]" value="0" label="しない" :checked="($picFlags[$x] ?? null) != '1'" />
+				<x-ui.radio :name="'pic_flg[' . $x . ']'" value="1" label="表示する" :checked="($picFlags[$x] ?? null) == '1'" />
+				<x-ui.radio :name="'pic_flg[' . $x . ']'" value="0" label="しない" :checked="($picFlags[$x] ?? null) != '1'" />
 			</div>
 		</div>
 	</div>

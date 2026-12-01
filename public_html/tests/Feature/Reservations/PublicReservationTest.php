@@ -90,7 +90,13 @@ it('carga r/index.php con las tiendas, el formulario y el id de sesión en sess'
         ->assertSee('name="free_koumoku[1]"', false)
         ->assertSee('/r/js/main.js', false);
 
-    $this->get('/reserve/index.php')->assertOk()->assertSee('予約フォーム')->assertSee('href="css/main.css', false);
+    // UI moderna (paso 3): una sola hoja de Vite en r/ y reserve/; el JS del legacy no cambia (contrato)
+    $this->get('/reserve/index.php')->assertOk()->assertSee('予約フォーム')
+        ->assertSee('/build/assets/reserva-', false)
+        ->assertDontSee('bootstrap.min.css', false)->assertDontSee('css/main.css', false)->assertDontSee('icheck/skins', false)
+        ->assertSee('/common/bootstrap-3.3.6-dist/js/bootstrap-dialog.min.js', false)->assertSee('/common/icheck/icheck.min.js', false)
+        ->assertSee('/r/js/common.js', false)->assertSee('/r/js/main.js', false)
+        ->assertSee('<p class="rv-brand" id="rvShopName">', false);
 });
 
 it('r/index.php responde como el legacy sin マイコレ o sin tienda con 店舗グループ', function () {

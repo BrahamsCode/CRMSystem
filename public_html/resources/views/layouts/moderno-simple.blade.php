@@ -16,8 +16,9 @@
 @php
     $legacyUi = app(\App\Services\Nucleo\LegacyUi::class);
     $withLegacyJs = $__env->hasSection('jquery');
-    $title = trim($__env->yieldContent('title'));
-    $heading = $__env->hasSection('heading') ? trim($__env->yieldContent('heading')) : $legacyUi->pageHeading($title);
+    // Las secciones llegan escapadas (HTML): texto plano y {{ }} abajo, para escapar una sola vez
+    $title = trim($legacyUi->sectionText($__env->yieldContent('title')));
+    $heading = $__env->hasSection('heading') ? trim($legacyUi->sectionText($__env->yieldContent('heading'))) : $legacyUi->pageHeading($title);
     $legacyContent = $__env->hasSection('legacy');
 @endphp
 <!DOCTYPE html>

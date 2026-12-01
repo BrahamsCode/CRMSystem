@@ -1,0 +1,310 @@
+/* ===========================================================
+   Módulo ventas (S2): 売上データ作成フォーム (admin/ventas/sales/form).
+   Sustituye a legacy/system/category1/karute_menu/css/karute_frm.css: mismos ids que leen los JS de la pantalla
+   (#menuTab li div.on, #menuPallet > li, #kaiinBtn, #staffRemove, #dialogWindow…), con tokens y maqueta responsive.
+   Las filas de #selectedMenuTbl / #selectedWaribikiTbl / #kaiinSearchResult las pinta el JS (tr > td + .btn.btnStyle).
+   =========================================================== */
+
+#karteForm {
+	display: grid;
+	gap: 16px;
+	width: 100%;
+}
+
+/* El puente centra div y table con margin:auto; en la rejilla eso centra y encoge las columnas */
+#karteForm div,
+#karteForm table {
+	margin-left: 0;
+	margin-right: 0;
+}
+
+#karteForm > div,
+#rightColumn > div {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+#karteForm table {
+	width: 100%;
+}
+
+@media (min-width: 1024px) {
+	#karteForm {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: start;
+	}
+}
+
+#rightColumn {
+	display: grid;
+	gap: 16px;
+}
+
+@media (min-width: 640px) {
+	#rightColumn {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	#rightColumn #kaiinSearch,
+	#rightColumn #raitenList {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Bloques como tarjetas */
+#karuteData,
+#kaiinSearch,
+#staffSelect,
+#menuSelect,
+#raitenList {
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+	box-shadow: var(--crm-shadow-xs);
+}
+
+#karteForm .vt-title {
+	margin: 0;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--crm-line);
+	font-family: var(--crm-font-head);
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--crm-ink);
+}
+
+#karteForm .vt-subtitle {
+	margin: 16px 0 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--crm-muted);
+}
+
+#karuteData .container {
+	box-sizing: border-box;
+	width: auto;
+	padding: 4px 16px 16px;
+}
+
+/* Listas con scroll propio (alturas del legacy) */
+#karteForm .inner {
+	overflow-x: hidden;
+	overflow-y: auto;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-surface);
+}
+
+#karuteData .inner { height: 121px; }
+#kaiinSearch .inner { height: 150px; margin: 0 16px 16px; }
+#staffSelect .inner { height: 190px; margin: 12px 16px 16px; }
+#raitenList .inner { height: 200px; margin: 12px 16px 0; }
+
+#karteForm .inner table,
+#menuPallet table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+#karteForm .inner td,
+#karteForm .inner th,
+#menuPallet td,
+#menuPallet th {
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--crm-line);
+	text-align: left;
+	vertical-align: middle;
+	font-weight: 400;
+	color: var(--crm-ink);
+}
+
+#karteForm .inner tr:nth-child(even),
+#menuPallet tr:nth-child(even) {
+	background: var(--crm-surface-2);
+}
+
+#karteForm .inner td:last-child,
+#menuPallet td:last-child {
+	text-align: right;
+	white-space: nowrap;
+}
+
+#karteForm td.noData {
+	padding: 16px;
+	text-align: left !important;
+	white-space: normal !important;
+	color: var(--crm-muted);
+}
+
+#kaiinSearch .inner table td.noData { height: 120px; vertical-align: top; }
+
+/* 基本情報 */
+#karuteData .vt-basic {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 10px 16px;
+	align-items: center;
+	margin: 12px 0 0;
+}
+
+#karuteData .vt-basic dt {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--crm-muted);
+}
+
+#update_date { width: 8em; }
+
+/* JS: #kaiinBtn se muestra (inline-block) al elegir 会員; #staffRemove al elegir スタッフ */
+#kaiinBtn,
+#staffRemove { display: none; }
+
+#kaiinBtn { margin-left: 8px; }
+#staffRemove { margin-left: 8px; }
+
+/* その他の割引 */
+#otherWaribiki {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+#otherWaribiki .vt-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--crm-muted);
+}
+
+#otherWaribikiValue { width: 8em; }
+
+/* 合計 */
+#resultDisplay {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin: 16px 0 0;
+	padding-top: 12px;
+	border-top: 2px solid var(--crm-line-strong);
+}
+
+#resultDisplay dt {
+	font-weight: 600;
+	color: var(--crm-muted);
+}
+
+#resultDisplay dd {
+	margin: 0;
+	font-size: 15px;
+}
+
+#resultDisplay dd em {
+	font-style: normal;
+	font-family: var(--crm-font-head);
+	font-size: 28px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--crm-accent-soft-fg);
+}
+
+#btnArea {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+/* 会員検索 */
+#kaiinSearch .vt-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 16px;
+}
+
+#kaiinSearchKeyWord { flex: 1 1 200px; min-width: 0; }
+
+/* メニュー / 割引 (pestañas: el JS pone .on en el div y muestra #menuPallet_N) */
+#menuTab {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	border-bottom: 1px solid var(--crm-line);
+	list-style: none;
+}
+
+#menuTab li {
+	flex: 1;
+	margin: 0;
+	cursor: pointer;
+}
+
+#menuTab li div {
+	padding: 12px 16px;
+	border-bottom: 2px solid transparent;
+	font-family: var(--crm-font-head);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--crm-muted);
+	text-align: center;
+}
+
+#menuTab li div.on {
+	border-bottom-color: var(--crm-accent);
+	color: var(--crm-ink);
+}
+
+#menuPallet {
+	height: 190px;
+	margin: 0;
+	padding: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	list-style: none;
+}
+
+#menuPallet > li { display: none; }
+
+/* 履歴: resumen */
+#raitenList .vt-summary {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 12px 16px 16px;
+}
+
+#raitenList .vt-summary div {
+	padding: 8px 12px;
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-surface-2);
+}
+
+#raitenList .vt-summary dt {
+	font-size: 12px;
+	color: var(--crm-muted);
+}
+
+#raitenList .vt-summary dd {
+	margin: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 施術メモ (colorbox inline) */
+#dialogWindow { display: none; }
+
+#dialog {
+	padding: 12px;
+}
+
+#dialog textarea {
+	width: 100%;
+	max-width: 370px;
+	height: 127px;
+}
+
+#cboxClose { display: none !important; }

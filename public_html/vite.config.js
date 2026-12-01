@@ -5,7 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // publico/reserva.css: reserva web pública (r/, reserve/), sin el CSS del panel
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/publico/reserva.css'],
             refresh: true,
         }),
         tailwindcss(),

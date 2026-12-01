@@ -89,7 +89,7 @@ it('lista las categorías de clientes con paginación y la URL del menú legacy'
 
     $this->get(route('admin.clientes.custom-categories'))
         ->assertOk()
-        ->assertSee('■顧客追加情報カテゴリ設定一覧', false)
+        ->assertSee('<h2 class="ui-card__title">顧客追加情報カテゴリ設定一覧</h2>', false)
         ->assertSee('来店情報')
         ->assertDontSee('削除済み')
         ->assertDontSee('他モジュール')
@@ -126,8 +126,9 @@ it('exige カテゴリー名 como search_cate_new_check.php', function () {
         ->assertRedirect(route('admin.clientes.custom-categories.create'));
 
     $this->get(route('admin.clientes.custom-categories.create'))
-        ->assertSee('<p class="m0">カテゴリー名は必ず入力して下さい。</p>', false)
-        ->assertSee('class="Ng"', false);
+        ->assertSee('カテゴリー名は必ず入力して下さい。') // UI moderna: error del campo (x-ui.field) en lugar de Ng + <p class="m0">
+        ->assertSee('<p class="ui-field__error" id="name-error" role="alert">', false)
+        ->assertSee('aria-invalid="true"', false);
     expect(DB::table('tb_search_cate')->count())->toBe(0);
 });
 
@@ -195,7 +196,7 @@ it('lista los campos de una categoría con la vista previa y la columna メル�
 
     $this->get(route('admin.clientes.custom-fields', 50))
         ->assertOk()
-        ->assertSee('■『趣味情報』 検索フォーム部品設定一覧', false)
+        ->assertSee('<h2 class="ui-card__title">『趣味情報』 検索フォーム部品設定一覧</h2>', false)
         ->assertSee('好きな色')
         ->assertDontSee('削除済み項目')
         ->assertSee('<option value="red">赤</option>', false)

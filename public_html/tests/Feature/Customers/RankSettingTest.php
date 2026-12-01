@@ -34,10 +34,10 @@ it('carga la lista de rangos desde el menú con los dos tipos activos', function
     $this->get('/system/category1/rank/customer_rank_list.php')
         ->assertOk()
         ->assertSee('顧客ランク設定 - ', false)
-        ->assertSee('■マイページへのランク表示設定')
+        ->assertSee('<h2 class="ui-card__title">マイページへのランク表示設定</h2>', false)
         ->assertSee('両方表示する')
-        ->assertSee('■使用金額ランク設定')
-        ->assertSee('■来店回数ランク設定')
+        ->assertSee('<h2 class="ui-card__title">使用金額ランク設定</h2>', false)
+        ->assertSee('<h2 class="ui-card__title">来店回数ランク設定</h2>', false)
         ->assertSee('ゴールド')
         ->assertSee('期間内の使用金額が <span class="bold attention">10,000円</span> 以上 ～ <span class="bold attention">50,000円</span> 未満', false)
         ->assertSee('期間内の来店回数が <span class="bold attention">5回</span> 以上', false)
@@ -51,7 +51,7 @@ it('carga la lista de rangos desde el menú con los dos tipos activos', function
 it('sin módulos activos no muestra ninguna lista', function () {
     $this->get(route('admin.clientes.ranks'))
         ->assertOk()
-        ->assertDontSee('■使用金額ランク設定')
+        ->assertDontSee('<h2 class="ui-card__title">使用金額ランク設定</h2>', false)
         ->assertDontSee('両方表示する');
 });
 
@@ -71,7 +71,7 @@ it('da de alta y edita un rango con hatuban y form2Db', function () {
     $this->get(route('admin.clientes.ranks.create', 'kingaku'))
         ->assertOk()
         ->assertSee('使用金額ランク - ', false)
-        ->assertSee('■顧客ランク 新規登録')
+        ->assertSee('<h2 class="ui-card__title">顧客ランク 新規登録</h2>', false)
         ->assertSee('期間内の使用金額が')
         ->assertSee('この内容で登録する');
 
@@ -89,7 +89,7 @@ it('da de alta y edita un rango con hatuban y form2Db', function () {
 
     $this->get(route('admin.clientes.ranks.edit', ['kingaku', $rank->cd]))
         ->assertOk()
-        ->assertSee('■顧客ランク 更新')
+        ->assertSee('<h2 class="ui-card__title">顧客ランク 更新</h2>', false)
         ->assertSee('value="ゴールド"', false);
 
     $this->put(route('admin.clientes.ranks.update', ['kingaku', $rank->cd]), [
@@ -117,7 +117,7 @@ it('valida el rango con los mensajes del legacy', function () {
     $this->from(route('admin.clientes.ranks.create', 'raiten'))
         ->followingRedirects()
         ->post(route('admin.clientes.ranks.store', 'raiten'), ['hyouji_flg' => '1', 'name' => 'A', 'jyouken1' => '10', 'jyouken2' => '5'])
-        ->assertSee('<td class="Ng">', false)
+        ->assertSee('aria-invalid="true"', false)->assertSee('ui-field__error', false)
         ->assertSee('※不正な入力です。一つ目の値が、二つ目の値を下回っています。')
         ->assertSee('value="10"', false);
 });
@@ -149,8 +149,8 @@ it('carga 顧客ランク振り分け設定 con el estado OFF y guarda meses/dí
     $this->get('/system/category1/rank/customer_rank_schedule.php')
         ->assertOk()
         ->assertSee('顧客ランク振り分け設定 - ', false)
-        ->assertSee('■使用金額ランク 振り分け設定')
-        ->assertSee('■来店回数ランク 振り分け設定')
+        ->assertSee('<h2 class="ui-card__title">使用金額ランク 振り分け設定</h2>', false)
+        ->assertSee('<h2 class="ui-card__title">来店回数ランク 振り分け設定</h2>', false)
         ->assertSee('現在の振り分け設定は')
         ->assertSee('>OFF<', false)
         ->assertSee('月末');
@@ -189,6 +189,6 @@ it('oculta el bloque de 振り分け de un módulo inactivo', function () {
 
     $this->get(route('admin.clientes.rank-schedules'))
         ->assertOk()
-        ->assertDontSee('■使用金額ランク 振り分け設定')
-        ->assertSee('■来店回数ランク 振り分け設定');
+        ->assertDontSee('<h2 class="ui-card__title">使用金額ランク 振り分け設定</h2>', false)
+        ->assertSee('<h2 class="ui-card__title">来店回数ランク 振り分け設定</h2>', false);
 });

@@ -20,6 +20,8 @@ La BD, las rutas, los campos, los textos en japonés y la función **no cambian*
 | Pantallas rediseñadas | login (`admin/nucleo/moderna/login`), `select.php` y portadas (`admin/nucleo/category-top`) |
 | Pruebas | `tests/Feature/Nucleo/LayoutTest.php` («UI moderna: …»), `LoginTest`, `CategoryTopTest`, `UiModernaArquitecturaTest` |
 
+**Páginas públicas (paso 3):** la reserva web (`r/`, `reserve/`) usa su propia entrada de Vite, `resources/css/publico/reserva.css` (tokens + estilos del marcado del legacy, sin el CSS del panel). El JS del legacy no cambia. Inventario y contrato en `Doc/qa/ui-nucleo.md` §«Paso 3».
+
 ## 1. Tokens
 
 Todo color, radio, sombra y tipografía es una variable `--crm-*` (`ui/tokens.css`). Las utilidades de Tailwind compilan a esas variables (`@theme inline` en `app.css`), así que el tema cambia **en caliente** con atributos en `<html>`, sin recompilar:
@@ -89,11 +91,13 @@ Las vistas siguen igual (`@extends('layouts.legacy')` y las mismas secciones `ti
 
 Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`, `x-*`), que pasan al elemento: así se conservan los ids y nombres que leen el servidor y los JS.
 
+**Props con valores de PHP: siempre `:prop="…"`, nunca `prop="{{ … }}"`** (aviso de S3). Blade escapa el valor de un atributo de componente y el componente lo vuelve a escapar al pintarlo con `{{ }}`: `<x-ui.button href="{{ $url }}">` saca `&` como `&amp;amp;` y el enlace se rompe. Se escribe `:href="$url"`, `:href="route(...)"`, `:title="$pageTitle . ' 登録'"`. Vale para cualquier prop de `@props` (`title`, `description`, `label`, `error`, `help`, `href`, `value`…). Los atributos que **no** son props pasan por `$attributes` y se escapan una sola vez: `onclick="submitChk2({{ $n }})"` está bien. Lo comprueba la prueba de arquitectura (§7, punto 4).
+
 ## 4. CSS puente
 
 `ui/puente.css`, capa `puente` (por debajo de `components` y `utilities`; el CSS propio de cada página, sin capa, gana siempre). Actúa solo dentro de `.crm-legacy`:
 
-- Reproduce el reset de `base.css` del legacy (márgenes 0, `div`/`table` centrados, listas sin viñeta) y **deja `content-box`** (geometría en px de `add.shift.js`, `dtree`, popups).
+- Reproduce el reset de `base.css` del legacy (márgenes 0, `div`/`table` centrados **solo en horizontal** (`margin-inline: auto`: en vertical centraba los items de una rejilla o un flex), listas sin viñeta, `fieldset` con `min-width: 0`, `select`/`input`/`textarea` con `max-width: 100%`) y **deja `content-box`** (geometría en px de `add.shift.js`, `dtree`, popups).
 - `.contents` → tarjeta; `.h2Title`/`.h2TitleLeft`/`.h3Title`/`.h4Title` → títulos con barra de acento (el ■ inicial se envuelve en `<span class="crm-mark">` y se oculta, `ui/legacy.js`; el texto sigue en el HTML).
 - Tablas `tableBox*`, `tablebox`, `calenderTable`, `tableDisp`, `table.table`: bordes, cabecera gris, hover en listas. En móvil, las listas hacen scroll dentro de la tabla y los formularios en tabla (`th` + `td`, sin `thead`) se apilan.
 - Campos (`input`, `select`, `textarea`, anchos `input3S…inputL`, `writeArea`), `.Ng` (error de `LegacyCheck`), `#errorCom`, `.error_area`, `.success_area`.
@@ -101,9 +105,16 @@ Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`
 - Paginador de `LegacyHtml::pager` (`ul.btnBox2`, `li.now b`, GIF de 戻る/次へ sustituidos por texto), `.pagination` de Bootstrap.
 - Pestañas `.tabHeadline`/`.tabBody` (activa = `.now/.active/.selected/.on` o sin `style` en línea, que es como marca el legacy las inactivas).
 - Utilidades del legacy (`m0`, `mB10`, `textCenter`, `bold`, `text2L`, `WD200`, `floatLeft`…) y las que ocultan (`displayNone`, `dl.toolTip .toolTipBody`, `.couponDispChild`, `#printImg`, `#popWindow`, `#popFormWrap`, `#newYoyakuList`): las usan los JS.
-- Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog.
+- Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog y **datepicker** (`#ui-datepicker-div`: fondo, borde, sombra, hoy = acento suave, elegido = acento, 日 rojo y 土 azul, modo oscuro). El datepicker va **sin capa** y con el id delante, para ganar también al tema de jQuery UI que aún enlazan algunas vistas sin migrar.
+- Modo oscuro de los widgets: `jquery.alerts` (jAlert/jConfirm) y jQuery UI ya van con tokens; el **marco de CKEditor 4** (barra, bordes, iconos invertidos) también, sin capa y con `:root[data-mode='dark']` delante para ganar al skin. El área de edición y los paneles de sus listas siguen claros.
+- **Calendario YahhoCal (YUI 2)**: sustituido por `resources/js/ui/fecha.js`, que define `window.YahhoCal` con la misma API (`format.delimiter`/`padZero`, `render(id[, mes, día, insertId])`) y el mismo valor en el campo (`2009/12/01` con `padZero`). Las vistas siguen con `onclick="format1(this.id);"` y ya no cargan `js/cal/*` ni `calendar.css` (lo vigila la prueba de arquitectura). Calendario con tokens (`.crm-cal`, en `componentes.css`). Los festivos de `GCalHolidays.js` no se portan: su API de Google se cerró en 2014.
+- Fuera del puente, `base.css` limita también `select`/`input`/`textarea` a `max-width: 100%` en todo el layout moderno.
 
 No cubre lo que el JS pinta con estilos en línea (`creatForm()`, `dtree.js`, `#appendArea`/`#popwindow`, `.reserve` de `add.shift.js`): se estiliza por id/clase en el paso 1 (ui-operaciones.md §2.8).
+
+### CSS propio de un módulo
+
+Cada módulo tiene **un** archivo suyo, `resources/css/ui/<modulo>.css`. `app.css` ya los importa todos, entre `paginas.css` y `puente.css`, en este **orden fijo**: `clientes`, `reservas`, `ventas`, `promocion`, `mypage`, `contenido`, `operaciones`, `nucleo` (los que no se usaban se crearon vacíos, con su cabecera). **Nadie vuelve a tocar `app.css`**: cada sesión edita solo su archivo (cada línea nueva en `app.css` daba un conflicto en cada fusión). Un módulo nuevo se pide a S1. Solo para lo que no se pueda hacer con utilidades de Tailwind ni con `x-ui.*`, y **sin colores sueltos**: tokens `--crm-*` (o `color-mix()` sobre ellos), para que funcione con los cinco temas y el modo oscuro. Las reglas van dentro de `@layer components { … }` y con clases `crm-…` propias de la pantalla; nada de selectores globales (`table`, `input`…). Lo común a varios módulos va en `paginas.css` (S1).
 
 ## 5. Cómo migrar una vista (paso 1)
 
@@ -194,6 +205,7 @@ Sigue con `@extends('layouts.legacy-popup')` (el shell moderno del popup no tien
 1. `layouts/moderna`, `layouts/moderno-simple` y `components/ui` no enlazan `/system/css/` (ni `legacy/system/css/`).
 2. **Ninguna vista de un módulo migrado enlaza `/system/css/`**: lista `MODULOS_MIGRADOS` (hoy `['nucleo']`). Quien cierre su módulo en el paso 1 lo añade. Hoy la incumplen 5 vistas de `base`, 6 de `clientes`, 4 de `operaciones`, 11 de `promocion` (entre ellas `push_new` y `anketo_answer_analyze`), 9 de `reservas`, 3 de `terminales` y 6 de `ventas`.
 3. Sin colores sueltos en `components/ui` ni en `layouts/moderna`.
+4. Ninguna vista de `admin`, `layouts` ni `components` pasa `{{ }}` a un prop de `x-ui.*` (lee los `@props` de cada componente; ver §3).
 
 Además, `LayoutTest` comprueba en el HTML de una pantalla real que el layout moderno no carga `/system/css/`.
 
