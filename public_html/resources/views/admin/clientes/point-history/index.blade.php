@@ -71,238 +71,184 @@ function kensuSet(parts){
 @endsection
 
 @section('content')
-<div class="contents">
-
-<div class="contents">
-
-	<p class="h2Title">■ポイント利用検索</p>
-
-	<form method="post" name="form_search" id="form_search" class="form" action="{{ route('admin.clientes.point-history') }}">
-		@csrf
-		<table class="tableBox">
-			<tr>
-				<th><label for="texto">検索種別</label></th>
-				<td>
-					<label>
-							<input type="radio" name="search_type" value="1" @checked($searchType == '1')>
-						全顧客表示
-					</label>
-					<label>
-							<input type="radio" name="search_type" value="2" @checked($searchType == '2')>
-						ポイント加算日ごとに表示
-					</label>
-					<label>
-							<input type="radio" name="search_type" value="3" @checked($searchType == '3')>
-						ポイント利用日ごとに表示
-					</label>
-				</td>
-			</tr>
-			<tr>
-				<th><label for="texto">登録店舗</label></th>
-				<td>
-					<select name="shop_cd">
-						<option value="">---</option>
-						@foreach ($shops as $shop)
-								<option value="{{ $shop->cd }}" @selected((string) $shop->cd === ($filters['shop_cd'] ?? ''))>{{ $shop->kaishamei }}</option>
-						@endforeach
-					</select>
-				</td>
-			</tr>
-			<tr>
-				<th><label for="send_date">
-					<span class="tr_point_1 tr_point_3">ポイント利用日</span>
-					<span class="tr_point_2">ポイント付与日</span>
-				</label></th>
-				<td>
-					{{-- $numOptions: <option> numéricos generados aquí --}}
-					<select name="from_point_year" id="from_point_year">
-					<option value="">&nbsp;</option>
-					{!! $numOptions($yearFrom, $yearTo, $filters['from_point_year'] ?? '') !!}
-					</select>年
-					<select name="from_point_month" id="from_point_month">
-					<option value="">&nbsp;</option>
-					{!! $numOptions(1, 12, $filters['from_point_month'] ?? '') !!}
-					</select>月
-					<select name="from_point_day" id="from_point_day">
-					<option value="">&nbsp;</option>
-					{!! $numOptions(1, 31, $filters['from_point_day'] ?? '') !!}
-					</select>日
-					　～
-					<select name="to_point_year" id="to_point_year">
-					<option value="">&nbsp;</option>
-					{!! $numOptions($yearFrom, $yearTo, $filters['to_point_year'] ?? '') !!}
-					</select>年
-					<select name="to_point_month" id="to_point_month">
-					<option value="">&nbsp;</option>
-					{!! $numOptions(1, 12, $filters['to_point_month'] ?? '') !!}
-					</select>月
-					<select name="to_point_day" id="to_point_day">
-					<option value="">&nbsp;</option>
-					{!! $numOptions(1, 31, $filters['to_point_day'] ?? '') !!}
-					</select>日
-				</td>
-			</tr>
-			<tr class="tr_point_1 tr_point_3">
-				<th><label for="before_point">利用前ポイント</label></th>
-				<td>
-					<input type="text" name="before_point_from" id="before_point_from" class="writeArea" value="{{ $filters['before_point_from'] }}" style="width: 100px" /> ～
-					<input type="text" name="before_point_to" id="before_point_to" class="writeArea" value="{{ $filters['before_point_to'] }}" style="width: 100px" />
-					pt
-				</td>
-			</tr>
-			<tr class="tr_point_2">
-				<th><label for="before_point">付与ポイント数</label></th>
-				<td>
-					<input type="text" name="add_point_from" id="add_point_from" class="writeArea" value="{{ $filters['add_point_from'] }}" style="width: 100px" /> ～
-					<input type="text" name="add_point_to" id="add_point_to" class="writeArea" value="{{ $filters['add_point_to'] }}" style="width: 100px" />
-					pt
-				</td>
-			</tr>
-			<tr>
-				<th><label for="before_point">
-					<span class="tr_point_1 tr_point_3">利用後ポイント</span>
-					<span class="tr_point_2">合計ポイント数</span>
-				</label></th>
-				<td>
-					<input type="text" name="after_point_from" id="after_point_from" class="writeArea" value="{{ $filters['after_point_from'] }}" style="width: 100px" /> ～
-					<input type="text" name="after_point_to" id="after_point_to" class="writeArea" value="{{ $filters['after_point_to'] }}" style="width: 100px" />
-					pt
-				</td>
-			</tr>
-			<tr>
-				<th><label for="texto">ポイント利用種別</label></th>
-				<td><input type="text" name="texto" id="texto" class="writeArea" value="{{ $filters['texto'] }}" /></td>
-			</tr>
-			<tr>
-				<th><label for="use_point">利用ポイント</label></th>
-				<td>
-					<input type="text" name="use_point_from" id="use_point_from" class="writeArea" value="{{ $filters['use_point_from'] }}" style="width: 100px" /> ～
-					<input type="text" name="use_point_to" id="use_point_to" class="writeArea" value="{{ $filters['use_point_to'] }}" style="width: 100px" />
-					pt
-				</td>
-			</tr>
-		</table>
-
-		<div class="btnBox">
-			<button id="clearForm" class="btn btnStyleM">クリア</button>
-			<input type="submit" name="act" class="btn btnStyleM" value="検索する">
+<form method="post" name="form_search" id="form_search" class="form" action="{{ route('admin.clientes.point-history') }}">
+@csrf
+<x-ui.card title="ポイント利用検索">
+	<x-ui.field label="検索種別">
+		<div class="flex flex-wrap gap-x-5 gap-y-2 py-1">
+			<x-ui.radio name="search_type" value="1" label="全顧客表示" :checked="$searchType == '1'" />
+			<x-ui.radio name="search_type" value="2" label="ポイント加算日ごとに表示" :checked="$searchType == '2'" />
+			<x-ui.radio name="search_type" value="3" label="ポイント利用日ごとに表示" :checked="$searchType == '3'" />
 		</div>
-			<input type="hidden" name="kensu" value="{{ $kensu }}" />
-	</form>
+	</x-ui.field>
 
-</div>
+	<div class="grid gap-x-5 md:grid-cols-2">
+	<x-ui.field label="登録店舗" for="shop_cd">
+		<select name="shop_cd" id="shop_cd" class="ui-select">
+			<option value="">---</option>
+			@foreach ($shops as $shop)
+					<option value="{{ $shop->cd }}" @selected((string) $shop->cd === ($filters['shop_cd'] ?? ''))>{{ $shop->kaishamei }}</option>
+			@endforeach
+		</select>
+	</x-ui.field>
+
+	<x-ui.field label="ポイント利用種別" for="texto">
+		<input type="text" name="texto" id="texto" class="ui-input" value="{{ $filters['texto'] }}" />
+	</x-ui.field>
+	</div>
+
+	<div class="ui-field">
+		<label class="ui-field__label" for="from_point_year">
+			<span class="tr_point_1 tr_point_3">ポイント利用日</span>
+			<span class="tr_point_2">ポイント付与日</span>
+		</label>
+		{{-- $numOptions: <option> numéricos generados aquí --}}
+		<div class="flex flex-wrap items-center gap-2 [&_select]:w-auto">
+			<select name="from_point_year" id="from_point_year" class="ui-select" aria-label="年">
+			<option value="">&nbsp;</option>
+			{!! $numOptions($yearFrom, $yearTo, $filters['from_point_year'] ?? '') !!}
+			</select>年
+			<select name="from_point_month" id="from_point_month" class="ui-select" aria-label="月">
+			<option value="">&nbsp;</option>
+			{!! $numOptions(1, 12, $filters['from_point_month'] ?? '') !!}
+			</select>月
+			<select name="from_point_day" id="from_point_day" class="ui-select" aria-label="日">
+			<option value="">&nbsp;</option>
+			{!! $numOptions(1, 31, $filters['from_point_day'] ?? '') !!}
+			</select>日
+			<span class="px-1">～</span>
+			<select name="to_point_year" id="to_point_year" class="ui-select" aria-label="年">
+			<option value="">&nbsp;</option>
+			{!! $numOptions($yearFrom, $yearTo, $filters['to_point_year'] ?? '') !!}
+			</select>年
+			<select name="to_point_month" id="to_point_month" class="ui-select" aria-label="月">
+			<option value="">&nbsp;</option>
+			{!! $numOptions(1, 12, $filters['to_point_month'] ?? '') !!}
+			</select>月
+			<select name="to_point_day" id="to_point_day" class="ui-select" aria-label="日">
+			<option value="">&nbsp;</option>
+			{!! $numOptions(1, 31, $filters['to_point_day'] ?? '') !!}
+			</select>日
+		</div>
+	</div>
+
+	<div class="grid gap-x-5 md:grid-cols-2">
+	<div class="ui-field tr_point_1 tr_point_3">
+		<label class="ui-field__label" for="before_point_from">利用前ポイント</label>
+		<div class="flex items-center gap-2"><input type="text" name="before_point_from" id="before_point_from" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['before_point_from'] }}" /> ～
+		<input type="text" name="before_point_to" id="before_point_to" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['before_point_to'] }}" aria-label="利用前ポイント (まで)" /> pt</div>
+	</div>
+	<div class="ui-field tr_point_2">
+		<label class="ui-field__label" for="add_point_from">付与ポイント数</label>
+		<div class="flex items-center gap-2"><input type="text" name="add_point_from" id="add_point_from" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['add_point_from'] }}" /> ～
+		<input type="text" name="add_point_to" id="add_point_to" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['add_point_to'] }}" aria-label="付与ポイント数 (まで)" /> pt</div>
+	</div>
+	<div class="ui-field">
+		<label class="ui-field__label" for="after_point_from">
+			<span class="tr_point_1 tr_point_3">利用後ポイント</span>
+			<span class="tr_point_2">合計ポイント数</span>
+		</label>
+		<div class="flex items-center gap-2"><input type="text" name="after_point_from" id="after_point_from" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['after_point_from'] }}" /> ～
+		<input type="text" name="after_point_to" id="after_point_to" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['after_point_to'] }}" aria-label="(まで)" /> pt</div>
+	</div>
+	<div class="ui-field">
+		<label class="ui-field__label" for="use_point_from">利用ポイント</label>
+		<div class="flex items-center gap-2"><input type="text" name="use_point_from" id="use_point_from" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['use_point_from'] }}" /> ～
+		<input type="text" name="use_point_to" id="use_point_to" class="ui-input max-w-32" inputmode="numeric" value="{{ $filters['use_point_to'] }}" aria-label="利用ポイント (まで)" /> pt</div>
+	</div>
+	</div>
+
+	<x-slot:footer>
+		<input type="hidden" name="kensu" value="{{ $kensu }}" />
+		{{-- Como el legacy: <button> sin type dentro del form → vacía los campos y envía --}}
+		<x-ui.button variant="ghost" type="submit" id="clearForm">クリア</x-ui.button>
+		<x-ui.button variant="primary" type="submit" name="act" value="検索する" icon="search">検索する</x-ui.button>
+	</x-slot:footer>
+</x-ui.card>
+</form>
 
 @if ($total == 0)
-
-	<p>該当のデータはありません。</p>
-
+<x-ui.card><x-ui.empty icon="search" title="該当のデータはありません。" /></x-ui.card>
 @else
-
-	<form action="{{ route('admin.clientes.point-history.csv', array_merge($params, ['kensu' => $kensu])) }}" method="POST" style="float: right;">
-		@csrf
-		<input type="hidden" name="csv_print" value="1">
-		<input type="submit" value="CSV出力">
-	</form>
-
-	<div id="form">
-		<p class="maxListLength">表示件数<select name="kensu_act" id="kensu_act" class="selectBox" onchange="kensuSet(this)">
+<x-ui.card title="ポイント利用一覧" :description="($from + 1) . '件～' . min($from + $kensu, $total) . '件目/' . $total . '件中'" flush>
+<x-slot:actions>
+	<label for="kensu_act" class="text-sm text-muted">表示件数</label>
+	<select name="kensu_act" id="kensu_act" class="ui-select w-auto" onchange="kensuSet(this)">
 @for ($i = 1; $i <= 5; $i++)
 <option value="{{ $i * 10 }}" {{ $kensu == $i * 10 ? 'selected' : '' }}>{{ $i * 10 }}</option>
 @endfor
-</select></p>
-	</div>
-
-	<p><span class="attention">{{ $from + 1 }}件～{{ min($from + $kensu, $total) }}件目/{{ $total }}件中</span></p>
-
-	<table class="tableBox2">
-		@if ($searchType == '2')
-			<colgroup>
-				<col width="110">
-				<col width="50">
-				<col width="">
-				<col width="110">
-				<col width="150">
-				<col width="110">
-				<col width="80">
-				<col width="110">
-				<col width="80">
-			</colgroup>
+	</select>
+	<form action="{{ route('admin.clientes.point-history.csv', array_merge($params, ['kensu' => $kensu])) }}" method="POST">
+		@csrf
+		<input type="hidden" name="csv_print" value="1">
+		<x-ui.button type="submit" icon="download" value="CSV出力">CSV出力</x-ui.button>
+	</form>
+</x-slot:actions>
+<x-ui.table>
+	@if ($searchType == '2')
+		<x-slot:head><tr>
+			<th scope="col">ポイント付与日</th>
+			<th scope="col">ID</th>
+			<th scope="col">名前</th>
+			<th scope="col">電話番号</th>
+			<th scope="col">登録店舗</th>
+			<th scope="col" class="is-num">付与ポイント</th>
+			<th scope="col" class="is-num">合計ポイント</th>
+			<th scope="col">ポイント利用種別</th>
+			<th scope="col" class="is-num">利用ポイント数</th>
+		</tr></x-slot:head>
+		@foreach ($rows as $row)
 			<tr>
-				<th>ポイント付与日</th>
-				<th>ID</th>
-				<th>名前</th>
-				<th>電話番号</th>
-				<th>登録店舗</th>
-				<th>付与ポイント</th>
-				<th>合計ポイント</th>
-				<th>ポイント利用種別</th>
-				<th>利用ポイント数</th>
+				<td class="tnum whitespace-nowrap">{{ $fmtDate($row->touroku_date) }}</td>
+				<td class="tnum whitespace-nowrap">{{ $row->login_id }}</td>
+				<td class="whitespace-nowrap">{{ $row->customer_name }}</td>
+				<td class="tnum whitespace-nowrap">{{ $row->customer_tel }}</td>
+				<td>{{ $row->shop_name }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->sounyu_point) }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->shori_ato_point) }}</td>
+				<td>{{ $row->point_reason }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->use_point) }}</td>
 			</tr>
-			@foreach ($rows as $row)
-				<tr>
-					<td>{{ $fmtDate($row->touroku_date) }}</td>
-					<td>{{ $row->login_id }}</td>
-					<td>{{ $row->customer_name }}</td>
-					<td>{{ $row->customer_tel }}</td>
-					<td>{{ $row->shop_name }}</td>
-					<td>{{ number_format((float) $row->sounyu_point) }}</td>
-					<td>{{ number_format((float) $row->shori_ato_point) }}</td>
-					<td>{{ $row->point_reason }}</td>
-					<td>{{ number_format((float) $row->use_point) }}</td>
-				</tr>
-			@endforeach
-		@else
-			<colgroup>
-				<col width="50">
-				<col width="">
-				<col width="110">
-				<col width="150">
-				<col width="110">
-				<col width="80">
-				<col width="110">
-				<col width="180">
-				<col width="80">
-			</colgroup>
+		@endforeach
+	@else
+		<x-slot:head><tr>
+			<th scope="col">ID</th>
+			<th scope="col">名前</th>
+			<th scope="col">電話番号</th>
+			<th scope="col">登録店舗</th>
+			<th scope="col">ポイント利用日</th>
+			<th scope="col" class="is-num">利用前ポイント数</th>
+			<th scope="col" class="is-num">利用後ポイント数</th>
+			<th scope="col">ポイント利用種別</th>
+			<th scope="col" class="is-num">利用ポイント数</th>
+		</tr></x-slot:head>
+		@foreach ($rows as $row)
 			<tr>
-				<th>ID</th>
-				<th>名前</th>
-				<th>電話番号</th>
-				<th>登録店舗</th>
-				<th>ポイント利用日</th>
-				<th>利用前ポイント数</th>
-				<th>利用後ポイント数</th>
-				<th>ポイント利用種別</th>
-				<th>利用ポイント数</th>
+				<td class="tnum whitespace-nowrap">{{ $row->login_id }}</td>
+				<td class="whitespace-nowrap">{{ $row->customer_name }}</td>
+				<td class="tnum whitespace-nowrap">{{ $row->customer_tel }}</td>
+				<td>{{ $row->shop_name }}</td>
+				<td class="tnum whitespace-nowrap">{{ $fmtDate($row->touroku_date) }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->shori_mae_point) }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->shori_ato_point) }}</td>
+				<td>{{ $row->point_reason }}</td>
+				<td class="is-num tnum">{{ number_format((float) $row->use_point) }}</td>
 			</tr>
-			@foreach ($rows as $row)
-				<tr>
-					<td>{{ $row->login_id }}</td>
-					<td>{{ $row->customer_name }}</td>
-					<td>{{ $row->customer_tel }}</td>
-					<td>{{ $row->shop_name }}</td>
-					<td>{{ $fmtDate($row->touroku_date) }}</td>
-					<td>{{ number_format((float) $row->shori_mae_point) }}</td>
-					<td>{{ number_format((float) $row->shori_ato_point) }}</td>
-					<td>{{ $row->point_reason }}</td>
-					<td>{{ number_format((float) $row->use_point) }}</td>
-				</tr>
-			@endforeach
-		@endif
-	</table>
+		@endforeach
+	@endif
+</x-ui.table>
+</x-ui.card>
 
-	<ul class="btnBox2">
-@if ($page != 1 && $kensu < $total)
-<li class=""><a href="{{ $pageUrl($page - 1) }}" class="btnStyleS" style="padding: 5px; border: 1px solid #527B86; background: transparent;">戻る</a></li>@endif
+@if (($page != 1 && $kensu < $total) || $maxPage > 1)
+<nav class="ui-pager" aria-label="ページ">
+@if ($page != 1 && $kensu < $total)<a href="{{ $pageUrl($page - 1) }}" rel="prev"><x-ui.icon name="chevron-left" :size="16" />戻る</a>@endif
 @if ($maxPage > 1)
 @for ($l = max(1, $page - 2); $l <= min($maxPage, $page + 2); $l++)
-@if ($l == $page)<li class="now"><b>{{ $l }}</b></li>@else<li><a href="{{ $pageUrl($l) }}">{{ $l }}</a></li>@endif
+@if ($l == $page)<span aria-current="page">{{ $l }}</span>@else<a href="{{ $pageUrl($l) }}">{{ $l }}</a>@endif
 @endfor
 @endif
-@if ($page < $maxPage)
-<li class=""><a href="{{ $pageUrl($page + 1) }}" class="btnStyleS" style="padding: 5px; border: 1px solid #527B86; background: transparent;">次へ</a></li>@endif
-	</ul>
-
+@if ($page < $maxPage)<a href="{{ $pageUrl($page + 1) }}" rel="next">次へ<x-ui.icon name="chevron-right" :size="16" /></a>@endif
+</nav>
 @endif
-
-<!-- / .contents --></div>
+@endif
 @endsection
