@@ -80,3 +80,13 @@ it('ninguna vista pasa {{ }} a un prop de x-ui.*: Blade lo escapa y el component
 
     expect($malas)->toBe([]);
 });
+
+it('app.css importa el CSS de cada módulo en su orden fijo, entre paginas.css y puente.css', function () {
+    $orden = ['paginas', 'clientes', 'reservas', 'ventas', 'promocion', 'mypage', 'contenido', 'operaciones', 'nucleo', 'puente'];
+    preg_match_all("#@import '\./ui/([a-z]+)\.css';#", File::get(resource_path('css/app.css')), $m);
+
+    expect(array_values(array_intersect($m[1], $orden)))->toBe($orden);
+    foreach ($orden as $modulo) {
+        expect(resource_path("css/ui/$modulo.css"))->toBeFile();
+    }
+});

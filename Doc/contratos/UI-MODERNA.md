@@ -109,7 +109,7 @@ No cubre lo que el JS pinta con estilos en línea (`creatForm()`, `dtree.js`, `#
 
 ### CSS propio de un módulo
 
-Cada módulo puede tener **un** archivo suyo, `resources/css/ui/<modulo>.css` (p. ej. `contenido.css` de S4), importado con **una sola línea** en `app.css`, entre `paginas.css` y `puente.css`. Solo para lo que no se pueda hacer con utilidades de Tailwind ni con `x-ui.*`, y **sin colores sueltos**: tokens `--crm-*` (o `color-mix()` sobre ellos), para que funcione con los cinco temas y el modo oscuro. Las reglas van dentro de `@layer components { … }` y con clases `crm-…` propias de la pantalla; nada de selectores globales (`table`, `input`…). Lo común a varios módulos va en `paginas.css` (S1).
+Cada módulo tiene **un** archivo suyo, `resources/css/ui/<modulo>.css`. `app.css` ya los importa todos, entre `paginas.css` y `puente.css`, en este **orden fijo**: `clientes`, `reservas`, `ventas`, `promocion`, `mypage`, `contenido`, `operaciones`, `nucleo` (los que no se usaban se crearon vacíos, con su cabecera). **Nadie vuelve a tocar `app.css`**: cada sesión edita solo su archivo (cada línea nueva en `app.css` daba un conflicto en cada fusión). Un módulo nuevo se pide a S1. Solo para lo que no se pueda hacer con utilidades de Tailwind ni con `x-ui.*`, y **sin colores sueltos**: tokens `--crm-*` (o `color-mix()` sobre ellos), para que funcione con los cinco temas y el modo oscuro. Las reglas van dentro de `@layer components { … }` y con clases `crm-…` propias de la pantalla; nada de selectores globales (`table`, `input`…). Lo común a varios módulos va en `paginas.css` (S1).
 
 ## 5. Cómo migrar una vista (paso 1)
 

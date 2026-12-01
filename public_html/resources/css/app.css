@@ -15,6 +15,15 @@
 @import './ui/base.css';
 @import './ui/componentes.css';
 @import './ui/paginas.css';
+/* CSS propio de cada módulo, en este orden fijo (UI-MODERNA.md §4): cada sesión edita solo su archivo, nunca esta lista */
+@import './ui/clientes.css';
+@import './ui/reservas.css';
+@import './ui/ventas.css';
+@import './ui/promocion.css';
+@import './ui/mypage.css';
+@import './ui/contenido.css';
+@import './ui/operaciones.css';
+@import './ui/nucleo.css';
 @import './ui/puente.css';
 @import './ui/shell.css';
 
