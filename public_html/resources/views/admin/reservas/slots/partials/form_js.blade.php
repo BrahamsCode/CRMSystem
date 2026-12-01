@@ -121,13 +121,13 @@ function addBreakTime(start, end) {
 
 	} // END --- for (j=0; j<jmax; j++)
 
-	buttonHtml = '&nbsp;<a class="btn btnStyle" onclick="$(this).parent().remove();">－</a>';
+	buttonHtml = '<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon" aria-label="削除" onclick="$(this).parent().remove();">－</button>';
 
-	var html = '<p class="timeSelect" style="padding:0;">';
-	    html+= '<select class="startBreakTimeH" name="startBreakTimeH['+timeSelectCount+']">\n'+startHtml+'</select>時';
-	    html+= '<select class="startBreakTimeMin" name="startBreakTimeMin['+timeSelectCount+']">\n'+startMinHtml+'</select>分 ～ ';
-	    html+= '<select class="endBreakTimeH" name="endBreakTimeH['+timeSelectCount+']">\n'+endHtml+'</select>時';
-	    html+= '<select class="endBreakTimeMin" name="endBreakTimeMin['+timeSelectCount+']">\n'+endMinHtml+'</select>分';
+	var html = '<p class="timeSelect flex flex-wrap items-center gap-1">';
+	    html+= '<select class="startBreakTimeH ui-select w-auto" name="startBreakTimeH['+timeSelectCount+']">\n'+startHtml+'</select>時';
+	    html+= '<select class="startBreakTimeMin ui-select w-auto" name="startBreakTimeMin['+timeSelectCount+']">\n'+startMinHtml+'</select>分 ～ ';
+	    html+= '<select class="endBreakTimeH ui-select w-auto" name="endBreakTimeH['+timeSelectCount+']">\n'+endHtml+'</select>時';
+	    html+= '<select class="endBreakTimeMin ui-select w-auto" name="endBreakTimeMin['+timeSelectCount+']">\n'+endMinHtml+'</select>分';
 	    html+= '<input type="hidden" name="startBreakTime['+timeSelectCount+']" class="startBreakTime" value="" />'
 	    html+= '<input type="hidden" name="endBreakTime['+timeSelectCount+']" class="endBreakTime" value="" />'
 	    html+= buttonHtml+'</p>\n';
