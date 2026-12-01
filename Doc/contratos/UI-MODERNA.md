@@ -104,6 +104,7 @@ Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`
 - Pestañas `.tabHeadline`/`.tabBody` (activa = `.now/.active/.selected/.on` o sin `style` en línea, que es como marca el legacy las inactivas).
 - Utilidades del legacy (`m0`, `mB10`, `textCenter`, `bold`, `text2L`, `WD200`, `floatLeft`…) y las que ocultan (`displayNone`, `dl.toolTip .toolTipBody`, `.couponDispChild`, `#printImg`, `#popWindow`, `#popFormWrap`, `#newYoyakuList`): las usan los JS.
 - Widgets: `jquery.alerts` (`#popup_container`), jQuery UI dialog y **datepicker** (`#ui-datepicker-div`: fondo, borde, sombra, hoy = acento suave, elegido = acento, 日 rojo y 土 azul, modo oscuro). El datepicker va **sin capa** y con el id delante, para ganar también al tema de jQuery UI que aún enlazan algunas vistas sin migrar.
+- Modo oscuro de los widgets: `jquery.alerts` (jAlert/jConfirm) y jQuery UI ya van con tokens; el **marco de CKEditor 4** (barra, bordes, iconos invertidos) también, sin capa y con `:root[data-mode='dark']` delante para ganar al skin. El área de edición y los paneles de sus listas siguen claros.
 - Fuera del puente, `base.css` limita también `select`/`input`/`textarea` a `max-width: 100%` en todo el layout moderno.
 
 No cubre lo que el JS pinta con estilos en línea (`creatForm()`, `dtree.js`, `#appendArea`/`#popwindow`, `.reserve` de `add.shift.js`): se estiliza por id/clase en el paso 1 (ui-operaciones.md §2.8).
