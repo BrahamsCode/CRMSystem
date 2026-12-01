@@ -7,7 +7,16 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — Libre (fase aleatoria terminada, incluido el navegador)
+## Próximo paso — UI moderna: esperar el paso 1 de S0 (cuando S1 entregue la base)
+
+**Inventario de UI («Mientras tanto», fase-ui-moderna.md): HECHO.** Está en `Doc/qa/ui-clientes.md`:
+- 124 pantallas y 50 parciales, cada una con su pantalla (ja), tipo, JS del legacy con los ids de los que depende, tablas anchas y prioridad (P1 44, P2 38, P3 39, P4 2);
+- los puntos delicados (予約表, 売上データ作成, 来店処理 y la búsqueda);
+- las tandas propuestas.
+
+No se ha tocado ninguna vista ni CSS.
+
+## Fase anterior — pruebas con datos aleatorios (terminada, incluido el navegador)
 
 **Fase de pruebas con datos aleatorios (S0, 2026-11-30): tareas A, B y C HECHAS.**
 
