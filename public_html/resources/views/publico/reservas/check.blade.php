@@ -1,6 +1,8 @@
 {{-- Legacy: r/check.php (y alias reserve/check.php): 登録済み予約一覧 del socio de la sesión, con 取消 (js/check.js).
      Variables: $now (epoch, anti caché), $sess (id de sesión), $reserves (reservas vigentes: cd, shop_cd, shop_name, shop_tel,
-     staff_name ya resuelto para フリー予約, menuDisplay, dispReserveTime), $backQuery (consulta para volver a index.php). --}}
+     staff_name ya resuelto para フリー予約, menuDisplay, dispReserveTime), $backQuery (consulta para volver a index.php).
+     UI moderna (paso 3, préstamo S1): mismo marcado para check.js (#sess, .btnCancelReserve[scd][cd]); el CSS lo da
+     resources/css/publico/reserva.css. --}}
 <!DOCTYPE html>
 <html lang="ja">
 	<head>
@@ -11,11 +13,7 @@
 		<meta name="format-detection" content="telephone=no">
 		<title>Reserve</title>
 
-		<link href="/common/bootstrap-3.3.6-dist/css/bootstrap.min.css" rel="stylesheet">
-		<link href="/common/bootstrap-3.3.6-dist/css/bootstrap-dialog.min.css" rel="stylesheet">
-		<link href="/common/icheck/skins/all.css" rel="stylesheet">
-		<link href="css/main.css" rel="stylesheet">
-		<link href="css/loading.css" rel="stylesheet">
+		@include('publico.reservas.partials.head')
 
 		<script src="/common/jquery/jquery-1.11.3.min.js"></script>
 		<script src="/common/bootstrap-3.3.6-dist/js/bootstrap.min.js"></script>
@@ -25,16 +23,24 @@
 	</head>
 	<body>
 		<input type="hidden" name="sess" id="sess" value="{{ $sess }}" />
+		<header class="rv-top">
+			<div class="rv-top__in">
+				<span class="rv-top__logo" aria-hidden="true"></span>
+				<div class="rv-top__text">
+					<h1>登録済み予約一覧</h1>
+				</div>
+			</div>
+		</header>
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12">
-					<h1>登録済み予約一覧</h1>
 					@if ($reserves)
-					<div class=" text-center" style="color:#ee0000;font-size:120%;font-weight:bold;padding:10px;">予約登録変更については、一度予約登録を取消のうえ予約登録しなおすか、お電話にてお問い合わせください。</div>
+					<div class="rv-alert">予約登録変更については、一度予約登録を取消のうえ予約登録しなおすか、お電話にてお問い合わせください。</div>
+					<div class="rv-list">
 						@foreach ($reserves as $reserveData)
 						<div class="col-xs-12">
 							<div class="panel">
-								<div class="panel-header">■<span class="reserveTime">{{ $reserveData['dispReserveTime'] }}</span></div>
+								<div class="panel-header"><span class="rv-mark" aria-hidden="true">■</span><span class="reserveTime">{{ $reserveData['dispReserveTime'] }}</span></div>
 								<div class="panel-body">
 									<ul>
 										<li><label>店舗</label>：{{ $reserveData['shop_name'] }}</li>
@@ -47,8 +53,9 @@
 							</div>
 						</div>
 						@endforeach
+					</div>
 					@else
-					<div class="col-xs-12 text-center">予約がありません</div>
+					<div class="col-xs-12 rv-empty">予約がありません</div>
 					@endif
 				</div>
 
@@ -60,6 +67,6 @@
 		</div>
 
 		<div class="loading_frame" style="display:none;"></div>
-		<div class="windows8_wrap" style="display:none;"></div>
+		<div class="windows8_wrap" style="display:none;" role="status" aria-label="Loading"></div>
 	</body>
 </html>

@@ -20,6 +20,8 @@ La BD, las rutas, los campos, los textos en japonés y la función **no cambian*
 | Pantallas rediseñadas | login (`admin/nucleo/moderna/login`), `select.php` y portadas (`admin/nucleo/category-top`) |
 | Pruebas | `tests/Feature/Nucleo/LayoutTest.php` («UI moderna: …»), `LoginTest`, `CategoryTopTest`, `UiModernaArquitecturaTest` |
 
+**Páginas públicas (paso 3):** la reserva web (`r/`, `reserve/`) usa su propia entrada de Vite, `resources/css/publico/reserva.css` (tokens + estilos del marcado del legacy, sin el CSS del panel). El JS del legacy no cambia. Inventario y contrato en `Doc/qa/ui-nucleo.md` §«Paso 3».
+
 ## 1. Tokens
 
 Todo color, radio, sombra y tipografía es una variable `--crm-*` (`ui/tokens.css`). Las utilidades de Tailwind compilan a esas variables (`@theme inline` en `app.css`), así que el tema cambia **en caliente** con atributos en `<html>`, sin recompilar:
