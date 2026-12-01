@@ -6,6 +6,8 @@
        $items     Collection de PointSetting activas (disp_flg = '1') por rank: cd, name, point, rank
        $frames    array de huecos de imagen (PointSettingImageStore::frames()): index (0 = 全店舗用), shop (?Shop:
                   cd, kaishamei), picCd (cd de la tienda o 0), image (?string URL), useAllShopImage (bool)
+    UI moderna (S4 en préstamo de S2): x-ui.card/field/table; mismos names, ids, .imageDisplay/.imageFrame/.addMainImage/
+    .deleteMainPic/.del_pic_wrap, #picMainUploadBtn, #uploadDialog, form1, form_N, #sort_form y el JS sin cambios.
 --}}
 @php
     $pageTitle = 'ポイント管理';
@@ -77,59 +79,76 @@ function sortRow (url) {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
-<!-- ママイページアプリのHOMEに表示されるメインイメージ↓ -->
+{{-- Imágenes 『ポイントについて』: se conserva la estructura que recorre el JS (input → parent().prev() = .imageFrame;
+     parent().parent() = .imageDisplay con .del_pic_wrap). Estilos con tokens. --}}
 <style type="text/css">
+.imageList {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 12px;
+}
 .imageDisplay {
-	display: inline-block;
-	overflow: hidden;
-	width: 200px;
-	margin-bottom: 10px;
-	vertical-align: top;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	padding: 10px;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+}
+.imageDisplay input[type='file'] {
+	width: 100%;
+	height: auto;
+	padding: 6px;
+	font-size: 12px;
 }
 .imageFrame {
+	position: relative;
 	min-height: 140px;
 	padding: 5px;
-	background-color: #EEEEEE;
-	position: relative;
+	border-radius: var(--crm-radius-ctl);
+	background-color: var(--crm-surface-2);
+	overflow: hidden;
 }
-.bannerFrame.loading:after,
+.imageFrame img {
+	display: block;
+	border-radius: 4px;
+}
+.imageFrame .loader,
 .imageFrame.loading:after {
 	content: " ";
 	display: block;
-	background: url({{ asset('legacy/system/img/loading.gif') }});
-	background-size: 60px;
-	width: 60px;
-	height: 60px;
 	position: absolute;
-	top: 0;
-	bottom: 0;
-	right: 0;
-	left: 0;
+	inset: 0;
+	width: 36px;
+	height: 36px;
 	margin: auto;
+	border: 3px solid var(--crm-line);
+	border-top-color: var(--crm-accent);
+	border-radius: 999px;
+	animation: pt-spin 0.8s linear infinite;
+}
+@keyframes pt-spin { to { transform: rotate(360deg); } }
+.del_pic_wrap {
+	text-align: right;
 }
 </style>
 
-<div class="contents">
-	<p class="h2Title">『ポイントについて』用画像</p>
-
+<x-ui.card title="『ポイントについて』用画像" description="アップロードされた画像は、横幅800px基準でリサイズされ、中央基準に4:3の比率でトリミング(横800px 縦600px)されます。">
 	<form name="uploadMainPicForm">
 		<input type="hidden" name="mypage_config[home_image_flg][-1]" value="1">
-		<div class="imageList">
+		<div class="grid gap-6 lg:grid-cols-[minmax(210px,1fr)_3fr]">
 		@foreach ($frames as $frame)
 			@php $i = $frame['index']; @endphp
 			@if ($i == 0)
-				<table class="tableBox MB10">
-					<tr>
-						<th>全店舗用</th>
-						<th>各店舗</th>
-					</tr>
-					<tr>
-						<td style="vertical-align: top;     padding-right: 5px;">
+				<section>
+				<h3 class="mb-2 text-sm font-semibold text-muted">全店舗用</h3>
 			@elseif ($i == 1)
-					</td><td style="vertical-align: top;">
+				</section>
+				<section>
+				<h3 class="mb-2 text-sm font-semibold text-muted">各店舗</h3>
+				<div class="imageList">
 			@endif
 				<div class="imageDisplay">
 					@if ($i > 0)
@@ -140,36 +159,30 @@ function sortRow (url) {
 						<div>【全店舗用】</div>
 					@endif
 					<div class="imageFrame">@if ($frame['image'])<img src="{{ $frame['image'] }}" style="width:100%;"><input type="hidden" name="pic[{{ $frame['picCd'] }}]" value="def">@endif</div>
-					<div><input type="file" name="image{{ $i }}" class="addMainImage" /></div>
+					<div><input type="file" name="image{{ $i }}" class="addMainImage ui-input" aria-label="画像" /></div>
 					@if ($i > 0)
-						<label for="mypage_config_home_image_flg_{{ $frame['shop']->cd }}">
-							<input type="checkbox" name="mypage_config[home_image_flg][{{ $frame['shop']->cd }}]" id="mypage_config_home_image_flg_{{ $frame['shop']->cd }}" value="1" @checked($frame['useAllShopImage'])> 全店舗画像を利用する
+						<label for="mypage_config_home_image_flg_{{ $frame['shop']->cd }}" class="ui-check">
+							<input type="checkbox" name="mypage_config[home_image_flg][{{ $frame['shop']->cd }}]" id="mypage_config_home_image_flg_{{ $frame['shop']->cd }}" value="1" @checked($frame['useAllShopImage'])> <span>全店舗画像を利用する</span>
 						</label>
 					@endif
 					@if ($frame['image'])
 					{{-- target: el legacy ponía el cd de la tienda, pero los archivos se numeran por posición (image<i>) --}}
-					<div class="del_pic_wrap right"><input type="button" class="deleteMainPic" target="{{ $i }}" value="画像を削除する" style="font-size:80%;color:red; margin-top:5px;"></div>
+					<div class="del_pic_wrap"><input type="button" class="deleteMainPic ui-btn ui-btn--danger ui-btn--sm" target="{{ $i }}" value="画像を削除する"></div>
 					@endif
 				</div>
 			@if ($i == $frameCount - 1)
-				</td></tr>
-				</table>
+				@if ($i > 0)</div>@endif
+				</section>
 			@endif
 		@endforeach
 		</div>
-
-		<div class="center MB10">
-			<input type="button" id="picMainUploadBtn" class="btnStyle FS20 WD140" value="アップロード"/>
-			<input type="hidden" name="type" value="sendMainData" />
-			<input type="hidden" name="dir" value="point_setting" />
-		</div>
+		<input type="hidden" name="type" value="sendMainData" />
+		<input type="hidden" name="dir" value="point_setting" />
 	</form>
-
-	<div class="MB10">
-		アップロードされた画像は、横幅800px基準でリサイズされ、中央基準に4:3の比率でトリミング(横800px 縦600px)されます。
-	</div>
-
-</div>
+	<x-slot:footer>
+		<x-ui.button variant="primary" id="picMainUploadBtn" icon="check" value="アップロード">アップロード</x-ui.button>
+	</x-slot:footer>
+</x-ui.card>
 
 <div id="uploadDialog"></div>
 
@@ -307,119 +320,71 @@ $(function(){
 	});
 });
 </script>
-<!-- マイページアプリのHOMEに表示されるメインイメージ↑ -->
-
-<p class="h2Title">■{{ $pageTitle }} 登録</p>
-
 
 <form method="post" name="form1" id="form1" class="form" action="{{ $item ? route('admin.clientes.point-settings.update', $item->cd) : route('admin.clientes.point-settings.store') }}" onsubmit="return submitChk()">
 @csrf
 @if ($item)
 @method('PUT')
 @endif
-
-
-<fieldset>
-<legend>{{ $pageTitle }}情報</legend>
-
-<table class="tableBox">
-
-<tr>
-<th>ポイント名</th>
-<td>
-<input type="text" name="name" id="name" class="writeArea" value="{{ old('name', $item?->name) }}" />
-</td>
-</tr>
-
-<tr>
-<th>ポイント数</th>
-<td>
-<input type="text" name="point" id="point" class="writeArea" value="{{ old('point', $item?->point) }}" style="width: 200px" /> pt
-</td>
-</tr>
-
-</table>
-
-</fieldset>
-
-<div class="btnBox">
-@if ($item)
-<input type="submit" name="enter" id="revise" class="btnStyleM" value="この内容で修正する" />
-<input type="hidden" name="act" value="up" />
-<input type="hidden" name="cd" value="{{ $item->cd }}" />
-@else
-<input type="submit" name="enter" id="reivse" class="btnStyleM" value="この内容で登録する" />
-<input type="hidden" name="act" value="new" />
-@endif
-</div>
-
+<x-ui.card :title="$pageTitle . ' 登録'" :description="$pageTitle . '情報'" class="max-w-3xl">
+	<div class="grid gap-x-5 sm:grid-cols-2">
+	<x-ui.field label="ポイント名" for="name">
+		<input type="text" name="name" id="name" class="ui-input" value="{{ old('name', $item?->name) }}" />
+	</x-ui.field>
+	<x-ui.field label="ポイント数" for="point">
+		<div class="flex items-center gap-2"><input type="text" name="point" id="point" class="ui-input max-w-48" inputmode="numeric" value="{{ old('point', $item?->point) }}" /> pt</div>
+	</x-ui.field>
+	</div>
+	<x-slot:footer>
+	@if ($item)
+	<input type="hidden" name="act" value="up" />
+	<input type="hidden" name="cd" value="{{ $item->cd }}" />
+	<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する">この内容で修正する</x-ui.button>
+	@else
+	<input type="hidden" name="act" value="new" />
+	<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する">この内容で登録する</x-ui.button>
+	@endif
+	</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}一覧</p>
-<div class="form">
 @if ($items->count() > 0)
-
-<p class="textCenter">{{ $items->count() }}件</span>の該当結果を表示しています。</p>
-
-<table class="tableBox2">
-	<tr>
-		<th>ポイント名</th>
-		<th>ポイント数</th>
-		<th>修正・削除</th>
-		<th>並び</th>
-	</tr>
-
-
+<x-ui.card :title="$pageTitle . '一覧'" :description="$items->count() . '件の該当結果を表示しています。'" flush>
+<x-ui.table>
+	<x-slot:head><tr>
+		<th scope="col">ポイント名</th>
+		<th scope="col" class="is-num">ポイント数</th>
+		<th scope="col" class="text-center">修正・削除</th>
+		<th scope="col" class="w-24 text-center">並び</th>
+	</tr></x-slot:head>
 @foreach ($items as $row)
-@if ($loop->index % 2 != 0)
-	<tr class="tableBg">
-@else
 	<tr>
-@endif
 	<td>{{ $row->name }}</td>
-	<td>{{ $row->point }}</td>
-	<td class="textCenter" width="100">
-	<a href="{{ route('admin.clientes.point-settings', ['cd' => $row->cd]) }}" class="btnStyle">修正</a>
-	<a href="javascript:void(0)" onclick="submitChk2({{ $loop->iteration }}); return false;" class="btnStyle">削除</a>
-
-	<form method="post" name="form_{{ $loop->iteration }}" id="form_{{ $loop->iteration }}" class="displayNone" action="{{ route('admin.clientes.point-settings.destroy', $row->cd) }}">
+	<td class="is-num tnum">{{ $row->point }}</td>
+	<td class="text-center whitespace-nowrap">
+	<x-ui.button size="sm" icon="pencil" :href="route('admin.clientes.point-settings', ['cd' => $row->cd])">修正</x-ui.button>
+	<x-ui.button size="sm" variant="danger" icon="trash" :onclick="'submitChk2(' . $loop->iteration . '); return false;'">削除</x-ui.button>
+	<form method="post" name="form_{{ $loop->iteration }}" id="form_{{ $loop->iteration }}" class="hidden" action="{{ route('admin.clientes.point-settings.destroy', $row->cd) }}">
 	@csrf
 	@method('DELETE')
-	<input type="hidden" name="act" class="btn" value="del">
-	<input type="hidden" name="cd" class="btn" value="{{ $row->cd }}">
-	<input type="submit" name="delete" class="btn" value="削除する">
+	<input type="hidden" name="act" value="del">
+	<input type="hidden" name="cd" value="{{ $row->cd }}">
 	</form>
 	</td>
-
-	<td style="width: 3em;">{{ $loop->iteration }}
-	<ul style="padding:0px;margin:0px;float:right;line-height:13px;font-size:12px;width:1em">
-	<li><a href="#" onclick="sortRow('{{ route('admin.clientes.point-settings.sort', ['cd' => $row->cd, 'kind' => 'up']) }}'); return false;">▲</a></li>
-
-	<li><a href="#" onclick="sortRow('{{ route('admin.clientes.point-settings.sort', ['cd' => $row->cd, 'kind' => 'down']) }}'); return false;">▼</a></li>
-	</ul>
-
+	<td class="text-center whitespace-nowrap">
+	<span class="tnum">{{ $loop->iteration }}</span>
+	<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon" aria-label="上へ" onclick="sortRow('{{ route('admin.clientes.point-settings.sort', ['cd' => $row->cd, 'kind' => 'up']) }}'); return false;">▲</button>
+	<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon" aria-label="下へ" onclick="sortRow('{{ route('admin.clientes.point-settings.sort', ['cd' => $row->cd, 'kind' => 'down']) }}'); return false;">▼</button>
 	</td>
-  </tr>
+	</tr>
 @endforeach
-
-</table>
+</x-ui.table>
+</x-ui.card>
 @else
-{{ $pageTitle }}は登録されていません。
+<x-ui.card :title="$pageTitle . '一覧'"><x-ui.empty :title="$pageTitle . 'は登録されていません。'" /></x-ui.card>
 @endif
 
-<ul class="btnBox2">
-</ul>
-
-</div>
-
-<!-- / .contents --></div>
-
-<form method="post" id="sort_form" action="" style="display:none">
+<form method="post" id="sort_form" action="" class="hidden">
 @csrf
 </form>
 @endsection

@@ -33,11 +33,11 @@ it('carga ポイント管理 desde la URL del menú legacy con imágenes, formul
         ->assertSee('【全店舗用】')
         ->assertSee('【本店】')
         ->assertSee('全店舗画像を利用する')
-        ->assertSee('■ポイント管理 登録')
+        ->assertSee('ポイント管理 登録')
         ->assertSee('ポイント名')
         ->assertSee('ポイント数')
         ->assertSee('この内容で登録する')
-        ->assertSee('■ポイント管理一覧')
+        ->assertSee('ポイント管理一覧')
         ->assertSee('ポイント管理は登録されていません。')
         ->assertSee(route('legacy.clientes.apli-file-upload'), false);
 });
