@@ -101,9 +101,7 @@
 </table>
 
 
-<ul class="btnBox2">
 @include('admin.clientes.partials.page-control', ['paginator' => $albumList, 'params' => $addParams])
-</ul>
 
 
 @else

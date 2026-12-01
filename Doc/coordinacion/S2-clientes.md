@@ -7,14 +7,21 @@
 
 Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archivo y seguir con la siguiente. Si falta un detalle menor, decide lo más simple que respete las convenciones, anótalo en "Decisiones" y sigue. Al terminar todo o bloquearte: `SendMessage` a "S0 Coordinador CRM" (una línea: qué hiciste, qué sigue, qué necesitas). Cada entregable terminado con pruebas en verde: `git add` de tus rutas, commit (mensaje en español) y `git push origin <tu rama>`; después avisa a S0, que integra en `laravel13`. No haces merge ni cambias de rama; nunca `--force`.
 
-## Próximo paso — UI moderna: esperar el paso 1 de S0 (cuando S1 entregue la base)
+## Próximo paso — UI moderna, paso 1 (S0, 2026-12-01): tandas 1–3 de Doc/qa/ui-clientes.md
 
-**Inventario de UI («Mientras tanto», fase-ui-moderna.md): HECHO.** Está en `Doc/qa/ui-clientes.md`:
-- 124 pantallas y 50 parciales, cada una con su pantalla (ja), tipo, JS del legacy con los ids de los que depende, tablas anchas y prioridad (P1 44, P2 38, P3 39, P4 2);
-- los puntos delicados (予約表, 売上データ作成, 来店処理 y la búsqueda);
-- las tandas propuestas.
-
-No se ha tocado ninguna vista ni CSS.
+- **Tanda 1 (P1 clientes): HECHA, c59254a.** 顧客一覧・検索, カルテ用顧客検索, ficha + pestañas 1/2/3/4/8/12, alta/確認, 来店処理, 来店履歴の追加 y pantallas 登録中.
+  - El buscador (`search_set1` y compañía) pasa a rejilla: ya no ensancha la página (lo pidió S3).
+  - Visto en mi servidor :8082, sobre la BD de mi sesión (`crmsystem2_clientes`), a 1440/390 px, claro/oscuro y sin errores de consola.
+  - Flujos usados de verdad: buscar, plegar, paginar, alta→確認→登録, 来店履歴処理, ポイント処理, 来店履歴の追加 con cálculo de puntos y 削除.
+  - Pruebas: Customers 191 ✓; Reservations + recorrido 124 ✓.
+  - Un fallo intermitente de «CSV de clientes en SJIS» (ClientesRecorridoTest): no se repitió en 7 vueltas y se perdió la semilla. Lo vigilo.
+- **Tanda 2 (P1 reservas y ventas):** siguiente. simple/*, popups de alta del 予約表, ventas/sales/*, reports/period*, options/*; el 予約表 al final.
+- **Tanda 3 (P2):** pendiente.
+- **Tanda 4 (P3):** la migra S1 en préstamo (S0). No tocar esas vistas; apuntar sus commits.
+- **colorbox:**
+  - copia category3 con `?v` (hecho);
+  - copia común `legacy/system/js/jquery.colorbox.js`: poner `?v` cuando S0 confirme el arreglo de S1.
+- Servidor propio: contenedor `crm-s2-web` en :8082 (`php -S`; `artisan serve` no pasa DB_DATABASE al proceso hijo). Usuario `qa_s2` solo en mi BD.
 
 ## Fase anterior — pruebas con datos aleatorios (terminada, incluido el navegador)
 

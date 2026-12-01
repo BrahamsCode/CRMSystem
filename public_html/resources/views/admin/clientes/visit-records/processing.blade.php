@@ -15,13 +15,5 @@
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■顧客登録情報</p>
-
-
-<div class="center"><p><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
-<br />{{ $mode === 'delete' ? '削除中です。' : '登録中です。' }}</p></div>
-
-
-<!-- / .contents --></div>
+@include('admin.clientes.partials.processing-card', ['title' => '顧客登録情報', 'message' => $mode === 'delete' ? '削除中です。' : '登録中です。'])
 @endsection

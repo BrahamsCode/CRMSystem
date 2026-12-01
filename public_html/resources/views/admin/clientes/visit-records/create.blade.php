@@ -48,37 +48,7 @@
 @endphp
 
 @section('css')
-<style type="text/css"><!--
 
-.genzaiPoint {
-	color: #EE0000;
-	font-weight: bold;
-	font-size: 18px;
-}
-
-.kyouchouRed {
-	color: #EE0000;
-	font-weight: bold;
-	font-size: 14px;
-}
-
-.kyouchouBlue {
-	color: #336699;
-	font-weight: bold;
-	font-size: 14px;
-}
-@if (str_contains(request()->userAgent() ?? '', 'Mac OS') && str_contains(request()->userAgent() ?? '', 'Safari'))
-{{-- IOS11対応 --}}
-#popup_container {
-	@if (($hidden['act'] ?? '') == 'new')
-	top: 500px  !important;
-	@elseif (($hidden['act'] ?? '') == 'up')
-	top: 300px  !important;
-	@endif
-	position: absolute !important;
-}
-@endif
---></style>
 @if (! $isUpdate)
 <link href="{{ asset('legacy/system/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 @endif
@@ -297,13 +267,12 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■顧客登録情報</p>
+<x-ui.card title="顧客登録情報">
 
 
 
 
-<form method="post" name="mainForm" id="mainForm" class="form" autocomplete="off" action="{{ route('admin.clientes.visit-records.store', $wintype) }}" onsubmit="submitChk();return false;">
+<form method="post" name="mainForm" id="mainForm" autocomplete="off" action="{{ route('admin.clientes.visit-records.store', $wintype) }}" onsubmit="submitChk();return false;">
 @csrf
 
 <input type="hidden" name="add_record" value="{{ $hidden['add_record'] }}">
@@ -317,29 +286,25 @@ $(document).ready(function() {
 
 <!--顧客情報table start-->
 
-<fieldset>
-	<legend>顧客情報</legend>
-	<table class="tableBox">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
+	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 
-		<colgroup>
-			<col style='width:6em;'>
-			<col style='width:auto;'>
-		</colgroup>
+			<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="user_id">顧客ID</label></div>
+		<div>{{ $customer->id }}</div>
+	</div>
 
-		<tr>
-			<th><label for="user_id">顧客ID</label></th>
-			<td>{{ $customer->id }}</td>
-		</tr>
 
-		<tr>
-			<th><label for="user_id">顧客名</label></th>
-			<td>{{ $customer->name }}</td>
-		</tr>
+			<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="user_id">顧客名</label></div>
+		<div>{{ $customer->name }}</div>
+	</div>
 
-		<tr>
-			<th><label for="user_id">処理店舗</label></th>
-			<td>
-			@if ($isMaster)
+
+			<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="user_id">処理店舗</label></div>
+		<div>@if ($isMaster)
 				<select name="selected_shop_cd" id="selected_shop_cd">
 				@foreach ($shops as $shopCd => $shopName)
 				<option value="{{ $shopCd }}" @selected((string) $selectedShopCd === (string) $shopCd) >{{ $shopName }}</option>
@@ -348,176 +313,122 @@ $(document).ready(function() {
 			@else
 				{{ $shops[$sessionShopCd] ?? '' }}
 				<input type="hidden" name="selected_shop_cd" id="selected_shop_cd" value="{{ $sessionShopCd }}" />
-			@endif
+			@endif</div>
+	</div>
 
-			</td>
-		</tr>
 
-	</table>
+	</div>
 </fieldset>
 
 
-<fieldset>
-	<legend>来店履歴</legend>
-	<table class="tableBox">
-		<colgroup>
-			<col style='width:6em;'>
-			<col style='width:auto;'>
-		</colgroup>
-		<tr>
-			<th>来店日時</th>
-			<td @if ($raitenError !== '')class="Ng"@endif>
-				<span id="raiten_timestamp">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">来店履歴</legend>
+	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+			<div>
+		<div class="mb-1 block text-xs font-medium text-muted">来店日時</div>
+		<div @if ($raitenError !== '')class="Ng"@endif><span id="raiten_timestamp">
 				</span>
 
-				&emsp;<input type="button" id="now_btn" value="現時刻で新規来店とする" />&emsp;
+				<span class="mt-2 inline-flex flex-wrap gap-2"><x-ui.button size="sm" id="now_btn" value="現時刻で新規来店とする" icon="clock">現時刻で新規来店とする</x-ui.button>
 @if (! $isUpdate)
-				<input type="button" id="raiten_btn" value="既に取得済みの来店履歴から流用する" />
+				<x-ui.button size="sm" id="raiten_btn" value="既に取得済みの来店履歴から流用する">既に取得済みの来店履歴から流用する</x-ui.button>
 @endif
+				</span>
 
-				@if ($raitenError !== '')<br /><p class="m0">{{ $raitenError }}</p>@endif
-			</td>
-		</tr>
-	</table>
+				@if ($raitenError !== '')<br /><p class="m0">{{ $raitenError }}</p>@endif</div>
+	</div>
+
+	</div>
 </fieldset>
 
 
 @if ($packType !== '' && isset($logType))
-<fieldset>
-	<legend>{{ $logType }}管理</legend>
-	<table class="tableBox">
-
+<fieldset class="mb-6 min-w-0">
+	<legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $logType }}管理</legend>
 
 @if ($isUpdate)
 
-
 @if ($existLogData)
+	<x-ui.table>
+		<x-slot:head><tr>
+			<th scope="col">処理日</th>
+			<th scope="col">処理内容</th>
+			<th scope="col">支払方法</th>
+			<th scope="col">還元率</th>
+			<th scope="col">処理前{{ $logType }}</th>
+			<th scope="col">明細通知</th>
+			<th scope="col">端末No</th>
+			<th scope="col">処理スタッフ</th>
+		</tr></x-slot:head>
+
 		<tr>
-			<th style="width: auto;">処理日</th>
-			<th style="width: auto;">処理内容</th>
-
-			<th style="width: auto;">支払方法</th>
-			<th style="width: auto;">還元率</th>
-			<th style="width: auto;">処理前{{ $logType }}</th>
-			<th style="width: auto;">明細通知</th>
-			<th style="width: auto;">端末No</th>
-			<th style="width: auto;">処理スタッフ</th>
-		</tr>
-
-		<tr>
-			<td>{{ is_numeric($log['touroku_date'] ?? null) ? \Illuminate\Support\Carbon::createFromTimestamp((int) $log['touroku_date'], 'Asia/Tokyo')->format('Y/m/d H:i') : '' }}</td>
-			<td>
-
-				<table>
-
-				<tr>
-				<th style="width: auto;">会計</th>
-				<td><span class="kyouchouBlue">{{ number_format((int) ($log['kaikei'] ?? 0)) }}</span> 円</td>
-				</tr>
-
+			<td class="tnum whitespace-nowrap">{{ is_numeric($log['touroku_date'] ?? null) ? \Illuminate\Support\Carbon::createFromTimestamp((int) $log['touroku_date'], 'Asia/Tokyo')->format('Y/m/d H:i') : '' }}</td>
+			<td class="min-w-56">
+				<dl class="mb-1 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+				<dt class="text-muted">会計</dt><dd><span class="kyouchouBlue font-bold text-info tnum">{{ number_format((int) ($log['kaikei'] ?? 0)) }}</span> 円</dd>
 @if ($packType === '1')
-				<tr>
-				<th style="width: auto;">{{ $logType }}</th>
-				<td><span class="kyouchouRed">{{ $log['shouhi_point'] ?? '' }}</span> {{ $logUnit }} 使用</td>
-				</tr>
-
-				<tr>
-				<th style="width: auto;">差引会計</th>
-				<td><span class="kyouchouBlue">{{ number_format((int) ($log['sashihiki_kaikei'] ?? 0)) }}</span> 円</td>
-				</tr>
+				<dt class="text-muted">{{ $logType }}</dt><dd><span class="kyouchouRed font-bold text-danger tnum">{{ $log['shouhi_point'] ?? '' }}</span> {{ $logUnit }} 使用</dd>
+				<dt class="text-muted">差引会計</dt><dd><span class="kyouchouBlue font-bold text-info tnum">{{ number_format((int) ($log['sashihiki_kaikei'] ?? 0)) }}</span> 円</dd>
 @endif
-
-				</table>
-
-
-				自動計算で <span class="kyouchouBlue">{{ $jidouUnits }}</span> {{ $logUnit }} 追加<br />
-				追加処理で <span class="kyouchouBlue">{{ $sounyuUnits }}</span> {{ $logUnit }} 追加
-
+				</dl>
+				自動計算で <span class="kyouchouBlue font-bold text-info tnum">{{ $jidouUnits }}</span> {{ $logUnit }} 追加<br />
+				追加処理で <span class="kyouchouBlue font-bold text-info tnum">{{ $sounyuUnits }}</span> {{ $logUnit }} 追加
 			</td>
-
-			<td>{{ ((float) ($log['shiharai_houhou'] ?? 0) == 2) ? 'カード' : '現金' }}</td>
-			<td>{{ ($log['percentage'] ?? '') . $logRateUnit }}@if ($logBairitsu !== '')<br/>{{ $logBairitsu }}@endif</td>
-			<td>{{ number_format($pastUnits) . $logUnit }}</td>
-			<td>{{ ((float) ($log['meisai_mail'] ?? 0) == 1) ? '通知済' : '未' }}</td>
-			<td>{{ (($log['tb_terminal_cd'] ?? '') == '-1') ? '管理画面' : ($log['tb_terminal_cd'] ?? '') }}</td>
-			<td>{{ $log['staff_name'] ?? '' }}</td>
+			<td class="whitespace-nowrap">{{ ((float) ($log['shiharai_houhou'] ?? 0) == 2) ? 'カード' : '現金' }}</td>
+			<td class="whitespace-nowrap">{{ ($log['percentage'] ?? '') . $logRateUnit }}@if ($logBairitsu !== '')<br/>{{ $logBairitsu }}@endif</td>
+			<td class="tnum whitespace-nowrap">{{ number_format($pastUnits) . $logUnit }}</td>
+			<td class="whitespace-nowrap">{{ ((float) ($log['meisai_mail'] ?? 0) == 1) ? '通知済' : '未' }}</td>
+			<td class="whitespace-nowrap">{{ (($log['tb_terminal_cd'] ?? '') == '-1') ? '管理画面' : ($log['tb_terminal_cd'] ?? '') }}</td>
+			<td class="whitespace-nowrap">{{ $log['staff_name'] ?? '' }}</td>
 		</tr>
+	</x-ui.table>
 @else
-		<tr>
-			<td><span class="kyouchouRed">{{ $logType }}が付けられていません。</span></td>
-		</tr>
+	<p><span class="kyouchouRed font-bold text-danger">{{ $logType }}が付けられていません。</span></p>
 @endif
-
 
 @else
-		<colgroup>
-			<col style='width:6em;'>
-			<col style='width:25em;'>
-			<col style='width:auto;'>
-		</colgroup>
-
-		<tr>
-			<th>現在の所有{{ $logType }}</th>
-			<td colspan="2"><span class="genzaiPoint">{{ number_format($actualUnits) }}</span> {{ $logUnit }}<input type="hidden" id="genzai_point" value="{{ $actualUnits }}" /></td>
-		</tr>
-		<tr>
-			<th>会計</th>
-			<td>
-
-				<table style="table-layout:fixed;border:none;">
-					<tr>
-						<td align="right" style="border-right:none;">支払方法</td>
-						<td align="right" style="border-left:none;">
-							<select name="shiharai_houhou" id="shiharai_houhou">
-								<option value="1" @selected(($log['shiharai_houhou'] ?? '') == '1')>現金</option>
-								<option value="2" @selected(($log['shiharai_houhou'] ?? '') == '2')>カード</option>
-							</select>
-						</td>
-					</tr>
-					<tr>
-						<td align="right" style="border-right:none;">お会計金額</td>
-						<td align="right" style="border-left:none;"><input type="text" name="kaikei" id="kaikei" value="{{ $log['kaikei'] ?? '' }}" maxlength="7" class="numbersonly" />&nbsp;円</td>
-					</tr>
-
-@if ($packType === '1')
-					<tr>
-						<td align="right" style="border-right:none;">{{ $logType }}使用数</td>
-						<td align="right" style="border-left:none;"><input type="text" name="shouhi_point" id="shouhi_point" value="{{ $log['shouhi_point'] ?? '' }}" maxlength="6" class="numbersonly" />&nbsp;{{ $logUnit }}</td>
-					</tr>
-					<tr>
-						<td align="right" style="border-right:none;">差引会計金額</td>
-						<td align="right" style="border-left:none;"><span id="sashihiki_kaikei"></span>&nbsp;円</td>
-					</tr>
-@endif
-
-					<tr>
-						<td align="right" style="border-right:none;">獲得{{ $logType }}</td>
-						<td align="right" style="border-left:none;"><span id="jidou_point"></span>&nbsp;{{ $logUnit }}</td>
-					</tr>
-					<tr>
-						<td align="right" style="border-right:none;">手動{{ $logType }}&nbsp;
-						<select name="sounyu_point_add_remove_flg" id="sounyu_point_add_remove_flg">
-							<option value="" @selected(($log['sounyu_point_add_remove_flg'] ?? '') != '2')>加算</option>
-							<option value="2" @selected(($log['sounyu_point_add_remove_flg'] ?? '') == '2')>減算</option>
-						</select>
-						</td>
-						<td align="right" style="border-left:none;"><input type="text" name="sounyu_point" id="sounyu_point" value="{{ $log['sounyu_point'] ?? '' }}" maxlength="6" class="numbersonly" />&nbsp;{{ $logUnit }}</td>
-					</tr>
-				</table>
-
-			</td>
-
-			<td>
-				<div id="shop_config_view">
+	<div class="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,26rem)_1fr]">
+		<div class="col-span-full">
+			<div class="mb-1 block text-xs font-medium text-muted">現在の所有{{ $logType }}</div>
+			<div><span class="genzaiPoint font-heading text-2xl font-bold text-danger tnum">{{ number_format($actualUnits) }}</span> {{ $logUnit }}<input type="hidden" id="genzai_point" value="{{ $actualUnits }}" /></div>
+		</div>
+		<div>
+			<div class="mb-1 block text-xs font-medium text-muted">会計</div>
+			{{-- Filas etiqueta | control alineadas a la derecha, como la tabla del legacy --}}
+			<div class="grid grid-cols-[auto_auto] items-center justify-start gap-x-3 gap-y-2 rounded-card border border-line bg-surface2 p-4 [&>*:nth-child(odd)]:text-right">
+				<label for="shiharai_houhou">支払方法</label>
+				<div>
+					<select name="shiharai_houhou" id="shiharai_houhou">
+						<option value="1" @selected(($log['shiharai_houhou'] ?? '') == '1')>現金</option>
+						<option value="2" @selected(($log['shiharai_houhou'] ?? '') == '2')>カード</option>
+					</select>
 				</div>
-			</td>
-		</tr>
-
-
+				<label for="kaikei">お会計金額</label>
+				<div><input type="text" name="kaikei" id="kaikei" value="{{ $log['kaikei'] ?? '' }}" maxlength="7" class="numbersonly w-32" inputmode="numeric" />&nbsp;円</div>
+@if ($packType === '1')
+				<label for="shouhi_point">{{ $logType }}使用数</label>
+				<div><input type="text" name="shouhi_point" id="shouhi_point" value="{{ $log['shouhi_point'] ?? '' }}" maxlength="6" class="numbersonly w-32" inputmode="numeric" />&nbsp;{{ $logUnit }}</div>
+				<span>差引会計金額</span>
+				<div class="tnum"><span id="sashihiki_kaikei"></span>&nbsp;円</div>
+@endif
+				<span>獲得{{ $logType }}</span>
+				<div class="tnum"><span id="jidou_point"></span>&nbsp;{{ $logUnit }}</div>
+				<label for="sounyu_point" class="flex items-center justify-end gap-2">手動{{ $logType }}
+					<select name="sounyu_point_add_remove_flg" id="sounyu_point_add_remove_flg">
+						<option value="" @selected(($log['sounyu_point_add_remove_flg'] ?? '') != '2')>加算</option>
+						<option value="2" @selected(($log['sounyu_point_add_remove_flg'] ?? '') == '2')>減算</option>
+					</select>
+				</label>
+				<div><input type="text" name="sounyu_point" id="sounyu_point" value="{{ $log['sounyu_point'] ?? '' }}" maxlength="6" class="numbersonly w-32" inputmode="numeric" />&nbsp;{{ $logUnit }}</div>
+			</div>
+		</div>
+		<div>
+			<div id="shop_config_view">
+			</div>
+		</div>
+	</div>
 @endif
 
-
-	</table>
 </fieldset>
 @endif
 
@@ -527,9 +438,9 @@ $(document).ready(function() {
     $baseCnt = (int) ($category['disp_column'] ?? 0);
     $cnt = 1;
 @endphp
-<fieldset>
-<legend>{{ $category['name'] ?? '' }}</legend>
-<table class="tableBox">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $category['name'] ?? '' }}</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 
 
 @foreach ($fields as $row => $form)
@@ -557,11 +468,10 @@ $(document).ready(function() {
     $cnt++;
     $fieldError = $fieldErrors['form' . $form['cd']] ?? null;
 @endphp
-@if ($openTr)<tr>@endif
-    <th><label for="{{ $formLabelName }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label></th>
-    <td @if ($fieldError)class="Ng"@endif @if ($colspan) colspan="{{ $colspan }}"@endif>
-
-@include('admin.clientes.partials.custom_field', ['field' => $form, 'values' => $values, 'mode' => 'input', 'menuItems' => []])
+    
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="{{ $formLabelName }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label></div>
+		<div @if ($fieldError)class="Ng"@endif>@include('admin.clientes.partials.custom_field', ['field' => $form, 'values' => $values, 'mode' => 'input', 'menuItems' => []])
 @if ($form['unit'] ?? '')
 @if ($form['form_type'] === '起算日')
 <br />※検索は年数の範囲を指定します。（{{ $form['unit'] }}）<br />
@@ -569,39 +479,35 @@ $(document).ready(function() {
 {{ $form['unit'] }}<br />
 @endif
 @endif
-@if ($fieldError)<br /><p class="m0">{{ $fieldError }}</p>@endif
+@if ($fieldError)<br /><p class="m0">{{ $fieldError }}</p>@endif</div>
+	</div>
 
-
-
-</td>
-
-@if ($closeTr)</tr>@endif
 @endforeach
 
-</table>
+</div>
 </fieldset>
 
 <!--カスタマイズ情報table end-->
 
 @if ($category || $formMax > 0)
-<div class="btnBox">
+<div class="flex justify-center pt-2">
 <input type="hidden" name="add_record_verify" id="add_record_verify" value="{{ $verifyToken }}" />
 <input type="hidden" name="registerBtn" id="registerBtn" value="1" />
-<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="この内容で登録する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="この内容で登録する" icon="check">この内容で登録する</x-ui.button>
 </div>
 @else
-<div class="caution center">
+<x-ui.alert variant="warning">
 	追加項目の連結処理にて、フォーム設定が不足しています。<br>
 	または、連結された追加項目のカテゴリ設定が複数レコード対応でない可能性があります。<br>
 	設定内容をご確認ください。
-</div>
+</x-ui.alert>
 @endif
 
 
 </form>
 
 
-<form method="get" name="back_form" id="back_form" action="{{ route('admin.clientes.show', $customer->cd) }}">
+<form method="get" name="back_form" id="back_form" class="mt-3 flex justify-center" action="{{ route('admin.clientes.show', $customer->cd) }}">
 @foreach (['tab', 'act', 'related_features_cd', 'page'] as $key)
 <input type="hidden" name="{{ $key }}" value="{{ $hidden[$key] }}">
 @endforeach
@@ -610,11 +516,8 @@ $(document).ready(function() {
 @endif
 <input type="hidden" name="from" id="from" value="reg">
 <input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
-<input type="submit" name="back_input" id="back_input" class="btn backBtnStyle" value="戻る" />
+<x-ui.button variant="ghost" type="submit" name="back_input" id="back_input" value="戻る">戻る</x-ui.button>
 
 </form>
-
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

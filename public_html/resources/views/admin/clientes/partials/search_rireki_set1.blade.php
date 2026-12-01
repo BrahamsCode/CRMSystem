@@ -66,23 +66,22 @@ $(document).ready(function() {
 });
 </script>
 
-<fieldset class="MT10">
-<legend class="searchLegend"><img src="{{ asset('legacy/system/img/' . (in_array('rireki', $hiddenSearchMenus) ? 'icon_plus' : 'icon_minus') . '.gif') }}" alt="" width="9" height="9" style="vertical-align: middle;" />来店履歴</legend>
+<fieldset class="mb-5 min-w-0">
+@include('admin.clientes.partials.search_legend', ['menu' => 'rireki', 'label' => '来店履歴', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="rireki"@if (in_array('rireki', $hiddenSearchMenus)) style="display:none;"@endif>
 <p>
-※来店履歴検索を行う場合は、「<span style="font-weight: bold; color: #113366;">期間の選択</span>」と「<span style="font-weight: bold; color: #113366;">来店回数</span>」の選択は<span style="font-weight: bold; color: #113366;">必須</span>です。<br />
+※来店履歴検索を行う場合は、「<strong class="text-accent-fg">期間の選択</strong>」と「<strong class="text-accent-fg">来店回数</strong>」の選択は<strong class="text-accent-fg">必須</strong>です。<br />
 ※必須項目が入力されていない場合は、来店履歴検索条件は無視されます。<br />
 ※また、適正な抽出値を入力しなかった場合は、抽出条件が正しく動作いたしませんのでご注意ください。<br />
 ※予測来店日は最終来店日に来店周期の日数を足したものを予測来店日として検索します。
 </p>
-<table class="tableBox9">
+<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
-	<tr>
-		<{{ $cellTag }}>
-			<span>期間の選択</span><br />過去&nbsp;
-			<select name="search_rireki_type_flg" id="search_rireki_type_flg" clss="mR10" style="font-size: 120%;">
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">期間の選択</span>過去&nbsp;
+			<select name="search_rireki_type_flg" id="search_rireki_type_flg" clss="mR10">
 			@foreach ($rirekiTypes as $i => $rirekiType)
-<option style="font-size: 120%;" value="{{ $i }}"@if ((int) $v('search_rireki_type_flg') === $i) selected @endif>{!! $rirekiType !!}</option>
+<option value="{{ $i }}"@if ((int) $v('search_rireki_type_flg') === $i) selected @endif>{!! $rirekiType !!}</option>
 			@endforeach
 			</select>&nbsp;の期間中から抽出
 			<br />
@@ -99,73 +98,66 @@ $(document).ready(function() {
 				<select name="search_rireki_end_time">@for ($h = 0; $h < 24; $h++)<option value="{{ $h }}:00" @selected($v('search_rireki_end_time') == $h . ':00')>{{ $h }}:00</option>@endfor</select>&nbsp;時&nbsp;まで
 		@endif
 			</span> <!--search_rireki_span-->
-		</{{ $cellTag }}>
+		</div>
 
-		<{{ $cellTag }}>
-			期間中の指定の日にち&nbsp;<br /><small>(例：過去三カ月の毎25日のみ)</small><br />
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">期間中の指定の日にち</span><small class="mb-1 block text-xs text-muted">(例：過去三カ月の毎25日のみ)</small>
 			<select name="search_rireki_day" id="search_rireki_day">
 				<option value="">&nbsp;</option>
 		@for ($d = 1; $d <= 31; $d++)
 				<option value="{{ sprintf('%02d', $d) }}" @if ($v('search_rireki_day') != '' && (int) $v('search_rireki_day') === $d) selected @endif>{{ $d }}日</option>
 		@endfor
 			</select>
-		</{{ $cellTag }}>
+		</div>
 
-		<{{ $cellTag }}>
-			期間中の指定の曜日&nbsp;<br /><small>(例：過去三カ月の毎木曜日のみ)</small><br />
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">期間中の指定の曜日</span><small class="mb-1 block text-xs text-muted">(例：過去三カ月の毎木曜日のみ)</small>
 			<select name="search_rireki_dow" id="search_rireki_dow">
 				<option value="">&nbsp;</option>
 		@for ($i = 1; $i <= 7; $i++)
 				<option value="{{ $i }}" @if ($v('search_rireki_dow') != '' && (int) $v('search_rireki_dow') === $i) selected @endif>{{ $dow[$i - 1] }}</option>
 		@endfor
 			</select>
-		</{{ $cellTag }}>
-	</tr>
+		</div>
 
-	<tr>
-		<{{ $cellTag }}>
-			来店店舗<br />
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">来店店舗</span>
 			<select name="search_rireki_shop_cd" id="search_rireki_shop_cd">
 			<option value="">&nbsp;</option>
 			@foreach ($shops as $shop)
 <option value="{{ $shop['cd'] }}"@if ($v('search_rireki_shop_cd') == $shop['cd']) selected @endif>{{ $shop['kaishamei'] }}</option>
 			@endforeach
 			</select>
-		</{{ $cellTag }}>
+		</div>
 
-		<{{ $cellTag }}>
-			来店回数<br />
-			<input type="text" name="search_rireki_times" size="3" maxlength="3" value="{{ $v('search_rireki_times') }}" style="ime-mode:disabled;" />&nbsp;～&nbsp;
-			<input type="text" name="search_rireki_times2" size="3" maxlength="3" value="{{ $v('search_rireki_times2') }}" style="ime-mode:disabled;" />&nbsp;回&emsp;
-		</{{ $cellTag }}>
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">来店回数</span>
+			<input type="text" name="search_rireki_times" size="3" maxlength="3" value="{{ $v('search_rireki_times') }}" />&nbsp;～&nbsp;
+			<input type="text" name="search_rireki_times2" size="3" maxlength="3" value="{{ $v('search_rireki_times2') }}" />&nbsp;回&emsp;
+		</div>
 
-		<{{ $cellTag }}></{{ $cellTag }}>
 
-	</tr>
 
-</table>
-<br/>
-<table class="tableBox9">
+</div>
+<div class="mt-4 grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
-	<tr>
-		<{{ $cellTag }}>
-			最終来店日から<br />
-			<input type="text" name="search_rireki_daysFromLastVisit" size="3" maxlength="3" value="{{ $v('search_rireki_daysFromLastVisit') }}" style="ime-mode:disabled;" />&nbsp;日
-		</{{ $cellTag }}>
-		<{{ $cellTag }}>
-			平均来店周期&nbsp;<br />
-			<input type="text" name="search_rireki_averagePeriodTime1" size="3" maxlength="3" value="{{ $v('search_rireki_averagePeriodTime1') }}" style="ime-mode:disabled;" />&nbsp;～&nbsp;
-			<input type="text" name="search_rireki_averagePeriodTime2" size="3" maxlength="3" value="{{ $v('search_rireki_averagePeriodTime2') }}" style="ime-mode:disabled;" />&nbsp;日
-		</{{ $cellTag }}>
-		<{{ $cellTag }}>
-			<span>予測来店日</span><br />
-			<small>（例：{{ $today->year }}/01/01～{{ $today->year }}/12/31）</small><br />
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">最終来店日から</span>
+			<input type="text" name="search_rireki_daysFromLastVisit" size="3" maxlength="3" value="{{ $v('search_rireki_daysFromLastVisit') }}" />&nbsp;日
+		</div>
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">平均来店周期</span>
+			<input type="text" name="search_rireki_averagePeriodTime1" size="3" maxlength="3" value="{{ $v('search_rireki_averagePeriodTime1') }}" />&nbsp;～&nbsp;
+			<input type="text" name="search_rireki_averagePeriodTime2" size="3" maxlength="3" value="{{ $v('search_rireki_averagePeriodTime2') }}" />&nbsp;日
+		</div>
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">予測来店日</span>
+			<small class="mb-1 block text-xs text-muted">（例：{{ $today->year }}/01/01～{{ $today->year }}/12/31）</small>
 			<input type="text" size="5" name="search_raiten_yosoku_1" id="search_raiten_yosoku_1" class="inputM" value="{{ $v('search_raiten_yosoku_1') }}" />&nbsp;～&nbsp;
 			<input type="text" size="5" name="search_raiten_yosoku_2" id="search_raiten_yosoku_2" class="inputM" value="{{ $v('search_raiten_yosoku_2') }}" />
-		</{{ $cellTag }}>
-	</tr>
+		</div>
 
-</table>
+</div>
 </div>
 </fieldset>
 @endif

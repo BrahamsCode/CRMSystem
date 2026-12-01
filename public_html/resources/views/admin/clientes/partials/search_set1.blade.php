@@ -32,15 +32,10 @@
 <script type="text/javascript">
 $(document).ready(function() {
 	$('.searchLegend').click(function() {
-		var imagen = $(this).children('img');
-
+		// El icono (chevron) gira con .is-collapsed (antes se cambiaba icon_plus.gif / icon_minus.gif)
 		var t = $(this).parent();
 		t.children('.searchDiv').toggle();
-		if (t.children('.searchDiv').is(':hidden')) {
-			imagen.attr("src", "{{ asset('legacy/system/img/icon_plus.gif') }}");
-		} else {
-			imagen.attr("src", "{{ asset('legacy/system/img/icon_minus.gif') }}");
-		}
+		$(this).toggleClass('is-collapsed', t.children('.searchDiv').is(':hidden'));
 
 		var hiddenElem = new Array();
 		$('.searchDiv').each(function(){
@@ -81,29 +76,26 @@ $(document).ready(function() {
 });
 </script>
 
-<fieldset>
-<legend class="searchLegend"><img src="{{ asset('legacy/system/img/' . (in_array('kihon', $hiddenSearchMenus) ? 'icon_plus' : 'icon_minus') . '.gif') }}" alt="" width="9" height="9" style="vertical-align: middle;" />顧客情報項目</legend>
+<fieldset class="mb-5 min-w-0">
+@include('admin.clientes.partials.search_legend', ['menu' => 'kihon', 'label' => '顧客情報項目', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="kihon"@if (in_array('kihon', $hiddenSearchMenus)) style="display:none;"@endif>
-<table class="tableBox9 MB10">
+<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
 @foreach ($searchItems as $item)
 @php
     $itemNo = $loop->iteration;
     $field = $item['tb_koumoku'];
     $label = $item['tb_koumoku_name'];
 @endphp
-@if ($itemNo % 4 == 1)
-<tr>
-@endif
-<{{ $cellTag }}>
+<div class="min-w-0">
 @switch($label)
 
 	{{-- ■ 登録店舗 --}}
 	@case('登録店舗')
 		@php $tenpoSwitch = true; @endphp
 		@if (count($shops))
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			@if ($isMaster)
-				<div style="height: 200px; overflow-y: auto;">
+				<div class="h-[200px] overflow-y-auto">
 					{{-- HTML generado por el componente común de áreas (Area::createAreaCheckUi en el legacy, impreso sin escapar) --}}
 					{!! $areaCheckUi !!}
 				</div>
@@ -118,7 +110,7 @@ $(document).ready(function() {
 
 	{{-- ■ 都道府県 --}}
 	@case('都道府県')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}" class="selectBox">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -132,7 +124,7 @@ $(document).ready(function() {
 
 	{{-- ■ 個人・法人 --}}
 	@case('個人・法人')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -145,7 +137,7 @@ $(document).ready(function() {
 
 	{{-- ■ 性別 --}}
 	@case('性別')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -158,7 +150,7 @@ $(document).ready(function() {
 
 	{{-- ■ 生年月日 (月/日). El controlador separa el valor "Y/m/d" que llega por GET desde la ficha. --}}
 	@case('生年月日')
-			<small>{{ $label }}(月/日)</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}(月/日)</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ str_replace('/', '', (string) $v($field)) }}月</option>
@@ -182,7 +174,7 @@ $(document).ready(function() {
 
 	{{-- ■ 血液型 --}}
 	@case('血液型')
-		<small>{{ $label }}</small><br />
+		<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 <select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -197,7 +189,7 @@ $(document).ready(function() {
 
 	{{-- ■ 職業 (make_job_options) --}}
 	@case('職業')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 <option value="">▼職業選択</option>
 @foreach ($jobs as $job)
@@ -208,21 +200,21 @@ $(document).ready(function() {
 
 	{{-- ■ 会員登録日 --}}
 	@case('会員登録日')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" name="{{ $field }}_1" id="{{ $field }}_1" value="{{ $v($field . '_1') }}" class="inputS" /> ～ <input type="text" name="{{ $field }}_2" id="{{ $field }}_2" value="{{ $v($field . '_2') }}" class="inputS" />
 <br />例)2009/01/01～2009/12/31
 		@break
 
 	{{-- ■ 情報変更日 --}}
 	@case('情報変更日')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" size="5" name="{{ $field }}_1" id="{{ $field }}_1" class="inputS" value="{{ $v($field . '_1') }}" /> ～ <input type="text" size="5" name="{{ $field }}_2" id="{{ $field }}_2" class="inputS" value="{{ $v($field . '_2') }}" />
 <br />例)2009/01/01～2009/12/31
 		@break
 
 	{{-- ■ 登録区分 --}}
 	@case('登録区分')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -235,7 +227,7 @@ $(document).ready(function() {
 
 	{{-- ■ メルマガ区分 --}}
 	@case('メルマガ区分')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}" class="selectBox">
 			<option value="">&nbsp;</option>
 			<option value="配信あり"@if ($v($field) == '配信あり') selected="selected"@endif>配信あり</option>
@@ -246,14 +238,14 @@ $(document).ready(function() {
 
 	{{-- ■ 年齢 --}}
 	@case('年齢')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" size="5" name="{{ $field }}_1" id="{{ $field }}_1" class="input3S" value="{{ $v($field . '_1') }}" />歳 ～ <input type="text" size="5" name="{{ $field }}_2" id="{{ $field }}_2" class="input3S" value="{{ $v($field . '_2') }}" />歳
 		@break
 
 	{{-- ■ 業種 (make_houjin_gyoushu_options) --}}
 	@case('業種')
-		<small>{{ $label }}</small><br />
-		<select name="{{ $field }}" id="{{ $field }}" class="selectBox" style="width: 100px;">
+		<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
+		<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
 		<option value="">▼業種選択</option>
 		@foreach ($gyoushuOptions as $gyoushu)
 		<option value="{{ $gyoushu }}" @selected($v($field) == $gyoushu)>{{ $gyoushu }}</option>
@@ -263,8 +255,8 @@ $(document).ready(function() {
 
 	{{-- ■ 顧客グループ (make_customer_group_options) --}}
 	@case('顧客グループ')
-			<small>{{ $label }}</small><br />
-			<select name="{{ $field }}" id="{{ $field }}" class="selectBox" style="width: 100px;">
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
+			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
 			<option value="">&nbsp;</option>
 			@foreach ($customerGroups as $group)
 			<option value="{{ $group['cd'] }}" @selected((string) $v($field) === (string) $group['cd'])>{{ $group['name'] }}</option>
@@ -274,8 +266,8 @@ $(document).ready(function() {
 
 	{{-- ■ 初回来店動機 (make_raiten_douki_options) --}}
 	@case('初回来店動機')
-			<small>{{ $label }}</small><br />
-			<select name="{{ $field }}" id="{{ $field }}" class="selectBox" style="width: 100px;">
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
+			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
 			<option value="">&nbsp;</option>
 			@foreach ($raitenDoukis as $douki)
 			<option value="{{ $douki['cd'] }}" @selected($v($field) == $douki['cd'])>{{ $douki['name'] }}</option>
@@ -286,7 +278,7 @@ $(document).ready(function() {
 	{{-- ■ マイコレ使用 / 端末登録 --}}
 	@case('マイコレ使用')
 	@case('端末登録')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -299,21 +291,21 @@ $(document).ready(function() {
 
 	{{-- ■ 失効ポイント --}}
 	@case('失効ポイント')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" name="{{ $field }}_1" id="{{ $field }}_1" value="{{ $v($field . '_1') }}" class="inputS" /> ～ <input type="text" name="{{ $field }}_2" id="{{ $field }}_2" value="{{ $v($field . '_2') }}" class="inputS" />
 <br />※検索の単位は1～
 		@break
 
 	{{-- ■ ポイント失効日 --}}
 	@case('ポイント失効日')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" size="5" name="{{ $field }}_1" id="{{ $field }}_1" class="inputS" value="{{ $v($field . '_1') }}" /> ～ <input type="text" size="5" name="{{ $field }}_2" id="{{ $field }}_2" class="inputS" value="{{ $v($field . '_2') }}" />
 <br />例)2009/01/01～2009/12/31
 		@break
 
 	{{-- ■ 端末機ID --}}
 	@case('端末機ID')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
@@ -327,7 +319,7 @@ $(document).ready(function() {
 
 	{{-- ■ 指名担当者 (master: optgroup por tienda) --}}
 	@case('指名担当者')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 			@if (count($staffs))
 <option value="">▼担当者選択</option>
@@ -355,14 +347,14 @@ $(document).ready(function() {
 	@case('スタンプ数')
 	@case('ポイント')
 	@case('不達配信数')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" name="{{ $field }}_1" id="{{ $field }}_1" value="{{ $v($field . '_1') }}" class="input2S" />以上 ～ <input type="text" name="{{ $field }}_2" id="{{ $field }}_2" value="{{ $v($field . '_2') }}" class="input2S" />以下
 		@break
 
 	{{-- ■ 来店ランク --}}
 	@case('来店ランク（今回）')
 	@case('来店ランク（前回）')
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<select size="1" name="{{ $field }}">
 <option value="">&nbsp;</option>
 			@foreach ($raitenRanks as $rankCd => $rankName)
@@ -374,8 +366,8 @@ $(document).ready(function() {
 	{{-- ■ 金額ランク --}}
 	@case('金額ランク（今回）')
 	@case('金額ランク（前回）')
-			<small>{{ $label }}</small><br />
-			<select size="1" name="{{ $field }}" style="max-width:160px;">
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
+			<select size="1" name="{{ $field }}" class="max-w-40">
 <option value="">&nbsp;</option>
 			@foreach ($kingakuRanks as $rankCd => $rankName)
 <option value="{{ $rankCd }}"@if ($v($field) != '' && $rankCd == $v($field)) selected @endif>{{ $rankName }}</option>
@@ -386,28 +378,23 @@ $(document).ready(function() {
 	{{-- ■ 名前 / 名前(カナ): 姓＋名モードなら注釈 --}}
 	@case('名前')
 	@case('名前(カナ)')
-			<small>{{ $label }}</small><br />
-			<input type="text" name="{{ $field }}" value="{{ $v($field) }}" class="inputM" />@if ($nameInputModeFlg)<br /><small>※フルネームで検索の場合は姓と名の間に【半角スペース】をいれてください</small>@endif
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
+			<input type="text" name="{{ $field }}" value="{{ $v($field) }}" class="inputM" />@if ($nameInputModeFlg)<small class="mt-1 block text-xs text-muted">※フルネームで検索の場合は姓と名の間に【半角スペース】をいれてください</small>@endif
 		@break
 
 	{{-- ■ その他 --}}
 	@default
-			<small>{{ $label }}</small><br />
+			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
 			<input type="text" name="{{ $field }}" value="{{ $v($field) }}" class="inputM" />
 @endswitch
-</{{ $cellTag }}>
-@if ($itemNo % 4 == 0)
-</tr>
-@elseif ($loop->last)
-<{{ $cellTag }} colspan="{{ 4 - ($itemCount % 4) }}"></{{ $cellTag }}></tr>
-@endif
+</div>
 @endforeach
 
 @if (! $tenpoSwitch)
 	<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $isMaster ? '' : $shopCd }}" />
 @endif
 
-</table>
+</div>
 </div>
 </fieldset>
 <!--基本情報table end-->
@@ -418,12 +405,10 @@ $(document).ready(function() {
     $distOptions = ['500m' => 500, '1Km' => 1000, '2Km' => 2000, '3Km' => 3000, '4Km' => 4000, '5Km' => 5000, '7.5Km' => 7500, '10Km' => 10000];
     $selectedShopCd = array_key_exists('distance_shop_cd', $filters) ? $v('distance_shop_cd') : $shopCd;
 @endphp
-<fieldset>
-<legend class="searchLegend"><img src="{{ asset('legacy/system/img/' . (in_array('gps', $hiddenSearchMenus) ? 'icon_plus' : 'icon_minus') . '.gif') }}" alt="" width="9" height="9" style="vertical-align: middle;" />位置情報</legend>
+<fieldset class="mb-5 min-w-0">
+@include('admin.clientes.partials.search_legend', ['menu' => 'gps', 'label' => '位置情報', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="gps"@if (in_array('gps', $hiddenSearchMenus)) style="display:none;"@endif>
-<table class="tableBox9 MB10">
-<tr>
-	<td>
+<div class="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-4">
 		<select id="interval_gps" name="interval_gps">
 		@foreach (range(1, 24) as $intervalGps)
 			<option value="{{ $intervalGps }}" @selected($v('interval_gps') == $intervalGps)>{{ $intervalGps }}</option>
@@ -449,10 +434,8 @@ $(document).ready(function() {
 		@foreach ($distOptions as $distLabel => $distValue)
 			<option value="{{ $distValue }}" @selected($v('distance') == $distValue)>{{ $distLabel }}</option>
 		@endforeach
-		</select>&emsp;以内にいた人
-	</td>
-</tr>
-</table>
+		</select><span>以内にいた人</span>
+</div>
 </div>
 </fieldset>
 @endif

@@ -25,12 +25,12 @@
 
 	@case('半角英数テキスト')
 	@case('メールアドレス')
-<input type="text" name="{{ $name }}" value="{{ $v($name) }}" class="inputL" style="ime-mode:disabled" />
+<input type="text" name="{{ $name }}" value="{{ $v($name) }}" class="inputL" />
 		@break
 
 	@case('数値テキスト')
-<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputS" style="ime-mode:disabled" /> ～
-			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputS" style="ime-mode:disabled" />
+<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputS" /> ～
+			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputS" />
 		@break
 
 	@case('画像とテキスト')
@@ -45,7 +45,7 @@
     $hasCheckBoxes = collect($titles)->take((int) $form['flds_row'])->contains(fn ($title) => $title != '');
 @endphp
 @if ($hasCheckBoxes)
-<div style="border:1px dashed #555555;max-height: 150px; overflow-y: auto;">@for ($i = 0; $i < (int) $form['flds_row']; $i++)@if (($titles[$i] ?? '') != '')<label for="{{ $name }}_{{ $i }}" class="labelList"><input type="checkbox" id="{{ $name }}_{{ $i }}" name="{{ $name }}_{{ $i }}" value="{!! $data[$i] ?? '' !!}"@if (($data[$i] ?? null) == $v($name . '_' . $i)) checked=checked @endif /> {!! $titles[$i] !!}</label>@endif @endfor</div><p>検索方法：<input type="radio" name="{{ $name }}_andor_flg" value="and"@if ($v($name . '_andor_flg') != 'or') checked @endif />&nbsp;AND&emsp;<input type="radio" name="{{ $name }}_andor_flg" value="or"@if ($v($name . '_andor_flg') == 'or') checked @endif />&nbsp;OR<br/></p>
+<div class="max-h-[150px] overflow-y-auto rounded-ctl border border-dashed border-line-strong p-2">@for ($i = 0; $i < (int) $form['flds_row']; $i++)@if (($titles[$i] ?? '') != '')<label for="{{ $name }}_{{ $i }}" class="labelList"><input type="checkbox" id="{{ $name }}_{{ $i }}" name="{{ $name }}_{{ $i }}" value="{!! $data[$i] ?? '' !!}"@if (($data[$i] ?? null) == $v($name . '_' . $i)) checked=checked @endif /> {!! $titles[$i] !!}</label>@endif @endfor</div><p>検索方法：<input type="radio" name="{{ $name }}_andor_flg" value="and"@if ($v($name . '_andor_flg') != 'or') checked @endif />&nbsp;AND&emsp;<input type="radio" name="{{ $name }}_andor_flg" value="or"@if ($v($name . '_andor_flg') == 'or') checked @endif />&nbsp;OR<br/></p>
 @endif
 		@break
 
@@ -64,13 +64,13 @@
 	@case('年')
 	@case('年月')
 	@case('年月日')
-<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputS setDate" style="ime-mode:disabled" />  ～
-			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputS setDate" style="ime-mode:disabled" /> @if ($type == '年')<br />例){{ $year - 1 }}～{{ $year }}<br />@elseif ($type == '年月')<br />例){{ $year }}/01～{{ $year }}/12<br />@else<br />例){{ $year }}/01/01～{{ $year }}/12/31<br />@endif
+<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputS setDate" />  ～
+			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputS setDate" /> @if ($type == '年')<br />例){{ $year - 1 }}～{{ $year }}<br />@elseif ($type == '年月')<br />例){{ $year }}/01～{{ $year }}/12<br />@else<br />例){{ $year }}/01/01～{{ $year }}/12/31<br />@endif
 		@break
 
 	@case('起算日')
-<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputM setDate" style="ime-mode:disabled" />{{ $form['unit'] ?? '' }}  ～
-			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputM setDate" style="ime-mode:disabled" />{{ $form['unit'] ?? '' }} <br />例){{ $year }}/01/01～{{ $year }}/12/31<br />
+<input type="text" name="{{ $name }}_from" id="{{ $name }}_from" value="{{ $v($name . '_from') }}" class="inputM setDate" />{{ $form['unit'] ?? '' }}  ～
+			<input type="text" name="{{ $name }}_to" id="{{ $name }}_to" value="{{ $v($name . '_to') }}" class="inputM setDate" />{{ $form['unit'] ?? '' }} <br />例){{ $year }}/01/01～{{ $year }}/12/31<br />
 		@break
 
 	{{-- 2011/02/17 月日 --}}
@@ -92,7 +92,7 @@
 
 	{{-- 2011/09/27 メニュー項目 (makeMenuTable). El legacy cierra un </ul> que nunca abre: se conserva igual. --}}
 	@case('メニュー項目')
-<div style="border:1px dashed #555555;max-height: 150px; overflow-y: auto;">
+<div class="max-h-[150px] overflow-y-auto rounded-ctl border border-dashed border-line-strong p-2">
 @php $preCateName = ''; @endphp
 @forelse ($yoyakuMenus ?? [] as $menu)
 @if (($menu['category_name'] ?? '') != $preCateName)
