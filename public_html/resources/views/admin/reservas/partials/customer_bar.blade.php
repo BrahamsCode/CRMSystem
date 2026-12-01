@@ -21,8 +21,8 @@
     $menuHtml = '<ul>'.collect($bar['menuNames'])->map(fn ($menuName) => '<li>'.e($menuName).'</li>')->implode('').'</ul>';
     $freeKoumokuAttr = collect($bar['freeKoumoku'])->map(fn ($value) => e($value))->implode('<>');
 @endphp
-<div class="customerBar" style="left: {{ $bar['left'] }}px; top: {{ $bar['top'] }}px; width: {{ $bar['width'] }}px; height: {{ $bar['height'] }}px;background: {{ $bar['isKaiin'] ? '#FFBBBB' : '#AACCFF' }};">
-<a class="yoyakuObj" style="white-space: nowrap; overflow: hidden; text-overflow:ellipsis; width:100%; height:100%;"
+<div class="customerBar {{ $bar['isKaiin'] ? 'tt-kaiin' : 'tt-hikaiin' }}" style="left: {{ $bar['left'] }}px; top: {{ $bar['top'] }}px; width: {{ $bar['width'] }}px; height: {{ $bar['height'] }}px;">
+<a class="yoyakuObj"
 cd="{{ $bar['cd'] }}"
 staff="{{ $bar['staff'] }}"
 kokyaku="{{ e($bar['name']) }}"

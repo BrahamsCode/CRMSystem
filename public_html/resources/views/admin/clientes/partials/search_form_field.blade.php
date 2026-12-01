@@ -52,7 +52,7 @@
 	{{-- 2009/12/14 ラジオの検索もselect --}}
 	@case('セレクト')
 	@case('ラジオボタン')
-<select name="{{ $name }}">
+<select class="max-w-full" name="{{ $name }}">
 <option value="">選択して下さい</option>
 @for ($i = 0; $i < (int) $form['flds_row']; $i++)
 <option value="{!! $data[$i] ?? '' !!}"@if (($data[$i] ?? null) == $v($name)) selected=selected @endif>{!! $titles[$i] ?? '' !!}</option>
@@ -75,13 +75,13 @@
 
 	{{-- 2011/02/17 月日 --}}
 	@case('月日')
-<select name="{{ $name }}_mmm">
+<select class="max-w-full" name="{{ $name }}_mmm">
 <option value=""> </option>
 @for ($m = 1; $m <= 12; $m++)
 <option value="{{ sprintf('%02d', $m) }}"@if (sprintf('%02d', $m) == $v($name . '_mmm')) selected @endif>{{ sprintf('%02d', $m) }}月</option>
 @endfor
 </select>
-<select name="{{ $name }}_ddd">
+<select class="max-w-full" name="{{ $name }}_ddd">
 <option value=""> </option>
 @for ($d = 1; $d <= 31; $d++)
 <option value="{{ sprintf('%02d', $d) }}"@if (sprintf('%02d', $d) == $v($name . '_ddd')) selected @endif>{{ sprintf('%02d', $d) }}日</option>

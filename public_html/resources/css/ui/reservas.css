@@ -1,0 +1,424 @@
+/* ===========================================================
+   Módulo reservas (S2): 予約表 (admin/reservas/timetable, timetable_staff, lists/by_shop).
+   Sustituye a las reglas de /system/css/mainStyle.css (que la UI moderna ya no carga) con tokens.
+   Geometría que leen los JS (popInline.js, partials/timetable_js): 30 px por media hora (.timeBar left, .customerBar
+   left/width/top en línea), .customerBarParent relativo, #popWindow / #popFormWrap absolutos. No cambiar padding ni
+   border-box de la rejilla sin revisar esos cálculos.
+   =========================================================== */
+
+/* Barra de menú del 予約表 (#yoyakuNavi .yoyakuMenu) */
+.yoyakuMenu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 8px;
+	list-style: none;
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+	border: 1px solid var(--crm-line);
+}
+
+.yoyakuMenu li { margin: 0; }
+
+.yoyakuMenu li a {
+	display: inline-block;
+	padding: 5px 10px;
+	border-radius: var(--crm-radius-ctl);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--crm-ink);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.yoyakuMenu li a:hover { background: var(--crm-accent-soft); color: var(--crm-accent-soft-fg); }
+
+/* Controles: fecha, calendario, botones de día */
+.yoyakuControlArea {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 16px;
+	margin: 0 0 12px;
+	padding: 12px;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+	text-align: center;
+}
+
+#dateDispArea { color: var(--crm-accent-soft-fg); }
+#nenDisp { font-family: var(--crm-font-head); font-size: 24px; font-weight: 700; line-height: 1; }
+#dateDisp { font-family: var(--crm-font-head); font-size: 44px; font-weight: 700; line-height: 1.1; }
+#dateDisp a { color: inherit; text-decoration: none; }
+#dateDisp span { font-size: 22px; }
+#kenmeiDisp { font-size: 18px; font-weight: 700; }
+
+#yoyakuBtnChart a,
+#yoyakuBtnZenjitsu a,
+#yoyakuBtnYokujitsu a,
+#yoyakuBtnKyo a,
+#yoyakuBtnSensyu a,
+#yoyakuBtnYokusyu a,
+#yoyakuBtnCal a {
+	display: block;
+	padding: 4px 10px;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-surface);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.8;
+	color: var(--crm-ink);
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+#yoyakuBtnChart a,
+#yoyakuBtnKyo a {
+	border-color: var(--crm-accent);
+	background: var(--crm-accent);
+	color: var(--crm-on-accent);
+}
+
+#yoyakuBtnChart { margin-top: 8px; }
+
+#dateControlArea {
+	display: grid;
+	grid-template-columns: repeat(2, 72px);
+	gap: 6px;
+	font-weight: 700;
+}
+
+#dateControlArea #yoyakuBtnKyo,
+#dateControlArea #yoyakuBtnCal { grid-column: 1 / -1; }
+
+#calArea { width: 505px; max-width: 100%; text-align: left; }
+
+#calAreaControl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 6px;
+	padding: 0;
+	list-style: none;
+}
+
+#calAreaControl li a {
+	display: inline-block;
+	padding: 3px 8px;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-ctl);
+	font-size: 12px;
+	color: var(--crm-ink);
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+#calAreaControl li a:hover { background: var(--crm-surface-2); }
+
+#calendarControl { display: none; }
+
+#newYoyakuList,
+#newRaitenList {
+	display: none;
+	height: 128px;
+	overflow-y: auto;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-surface);
+}
+
+.smallCal {
+	display: inline-table;
+	margin: 0 4px 4px 0;
+	vertical-align: top;
+	border-collapse: collapse;
+	background: var(--crm-surface);
+}
+
+.smallCal th {
+	padding: 2px 5px;
+	border: 1px solid var(--crm-line-strong);
+	background: var(--crm-surface-2);
+	font-size: 11px;
+	color: var(--crm-ink);
+	text-align: center;
+}
+
+.smallCal td {
+	border: 1px solid var(--crm-line);
+	font-size: 11px;
+	text-align: center;
+}
+
+.smallCal td span { display: block; min-width: 9px; padding: 0 5px; }
+.smallCal td a { color: var(--crm-ink); text-decoration: none; }
+.smallCal .sunday a { color: var(--crm-danger); }
+.smallCal .saturday a { color: var(--crm-info); }
+.smallCal .today { background: var(--crm-warning-soft); }
+.smallCal .selectday { background: var(--crm-accent); }
+.smallCal .selectday a { color: var(--crm-on-accent); }
+
+#ichiranControl button { margin: 8px; }
+
+/* Leyenda 会員 / 非会員 y formulario de tienda */
+.tt-shop-select {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.tt-legend {
+	display: inline-block;
+	min-width: 5em;
+	padding: 1px 6px;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-ctl);
+	font-size: 12px;
+	text-align: center;
+	color: var(--crm-ink);
+}
+
+.tt-legend--kaiin,
+.customerBar.tt-kaiin { background: var(--crm-danger-soft); }
+
+.tt-legend--hikaiin,
+.customerBar.tt-hikaiin { background: var(--crm-info-soft); }
+
+.tt-cti {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+	padding: 6px 10px;
+	border: 2px solid var(--crm-danger);
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-warning-soft);
+	font-weight: 700;
+}
+
+.tt-config-error { margin: 12px 0; text-align: center; font-weight: 600; color: var(--crm-danger); }
+
+/* Rejilla (scroll horizontal propio dentro de #timeTableDiv) */
+#timeTableDiv {
+	position: relative;
+	overflow: auto;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+}
+
+.yoyakuField {
+	min-height: 300px;
+	padding-bottom: 20px;
+}
+
+.yoyakuListTable {
+	margin: 0;
+	border-collapse: collapse;
+}
+
+.yoyakuListTable th {
+	width: 100px;
+	border: 1px solid var(--crm-line-strong);
+	background: var(--crm-surface-2);
+	font-size: 12px;
+	text-align: center;
+	color: var(--crm-ink);
+}
+
+.yoyakuListTable th.bg { background: var(--crm-paper); }
+
+/* Líneas de media hora (antes timeline.gif / timeline2.gif): 30 px por columna */
+.yoyakuListTable td {
+	padding: 0;
+	border: 1px solid var(--crm-line-strong);
+	background-color: var(--crm-surface);
+	background-image: repeating-linear-gradient(to right, var(--crm-line) 0 1px, transparent 1px 30px);
+}
+
+.yoyakuListTable td.bg { background-color: var(--crm-paper); }
+
+.yoyakuListTable td.date-header {
+	padding: 6px;
+	background: var(--crm-ink);
+	background-image: none;
+	color: var(--crm-paper);
+	text-align: center;
+	font-weight: 600;
+}
+
+.yoyakuListTable td.tt-spacer { height: 5px; border: 0; background: var(--crm-surface); background-image: none; }
+
+.yoyakuListTable .timeBarMidashi,
+.timeBarParent {
+	background: var(--crm-accent);
+	background-image: none;
+	color: var(--crm-on-accent);
+}
+
+.timeBarParent {
+	position: relative;
+	height: 1.5em;
+	font-weight: 400;
+}
+
+.timeBar {
+	position: absolute;
+	padding-left: 2px;
+	border-left: 1px solid var(--crm-on-accent);
+	font-size: 9px;
+	color: var(--crm-on-accent);
+}
+
+.yoyakuListTable td.yoyaku_none,
+.yoyakuListTable td.yoyaku_nonebg {
+	padding: 8px;
+	border-left: 2px solid var(--crm-line-strong);
+	background-image: none;
+	text-align: center;
+	color: var(--crm-muted);
+}
+
+.tt-status-tel { background: var(--crm-info-soft) !important; }
+.tt-status-closed { background: var(--crm-danger-soft) !important; }
+.tt-ended { font-weight: 700; color: var(--crm-danger); }
+
+.tt-cell { position: relative; min-height: 60px; }
+
+/* Fuera de horario / 休憩 (las medidas van en línea) */
+.tt-off {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	background: repeating-linear-gradient(135deg, var(--crm-surface-2) 0 6px, var(--crm-line) 6px 8px);
+}
+
+.staffData {
+	min-height: 60px;
+	padding: 4px;
+	text-align: center;
+}
+
+.staffData a {
+	display: inline-block;
+	max-width: 8em;
+	margin: 2px;
+	overflow: hidden;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--crm-ink);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.staffData a.popWindowAnchor {
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--crm-accent-soft-fg);
+}
+
+.customerBarParent {
+	position: relative;
+	font-size: 12px;
+}
+
+.customerBar {
+	position: absolute;
+	overflow: hidden;
+	margin: 2px 0;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: 4px;
+	color: var(--crm-ink);
+	text-align: center;
+}
+
+.customerBar .yoyakuObj {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	color: inherit;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.timeZone {
+	position: absolute;
+	border-left: 3px dotted var(--crm-danger);
+}
+
+/* Ventanas emergentes del 予約表 */
+#popWindow {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 50;
+	min-width: 150px;
+	max-width: 300px;
+	padding: 6px 8px;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-ctl);
+	background: var(--crm-surface);
+	box-shadow: var(--crm-shadow-md);
+	font-size: 13px;
+	color: var(--crm-ink);
+}
+
+#popFormWrap {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 50;
+	padding: 10px;
+	border: 1px solid var(--crm-line-strong);
+	border-radius: var(--crm-radius-card);
+	background: var(--crm-surface);
+	box-shadow: var(--crm-shadow-lg);
+}
+
+.customerInfo {
+	margin-bottom: 6px;
+	padding: 0 2px 4px;
+	border-bottom: 1px solid var(--crm-line);
+}
+
+#basicContainer .tt-pop-block {
+	margin-bottom: 8px;
+	border: 1px solid var(--crm-line);
+	border-radius: var(--crm-radius-ctl);
+}
+
+#basicContainer .tt-pop-block dt {
+	padding: 2px 6px;
+	background: var(--crm-surface-2);
+	font-size: 12px;
+	color: var(--crm-muted);
+}
+
+#basicContainer .tt-pop-block dd {
+	margin: 0;
+	padding: 2px 6px;
+}
+
+/* 店舗毎予約数 (lists/by_shop) */
+.yoyakuShopTable thead th { background: var(--crm-surface-2); border: 1px solid var(--crm-line-strong); }
+.yoyakuShopTable tbody th,
+.yoyakuShopTable td { background: var(--crm-surface); border: 1px solid var(--crm-line-strong); }
+.yoyakuShopTable tbody th.bg,
+.yoyakuShopTable td.bg { background: var(--crm-paper); }
+.yoyakuShopTable td a { display: block; width: 100%; height: 100%; text-decoration: none; }
