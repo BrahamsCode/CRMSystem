@@ -132,7 +132,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/reports/model1` | 【項目】集計 (model1) | popup / informe | inline: #mailForm #mail_cond #mail_where; window.open | no | P2 || tanda 3d |
 | `admin/clientes/reports/model2` | 【項目】集計 (model2) | popup / informe | — | no | P2 || tanda 3d |
 | `admin/clientes/reports/point2` | 【ポイント】集計結果 | popup / informe | `ui.datepicker-ja.js`; inline: #kikan_type_input #kikan_type_input1; datepicker | sí: width 500px fijo, 17 col | P2 || tanda 3d |
-| `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 |  |
+| `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 || tanda 3d |
 | `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
 | `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 || tanda 3b |
 | `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 || tanda 3a |
@@ -313,3 +313,4 @@ Tanda 3d (P2, 集計ツール):
   - point2 月別 → 日別 (2026/03, 31 filas);
   - point1 年代別 → 男女別 de 年齢不明;
   - sin scroll horizontal a 1440/390 y sin errores de consola.
+- `reports/visit-csv` (csv出力管理画面): la búsqueda y 件づつ van en una tarjeta, y los botones de bloque en rejilla, con los mismos value. Usado: 検索 de 269.126 visitas en bloques de 5000 (54 botones), descarga del bloque 1, 検索条件クリア.

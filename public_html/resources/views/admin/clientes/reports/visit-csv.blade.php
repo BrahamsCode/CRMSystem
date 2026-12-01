@@ -15,26 +15,6 @@
 <link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
-<style type="text/css"><!--
-
-.main1 {
-	background: none;
-}
-
-.formButtonWrap {
-	margin: 10px;
-}
-
-.formButtonWrap form{
-	display: inline;
-}
-
-.tableBox table {
-	margin: 0;
-	margin-bottom: 15px;
-}
-
---></style>
 @endsection
 
 @section('js')
@@ -46,17 +26,14 @@
 @endsection
 
 @section('content')
-<div class="contents">
-<div class="h2Title" style="font-size:120%;">csv出力管理画面 ( 来店履歴抽出数 : {{ $total }}件 )<br />
-※顧客項目表示数やカルテの数により、ダウンロードに時間がかかる場合がございます。
-　その場合は、分割してのダウンロードをおすすめいたします。</div>
+<div class="space-y-4">
+<div>
+<h1 class="font-heading text-lg font-semibold text-ink">csv出力管理画面 ( 来店履歴抽出数 : {{ $total }}件 )</h1>
+<p class="mt-1 text-sm text-muted">※顧客項目表示数やカルテの数により、ダウンロードに時間がかかる場合がございます。
+　その場合は、分割してのダウンロードをおすすめいたします。</p>
+</div>
 
-<table class="tableBox">
-<tr>
-<th>csv出力</th>
-<td>
-
-<div class="formButtonWrap">
+<x-ui.card title="csv出力">
 
 <form action="{{ route('admin.clientes.reports.visit-csv') }}" method="post" class="form">
 @csrf
@@ -66,64 +43,52 @@
 
 @include('admin.clientes.partials.search_custom_set1')
 
-<br />
-
-<select name="csv_limit">
+<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+<select name="csv_limit" class="max-w-full">
 @foreach ($limits as $limit)
 <option value="{{ $limit }}" @selected($csvLimitSelected && $csvLimit === $limit)>{{ $limit }}</option>
 @endforeach
-</select>　件づつCSVファイルに出力する。<br /><br />
-<input type="submit" id="enter" class="btn btnStyleS" value="検索" style="height: 32px;" />
+</select><span>件づつCSVファイルに出力する。</span>
+</div>
+<div class="mt-4 flex flex-wrap gap-3">
+<x-ui.button variant="primary" type="submit" id="enter" value="検索" icon="search">検索</x-ui.button>
+</div>
 </form>
 
-<form action="{{ route('admin.clientes.reports.visit-csv') }}" method="post">
+<form action="{{ route('admin.clientes.reports.visit-csv') }}" method="post" class="mt-3">
 @csrf
 <input type="hidden" name="mode" value="search_clear" />
-<input type="submit" id="enter" class="btn btnStyleS" value="検索条件クリア" style="height: 32px;" />
+<x-ui.button type="submit" id="enter" value="検索条件クリア" icon="x">検索条件クリア</x-ui.button>
 </form>
 
 <form action="{{ route('admin.clientes.reports.visit-csv.download') }}" method="post" style="display:none">
 @csrf
 <input type="hidden" name="mode" value="csv" />
-<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="{{ $total }}件(全件)をcsvファイルで出力" style="height: 32px;" />
+<x-ui.button type="submit" name="enter" id="enter" :value="$total . '件(全件)をcsvファイルで出力'">{{ $total }}件(全件)をcsvファイルで出力</x-ui.button>
 </form>
-
-<br />
-<br />
-<br />
-<br />
+</x-ui.card>
 
 @if ($viewPage && $total)
-<div style="border: 1px solid #CCCCCC;
-background: #EFEFEF;
-text-align: center;
-font-size: 22px;
-font-weight: bold;
-margin-bottom: 27px;">検索結果 : CSVファイル取得ボタン</div>
-@endif
+<x-ui.card title="検索結果 : CSVファイル取得ボタン">
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 [&_div]:m-0">
 @for ($i = 0; $i < $viewPage; $i++)
 @php
     $startStr = $csvLimit * $i + 1;
     $endStr = min($csvLimit * ($i + 1), $total);
 @endphp
 @if ($endStr >= $startStr)
-<div style="float: left; margin: 0 10px 10px 0;width: 230px;">
 <form action="{{ route('admin.clientes.reports.visit-csv.download') }}" method="post">
 @csrf
 <input type="hidden" name="mode" value="csv" />
 <input type="hidden" name="page" value="{{ $i }}" />
 <input type="hidden" name="view" value="{{ $csvLimit }}" />
-<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="{{ $startStr }}件～{{ $endStr }}件をcsvファイルで出力" style="height: 32px;" />
+<x-ui.button type="submit" name="enter" id="enter" icon="download" block :value="$startStr . '件～' . $endStr . '件をcsvファイルで出力'">{{ $startStr }}件～{{ $endStr }}件をcsvファイルで出力</x-ui.button>
 </form>
-</div>
 @endif
 @endfor
+</div>
+</x-ui.card>
+@endif
 
 </div>
-
-</td>
-</tr>
-</table>
-
-<!-- / .contents --></div>
 @endsection
