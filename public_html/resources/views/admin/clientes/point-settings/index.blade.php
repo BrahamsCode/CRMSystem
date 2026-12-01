@@ -362,8 +362,10 @@ $(function(){
 	<td>{{ $row->name }}</td>
 	<td class="is-num tnum">{{ $row->point }}</td>
 	<td class="text-center whitespace-nowrap">
+	<div class="inline-flex items-center gap-2">
 	<x-ui.button size="sm" icon="pencil" :href="route('admin.clientes.point-settings', ['cd' => $row->cd])">修正</x-ui.button>
 	<x-ui.button size="sm" variant="danger" icon="trash" :onclick="'submitChk2(' . $loop->iteration . '); return false;'">削除</x-ui.button>
+	</div>
 	<form method="post" name="form_{{ $loop->iteration }}" id="form_{{ $loop->iteration }}" class="hidden" action="{{ route('admin.clientes.point-settings.destroy', $row->cd) }}">
 	@csrf
 	@method('DELETE')
