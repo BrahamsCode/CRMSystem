@@ -151,7 +151,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/reservas/related_customer` | 顧客関連づけ | popup / formulario | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #easySearchWord #result; jConfirm | no | P2 | S3 (préstamo): ef2bd40 |
 | `admin/reservas/slots/edit` | 受付日設定 / 予約者一覧 | popup / formulario | inline: #mess; document.form2; jConfirm, window.open | no | P2 | S4 (préstamo): b88a0b3 |
 | `admin/ventas/expenses` | 経費管理 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #price #shop; document.form1 document.form_delete; datepicker, jAlert, jConfirm | no | P2 | S4 (préstamo): 87041d7 |
-| `admin/ventas/home` | 売上管理 トップ | lista (portada) | — | no | P2 |  |
+| `admin/ventas/home` | 売上管理 トップ | lista (portada) | — | no | P2 || tanda 3e |
 | `admin/ventas/products/edit` | 商品管理: 登録 / 修正 | formulario | `ckeditor.js` → textarea .discription / .discription_detail; inline: #clear #edit #form_editor #myImage #preview; .discription .discription_detail .error | no | P2 | S4 (préstamo): ef5cf76 |
 | `admin/ventas/products/index` | 商品管理: 商品検索 / 商品一覧 | lista | inline: #cd; .delete .error | no | P2 | S4 (préstamo): ef5cf76 |
 | `admin/ventas/reports/staff` | スタッフ別集計 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop #staff; datepicker | no | P2 | S3 (préstamo): 3564cdf |
@@ -212,7 +212,7 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/partials/custom_field` | admin/clientes/custom-fields/index, admin/clientes/custom-records/form, admin/clientes/partials/custom_fields, admin/clientes/visit-records/create | — | no | c59254a |
 | `admin/clientes/partials/custom_fields` | admin/clientes/confirm, admin/clientes/form | — | no | c59254a |
 | `admin/clientes/partials/hidden_fields` | admin/clientes/confirm, admin/clientes/custom-records/form | — | no |  |
-| `admin/clientes/partials/kaiin_field` | admin/clientes/form | — | no |  |
+| `admin/clientes/partials/kaiin_field` | admin/clientes/form | — | no || tanda 3c |
 | `admin/clientes/partials/menu_table` | admin/clientes/partials/custom_field | — | no |  |
 | `admin/clientes/partials/page-control` | admin/clientes/tabs/custom, admin/clientes/tabs/tab10, admin/clientes/tabs/tab4, admin/clientes/tabs/tab5, admin/clientes/tabs/tab6, admin/clientes/tabs/tab7, admin/clientes/tabs/tab8, admin/clientes/tabs/tab9 | — | no | c59254a |
 | `admin/clientes/partials/page_control` | admin/clientes/index | — | no | c59254a (borrado: x-ui.pager) |
@@ -234,7 +234,7 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/statistics/partials/age-list-small` | admin/clientes/statistics/partials/cell | — | no || tanda 3d |
 | `admin/clientes/statistics/partials/cell` | admin/clientes/statistics/index | — | no || tanda 3d |
 | `admin/clientes/statistics/partials/sex-bar` | admin/clientes/statistics/index, admin/clientes/statistics/partials/cell | — | no || tanda 3d |
-| `admin/clientes/tabs/_custom-fields` | admin/clientes/tabs/custom, admin/clientes/tabs/tab9 | — | no |  |
+| `admin/clientes/tabs/_custom-fields` | admin/clientes/tabs/custom, admin/clientes/tabs/tab9 | — | no || tanda 3b |
 | `admin/reservas/partials/customer_bar` | admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
 | `admin/reservas/partials/free_yoyaku_rank` | AJAX en admin/reservas/free_yoyaku | — | no | S3 (préstamo): 8584f38 |
 | `admin/reservas/partials/menu_category_list` | AJAX (.load) en admin/reservas/menu_categories | — | no | S3 (préstamo): 8584f38 |
@@ -332,3 +332,4 @@ Tanda 3e:
   - 予約プリント consulta `printer/poll` cada 3 s (200).
 - ClientesRecorridoTest: las 8 elecciones con `inRandomOrder()` pasan a `recorridoAzar()`, ordenadas y con mt_rand sembrado (d2038d4).
   - Con eso se reprodujo el fallo intermitente del CSV SJIS: el seeder daba de baja al azar a socios de casos límite.
+- `ventas/home` (販売管理トップ): con CRM_UI=moderna usa la portada común de S1 (`admin.nucleo.partials.portada`: cabecera y menú en tarjetas), en vez del cover2.gif de 595 px. Con legacy, el cover como antes (ProductTest comprueba los dos).

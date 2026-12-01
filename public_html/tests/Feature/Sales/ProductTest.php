@@ -26,8 +26,13 @@ function ventasProductData(array $overrides = []): array
 }
 
 it('carga la portada de 販売管理', function () {
-    $this->get('/system/category2/')->assertOk()->assertSee('cover2.gif')->assertSee('<title>トップ - ', false);
+    // UI moderna (por defecto): la portada común de los módulos, sin el cover2.gif de 595 px
+    $this->get('/system/category2/')->assertOk()->assertSee('<title>トップ - ', false)
+        ->assertSee('class="crm-cover__title"', false)->assertDontSee('cover2.gif');
     $this->get(route('admin.ventas.home'))->assertOk();
+
+    config(['crm.ui' => 'legacy']);
+    $this->get('/system/category2/')->assertOk()->assertSee('cover2.gif')->assertSee('<title>トップ - ', false);
 });
 
 it('lista y busca productos (list.php)', function () {
