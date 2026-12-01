@@ -90,3 +90,17 @@ it('app.css importa el CSS de cada módulo en su orden fijo, entre paginas.css y
         expect(resource_path("css/ui/$modulo.css"))->toBeFile();
     }
 });
+
+it('ninguna vista carga el calendario YUI del legacy (YahhoCal.js, js/cal/, calendar.css): window.YahhoCal lo da resources/js/ui/fecha.js', function () {
+    expect(vistasCon('#js/cal/|system/css/calendar\.css#', resource_path('views')))->toBe([]);
+
+    // El adaptador conserva la API que llaman las vistas (format1 → format.padZero + render) y el formato 2009/12/01
+    $fecha = File::get(resource_path('js/ui/fecha.js'));
+    expect(File::get(resource_path('js/app.js')))->toContain("import './ui/fecha'")
+        ->and($fecha)->toContain("format: { delimiter: '/', padZero: false }")
+        ->and($fecha)->toContain('render(inputId, monthId, dateId, insertId)')
+        ->and($fecha)->toContain('window.YahhoCal = createYahhoCal()');
+    foreach (['admin/clientes/kartes/form', 'admin/clientes/photos/form', 'admin/reservas/simple/form'] as $vista) {
+        expect(File::get(resource_path("views/$vista.blade.php")))->toContain('onclick="format1(this.id);"')->toContain('YahhoCal.render(id);');
+    }
+});
