@@ -127,11 +127,11 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/photos/processing` | フォトアルバム (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo): d5b047d |
 | `admin/clientes/point-history/index` | ポイント利用一覧 | lista | inline: #checkAll #clearForm #form_search; .delCheckbox .tr_point_ .tr_point_1 | sí: 9 col | P2 | S4 (préstamo): 1c8d445 |
 | `admin/clientes/processing` | 顧客情報 削除 / 復元 / UID関連付け解除 | formulario (resultado) | window.open | no | P2 | c59254a |
-| `admin/clientes/reports/index` | 集計ツール | formulario | `formToWizard.js` → #steps #step #stepDesc; window.open | no | P2 |  |
-| `admin/clientes/reports/kaikei` | 【会計金額】集計 | popup / informe | — | no | P2 |  |
-| `admin/clientes/reports/model1` | 【項目】集計 (model1) | popup / informe | inline: #mailForm #mail_cond #mail_where; window.open | no | P2 |  |
-| `admin/clientes/reports/model2` | 【項目】集計 (model2) | popup / informe | — | no | P2 |  |
-| `admin/clientes/reports/point2` | 【ポイント】集計結果 | popup / informe | `ui.datepicker-ja.js`; inline: #kikan_type_input #kikan_type_input1; datepicker | sí: width 500px fijo, 17 col | P2 |  |
+| `admin/clientes/reports/index` | 集計ツール | formulario | `formToWizard.js` → #steps #step #stepDesc; window.open | no | P2 || tanda 3d |
+| `admin/clientes/reports/kaikei` | 【会計金額】集計 | popup / informe | — | no | P2 || tanda 3d |
+| `admin/clientes/reports/model1` | 【項目】集計 (model1) | popup / informe | inline: #mailForm #mail_cond #mail_where; window.open | no | P2 || tanda 3d |
+| `admin/clientes/reports/model2` | 【項目】集計 (model2) | popup / informe | — | no | P2 || tanda 3d |
+| `admin/clientes/reports/point2` | 【ポイント】集計結果 | popup / informe | `ui.datepicker-ja.js`; inline: #kikan_type_input #kikan_type_input1; datepicker | sí: width 500px fijo, 17 col | P2 || tanda 3d |
 | `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 |  |
 | `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
 | `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 || tanda 3b |
@@ -225,10 +225,10 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/partials/search_set1` | admin/clientes/index, admin/clientes/lookup/index, admin/clientes/reports/visit-csv, admin/reservas/simple/customer_search | inline: #age_1 #error_send_cnt_1 #search_raiten_yosoku_1 #service_point_1 #stamp_count_1; .searchDiv .searchLegend; datepicker | no | c59254a |
 | `admin/clientes/partials/tooltip` | admin/clientes/form | — | no | c59254a |
 | `admin/clientes/ranks/partials/schedule_fields` | admin/clientes/ranks/schedule | — | sí: 7 col |  |
-| `admin/clientes/reports/partials/head` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2, admin/clientes/reports/point2 | — | no |  |
-| `admin/clientes/reports/partials/mail-form` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | no |  |
-| `admin/clientes/reports/partials/type-links` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | no |  |
-| `admin/clientes/reports/partials/visit-search-form` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | sí: width 500px fijo |  |
+| `admin/clientes/reports/partials/head` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2, admin/clientes/reports/point2 | — | no || tanda 3d |
+| `admin/clientes/reports/partials/mail-form` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | no || tanda 3d |
+| `admin/clientes/reports/partials/type-links` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | no || tanda 3d |
+| `admin/clientes/reports/partials/visit-search-form` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | sí: width 500px fijo || tanda 3d |
 | `admin/clientes/settings/pager` | admin/clientes/custom-categories/index, admin/clientes/custom-fields/index | — | no |  |
 | `admin/clientes/statistics/partials/age-bar` | admin/clientes/statistics/index | — | no |  |
 | `admin/clientes/statistics/partials/age-list-small` | admin/clientes/statistics/partials/cell | — | no |  |
@@ -298,3 +298,18 @@ Tanda 3c:
   - Comprobado con una opción de 300 caracteres en cada select: 1440/375 sin scroll horizontal.
 - Bug de S4: `PointSettingImageStore::files()` perdía la imagen del hueco 0 (全店舗用), porque `strstr('0.jpg', '.', true)` es '0', que es falsy. Ahora compara con `false`; nueva prueba en PointSettingTest.
 - S3 8584f38 (popups P3 de reservas). S4: table-export f432c5c, import 7435133, field-settings + settings/processing f0435f4, entries/calendar 9e83336, point-settings b481426.
+
+
+Tanda 3d (P2, 集計ツール):
+- `reports/index`: los enlaces pasan a una rejilla de tarjetas, con el mismo onclick window.open / roid.popUp.
+- Ventanas `model1`, `model2`, `kaikei` (point1/stamp1) y `point2`:
+  - formulario de búsqueda en rejilla (`partials/visit-search-form`), con los mismos name/id;
+  - una tarjeta por bloque, con 男女別 / 年代別 / 職業別 y メール送信 en la cabecera;
+  - cifras en recuadros `dl`; model1 con tabla de respuestas, el enlace de mail por opción y el gráfico iframe con `max-w-full`;
+  - point2 con `x-ui.table` y las filas `<th>N月</th>` igual que antes.
+- Fuera: el `import.css` legacy de stamp1 y el `<style>` de `.main1`.
+- Los formularios llevan `[&_div]:m-0`: el puente centra los div con `margin:auto`, y la capa utilities va detrás de la del puente.
+- Flujos usados en :8082:
+  - point2 月別 → 日別 (2026/03, 31 filas);
+  - point1 年代別 → 男女別 de 年齢不明;
+  - sin scroll horizontal a 1440/390 y sin errores de consola.

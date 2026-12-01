@@ -17,33 +17,34 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■集計ツール</p>
+<x-ui.card title="集計ツール">
 
 <form method="post" name="form1" id="form1" class="form" action="" onsubmit="return false">
 
 @if ($links->isNotEmpty())
-<fieldset>
-<legend>用途を選択してください</legend>
+<fieldset class="min-w-0">
+<legend class="mb-3 text-sm text-muted">用途を選択してください</legend>
 
-
-<table class="tableBox bgHover">
+<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 @foreach ($links as $link)
 @php
 	$popJs = $isTablet
 		? "roid.popUp('" . e($host . $link->url) . "');"
 		: "window.open('" . e($link->url) . "', 'popShukei" . $link->cd . "', 'menubar=no, toolbar=no, scrollbars=yes');";
 @endphp
-	<tr>
-		<td><a href="javascript:void(0)" onclick="{!! $popJs !!}"><span class="text2L bold">{!! $link->title !!}</span></a><br />
-		{!! $link->naiyou !!}</td>
-	</tr>
+	<li class="min-w-0">
+		<a href="javascript:void(0)" onclick="{!! $popJs !!}" class="block h-full rounded-card border border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-accent-soft">
+		<span class="block font-heading font-semibold text-accent-fg">{!! $link->title !!}</span>
+		<span class="mt-1 block text-sm text-muted">{!! $link->naiyou !!}</span>
+		</a>
+	</li>
 @endforeach
-</table>
+</ul>
 </fieldset>
+@else
+<x-ui.empty icon="inbox" title="該当データがありません。" />
 @endif
 
-
 </form>
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

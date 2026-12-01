@@ -11,42 +11,30 @@
 @endsection
 
 @section('content')
-<div class="contents">
+<div class="space-y-4">
 
-<div class="h2Title" style="font-size:120%;">【{{ $form->name }}】集計</div>
+<h1 class="font-heading text-lg font-semibold text-ink">【{{ $form->name }}】集計</h1>
 
 @include('admin.clientes.reports.partials.visit-search-form', ['formCd' => $form->cd])
 
-<br/><br/>
-<p class="h2Title">【{{ $form->name }}】{{ $meta['rirekiTitle'] . $meta['title'] . $meta['titleB'] }}集計</p>
+<h2 class="font-heading text-base font-semibold text-ink">【{{ $form->name }}】{{ $meta['rirekiTitle'] . $meta['title'] . $meta['titleB'] }}集計</h2>
 @if (count($blocks) > 0)
 @foreach ($blocks as $block)
-<table class="tableBox8">
-<tr>
-@if ((string) ($in['cond'] ?? '') !== '')<th rowspan="2" style="width:150px;">{{ $block['key'] }}</th>@endif
-<th>
+<x-ui.card :title="(string) ($in['cond'] ?? '') !== '' ? (string) $block['key'] : null">
+<x-slot:actions>
 @include('admin.clientes.reports.partials.type-links')
-</th>
-</tr>
-
-<tr>
-<td>
-<div>
-<ul style="display: inline-block; *display: inline; *zoom: 1; vertical-align: middle;min-width:120px;">
+</x-slot:actions>
+<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
 @foreach ($block['stats'] as $label => $value)
-<li style="font-size: 120%;">[{{ $label }}]<span style="margin-left: 3px; font-weight: bold;">{{ $value }}</span></li>
+<div class="rounded-ctl bg-surface2 px-3 py-2"><dt class="text-xs text-muted">{{ $label }}</dt><dd class="font-heading text-lg font-semibold tnum">{{ $value }}</dd></div>
 @endforeach
-</ul>
-</div>
-
-</td>
-</tr>
-</table>
+</dl>
+</x-ui.card>
 @endforeach
 @include('admin.clientes.reports.partials.mail-form')
 @else
-該当データがありません。
+<x-ui.empty icon="inbox" title="該当データがありません。" />
 @endif
 
-<!-- / .contents --></div>
+</div>
 @endsection
