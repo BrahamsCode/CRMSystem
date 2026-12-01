@@ -120,12 +120,12 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/ventas/sales/index` | 売上追加・修正・削除 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #shop; document.form_delete; datepicker, jConfirm | no | P1 | b9305b3 (+5080fe2) |
 | `admin/clientes/custom-records/form` | 顧客登録情報 (追加情報レコード登録) | formulario | `jquery.maskedinput-1.2.2.js` | no | P2 |  |
 | `admin/clientes/entries/index` | 入退室一覧 | lista | inline: #btnArea #close #kettei #staffID #syukkin_flg #syukkin_hour #syukkin_kubun #syukkin_min #syukkin_time #taikin_hour (+8); .img_btn; document.form_search | sí: 12 col | P2 |  |
-| `admin/clientes/kartes/form` | カルテ 新規登録 / 修正 | formulario | `YahhoCal.js`; `calendar-min.js`; inline: #tb_sejutsu_cate_cd #tb_shop_cd | no | P2 | S4 (préstamo) |
-| `admin/clientes/kartes/processing` | カルテ 新規登録 (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo) |
-| `admin/clientes/kartes/show` | カルテ 詳細 | ficha | `ajaxupload-3.5.js`; `jquery.maskedinput-1.2.2.js` | no | P2 | S4 (préstamo) |
-| `admin/clientes/photos/form` | フォトアルバム 登録 / 修正 | formulario | `YahhoCal.js`; `calendar-min.js`; `ajaxupload-3.5.js`; `pic_upload.js` → #form1 #pic_name #gazou #photo #pic_flg1_* #pic_flg2_* | no | P2 | S4 (préstamo) |
-| `admin/clientes/photos/processing` | フォトアルバム (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo) |
-| `admin/clientes/point-history/index` | ポイント利用一覧 | lista | inline: #checkAll #clearForm #form_search; .delCheckbox .tr_point_ .tr_point_1 | sí: 9 col | P2 | S4 (préstamo) |
+| `admin/clientes/kartes/form` | カルテ 新規登録 / 修正 | formulario | `YahhoCal.js`; `calendar-min.js`; inline: #tb_sejutsu_cate_cd #tb_shop_cd | no | P2 | S4 (préstamo): 8f38869 |
+| `admin/clientes/kartes/processing` | カルテ 新規登録 (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo): 8f38869 |
+| `admin/clientes/kartes/show` | カルテ 詳細 | ficha | `ajaxupload-3.5.js`; `jquery.maskedinput-1.2.2.js` | no | P2 | S4 (préstamo): 8f38869 |
+| `admin/clientes/photos/form` | フォトアルバム 登録 / 修正 | formulario | `YahhoCal.js`; `calendar-min.js`; `ajaxupload-3.5.js`; `pic_upload.js` → #form1 #pic_name #gazou #photo #pic_flg1_* #pic_flg2_* | no | P2 | S4 (préstamo): d5b047d |
+| `admin/clientes/photos/processing` | フォトアルバム (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo): d5b047d |
+| `admin/clientes/point-history/index` | ポイント利用一覧 | lista | inline: #checkAll #clearForm #form_search; .delCheckbox .tr_point_ .tr_point_1 | sí: 9 col | P2 | S4 (préstamo): 1c8d445 |
 | `admin/clientes/processing` | 顧客情報 削除 / 復元 / UID関連付け解除 | formulario (resultado) | window.open | no | P2 | c59254a |
 | `admin/clientes/reports/index` | 集計ツール | formulario | `formToWizard.js` → #steps #step #stepDesc; window.open | no | P2 |  |
 | `admin/clientes/reports/kaikei` | 【会計金額】集計 | popup / informe | — | no | P2 |  |
@@ -134,7 +134,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/reports/point2` | 【ポイント】集計結果 | popup / informe | `ui.datepicker-ja.js`; inline: #kikan_type_input #kikan_type_input1; datepicker | sí: width 500px fijo, 17 col | P2 |  |
 | `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 |  |
 | `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
-| `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 |  |
+| `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 || tanda 3b |
 | `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab11` | ficha: 購買履歴 | ficha (pestaña) | inline: #koubaiKekkaResult #memo_value #nextRireki #popUpDialog #pos_tenpo #sendDataForm #tb_customer_sub_cd; .item_memo .ui-dialog-titlebar-close; dialog, jAlert | sí: 11 col | P2 |  |
 | `admin/clientes/tabs/tab13` | ficha: 紹介実績 | ficha (pestaña) | window.open | no | P2 || tanda 3a |
@@ -142,18 +142,18 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/tabs/tab5` | ficha: カルテ一覧 | ficha (pestaña) | — | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab6` | ficha: マイクーポン | ficha (pestaña) | jConfirm | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab7` | ficha: マイアルバム | ficha (pestaña) | — | no | P2 || tanda 3a |
-| `admin/clientes/tabs/tab9` | ficha: カルテ (related_features) | ficha (pestaña) | tabs | no | P2 |  |
+| `admin/clientes/tabs/tab9` | ficha: カルテ (related_features) | ficha (pestaña) | tabs | no | P2 || tanda 3b |
 | `admin/reservas/lists/by_shop` | 予約一覧 (店舗別) | popup / lista | `popInline.js` → #popWinWrap #popWinContents #popWinContentsIframe #appendArea #popWindow #basicContainer #iPadOptionContainer .main1; popInline | no | P2 |  |
-| `admin/reservas/lists/calendar` | 予約・来店一覧 (カレンダー) | lista | — | sí: 7 col | P2 |  |
-| `admin/reservas/lists/pop_calendar` | 年間カレンダー | popup | window.open | no | P2 |  |
+| `admin/reservas/lists/calendar` | 予約・来店一覧 (カレンダー) | lista | — | sí: 7 col | P2 | S3 (préstamo): ef2bd40 |
+| `admin/reservas/lists/pop_calendar` | 年間カレンダー | popup | window.open | no | P2 | S3 (préstamo): ef2bd40 |
 | `admin/reservas/lists/print` | 予約一覧 印刷 | impresión | — | sí: 8 col | P2 |  |
 | `admin/reservas/printer` | 予約印刷 (impresora de tienda) | impresión | inline: #result #tb_shop_cd | no | P2 |  |
-| `admin/reservas/related_customer` | 顧客関連づけ | popup / formulario | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #easySearchWord #result; jConfirm | no | P2 |  |
+| `admin/reservas/related_customer` | 顧客関連づけ | popup / formulario | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #easySearchWord #result; jConfirm | no | P2 | S3 (préstamo): ef2bd40 |
 | `admin/reservas/slots/edit` | 受付日設定 / 予約者一覧 | popup / formulario | inline: #mess; document.form2; jConfirm, window.open | no | P2 |  |
-| `admin/ventas/expenses` | 経費管理 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #price #shop; document.form1 document.form_delete; datepicker, jAlert, jConfirm | no | P2 | S4 (préstamo) |
+| `admin/ventas/expenses` | 経費管理 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #price #shop; document.form1 document.form_delete; datepicker, jAlert, jConfirm | no | P2 | S4 (préstamo): 87041d7 |
 | `admin/ventas/home` | 売上管理 トップ | lista (portada) | — | no | P2 |  |
-| `admin/ventas/products/edit` | 商品管理: 登録 / 修正 | formulario | `ckeditor.js` → textarea .discription / .discription_detail; inline: #clear #edit #form_editor #myImage #preview; .discription .discription_detail .error | no | P2 | S4 (préstamo) |
-| `admin/ventas/products/index` | 商品管理: 商品検索 / 商品一覧 | lista | inline: #cd; .delete .error | no | P2 | S4 (préstamo) |
+| `admin/ventas/products/edit` | 商品管理: 登録 / 修正 | formulario | `ckeditor.js` → textarea .discription / .discription_detail; inline: #clear #edit #form_editor #myImage #preview; .discription .discription_detail .error | no | P2 | S4 (préstamo): ef5cf76 |
+| `admin/ventas/products/index` | 商品管理: 商品検索 / 商品一覧 | lista | inline: #cd; .delete .error | no | P2 | S4 (préstamo): ef5cf76 |
 | `admin/ventas/reports/staff` | スタッフ別集計 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop #staff; datepicker | no | P2 |  |
 | `admin/ventas/reports/staff_data` | スタッフ別集計: 集計 (AJAX) | parcial (AJAX) / informe | — | no | P2 |  |
 | `admin/clientes/config/cards` | カード管理 | lista | — | sí: 7 col | P3 | S1 (préstamo): 3d67c93 |
@@ -191,10 +191,10 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/reservas/slots/bulk` | 受付日設定 (一括) | popup / formulario | — | no | P3 | S1 (préstamo) |
 | `admin/reservas/slots/deleted` | 予約受付削除 (resultado) | popup (resultado) | inline: #mess; window.open | no | P3 | S1 (préstamo) |
 | `admin/reservas/staff_works` | スタッフ施術管理 | popup / formulario | `ajaxupload-3.5.js`; inline: #menu #mess #shop #staff; window.open | no | P3 | S1 (préstamo) |
-| `admin/ventas/discounts` | 割引管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S1 (préstamo) |
-| `admin/ventas/discounts_list` | 割引管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S1 (préstamo) |
-| `admin/ventas/menus` | メニュー管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S1 (préstamo) |
-| `admin/ventas/menus_list` | メニュー管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S1 (préstamo) |
+| `admin/ventas/discounts` | 割引管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S4 (préstamo): 3d16350 |
+| `admin/ventas/discounts_list` | 割引管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S4 (préstamo): 3d16350 |
+| `admin/ventas/menus` | メニュー管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S4 (préstamo): 4d0ea65 |
+| `admin/ventas/menus_list` | メニュー管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S4 (préstamo): 4d0ea65 |
 | `publico/reservas/check` | 予約確認・キャンセル (r/check.php) | lista (público) | `bootstrap-dialog.min.js`; `common.js` → .container .loading_frame; `check.js` → #sess .btnCancelReserve | no | P4 |  |
 | `publico/reservas/index` | Web予約 (r/ y reserve/) | formulario (público) | `bootstrap-dialog.min.js`; `icheck.min.js`; `common.js` → .container .loading_frame; `main.js` → #reserve_form #shop_choice #menu_choice #staff_choice #menuArea #staffArea #scheduleResult #customerForm #confirmDialog #reserveBtn #errorMsgArea .container | no | P4 |  |
 | `admin/reservas/mail/plain` | (correo de reserva, texto plano) | correo (fuera de la fase) | — | no | — |  |
@@ -275,3 +275,16 @@ Parciales nuevos de la tanda 1: `partials/search_legend` (título plegable del b
 Tanda 3a (P2, pestañas de la ficha): `tabs/tab5` (カルテ), `tab6` (マイクーポン), `tab7` (マイアルバム), `tab10` (スタンプ), `tab13` (紹介実績) y `tab14` (有料会員状況) con x-ui.card/table/button/badge/empty; mismos name/id/onclick (`#stamp_qty`, `#stamp_action`, `#paidMemberSendBtn`, `add_record_form`…). Sin `tabBody` ni `innerTabLeft/Right` en el marcado nuevo: el puente los pinta como tarjeta o les da float y 50 % de ancho. Pruebas: solo asserts de marcado (■ de los títulos y la clase de `genzaiStamp`). Incluye la prueba de 日報 (`■全店舗`), rota desde la tanda 2a.
 
 Arreglo P1 (aviso de S1): `customer_new.php` medía 3953 px a 1440 con un campo personalizado 「テーブル」 (una celda input por columna y fila). `partials/custom_field` mete la tabla en `max-w-full overflow-x-auto` (alta y 確認), y `custom_fields` la extiende a las dos columnas (también メニュー項目 y テキストエリア). Comprobado con un campo de 8×6 (tabla de 1504 px): la página mide 1425 px a 1440 y 375 px a 390, y la tabla se desplaza dentro de su caja.
+
+Tanda 3b (P2, pestañas de la ficha):
+- Pestañas `tabs/tab9` (カルテ / 関連情報) y `tabs/custom` (categorías personalizadas).
+- `tabs/_custom-fields` deja las filas th/td con colspan y pasa a una rejilla `<dl>` de `disp_column` columnas (máx. 3; una en el móvil); el campo テーブル ocupa la fila entera y se desplaza dentro de su caja.
+- Las rejillas de dos columnas (tab7, tab9, custom) usan `grid-cols-1` y `minmax(0,…)`: si no, la pista implícita toma el ancho de la tabla y a 390 px sobra 1 px.
+- Flujos usados en :8082, con la configuración de mi BD cambiada solo durante la prueba:
+  - sampleform: 追加 → 確認 → 登録 → 選択中 → 削除;
+  - カルテ: 詳細 de la タイムライン, «ポイントのみを表示» y «sampleformのみを表示» con 戻る.
+
+Préstamos cerrados (S0, 2026-12-01):
+- S4: kartes 8f38869, photos d5b047d, point-history 1c8d445, ventas/expenses 87041d7, ventas/products ef5cf76.
+- Reservas: S3 hizo lists/calendar, lists/pop_calendar y related_customer (ef2bd40) y ahora hace los popups P3 de reservas (settings/*, menus, menu_categories, facilities, free_yoyaku, staff_works); S4, clientes P3, reservas simple y slots/*. Quedan para S2 lists/by_shop, lists/print y printer.
+- S4: ventas/discounts (+_list) 3d16350 y ventas/menus (+_list) 4d0ea65.

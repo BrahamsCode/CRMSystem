@@ -21,96 +21,48 @@
     $packType = $relatedFeaturesConfig[1] ?? null;
 @endphp
 @if (! $searchCateData || $searchCateData['disp_flg'] != '1')
-カルテ：設定されていないか非表示になっています。
+<x-ui.alert variant="warning">カルテ：設定されていないか非表示になっています。</x-ui.alert>
 @else
 
-<style type="text/css"><!--
+<div class="space-y-4">
 
-.genzaiPoint {
-	color: #EE0000;
-	font-weight: bold;
-	font-size: 18px;
-}
-
-.kyouchouRed {
-	color: #EE0000;
-	font-weight: bold;
-	font-size: 14px;
-}
-
-.kyouchouBlue {
-	color: #336699;
-	font-weight: bold;
-	font-size: 14px;
-}
-
---></style>
-
-
-<div class="tabBody">
-
-	<div style="text-align:right">
-		<a class="btnStyle" onclick="send_tab('4',''); return false;">来店履歴のみを表示</a>
+	<div class="flex flex-wrap justify-end gap-2">
+		<x-ui.button size="sm" variant="ghost" onclick="send_tab('4',''); return false;">来店履歴のみを表示</x-ui.button>
 	@if ($packName && $packType != '')
-		<a class="btnStyle" onclick="send_tab('{{ $packTab }}',''); return false;">{{ $packName }}のみを表示</a>
+		<x-ui.button size="sm" variant="ghost" :onclick="'send_tab(' . \Illuminate\Support\Js::from((string) $packTab) . ',\'\'); return false;'">{{ $packName }}のみを表示</x-ui.button>
 	@endif
-		<a class="btnStyle" onclick="send_tab('custom','{{ $searchCateData['cd'] }}'); return false;">{{ $searchCateData['name'] }}のみを表示</a>
+		<x-ui.button size="sm" variant="ghost" :onclick="'send_tab(\'custom\',' . \Illuminate\Support\Js::from((string) $searchCateData['cd']) . '); return false;'">{{ $searchCateData['name'] }}のみを表示</x-ui.button>
 	</div>
 
-
-
-	<div class="innerBody">
-	<div class="innerTabLeft">
-
-	<fieldset style="border: 0;">
+	<div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+	<div class="min-w-0 space-y-4">
 
 	@if (empty($relatedFeature['cd']))
-		<p style="margin-left: 5px; font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>{{ $karuteLabel }}データがありません。<br/><br/></p>
+		<x-ui.card><x-ui.empty icon="inbox" :title="$karuteLabel . 'データがありません。'" /></x-ui.card>
 
 	@else
 
-	<div class="btnBox">
-	<input type="button" class="btnStyleM" value="{{ $karuteLabel }}を追加" onclick="document.add_record_form.submit();" />
-	<input type="button" class="btnStyleM" value="{{ $karuteLabel }}を修正" onclick="document.update_record_form.submit();" />
-	<input type="button" class="btnStyleM" value="{{ $karuteLabel }}を削除" onclick="submitChk(document.delete_record_form);" />
+	<div class="flex flex-wrap gap-2">
+	<x-ui.button variant="primary" icon="plus" :value="$karuteLabel . 'を追加'" onclick="document.add_record_form.submit();">{{ $karuteLabel }}を追加</x-ui.button>
+	<x-ui.button icon="pencil" :value="$karuteLabel . 'を修正'" onclick="document.update_record_form.submit();">{{ $karuteLabel }}を修正</x-ui.button>
+	<x-ui.button variant="danger" icon="trash" :value="$karuteLabel . 'を削除'" onclick="submitChk(document.delete_record_form);">{{ $karuteLabel }}を削除</x-ui.button>
 	</div>
-	<div style="font-size: 10px;">※「{{ $karuteLabel }}を削除」した場合は、<span style="font-weight: bold; font-size: 12px;">来店情報の削除・カルテ情報の削除{{ $packName ? '・' . $packName . '情報の操作履歴の削除(現在の' . $packName . 'は変動しません)' : '' }}</span> が行われます。</div>
+	<p class="text-xs text-muted">※「{{ $karuteLabel }}を削除」した場合は、<strong class="text-ink">来店情報の削除・カルテ情報の削除{{ $packName ? '・' . $packName . '情報の操作履歴の削除(現在の' . $packName . 'は変動しません)' : '' }}</strong> が行われます。</p>
 
-		<div class="tabBody2">
-			<p class="h2Title" style="margin-bottom: 0;">■顧客情報</p>
-			<table class="tableBox">
-
-				<tr>
-					<th><label for="user_id">顧客ID</label></th>
-					<td>{{ $customer->id }}</td>
-				</tr>
-
-				<tr>
-					<th><label for="user_id">顧客名</label></th>
-					<td>{{ $customer->name }}</td>
-				</tr>
-
-				<tr>
-					<th><label for="user_id">処理店舗</label></th>
-					<td>{{ $shopList[$relatedFeature['shop_cd']] ?? '' }}</td>
-				</tr>
-
-			</table>
-		</div> <!-- tabBody2 -->
-		<br/>
+		<x-ui.card title="顧客情報">
+			<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+				<div><dt class="text-xs font-medium text-muted">顧客ID</dt><dd class="mt-0.5 tnum">{{ $customer->id }}</dd></div>
+				<div><dt class="text-xs font-medium text-muted">顧客名</dt><dd class="mt-0.5">{{ $customer->name }}</dd></div>
+				<div><dt class="text-xs font-medium text-muted">処理店舗</dt><dd class="mt-0.5">{{ $shopList[$relatedFeature['shop_cd']] ?? '' }}</dd></div>
+			</dl>
+		</x-ui.card>
 
 		@php $raitenTime = $toDate($relatedFeature['raiten_time']); @endphp
-		<div class="tabBody2">
-			<p class="h2Title" style="margin-bottom: 0;">■来店履歴情報</p>
-			<table class="tableBox">
-				<tr>
-					<th>来店日時</th>
-					<td>{{ $raitenTime?->format('Y/m/d H:i') }}&nbsp;({{ $raitenTime ? $youbi[$raitenTime->dayOfWeek] : '' }})</td>
-				</tr>
-			</table>
-
-		</div> <!-- tabBody2 -->
-		<br/>
+		<x-ui.card title="来店履歴情報">
+			<dl>
+				<div><dt class="text-xs font-medium text-muted">来店日時</dt><dd class="mt-0.5 tnum">{{ $raitenTime?->format('Y/m/d H:i') }}&nbsp;({{ $raitenTime ? $youbi[$raitenTime->dayOfWeek] : '' }})</dd></div>
+			</dl>
+		</x-ui.card>
 
 
 		{{-- ★★★★★ スタンプ・ポイント管理 ★★★★★ --}}
@@ -139,144 +91,68 @@
 				$pastUnits = (int) $relatedLog['shori_mae_stamp']; // 処理前スタンプ数
 			}
 			$shoriLabel = ((int) $sounyuUnits >= 0) ? '追加' : '削減';
-			$shoriColor = ((int) $sounyuUnits >= 0) ? 'kyouchouBlue' : 'kyouchouRed';
+			$shoriColor = ((int) $sounyuUnits >= 0) ? 'kyouchouBlue font-bold text-info tnum' : 'kyouchouRed font-bold text-danger tnum';
 		@endphp
-		<div class="tabBody2">
-			<p class="h2Title" style="margin-bottom: 0;">■{{ $logType }}情報</p>
-			<table class="tableBox">
-
-				<tr>
-					<th style="width: auto;">処理日</th>
-					<th style="width: auto;">処理内容</th>
-
-					<th style="width: auto;">処理詳細</th>
-				</tr>
-
-				<tr>
-					<td>{{ $toDate($relatedLog['touroku_date'])?->format('Y/m/d H:i') }}</td>
-					<td>
-
-						<table>
-
-						<tr>
-						<th style="width: auto;">会計</th>
-						<td><span class="kyouchouBlue">{{ number_format((int) $relatedLog['kaikei']) }}</span> 円</td>
-						</tr>
-
+		<x-ui.card :title="$logType . '情報'">
+			<p class="mb-3 text-xs font-medium text-muted">処理日 <span class="ml-1 text-sm text-ink tnum">{{ $toDate($relatedLog['touroku_date'])?->format('Y/m/d H:i') }}</span></p>
+			<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+				<div>
+					<h3 class="mb-2 text-xs font-semibold text-muted">処理内容</h3>
+					<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+						<dt class="text-muted">会計</dt><dd><span class="kyouchouBlue font-bold text-info tnum">{{ number_format((int) $relatedLog['kaikei']) }}</span> 円</dd>
 						@if ($packType == '1')
-						<tr>
-						<th style="width: auto;">{{ $logType }}</th>
-						<td><span class="kyouchouRed">{{ $relatedLog['shouhi_point'] }}</span> {{ $logUnit }} 使用</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">差引会計</th>
-						<td><span class="kyouchouBlue">{{ number_format((int) $relatedLog['sashihiki_kaikei']) }}</span> 円</td>
-						</tr>
+						<dt class="text-muted">{{ $logType }}</dt><dd><span class="kyouchouRed font-bold text-danger tnum">{{ $relatedLog['shouhi_point'] }}</span> {{ $logUnit }} 使用</dd>
+						<dt class="text-muted">差引会計</dt><dd><span class="kyouchouBlue font-bold text-info tnum">{{ number_format((int) $relatedLog['sashihiki_kaikei']) }}</span> 円</dd>
 						@endif
-
-						</table>
-
-
-						自動計算で <span class="kyouchouBlue">{{ $jidouUnits }}</span> {{ $logUnit }} 追加<br />
+					</dl>
+					<p class="mt-2 text-sm">
+						自動計算で <span class="kyouchouBlue font-bold text-info tnum">{{ $jidouUnits }}</span> {{ $logUnit }} 追加<br />
 						{{ $shoriLabel }}処理で <span class="{{ $shoriColor }}">{{ abs((int) $sounyuUnits) }}</span> {{ $logUnit }} {{ $shoriLabel }}
-
-					</td>
-
-					<td>
-						<table>
-
-						<tr>
-						<th style="width: auto;">支払方法</th>
-						<td>{{ ((float) $relatedLog['shiharai_houhou'] == 2) ? 'カード' : '現金' }}</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">還元率</th>
-						<td>{{ $relatedLog['percentage'] . $logRateUnit }}@if ($logBairitsu !== '')<br/>{{ $logBairitsu }}@endif</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">処理前{{ $logType }}</th>
-						<td>{{ number_format($pastUnits) . $logUnit }}</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">明細通知</th>
-						<td>{{ ((float) $relatedLog['meisai_mail'] == 1) ? '通知済' : '未' }}</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">端末No</th>
-						<td>{{ ($relatedLog['tb_terminal_cd'] == '-1') ? '管理画面' : $relatedLog['tb_terminal_cd'] }}</td>
-						</tr>
-
-						<tr>
-						<th style="width: auto;">処理スタッフ</th>
-						<td>{{ $relatedLog['staff_name'] }}</td>
-						</tr>
-
-						</table>
-
-					</td>
-				</tr>
-
-			</table>
-		</div> <!-- tabBody2 -->
-		<br />
+					</p>
+				</div>
+				<div>
+					<h3 class="mb-2 text-xs font-semibold text-muted">処理詳細</h3>
+					<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+						<dt class="text-muted">支払方法</dt><dd>{{ ((float) $relatedLog['shiharai_houhou'] == 2) ? 'カード' : '現金' }}</dd>
+						<dt class="text-muted">還元率</dt><dd>{{ $relatedLog['percentage'] . $logRateUnit }}@if ($logBairitsu !== '')<br/>{{ $logBairitsu }}@endif</dd>
+						<dt class="text-muted">処理前{{ $logType }}</dt><dd class="tnum">{{ number_format($pastUnits) . $logUnit }}</dd>
+						<dt class="text-muted">明細通知</dt><dd>{{ ((float) $relatedLog['meisai_mail'] == 1) ? '通知済' : '未' }}</dd>
+						<dt class="text-muted">端末No</dt><dd>{{ ($relatedLog['tb_terminal_cd'] == '-1') ? '管理画面' : $relatedLog['tb_terminal_cd'] }}</dd>
+						<dt class="text-muted">処理スタッフ</dt><dd>{{ $relatedLog['staff_name'] }}</dd>
+					</dl>
+				</div>
+			</div>
+		</x-ui.card>
 
 		@endif
 
 		{{-- ★★★★★ 追加情報（カスタマイズフォーム） ★★★★★ --}}
-		<div class="tabBody2">
-			<p class="h2Title" style="margin-bottom: 0;">■{{ $searchCateData['name'] }}情報</p>
-			<table class="tableBox">
-@include('admin.clientes.tabs._custom-fields', ['fields' => $relatedFields, 'baseCnt' => $searchCateData['disp_column'], 'thStyle' => null])
-			</table>
-
-		</div> <!-- tabBody2 -->
+		<x-ui.card :title="$searchCateData['name'] . '情報'">
+@include('admin.clientes.tabs._custom-fields', ['fields' => $relatedFields, 'baseCnt' => $searchCateData['disp_column']])
+		</x-ui.card>
 
 	@endif
 
-
-
-
-	</fieldset>
-
-	<!-- / div.innerTabLeft END -->
 	</div>
 
 
-	<div class="innerTabRight">
+	<x-ui.card title="タイムライン" flush>
 @if ($timeline->count() > 0)
-		<p class="h2Title" style="margin-bottom: 0;">■タイムライン</p>
+		<p class="px-5 pt-4 text-sm font-semibold tnum">{{ $timeline->firstItem() }}件～{{ $timeline->lastItem() }}件目/{{ $timeline->total() }}件中</p>
 
-		<div class="form">
-
-		<p><span class="attention">{{ $timeline->firstItem() }}件～{{ $timeline->lastItem() }}件目/{{ $timeline->total() }}件中</span></p>
-
-		<table class="tableBox2">
-		<tr>
-
-		<th style="width:150px;">処理日時</th>
-
-		<th>説明</th>
-		<th style="width: 50px;"></th>
-		</tr>
+		<x-ui.table class="mt-3">
+		<x-slot:head><tr>
+		<th scope="col">処理日時</th>
+		<th scope="col">説明</th>
+		<th scope="col"><span class="sr-only">詳細</span></th>
+		</tr></x-slot:head>
 		@foreach ($timeline as $timelineRow)
 		@php
-			$trAdds = '';
-			if ($timelineRow['cd'] == ($relatedFeature['cd'] ?? null)) {
-				$trAdds = ' style="background-color: #FFEEAA;"';
-			} elseif ($loop->index % 2 != 0) {
-				$trAdds = ' class="tableBg"';
-			}
 			$shoriTime = $toDate($timelineRow['shori_time']);
 			$isSelected = $timelineRow['cate'] == 'raiten' && $timelineRow['cd'] == ($relatedFeature['cd'] ?? null);
 		@endphp
-		{{-- $trAdds: atributo fijo generado aquí --}}
-		<tr{!! $trAdds !!}>
-		<td>{{ $shoriTime?->format('Y/m/d H:i') }}&nbsp;({{ $shoriTime ? $youbi[$shoriTime->dayOfWeek] : '' }})&nbsp;{{ $timelineRow['cate'] == 'raiten' ? '来店' : '処理' }}</td>
+		<tr @if ($timelineRow['cd'] == ($relatedFeature['cd'] ?? null)) class="bg-accent-soft"@endif>
+		<td class="tnum whitespace-nowrap">{{ $shoriTime?->format('Y/m/d H:i') }}&nbsp;({{ $shoriTime ? $youbi[$shoriTime->dayOfWeek] : '' }})<br /><span class="text-xs text-muted">{{ $timelineRow['cate'] == 'raiten' ? '来店' : '処理' }}</span></td>
 		<td>
 		@switch ($timelineRow['cate'])
 			@case ('raiten')
@@ -289,48 +165,50 @@
 					$totalStamp = (int) $timelineRow['data1'] + (int) $timelineRow['data2'] - (int) $timelineRow['data3'];
 				@endphp
 				@if ($timelineRow['data4'] == '7')
-{{ $unitName }}失効にて<span class="kyouchouRed">{{ number_format((int) $timelineRow['data3']) }}</span>{{ $unitName }}失効
+{{ $unitName }}失効にて<span class="kyouchouRed font-bold text-danger tnum">{{ number_format((int) $timelineRow['data3']) }}</span>{{ $unitName }}失効
 				@elseif ($totalStamp >= 0)
-<span class="kyouchouBlue">{{ number_format($totalStamp) }}</span>{{ $unitName }}加算
+<span class="kyouchouBlue font-bold text-info tnum">{{ number_format($totalStamp) }}</span>{{ $unitName }}加算
 				@else
-<span class="kyouchouRed">{{ number_format(abs($totalStamp)) }}</span>{{ $unitName }}削減
+<span class="kyouchouRed font-bold text-danger tnum">{{ number_format(abs($totalStamp)) }}</span>{{ $unitName }}削減
 				@endif
 				@break
 			@case ('karute')
-				<span class="kyouchouBlue">{{ $karuteLabel }}</span>を追加
+				<span class="kyouchouBlue font-bold text-info">{{ $karuteLabel }}</span>を追加
 				@break
 		@endswitch
 		</td>
-		<td style="text-align: center;">
+		<td class="text-right">
 			@if ($timelineRow['cate'] == 'raiten')
 			@if ($isSelected)
-			<span style="padding: 2px; border: 1px solid #FF9955; color: #EE6622;">選択中</span>
+			<x-ui.badge variant="warning">選択中</x-ui.badge>
 			@else
-			<a class="btnStyle" href="{{ route('admin.clientes.show', [$customer->cd, 'page' => request('page'), 'kensu' => $timeline->perPage(), 'related_features_cd' => $timelineRow['cd'], 'tab' => '9', 'kaiin_cd' => $customer->cd]) }}">詳細</a>
+			<x-ui.button size="sm" :href="route('admin.clientes.show', [$customer->cd, 'page' => request('page'), 'kensu' => $timeline->perPage(), 'related_features_cd' => $timelineRow['cd'], 'tab' => '9', 'kaiin_cd' => $customer->cd])">詳細</x-ui.button>
 			@endif
 			@endif
 		</td>
 		</tr>
 		@endforeach
+		</x-ui.table>
 
-		</table>
-
-		<!-- / div.form END -->
-		</div>
-
+		@if ($timeline->lastPage() > 1)
+		<x-slot:footer>
 		@include('admin.clientes.partials.page-control', ['paginator' => $timeline, 'params' => ['tab' => '9', 'kaiin_cd' => $customer->cd]])
+		</x-slot:footer>
+		@endif
+@else
+		<x-ui.empty icon="inbox" title="タイムラインがありません。" />
 @endif
-	<!-- / div.innerTabRight END --></div>
-	<!-- / div.innerBody END --></div>
+	</x-ui.card>
+	</div>
 
 
 
-	<div class="btnBox">
+	<div class="flex flex-wrap justify-center gap-3">
 
 		<form method="post" name="add_record_form" id="add_record_form" class="form" action="{{ route('admin.clientes.visit-records.create') }}">
 		@csrf
 		{!! $popupInput ?? '' !!}
-		<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $karuteLabel }}を追加" />
+		<x-ui.button variant="primary" type="submit" icon="plus" name="add_record" id="add_record" :value="$karuteLabel . 'を追加'">{{ $karuteLabel }}を追加</x-ui.button>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="9">
 		<input type="hidden" name="act" id="act" value="new">
@@ -340,7 +218,7 @@
 		<form method="post" name="update_record_form" id="add_record_form" class="form" action="{{ route('admin.clientes.visit-records.create') }}">
 		@csrf
 		{!! $popupInput ?? '' !!}
-		<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $karuteLabel }}を修正" />
+		<x-ui.button type="submit" icon="pencil" name="add_record" id="add_record" :value="$karuteLabel . 'を修正'">{{ $karuteLabel }}を修正</x-ui.button>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="9">
 		<input type="hidden" name="act" id="act" value="up">
@@ -350,7 +228,7 @@
 		<form method="post" name="delete_record_form" id="delete_record_form" class="form" action="{{ route('admin.clientes.visit-records.destroy') }}">
 		@csrf
 		{!! $popupInput ?? '' !!}
-		<input type="button" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $karuteLabel }}を削除" onclick="submitChk(document.delete_record_form);" />
+		<x-ui.button variant="danger" icon="trash" name="add_record" id="add_record" :value="$karuteLabel . 'を削除'" onclick="submitChk(document.delete_record_form);">{{ $karuteLabel }}を削除</x-ui.button>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="9">
 		<input type="hidden" name="related_features_cd" id="related_features_cd" value="{{ $relatedFeature['cd'] }}">
@@ -358,7 +236,6 @@
 		</form>
 		@endif
 
-	<!-- / div.btnBox END -->
 	</div>
 </div>
 

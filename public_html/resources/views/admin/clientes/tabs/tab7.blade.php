@@ -31,7 +31,7 @@
 </div>
 @endif
 
-<div class="grid gap-4 lg:grid-cols-[3fr_2fr]">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 <x-ui.card title="プレビュー">
 @if ($albumSelected)
 @php $picFlgArray = explode('<>', (string) $albumSelected->pic_flg); @endphp

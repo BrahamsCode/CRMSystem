@@ -24,110 +24,91 @@
     }
 @endphp
 <!--カスタマイズtable start-->
-<div class="tabBody">
-
+<div class="space-y-4">
 
 <!--カスタマイズ情報table start-->
-	@if ($isFukusu && ! $fukusuGroupCd)
-	<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>{{ $searchCateData['name'] }}がありません。<br/><br/></p>
-	<div class="innerBody">
-	<div class="innerTabLeft">
-	@else
-
-@if ($isFukusu)
-	<div class="btnBox">
-	<input type="button" class="btnStyleM" value="{{ $searchCateData['name'] }}を追加する" onclick="document.add_record_form.submit();" />
-	<input type="button" class="btnStyleM" value="{{ $searchCateData['name'] }}を修正する" onclick="document.update_record_form.submit();" />
-	<input type="button" class="btnStyleM" value="{{ $searchCateData['name'] }}を削除する" onclick="submitChk(document.delete_record_form);" />
+@if ($isFukusu && $fukusuGroupCd)
+	<div class="flex flex-wrap justify-center gap-3">
+	<x-ui.button variant="primary" icon="plus" :value="$searchCateData['name'] . 'を追加する'" onclick="document.add_record_form.submit();">{{ $searchCateData['name'] }}を追加する</x-ui.button>
+	<x-ui.button icon="pencil" :value="$searchCateData['name'] . 'を修正する'" onclick="document.update_record_form.submit();">{{ $searchCateData['name'] }}を修正する</x-ui.button>
+	<x-ui.button variant="danger" icon="trash" :value="$searchCateData['name'] . 'を削除する'" onclick="submitChk(document.delete_record_form);">{{ $searchCateData['name'] }}を削除する</x-ui.button>
 	</div>
-	<div class="innerBody">
-	<div class="innerTabLeft">
 @endif
-	<div class="tabBody2">
 
-	@if ($isFukusu)
-<p class="h2Title">{{ $searchCateData['name'] }}番号：　{{ $fukusuGroupCd }}@if ($kanrenCd)&emsp;&emsp;<span style="float: right; margin-top: -2px; padding: 0 2px; font-size: 100%;font-weight:bold; border: 1px solid #FF9955; color: #EE6622; background: #FFFFFF;">関連済</span>@endif</p>
+@if ($isFukusu)
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+@endif
+
+@if ($isFukusu && ! $fukusuGroupCd)
+	<x-ui.card><x-ui.empty icon="inbox" :title="$searchCateData['name'] . 'がありません。'" /></x-ui.card>
+@else
+	<x-ui.card :title="$isFukusu ? $searchCateData['name'] . '番号：　' . $fukusuGroupCd : null" class="min-w-0">
+	@if ($isFukusu && $kanrenCd)
+		<x-slot:actions><x-ui.badge variant="warning">関連済</x-ui.badge></x-slot:actions>
 	@endif
-
-		<table class="tableBox">
-@include('admin.clientes.tabs._custom-fields', ['fields' => $customFields, 'baseCnt' => $searchCateData['disp_column'], 'thStyle' => 'width: 150px'])
-		</table>
-
-	</div> <!-- tabBody2 -->
-
-	@endif
-
+@include('admin.clientes.tabs._custom-fields', ['fields' => $customFields, 'baseCnt' => $searchCateData['disp_column']])
+	</x-ui.card>
+@endif
 
 
 @if ($isFukusu)
-<!-- / div.innerTabLeft END --></div>
-
-<div class="innerTabRight">
+<x-ui.card :title="$searchCateData['name'] . '一覧'" flush class="min-w-0">
 
 @if ($customRecords->count() > 0)
-		<p class="h2Title">■{{ $searchCateData['name'] }}一覧</p>
+		<p class="px-5 pt-4 text-sm font-semibold tnum">{{ $customRecords->firstItem() }}件～{{ $customRecords->lastItem() }}件目/{{ $customRecords->total() }}件中</p>
 
-		<div class="form">
-
-		<p><span class="attention">{{ $customRecords->firstItem() }}件～{{ $customRecords->lastItem() }}件目/{{ $customRecords->total() }}件中</span></p>
-
-		<table class="tableBox2">
-		<tr>
-		<th style="width:25px;">番号</th>
-		<th>{{ $firstSearchForm['name'] ?? '' }}</th>
-		<th style="width: 75px; text-align: right;">登録/更新日</th>
-		<th style="width: 60px; text-align: center;"></th>
-		</tr>
+		<x-ui.table class="mt-3">
+		<x-slot:head><tr>
+		<th scope="col">番号</th>
+		<th scope="col">{{ $firstSearchForm['name'] ?? '' }}</th>
+		<x-ui.th numeric>登録/更新日</x-ui.th>
+		<th scope="col"><span class="sr-only">詳細</span></th>
+		</tr></x-slot:head>
 		@foreach ($customRecords as $customRecord)
-		@php
-			$trAdds = '';
-			if ($customRecord['category_inner_group'] == $fukusuGroupCd) {
-				$trAdds = ' style="background-color: #FFEEAA;"';
-			} elseif ($loop->index % 2 != 0) {
-				$trAdds = ' class="tableBg"';
-			}
-		@endphp
-		{{-- $trAdds: atributo fijo generado aquí --}}
-		<tr{!! $trAdds !!}>
-		<td>{{ $customRecord['category_inner_group'] }}</td>
+		<tr @if ($customRecord['category_inner_group'] == $fukusuGroupCd) class="bg-accent-soft"@endif>
+		<td class="tnum">{{ $customRecord['category_inner_group'] }}</td>
 		<td>
-		<div style="overflow-y: auto;max-height: 80px;">
-		</div>{{ str_replace('<>', '　', (string) $customRecord['text_data']) }}
+		<div class="max-h-20 overflow-y-auto">{{ str_replace('<>', '　', (string) $customRecord['text_data']) }}</div>
 		</td>
-		<td style="text-align: right;">
-		{{ $formatEpoch($customRecord['touroku_date']) }}
-		<span style="color: #777777;">{{ $formatEpoch($customRecord['update_date']) }}</span>
+		<td class="is-num tnum text-xs">
+		{{ $formatEpoch($customRecord['touroku_date']) }}<br />
+		<span class="text-muted">{{ $formatEpoch($customRecord['update_date']) }}</span>
 		</td>
-		<td style="text-align: center;">
+		<td class="text-right">
+			<div class="flex flex-col items-end gap-1">
 			@if ($customRecord['category_inner_group'] == $fukusuGroupCd)
-			<span style="padding: 2px; border: 1px solid #FF9955; color: #EE6622;">選択中</span>
+			<x-ui.badge variant="warning">選択中</x-ui.badge>
 			@else
-			<a class="btnStyle" href="{{ route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $customRecords->perPage(), 'fukusu_group_cd' => $customRecord['category_inner_group']], $addParams)) }}" style="display: inline-block;">詳細</a>
-				@if (($customRecord['raiten_cd'] ?? '') != '')<span style="display: inline-block;padding: 2px; border: 1px solid #778899; color: #778899;">関連済</span>@endif
+			<x-ui.button size="sm" :href="route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $customRecords->perPage(), 'fukusu_group_cd' => $customRecord['category_inner_group']], $addParams))">詳細</x-ui.button>
+				@if (($customRecord['raiten_cd'] ?? '') != '')<x-ui.badge>関連済</x-ui.badge>@endif
 			@endif
 
 			@if (($posKoubaiSearchFormCd ?? '') != '' && ($firstSearchForm['cd'] ?? null) == $posKoubaiSearchFormCd)
-			<br/>
-			<a class="btnStyle" href="{{ route('admin.clientes.show', [$customer->cd, 'tab' => '11', 'kaiin_cd' => $customer->cd, 'tb_customer_sub_cd' => $customRecord['text_data_cd']]) }}" style="display:block;margin-top: 10px;">購買履歴</a>
+			<x-ui.button size="sm" :href="route('admin.clientes.show', [$customer->cd, 'tab' => '11', 'kaiin_cd' => $customer->cd, 'tb_customer_sub_cd' => $customRecord['text_data_cd']])">購買履歴</x-ui.button>
 			@endif
+			</div>
 		</td>
 		</tr>
 		@endforeach
+		</x-ui.table>
 
-		</table>
-
-		</div>
-
+		@if ($customRecords->lastPage() > 1)
+		<x-slot:footer>
 		@include('admin.clientes.partials.page-control', ['paginator' => $customRecords, 'params' => $addParams + ($fukusuGroupCd != '' ? ['fukusu_group_cd' => $fukusuGroupCd] : [])])
+		</x-slot:footer>
+		@endif
+@else
+		<x-ui.empty icon="inbox" :title="$searchCateData['name'] . 'がありません。'" />
 @endif
 
-<!-- / div.innerTabRight END --></div>
+</x-ui.card>
+</div>
 
-	<div class="btnBox" style="clear: both;">
+	<div class="flex flex-wrap justify-center gap-3">
 
 		<form method="post" name="add_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.custom-records.create') }}">
 		@csrf
-		<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $searchCateData['name'] }}を追加する" />
+		<x-ui.button variant="primary" type="submit" icon="plus" name="add_record" id="add_record" :value="$searchCateData['name'] . 'を追加する'">{{ $searchCateData['name'] }}を追加する</x-ui.button>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="custom">
 		<input type="hidden" name="act" id="act" value="new">
@@ -137,7 +118,7 @@
 		@if ($fukusuGroupCd)
 		<form method="post" name="update_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.custom-records.create') }}">
 		@csrf
-		<input type="submit" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $searchCateData['name'] }}を修正する" />
+		<x-ui.button type="submit" icon="pencil" name="add_record" id="add_record" :value="$searchCateData['name'] . 'を修正する'">{{ $searchCateData['name'] }}を修正する</x-ui.button>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="custom">
 		<input type="hidden" name="act" id="act" value="up">
@@ -147,7 +128,11 @@
 		</form>
 		<form method="post" name="delete_record_form" id="delete_record_form" class="form" action="{{ $pendingRoute('admin.clientes.custom-records.destroy') }}">
 		@csrf
-		<input type="button" name="add_record" id="add_record" class="btn btnStyleM" value="{{ $searchCateData['name'] }}を削除する" @if ($kanrenCd) disabled @else onclick="submitChk(document.delete_record_form);" @endif />
+		@if ($kanrenCd)
+		<x-ui.button variant="danger" icon="trash" name="add_record" id="add_record" :value="$searchCateData['name'] . 'を削除する'" disabled>{{ $searchCateData['name'] }}を削除する</x-ui.button>
+		@else
+		<x-ui.button variant="danger" icon="trash" name="add_record" id="add_record" :value="$searchCateData['name'] . 'を削除する'" onclick="submitChk(document.delete_record_form);">{{ $searchCateData['name'] }}を削除する</x-ui.button>
+		@endif
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
 		<input type="hidden" name="tab" id="tab" value="custom">
 		<input type="hidden" name="fukusu_group_cd" id="fukusu_group_cd" value="{{ $fukusuGroupCd }}">
@@ -156,14 +141,10 @@
 		</form>
 		@endif
 
-	<!-- / div.btnBox END --></div>
-
-
-
-<!-- / div.innerBody END --></div>
+	</div>
 @endif
-<!-- / div.tabBody END --></div>
+</div>
 <!--カスタマイズtable end-->
 @if (isset($relatedFeaturesConfig[2]) && $relatedFeaturesConfig[2] == $searchCateData['cd'])
-	<a class="backBtnStyle" onclick="send_tab('9',''); return false;">　戻る　</a>
+	<x-ui.button variant="ghost" class="backBtnStyle mt-4" onclick="send_tab('9',''); return false;">戻る</x-ui.button>
 @endif

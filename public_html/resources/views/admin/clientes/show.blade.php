@@ -280,7 +280,7 @@ function send_tab(tabNo, search_cate_cd) {
 <!-- / div.customerTabArea END --></div>
 
 {{-- モジュールテンプレートを読み込む. Las pestañas ya migradas traen sus x-ui.card; el resto va dentro de .contents (puente) --}}
-@if (in_array($tabView, ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8', 'tab10', 'tab12', 'tab13', 'tab14'], true))
+@if (in_array($tabView, ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8', 'tab9', 'tab10', 'tab12', 'tab13', 'tab14', 'custom'], true))
 @include('admin.clientes.tabs.' . $tabView)
 @else
 <div class="contents">
