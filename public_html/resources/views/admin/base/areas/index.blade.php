@@ -42,7 +42,8 @@ $(document).ready(function() {
 			<p class="m-0 mb-4"><a href="area_edit.php?pid={{ $pid ?: '' }}" class="ui-btn ui-btn--primary"><x-ui.icon name="plus" :size="16" />この階層にエリアを追加する</a></p>
 			@if ($max > 0)
 			<!-- フォーム -->
-			<div class="btnBox">
+			{{-- Sin .btnBox: el puente pone sus form en inline-block y la tabla ensanchaba la página a 390 px --}}
+			<div>
 				<form action="area.php" method="post" class="form">
 					<div class="ui-table-wrap">
 					<table class="ui-table">

@@ -64,6 +64,10 @@ html body:has(.op-shift) { background: var(--crm-paper); color: var(--crm-ink); 
 .op-shift #dateDisp span { font-size: 20px; color: var(--crm-muted); }
 .op-shift .shop_select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--crm-muted); font-weight: 700; }
 .op-shift .shop_select select { width: auto; }
+/* Un nombre de tienda largo (hasta 255) ensanchaba el select y, con min-width:auto de los flex, toda la página a 390 px:
+   los contenedores pueden encogerse y el select no pasa del ancho disponible */
+.op-shift :is(#calendarControl, #dateDispArea, .shop_select, .shop_select form) { min-width: 0; max-width: 100%; }
+.op-shift .shop_select select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 .op-shift__cals { display: flex; gap: 12px; max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
 .op-shift .smallCal { margin: 0; background: var(--crm-surface); border-collapse: separate; border-spacing: 0; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); overflow: hidden; }
 .op-shift .smallCal th { padding: 4px 6px; border: 0; background: var(--crm-surface-2); color: var(--crm-muted); font-size: 12px; font-weight: 700; }
