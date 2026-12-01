@@ -85,6 +85,8 @@ Las vistas siguen igual (`@extends('layouts.legacy')` y las mismas secciones `ti
 | `toolbar` | slot (campos), slot `actions` | filtros encima de una lista (dentro del `<form>` de la pantalla) |
 | `icon` | `name`, `size`, `stroke`, `class` | nombres en `App\Support\Ui\Icons::PATHS` |
 
+`required` marca la etiqueta (必須) y pone `aria-required="true"`, **sin** el `required` nativo: la validación sigue siendo la del servidor, con los mensajes del legacy (el navegador no debe bloquear el envío antes).
+
 Todos los componentes aceptan atributos extra (`id`, `name`, `onclick`, `data-*`, `x-*`), que pasan al elemento: así se conservan los ids y nombres que leen el servidor y los JS.
 
 ## 4. CSS puente

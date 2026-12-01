@@ -257,8 +257,11 @@
     .crm-legacy :is(input[type='text'], input[type='password'], input[type='email'], input[type='number'],
             input[type='tel'], input[type='date'], input[type='datetime-local'], input[type='time'], input[type='month'],
             input[type='search'], input[type='url'], input:not([type]), select) {
-        height: 36px;
-        padding: 0 10px;
+        /* altura mínima, no fija: si la página agranda la letra (来店処理: 30px), campo y botón crecen juntos */
+        height: auto;
+        min-height: 36px;
+        padding: 6px 10px;
+        line-height: 1.4;
         border: 1px solid var(--crm-line-strong);
         border-radius: var(--crm-radius-ctl);
         background-color: var(--crm-surface);
@@ -270,7 +273,7 @@
         transition: border-color 0.12s, box-shadow 0.12s;
     }
     .crm-legacy select {
-        padding-right: 6px;
+        padding: 5px 6px 5px 10px;
     }
     .crm-legacy select[multiple],
     .crm-legacy select[size] {
@@ -409,7 +412,7 @@
         gap: 6px;
         min-height: 38px;
         margin: 4px 4px;
-        padding: 0 16px;
+        padding: 6px 16px;
         border: 1px solid var(--crm-line-strong);
         border-radius: var(--crm-radius-ctl);
         background: var(--crm-surface);
@@ -801,6 +804,7 @@
     }
     #popup_overlay {
         background: rgb(12 14 20) !important;
+        opacity: 0.4 !important; /* jquery.alerts lo pone casi transparente en línea (overlayOpacity) */
     }
     .ui-widget-overlay {
         position: fixed;

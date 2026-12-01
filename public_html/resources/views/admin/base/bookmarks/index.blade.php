@@ -1,25 +1,11 @@
-{{-- ショートカット管理 (登録済み一覧, ordenable): system/category0/config/bookmark.php --}}
+{{-- ショートカット管理 (登録済み一覧, ordenable): system/category0/config/bookmark.php.
+     UI moderna (paso 1): mismo JS (sortable de jQuery UI sobre #bookmarkList > li.ui-state-default[cd], AJAX a
+     ajax_bookmark.php con bm_<cd>=<orden>, aviso en #result > .tsuchiArea, containment .wrap). --}}
 @extends('layouts.legacy')
 
 @section('title', 'ショートカット管理 - ' . $siteName)
 
 @section('menu', 'base')
-
-@section('css')
-<style type="text/css"><!--
-
-.tableBox tr {
-	background: #FFFFFF;
-	cursor: pointer;
-}
-
-.ui-state-highlight {
-	height: 40px;
-	background: #FFFFCC;
-}
-
---></style>
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -57,33 +43,30 @@ $(function() {
 @endsection
 
 @section('content')
-	<div class="contents">
-		<p class="h2Title">■登録ショートカット一覧</p>
-		<div id="result" style="position: absolute; background: #FFFFEE;"></div>
-		<div class="right"><a href="bookmark_list.php">ショートカット登録できる機能一覧へ</a></div>
+<div id="result" class="crm-toast-area" role="status" aria-live="polite"></div>
 
-		<div>
-			※現在登録してあるショートカットの一覧です。ドラッグして表示順番を入れ替える事が可能です。<br />
-			※また順番の変更は、当画面から遷移した時点で入れ替わります。
-		</div>
+<x-ui.card title="登録ショートカット一覧">
+<x-slot:actions>
+<x-ui.button href="bookmark_list.php" icon="plus" variant="ghost">ショートカット登録できる機能一覧へ</x-ui.button>
+</x-slot:actions>
 
-		@if ($rows->isNotEmpty())
-		<ul id="bookmarkList">
-			@foreach ($rows as $row)
-			<li class="ui-state-default" cd="{{ $row->cd }}">
-				<table class="tableBox" style="margin-bottom: 0px;">
-					<tr>
-						<th style="width: 170px;">{{ $row->title }}</th>
-						<td>{{ $row->naiyou }}</td>
-					</tr>
-				</table>
-			</li>
-			@endforeach
-		</ul>
-		@else
-		登録されているリストが存在しません。
-		@endif
-	<!-- / .contents --></div>
+<x-ui.alert variant="info">※現在登録してあるショートカットの一覧です。ドラッグして表示順番を入れ替える事が可能です。<br />※また順番の変更は、当画面から遷移した時点で入れ替わります。</x-ui.alert>
 
-	<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+@if ($rows->isNotEmpty())
+<ul id="bookmarkList" class="crm-sortable">
+@foreach ($rows as $row)
+<li class="ui-state-default" cd="{{ $row->cd }}">
+<span class="crm-sortable__grip" aria-hidden="true">{!! \App\Support\Ui\Icons::svg('chevrons-up-down', 18) !!}</span>
+<span class="crm-sortable__body"><strong>{{ $row->title }}</strong><span>{{ $row->naiyou }}</span></span>
+</li>
+@endforeach
+</ul>
+@else
+<x-ui.empty icon="bookmark" title="登録されているリストが存在しません。">
+<x-ui.button href="bookmark_list.php" variant="primary" icon="plus">ショートカット登録できる機能一覧へ</x-ui.button>
+</x-ui.empty>
+@endif
+</x-ui.card>
+
+<div id="mess" class="displayNone" role="status"></div>
 @endsection

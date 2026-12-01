@@ -733,3 +733,83 @@
         gap: 0 20px;
     }
 }
+
+/* Valor de solo lectura en un formulario (p. ej. 会社名 en お問い合わせ) y lista de datos de las pantallas 確認 */
+@layer components {
+    .ui-static {
+        display: flex;
+        align-items: center;
+        min-height: var(--crm-ctl-h);
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface-2);
+        color: var(--crm-ink);
+        font-size: 14px;
+        line-height: 1.5;
+        box-sizing: border-box;
+    }
+    .ui-dl {
+        display: grid;
+        margin: 0;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        overflow: hidden;
+    }
+    .ui-dl > div {
+        display: grid;
+        grid-template-columns: minmax(120px, 220px) 1fr;
+        margin: 0;
+        border-top: 1px solid var(--crm-line);
+    }
+    .ui-dl > div:first-child {
+        border-top: 0;
+    }
+    .ui-dl dt,
+    .ui-dl dd {
+        margin: 0;
+        padding: 12px 16px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .ui-dl dt {
+        background: var(--crm-surface-2);
+        color: var(--crm-muted);
+        font-weight: 700;
+    }
+    .ui-dl dd {
+        color: var(--crm-ink);
+        word-break: break-word;
+    }
+    @media (max-width: 639.98px) {
+        .ui-dl > div {
+            grid-template-columns: 1fr;
+        }
+        .ui-dl dt {
+            padding-bottom: 6px;
+        }
+    }
+    .ui-choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .ui-choices > li {
+        margin: 0;
+    }
+    .ui-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin: 0;
+    }
+    .ui-actions form {
+        display: inline-flex;
+        margin: 0;
+    }
+}
