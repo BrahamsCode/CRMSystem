@@ -28,6 +28,18 @@ function pushAudience($test): string
     return pushUniqid($select);
 }
 
+/**
+ * Fechas futuras para 時間指定: PushSaveRequest compara con time() (reloj real, no el de travelTo),
+ * así que una fecha fija caduca. Se calculan desde el reloj real: envío a +30 días, caducidad a +60.
+ */
+function pushFutureDates(): array
+{
+    $send = Carbon::createFromTimestamp(time() + 30 * 86400, 'Asia/Tokyo');
+    $expira = Carbon::createFromTimestamp(time() + 60 * 86400, 'Asia/Tokyo');
+
+    return [$send->format('Y/m/d'), $expira->format('Y/m/d'), $send->format('Y-m-d')];
+}
+
 it('発行条件選択: el motor común con el título, el menú y el paso siguiente de push', function () {
     $this->get(route('admin.promocion.push.select'))
         ->assertOk()
@@ -76,9 +88,10 @@ it('ajaxSavePush: push inmediato con texto, imagen con enlace y puntos; imagen e
     $this->get('/system/inc/ajax_picupload.php?f=abc123pic1.jpg')->assertSee('src="/system/uploads/abc123pic1th.jpg?t=', false);
     $this->get('/system/uploads/abc123pic1.jpg')->assertOk();
 
+    [, $expDate] = pushFutureDates();
     $this->post(route('legacy.promocion.push.ajax-save'), [
         'act' => 'sendPush', 'search_uniqid' => $uniqid, 'scheduled_flg' => '0', 'send_hour' => '10', 'send_min' => '00',
-        'post_type' => '2', 'post_point' => '50', 'point_expiration_date' => '2026/12/31',
+        'post_type' => '2', 'post_point' => '50', 'point_expiration_date' => $expDate,
         'title' => '冬のセール', 'contents' => [0 => '{名前}様 セール開催', 1 => 'abc123pic1.jpg', 2 => ''],
         'registeredFlg' => [1 => ''], 'pic_link' => [1 => 'https://example.com/sale'],
         'type_flg' => '', 'cd' => '', 'send_push' => 'send',
@@ -90,7 +103,7 @@ it('ajaxSavePush: push inmediato con texto, imagen con enlace y puntos; imagen e
         ->and(unserialize($push->pic_link))->toBe([1 => 'https://example.com/sale'])
         ->and($push->post_type)->toBe('2')
         ->and($push->post_point)->toBe(50)
-        ->and($push->point_expiration_date)->toBe(Carbon::parse('2026-12-31 23:59:59', 'Asia/Tokyo')->getTimestamp())
+        ->and($push->point_expiration_date)->toBe(Carbon::parse(str_replace('/', '-', $expDate).' 23:59:59', 'Asia/Tokyo')->getTimestamp())
         ->and($push->tb_shop_cd)->toBe(-1)
         ->and($push->version)->toBe(2)
         ->and($push->img_flg)->toBe('1')
@@ -134,8 +147,9 @@ it('テスト配信: busca un socio con la app y le envía el push (WHERE cd = s
     $this->post(route('legacy.promocion.push.ajax-member'), ['w' => 'nadie'])->assertExactJson(['status' => 'error', 'errorMsg' => 'データがありません。']);
 
     $uniqid = pushAudience($this);
+    [$sendDate] = pushFutureDates();
     $this->post(route('legacy.promocion.push.ajax-save'), [
-        'act' => 'sendPush', 'search_uniqid' => $uniqid, 'testMemberCd' => '101', 'scheduled_flg' => '1', 'send_date' => '2026/12/01',
+        'act' => 'sendPush', 'search_uniqid' => $uniqid, 'testMemberCd' => '101', 'scheduled_flg' => '1', 'send_date' => $sendDate,
         'send_hour' => '09', 'send_min' => '30', 'post_type' => '1', 'title' => 'テスト', 'contents' => ['本文'],
     ])->assertExactJson(['status' => 'ok']);
 
@@ -150,16 +164,17 @@ it('テスト配信: busca un socio con la app y le envía el push (WHERE cd = s
 
 it('時間指定: va a push_follow_master (scheduled) con su next_send_date y sin aviso inmediato', function () {
     $uniqid = pushAudience($this);
+    [$sendDate, $expDate, $sendIso] = pushFutureDates();
     $this->post(route('legacy.promocion.push.ajax-save'), [
-        'act' => 'sendPush', 'search_uniqid' => $uniqid, 'scheduled_flg' => '1', 'send_date' => '2026/12/01', 'send_hour' => '09', 'send_min' => '30',
-        'post_type' => '2', 'post_point' => '10', 'point_expiration_date' => '2026/12/31', 'title' => '予定', 'contents' => ['本文'],
+        'act' => 'sendPush', 'search_uniqid' => $uniqid, 'scheduled_flg' => '1', 'send_date' => $sendDate, 'send_hour' => '09', 'send_min' => '30',
+        'post_type' => '2', 'post_point' => '10', 'point_expiration_date' => $expDate, 'title' => '予定', 'contents' => ['本文'],
     ])->assertExactJson(['status' => 'ok']);
 
     $follow = DB::table('push_follow_master')->where('cd', 50)->first();
     expect($follow->type_flg)->toBe('scheduled')
-        ->and($follow->send_parameter)->toBe('send_date=2026/12/01,point_expiration_date=2026/12/31')
+        ->and($follow->send_parameter)->toBe('send_date='.$sendDate.',point_expiration_date='.$expDate)
         ->and($follow->send_time)->toBe('09:30')
-        ->and($follow->next_send_date)->toBe(Carbon::parse('2026-12-01 09:30', 'Asia/Tokyo')->getTimestamp())
+        ->and($follow->next_send_date)->toBe(Carbon::parse($sendIso.' 09:30', 'Asia/Tokyo')->getTimestamp())
         ->and($follow->post_point)->toBe(10)
         ->and($follow->tb_shop_cd)->toBe(-1)
         ->and($follow->disp_flg)->toBe('1');
