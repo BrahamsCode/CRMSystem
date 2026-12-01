@@ -146,13 +146,13 @@ it('karute_customer_search.php: buscador y lista de clientes con el botón 詳�
     Customer::factory()->create(['id' => '1100801', 'name' => '検索太郎', 'email1' => 'taro@example.com', 'mailmaga_flg' => '1']);
 
     $this->get('/system/category1/customer/karute_customer_search.php')
-        ->assertOk()->assertSee('■顧客検索')->assertSee('value="この条件で検索する"', false)->assertDontSee('■顧客一覧');
+        ->assertOk()->assertSee('顧客検索')->assertSee('value="この条件で検索する"', false)->assertDontSee('>顧客一覧<', false);
 
     $this->post(route('admin.clientes.lookup'), ['act' => 'up', 'se_flg' => '1', 'kensu' => '10'])
         ->assertOk()
         ->assertSee('件見つかりました。')
-        ->assertSee('■顧客一覧')
+        ->assertSee('>顧客一覧<', false)
         ->assertSee('検索太郎')
         ->assertSee('taro@...')
-        ->assertSee('icon_syosai.gif');
+        ->assertSee('name="customer_detail" id="customer_detail" value="詳細"', false);
 });

@@ -103,7 +103,7 @@ it('lista el 来店履歴 con su tienda y el ciclo de visitas', function () {
 
     $this->get(route('admin.clientes.show', [$customer->cd, 'tab' => '4']))
         ->assertOk()
-        ->assertSee('■来店履歴一覧')
+        ->assertSee('来店履歴一覧')
         ->assertSee('2026/11/01 10:30', false)
         ->assertSee("raiten_delete('1')", false)
         ->assertDontSee('2026/10/01')
@@ -179,7 +179,7 @@ it('borra el cliente (disp_flg = 9) y libera su tarjeta', function () {
 
     $this->delete(route('admin.clientes.destroy', $customer->cd), ['delete_flg' => 'del', 'customer_cd' => $customer->cd])
         ->assertOk()
-        ->assertSee('■顧客情報 削除')
+        ->assertSee('顧客情報 削除')
         ->assertSee('削除中です。')
         ->assertSee(route('admin.clientes.show', $customer->cd), false);
 
@@ -197,7 +197,7 @@ it('restaura el cliente salvo que otro socio ya use su correo', function () {
     $customer = Customer::factory()->create(['email1' => 'a@example.com', 'disp_flg' => '9']);
 
     $this->post(route('admin.clientes.restore', $customer->cd), ['delete_flg' => 'recover'])
-        ->assertOk()->assertSee('■顧客情報 復元')->assertSee('復元中です。');
+        ->assertOk()->assertSee('顧客情報 復元')->assertSee('復元中です。');
     expect(DB::table('tb_customer')->where('cd', $customer->cd)->value('disp_flg'))->toBe('1');
 
     // Otro socio activo con el mismo correo: no se restaura y la ficha avisa
@@ -234,7 +234,7 @@ it('quita la relación de la tarjeta (UID関連付け解除)', function () {
     $this->get(route('admin.clientes.show', $customer->cd))->assertSee('端末登録有')->assertSee('FFEE0011');
 
     $this->delete(route('admin.clientes.felica.destroy', $customer->cd), ['kaiin_cd' => $customer->cd, 'separate_flg' => 'separate'])
-        ->assertOk()->assertSee('■顧客登録情報 UID関連付け解除')->assertSee('解除中です。');
+        ->assertOk()->assertSee('顧客登録情報 UID関連付け解除')->assertSee('解除中です。');
 
     expect(DB::table('tb_customer')->where('cd', $customer->cd)->value('felica_no'))->toBe('')
         ->and(DB::table('tb_user_card')->where('felica_no', 'FFEE0011')->exists())->toBeFalse();

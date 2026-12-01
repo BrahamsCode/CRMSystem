@@ -1,3 +1,1 @@
-<div class="textCenter">
-<input type="button" name="close_window" class="btn btnStyle" value="閉じる" onclick="javascript:window.close();" />
-</div>
+<x-ui.button variant="ghost" name="close_window" value="閉じる" onclick="javascript:window.close();">閉じる</x-ui.button>

@@ -12,7 +12,7 @@
         'name' => $name, 'id' => $id,
         'aria-invalid' => ($invalid || $error) ? 'true' : null,
         'aria-describedby' => $error ? $id . '-error' : ($help ? $id . '-help' : null),
-        'required' => $required ?: null,
+        'aria-required' => $required ? 'true' : null, // sin required nativo: valida el servidor (mensajes del legacy)
     ], fn ($v) => $v !== null));
 @endphp
 @if ($label)

@@ -30,7 +30,7 @@
 @case('半角英数テキスト')
 @case('メールアドレス')
 @case('数値テキスト')
-<input type="text" name="{{ $f }}" id="{{ $f }}" value="{{ $val($f) }}" class="{{ $cls }}" style="ime-mode:disabled" />
+<input type="text" name="{{ $f }}" id="{{ $f }}" value="{{ $val($f) }}" class="{{ $cls }}" />
 @break
 @case('テキストエリア')
 <textarea name="{{ $f }}" id="{{ $f }}" class="{{ $cls }}" rows="5" >{{ $val($f) }}</textarea>
@@ -51,17 +51,17 @@
 @break
 @case('年')
 {{-- El legacy repite el atributo class; se conserva --}}
-<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" class="{{ $cls }}" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" style="ime-mode:disabled" />年
+<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" class="{{ $cls }}" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" />年
 @break
 @case('年月')
-<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" style="ime-mode:disabled" />年<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" style="ime-mode:disabled" />月
+<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" />年<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" />月
 @break
 @case('年月日')
 @case('起算日')
-<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" style="ime-mode:disabled" />年<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" style="ime-mode:disabled" />月<input type="text" name="{{ $f }}ddd" id="{{ $f }}ddd" maxlength="2" value="{{ $val($f.'ddd') }}" class="{{ $cls }}" style="ime-mode:disabled" />日
+<input type="text" name="{{ $f }}yyy" id="{{ $f }}yyy" maxlength="4" value="{{ $val($f.'yyy') }}" class="{{ $cls }}" />年<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" />月<input type="text" name="{{ $f }}ddd" id="{{ $f }}ddd" maxlength="2" value="{{ $val($f.'ddd') }}" class="{{ $cls }}" />日
 @break
 @case('月日')
-<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" style="ime-mode:disabled" />月<input type="text" name="{{ $f }}ddd" id="{{ $f }}ddd" maxlength="2" value="{{ $val($f.'ddd') }}" class="{{ $cls }}" style="ime-mode:disabled" />日
+<input type="text" name="{{ $f }}mmm" id="{{ $f }}mmm" maxlength="2" value="{{ $val($f.'mmm') }}" class="{{ $cls }}" />月<input type="text" name="{{ $f }}ddd" id="{{ $f }}ddd" maxlength="2" value="{{ $val($f.'ddd') }}" class="{{ $cls }}" />日
 @break
 @case('メニュー項目')
 @include('admin.clientes.partials.menu_table', ['menuItems' => $menuItems ?? [], 'selected' => $values['yoyaku_menu_cd'] ?? [], 'view' => false])

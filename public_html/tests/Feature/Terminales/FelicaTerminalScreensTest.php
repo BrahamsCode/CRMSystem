@@ -21,7 +21,7 @@ beforeEach(function () {
 it('lista los terminales visibles con tienda, serie y ▲▼', function () {
     $this->get(route('admin.terminales.felica-terminals.index'))
         ->assertOk()
-        ->assertSee('■端末管理', false)
+        ->assertSee('端末管理', false)
         ->assertSee('3件', false)
         ->assertSee('本店')
         ->assertSee('PTS-001')   // ピットタッチスリム: terminal_no
