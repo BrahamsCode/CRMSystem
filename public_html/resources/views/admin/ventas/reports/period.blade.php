@@ -81,47 +81,30 @@ function getResults() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■日報・週報・月報</p>
-
-<form method="post" name="form1" id="form1" class="form" action="" onsubmit="return submitChk()">
-
-<fieldset>
-
-<table class="tableBox">
-	<tr>
-		<th style="width:25%">集計を行うスタッフ</th>
-		<td>
+<x-ui.card title="日報・週報・月報">
+<form method="post" name="form1" id="form1" action="" onsubmit="return submitChk()">
+<x-ui.toolbar>
+<x-ui.field label="集計を行うスタッフ" for="shop">
 @if (! $isMaster)
-			{{ $sessionShopName }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
+	<span>{{ $sessionShopName }}</span><input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
-			<select name="shop" id="shop">
-			@include('admin.ventas.partials.shop_options', ['selected' => -1, 'allShops' => true])
-			</select>
+	<select name="shop" id="shop">
+	@include('admin.ventas.partials.shop_options', ['selected' => -1, 'allShops' => true])
+	</select>
 @endif
-		</td>
-	</tr>
-
-	<tr>
-		<th><label for="data1">集計期間</label><br/><span class="attention">(最大60日分)</span></th>
-		<td>
-			<input type="text" name="date1" value="" id="date1" class="inputM" />&nbsp;～&nbsp;<input type="text" name="date2" value="" id="date2" class="inputM" />
-			<br />例)2012/01/01～2012/02/29
-		</td>
-	</tr>
-</table>
-
-</fieldset>
-
-<div class="btnBox">
-<input type="button" name="enter" id="enter" class="btn btnStyleM" value="検索する" />
+</x-ui.field>
+<div class="ui-field">
+	<label for="date1" class="mb-1 block text-xs font-medium text-muted">集計期間 <span class="attention">(最大60日分)</span></label>
+	<div class="flex items-center gap-2"><input type="text" name="date1" value="" id="date1" class="inputM" /><span>～</span><input type="text" name="date2" value="" id="date2" class="inputM" /></div>
+	<p class="ui-field__help">例)2012/01/01～2012/02/29</p>
 </div>
-
+<x-slot:actions>
+<x-ui.button variant="primary" name="enter" id="enter" value="検索する" icon="search">検索する</x-ui.button>
+</x-slot:actions>
+</x-ui.toolbar>
 </form>
+</x-ui.card>
 
 <div id="result">
 </div>
-
-<!-- / .contents --></div>
 @endsection

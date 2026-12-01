@@ -199,133 +199,148 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
+<x-ui.card title="顧客情報入力">
+<x-slot:actions>
+<x-ui.button variant="ghost" size="sm" icon="chevron-left" :href="route('admin.reservas.calendar-select') . '?' . $getData">戻る</x-ui.button>
+</x-slot:actions>
 
-<p class="h2Title">顧客情報入力</p>
 
-<div style="margin-bottom: 10px;">
-<a href="{{ route('admin.reservas.calendar-select') }}?{{ $getData }}">&lt;&lt;戻る</a>
+
+<form action="{{ route('admin.reservas.store') }}" method="post" name="form1" id="form1" onsubmit="return submitChk()">
+@csrf
+
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">予約内容</legend>
+
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">店舗</div>
+		<div>{{ $shopName }}</div>
+	</div>
+
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $staffLabel }}</div>
+		<div>{{ $staffName }}</div>
+	</div>
+
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">施術内容</div>
+		<div>@foreach ($menus as $menu){{ $menu->name }}<span class="text-sm text-muted">&nbsp;({{ $menu->shoyou_time }}分)</span><br/>
+@endforeach
+		&emsp;計：{{ $totalMinutes }}分</div>
+	</div>
+
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">日時</div>
+		<div>{{ $dispDate }}</div>
+	</div>
+
+	<div class="col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2 @if (! $showOshirase) hidden @endif">
+	<div class="col-span-full"><div><input type="checkbox" name="oshirase" id="oshirase" class="checkBtn" value="1" /><label for="oshirase"><strong>予約受付の旨をお客様にお知らせする</strong></label>
+	<br />※お知らせするにはメールアドレスが必須です。
+	<br />メールアドレスが間違えている場合や、ドメイン指定解除されていない場合はメールが届かない事が考えられます。</div></div>
+</div>
+
 </div>
 
 
 
-<form action="{{ route('admin.reservas.store') }}" method="post" name="form1" id="form1" class="form" onsubmit="return submitChk()">
-@csrf
-
-<fieldset>
-<legend>予約内容</legend>
-
-<table class="tableBox wordBreakAll">
-	<tr>
-		<th style="width:25%;">店舗</th>
-		<td>{{ $shopName }}</td>
-	</tr>
-
-	<tr>
-		<th>{{ $staffLabel }}</th>
-		<td>{{ $staffName }}</td>
-	</tr>
-
-	<tr>
-		<th>施術内容</th>
-		<td>@foreach ($menus as $menu){{ $menu->name }}<span style="font-size:90%;">&nbsp;({{ $menu->shoyou_time }}分)</span><br/>
-@endforeach
-		&emsp;計：{{ $totalMinutes }}分</td>
-	</tr>
-
-	<tr>
-		<th>日時</th>
-		<td>{{ $dispDate }}</td>
-	</tr>
-	<tr @if (! $showOshirase) style="display:none" @endif>
-	<td colspan="2">
-	<input type="checkbox" name="oshirase" id="oshirase" class="checkBtn" value="1" /><label for="oshirase"><strong>予約受付の旨をお客様にお知らせする</strong></label>
-	<br />※お知らせするにはメールアドレスが必須です。
-	<br />メールアドレスが間違えている場合や、ドメイン指定解除されていない場合はメールが届かない事が考えられます。
-	</td>
-	</tr>
-</table>
-
-
-
 </fieldset>
 
-<fieldset>
-<legend>顧客情報</legend>
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
 
-<table class="tableBox">
-	<tr>
-		<th style="width:25%;">会員</th>
-		<td><span id="kaiin_name"></span><input type="button" name="kaiin_btn" id="kaiin_btn" value="会員検索" /><input type="hidden" id="kaiin" name="kaiin" value="" /></td>
-	</tr>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">会員</div>
+		<div><span id="kaiin_name"></span><x-ui.button size="sm" name="kaiin_btn" id="kaiin_btn" value="会員検索" icon="search" class="ml-2">会員検索</x-ui.button><input type="hidden" id="kaiin" name="kaiin" value="" /></div>
+	</div>
 
-	<tr class="NoMemberTR">
-		<th>お名前<span class="attention">※</span></th>
-		<td><input type="text" name="name" value="{{ $input['name'] }}" class="inputM NoMember" />様</td>
-	</tr>
+
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">お名前<span class="attention">※</span></div>
+		<div><input type="text" name="name" value="{{ $input['name'] }}" class="inputM NoMember" />様</div>
+	</div>
+</div>
+
 
 @if (($koumoku['name_kana']['koumoku_disp'] ?? '') == '1')
 @php $kanaRequired = ($koumoku['name_kana']['koumoku_check'] ?? '') == '1'; @endphp
-	<tr class="NoMemberTR">
-		<th>お名前(カナ)@if ($kanaRequired)<span class="attention">※</span>@endif</th>
-		<td><input type="text" name="name_kana" value="{{ $input['name_kana'] }}" class="inputM NoMember{{ $kanaRequired ? ' free_req' : '' }}" ref="お名前(カナ)" />様</td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">お名前(カナ)@if ($kanaRequired)<span class="attention">※</span>@endif</div>
+		<div><input type="text" name="name_kana" value="{{ $input['name_kana'] }}" class="inputM NoMember{{ $kanaRequired ? ' free_req' : '' }}" ref="お名前(カナ)" />様</div>
+	</div>
+</div>
+
 @endif
 
 @if (($koumoku['tel']['koumoku_disp'] ?? '') == '1')
-	<tr class="NoMemberTR">
-		<th>電話番号</th>
-		<td><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" ref="電話番号" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" /></td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">電話番号</div>
+		<div><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" ref="電話番号" onKeyPress="return numbersonly(this, event)" /></div>
+	</div>
+</div>
+
 @endif
 
 @if (($koumoku['people']['koumoku_disp'] ?? '') == '1')
-	<tr class="">
-		<th>予約人数</th>
-		<td><input id="people-input" type="number" min="1" name="people" value="{{ (int) (is_numeric($input['people'] ?? null) ? $input['people'] : 0) }}" class="inputM" ref="予約人数" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" /></td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">予約人数</div>
+		<div><input id="people-input" type="number" min="1" name="people" value="{{ (int) (is_numeric($input['people'] ?? null) ? $input['people'] : 0) }}" class="inputM" ref="予約人数" onKeyPress="return numbersonly(this, event)" /></div>
+	</div>
+
 @endif
 
 @if (($koumoku['mark']['koumoku_disp'] ?? '') == '1')
-	<tr class="">
-		<th>マーク</th>
-		<td><input type="text" name="mark" value="{{ $input['mark'] ?? '' }}" class="inputM" ref="マーク" style="ime-mode:disabled;"/></td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">マーク</div>
+		<div><input type="text" name="mark" value="{{ $input['mark'] ?? '' }}" class="inputM" ref="マーク"/></div>
+	</div>
+
 @endif
 
 @if (($koumoku['mail']['koumoku_disp'] ?? '') == '1')
-	<tr class="NoMemberTR">
-		<th>メールアドレス</th>
-		<td><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" ref="メールアドレス" style="ime-mode:disabled;" /></td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">メールアドレス</div>
+		<div><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" ref="メールアドレス" /></div>
+	</div>
+</div>
+
 @endif
 
 @foreach ($freeFields as $n => $field)
 @php $required = ($field['koumoku_check'] ?? '') == '1'; @endphp
-	<tr>
-		<th>{{ $field['tb_koumoku_name'] }}@if ($required)<span class="attention">※</span>@endif</th>
-		<td>
-			<input type="text" name="free_koumoku[{{ $n }}]" value="{{ $input['free_koumoku'][$n] ?? '' }}" class="inputM{{ $required ? ' free_req' : '' }}" ref="{{ $field['tb_koumoku_name'] }}" />
-		</td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $field['tb_koumoku_name'] }}@if ($required)<span class="attention">※</span>@endif</div>
+		<div><input type="text" name="free_koumoku[{{ $n }}]" value="{{ $input['free_koumoku'][$n] ?? '' }}" class="inputM{{ $required ? ' free_req' : '' }}" ref="{{ $field['tb_koumoku_name'] }}" /></div>
+	</div>
+
 @endforeach
 
-	<tr>
-		<th>備考</th>
-		<td><textarea name="comment" style="width:300px;" rows="5">{{ $input['comment'] ?? '' }}</textarea></td>
-	</tr>
-</table>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">備考</div>
+		<div><textarea name="comment" class="w-full max-w-[300px]" rows="5">{{ $input['comment'] ?? '' }}</textarea></div>
+	</div>
+
+</div>
 
 
 
 </fieldset>
 
-<div id="errMessArea" style="text-align: center; color: #EE0000;">@if (session('reservationError'))※{{ session('reservationError') }}@endif</div>
+<div id="errMessArea" class="text-center font-semibold text-danger">@if (session('reservationError'))※{{ session('reservationError') }}@endif</div>
 
-<div class="btnBox">
+<div class="mt-4 flex flex-wrap justify-center gap-3">
 
-<input type="submit" name="soushin_btn" id="soushin_btn" value="登録" />
-<input type="button" value="閉じる" class="popCloseBtn" />
+<x-ui.button variant="primary" type="submit" name="soushin_btn" id="soushin_btn" value="登録" icon="check">登録</x-ui.button>
+<x-ui.button variant="ghost" value="閉じる" class="popCloseBtn">閉じる</x-ui.button>
 
 <input type="hidden" name="shop" value="{{ $input['shop'] }}" />
 <input type="hidden" name="staff" value="{{ $input['staff'] }}" />
@@ -350,7 +365,5 @@ $(document).ready(function() {
 </div>
 
 </form>
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

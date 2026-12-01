@@ -9,141 +9,42 @@
       $junRieki     float    純利益 = 売上 - (割引 + その他の割引 + 経費)
       $araRieki     float    粗利 = 純利益 - スタッフ歩合
 --}}
-<p class="h2Title">■{{ $shopName ?? '全店舗' }}&emsp;{{ $periodLabel }}の集計</p>
+<x-ui.card :title="($shopName ?? '全店舗') . '　' . $periodLabel . 'の集計'" class="mt-4">
 
 @if (count($days) > 0)
-<div class="reportBox">
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>売上</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($totals['price_total']) }}円</td>
-  </tr>
-</table>
+<div class="reportBox space-y-3">
+<div class="flex flex-wrap items-stretch gap-2">
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">売上</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($totals['price_total']) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">-</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">割引</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($totals['discount']) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">-</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">その他の割引</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($totals['other_discount']) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">-</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">経費</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($totals['keihi']) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">=</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">純利益</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($junRieki) }}円</p></div>
+</div>
+<div class="flex flex-wrap items-stretch gap-2">
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">純利益</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($junRieki) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">-</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">スタッフ歩合</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($totals['buai']) }}円</p></div>
+<span class="self-center px-1 font-heading text-xl font-semibold text-muted" aria-hidden="true">=</span>
+<div class="min-w-40 flex-1 rounded-card border border-line bg-surface p-3"><p class="text-xs font-medium text-muted">粗利</p><p class="mt-1 whitespace-nowrap font-heading text-lg font-semibold tnum">{{ number_format($araRieki) }}円</p></div>
+</div>
 </div>
 
-<div class="kigou">
-<p>-</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>割引</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($totals['discount']) }}円</td>
-  </tr>
-</table>
-</div>
-
-<div class="kigou">
-<p>-</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>その他の割引</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($totals['other_discount']) }}円</td>
-  </tr>
-</table>
-</div>
-
-<div class="kigou">
-<p>-</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>経費</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($totals['keihi']) }}円</td>
-  </tr>
-</table>
-</div>
-
-<div class="kigou">
-<p>=</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>純利益</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($junRieki) }}円</td>
-  </tr>
-</table>
-</div>
-
-</div>
-
-<div class="reportBox">
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>純利益</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($junRieki) }}円</td>
-  </tr>
-</table>
-</div>
-
-<div class="kigou">
-<p>-</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>スタッフ歩合</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($totals['buai']) }}円</td>
-  </tr>
-</table>
-</div>
-
-<div class="kigou">
-<p>=</p>
-</div>
-
-<div style="width: 15%;">
-<table class="tableBox">
-  <tr>
-    <th>粗利</th>
-  </tr>
-  <tr>
-    <td class="right">{{ number_format($araRieki) }}円</td>
-  </tr>
-</table>
-</div>
-
-</div>
-
-<p class="h3Title">売上</p>
-<table class="tableBox4">
-  <tr>
-    <th><label for="send_date">日付</label></th>
-    <th><label for="send_date">売上</label></th>
-    <th><label for="send_date">割引</label></th>
-    <th><label for="send_date">その他の割引</label></th>
-    <th><label for="send_date">経費</label></th>
-    <th><label for="send_date">純利益</label></th>
-    <th><label for="send_date">スタッフ歩合</label></th>
-     <th><label for="send_date">粗利</label></th>
- </tr>
+<x-ui.section title="売上" :level="3" class="mt-6">
+<x-ui.table>
+<x-slot:head>  <tr>
+    <th scope="col">日付</th>
+    <th scope="col">売上</th>
+    <th scope="col">割引</th>
+    <th scope="col">その他の割引</th>
+    <th scope="col">経費</th>
+    <th scope="col">純利益</th>
+    <th scope="col">スタッフ歩合</th>
+     <th scope="col">粗利</th>
+ </tr></x-slot:head>
 
 @foreach ($days as $day => $dayData)
 @php
@@ -151,58 +52,65 @@
     $dayAraRieki = $dayJunRieki - ($dayData['buai'] ?? 0);
 @endphp
   <tr>
-    <td>{{ $day }}</td>
-    <td class="right">{{ number_format($dayData['price_total'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($dayData['discount'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($dayData['other_discount'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($dayData['keihi'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($dayJunRieki) }}円</td>
-    <td class="right">{{ number_format($dayData['buai'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($dayAraRieki) }}円</td>
+    <td class="tnum whitespace-nowrap">{{ $day }}</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayData['price_total'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayData['discount'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayData['other_discount'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayData['keihi'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayJunRieki) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayData['buai'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($dayAraRieki) }}円</td>
   </tr>
 @endforeach
-  <tr>
-	<th>合計</th>
-    <th class="right">{{ number_format($totals['price_total']) }}円</th>
-    <th class="right">{{ number_format($totals['discount']) }}円</th>
-    <th class="right">{{ number_format($totals['other_discount']) }}円</th>
-    <th class="right">{{ number_format($totals['keihi']) }}円</th>
-    <th class="right">{{ number_format($junRieki) }}円</th>
-    <th class="right">{{ number_format($totals['buai']) }}円</th>
-    <th class="right">{{ number_format($araRieki) }}円</th>
+<x-slot:foot>
+  <tr class="font-semibold">
+	<th scope="row">合計</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['price_total']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['discount']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['other_discount']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['keihi']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($junRieki) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['buai']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($araRieki) }}円</th>
   </tr>
-</table>
+</x-slot:foot>
+</x-ui.table>
+</x-ui.section>
 
-<p class="h3Title">スタッフ別</p>
-<table class="tableBox4">
-  <tr>
+<x-ui.section title="スタッフ別" :level="3" class="mt-6">
+<x-ui.table>
+<x-slot:head>  <tr>
     <th>スタッフ名</th>
     <th>売上</th>
     <th>割引</th>
     <th>その他の割引</th>
     <th>金額</th>
     <th>スタッフ歩合</th>
-  </tr>
+  </tr></x-slot:head>
 
 @foreach ($staff as $name => $staffData)
   <tr>
     <td>{{ $name }}</td>
-    <td class="right">{{ number_format($staffData['price_total'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($staffData['discount'] ?? 0) }}円</td>
-    <td class="right">{{ number_format($staffData['other_discount'] ?? 0) }}円</td>
-    <td class="right">{{ number_format(($staffData['price_total'] ?? 0) - (($staffData['discount'] ?? 0) + ($staffData['other_discount'] ?? 0))) }}円</td>
-    <td class="right">{{ number_format($staffData['buai'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['price_total'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['discount'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['other_discount'] ?? 0) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format(($staffData['price_total'] ?? 0) - (($staffData['discount'] ?? 0) + ($staffData['other_discount'] ?? 0))) }}円</td>
+    <td class="is-num tnum whitespace-nowrap">{{ number_format($staffData['buai'] ?? 0) }}円</td>
   </tr>
 @endforeach
-  <tr>
-	<th>合計</th>
-    <th class="right">{{ number_format($totals['price_total']) }}円</th>
-    <th class="right">{{ number_format($totals['discount']) }}円</th>
-    <th class="right">{{ number_format($totals['other_discount']) }}円</th>
-    <th class="right">{{ number_format($totals['price_total'] - ($totals['discount'] + $totals['other_discount'])) }}円</th>
-    <th class="right">{{ number_format($totals['buai']) }}円</th>
+<x-slot:foot>
+  <tr class="font-semibold">
+	<th scope="row">合計</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['price_total']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['discount']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['other_discount']) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['price_total'] - ($totals['discount'] + $totals['other_discount'])) }}円</th>
+    <th class="is-num tnum whitespace-nowrap">{{ number_format($totals['buai']) }}円</th>
   </tr>
-</table>
+</x-slot:foot>
+</x-ui.table>
+</x-ui.section>
 @else
-データがありません。
+<x-ui.empty icon="inbox" title="データがありません。" />
 @endif
+</x-ui.card>

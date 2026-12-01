@@ -7,29 +7,29 @@
     El legacy imprimía los textos sin escapar; aquí se escapan (también dentro del onclick).
 --}}
 @if (count($members))
-{{ $total }}件中/{{ count($members) }}件表示 
-<table class="tableBox2" style="overflow:auto;table-layout:fixed;">
-<tr style="line-height:15px;">
-<th style="width:60px; line-height:15px;"><small>ID</small></th>
-<th style="width:60px; line-height:15px;"><small>管理番号</small></th>
-<th style="line-height:15px;"><small>名前</small></th>
-<th style="width: 100px;">&nbsp;</th>
-</tr>
+<p class="mb-2 text-sm text-muted tnum">{{ $total }}件中/{{ count($members) }}件表示</p>
+<x-ui.table>
+<x-slot:head><tr>
+<th scope="col">ID</th>
+<th scope="col">管理番号</th>
+<th scope="col">名前</th>
+<th scope="col"><span class="sr-only">操作</span></th>
+</tr></x-slot:head>
 @foreach ($members as $row => $member)
-<tr style="line-height:15px; background-color:{{ $row % 2 == 0 ? '#FFFFFF' : '#EEEEEE' }}">
-	<td style="overflow:hidden;">{{ $member->id }}</td>
-	<td style="overflow:hidden;">{{ $member->kanri_id }}</td>
-	<td style="overflow:hidden;">
-	@if ($member->name_kana)<small>{{ $member->name_kana }}</small><br />@endif
+<tr>
+	<td class="tnum">{{ $member->id }}</td>
+	<td>{{ $member->kanri_id }}</td>
+	<td>
+	@if ($member->name_kana)<small class="text-muted">{{ $member->name_kana }}</small><br />@endif
 	{{ $member->name }}
 	</td>
-	<td>
-	<input type="button" class="btnStyle" value="確定" onclick="setMember({{ \Illuminate\Support\Js::from((string) $member->cd) }}, {{ \Illuminate\Support\Js::from(e('【' . $member->id . '】  ' . $member->name)) }});" style="color: {{ $btnFontColor }};" />
-	<input type="button" class="btnStyle" onclick="javascript:window.open('/system/category1/inc/customer_detail.php?kaiin_cd={{ $member->cd }}&amp;wintype=no_headers', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" value="詳細"></td>
+	<td class="whitespace-nowrap text-right">
+	{{-- $btnFontColor (color en línea del botón 確定 según la versión de UI del legacy) ya no se usa: el botón es x-ui.button primary --}}
+	<x-ui.button size="sm" variant="primary" value="確定" onclick="setMember({{ \Illuminate\Support\Js::from((string) $member->cd) }}, {{ \Illuminate\Support\Js::from(e('【' . $member->id . '】  ' . $member->name)) }});">確定</x-ui.button>
+	<x-ui.button size="sm" onclick="javascript:window.open('/system/category1/inc/customer_detail.php?kaiin_cd={{ $member->cd }}&amp;wintype=no_headers', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');" value="詳細">詳細</x-ui.button></td>
 </tr>
-
 @endforeach
-</table>
+</x-ui.table>
 @else
-<p>データが見つかりませんでした</p>
+<x-ui.empty icon="search" title="データが見つかりませんでした" />
 @endif

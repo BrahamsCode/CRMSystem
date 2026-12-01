@@ -21,79 +21,46 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents form">
-<p class="h2Title">■{{ $act === 'new' ? '予約新規登録' : '予約登録情報 修正' }}</p>
-
-	<fieldset>
-	<legend>予約情報</legend>
-	<table class="tableBox">
-
+<x-ui.card :title="$act === 'new' ? '予約新規登録' : '予約登録情報 修正'">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
+	<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 	@if ($isMember)
-		<tr>
-			<th>会員番号</th>
-			<td>{{ $customer?->id }}</td>
-		</tr>
+		
+	<div><dt class="text-xs font-medium text-muted">会員番号</dt><dd class="mt-0.5 break-words text-ink">{{ $customer?->id }}</dd></div>
 	@endif
 
-		<tr>
-			<th>店舗</th>
-			<td>{{ $shopName }}</td>
-		</tr>
-
-		<tr>
-			<th>名前</th>
-			<td>{{ $data['name'] }}</td>
-		</tr>
-
-		<tr>
-			<th>携帯電話番号</th>
-			<td>{{ $data['tel_display'] ?? $data['tel'] }}</td>
-		</tr>
-
-		<tr>
-			<th>メールアドレス</th>
-			<td>{{ $canSeeMail ? $data['email'] : '**********' }}</td>
-		</tr>
-
-		<tr>
-			<th>予約年月日</th>
-			<td>{{ $data['hiduke'] }}</td>
-		</tr>
-
-		<tr>
-			<th>時間</th>
-			<td>{{ $data['hour1'] }}時{{ $data['min1'] }}分</td>
-		</tr>
-
+		
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ $shopName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">名前</dt><dd class="mt-0.5 break-words text-ink">{{ $data['name'] }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">携帯電話番号</dt><dd class="mt-0.5 break-words text-ink">{{ $data['tel_display'] ?? $data['tel'] }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">メールアドレス</dt><dd class="mt-0.5 break-words text-ink">{{ $canSeeMail ? $data['email'] : '**********' }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">予約年月日</dt><dd class="mt-0.5 break-words text-ink">{{ $data['hiduke'] }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">時間</dt><dd class="mt-0.5 break-words text-ink">{{ $data['hour1'] }}時{{ $data['min1'] }}分</dd></div>
 	@if ($ninsuFlg)
-		<tr>
-			<th>人数</th>
-			<td>@if ($data['ninsuu'] !== ''){{ $data['ninsuu'] }}人@endif</td>
-		</tr>
+		
+	<div><dt class="text-xs font-medium text-muted">人数</dt><dd class="mt-0.5 break-words text-ink">@if ($data['ninsuu'] !== ''){{ $data['ninsuu'] }}人@endif</dd></div>
 	@endif
 
 	@if ($data['category_cd'] !== '')
-		<tr>
-			<th>予約内容</th>
-			<td>{!! $categoryName !!}</td>
-		</tr>
+		
+	<div><dt class="text-xs font-medium text-muted">予約内容</dt><dd class="mt-0.5 break-words text-ink">{!! $categoryName !!}</dd></div>
 	@endif
 
 	@if ($shimeiFlg && $data['staff_cd'] !== '')
-		<tr>
-			<th>指名</th>
-			<td>{{ $staffName }}</td>
-		</tr>
+		
+	<div><dt class="text-xs font-medium text-muted">指名</dt><dd class="mt-0.5 break-words text-ink">{{ $staffName }}</dd></div>
 	@endif
 
-	</table>
+	
+</dl>
 	</fieldset>
 
-	<div class="btnBox">
+	<div class="flex flex-wrap justify-center gap-3 pt-2">
 
 	<form method="post" action="{{ route('admin.reservas.simple.create') }}">
 	@csrf
-	<input type="submit" name="modoru" value="書き直す" class="existBtn" />
+	<x-ui.button type="submit" name="modoru" value="書き直す" icon="pencil">書き直す</x-ui.button>
 	@foreach ($hidden as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}">
 	@endforeach
@@ -101,13 +68,12 @@ $(document).ready(function() {
 
 	<form method="post" action="{{ route('admin.reservas.simple.store') }}">
 	@csrf
-	<input type="submit" value="この内容で予約する" class="existBtn" />
+	<x-ui.button variant="primary" type="submit" value="この内容で予約する" icon="check">この内容で予約する</x-ui.button>
 	@foreach ($hidden as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}">
 	@endforeach
 	</form>
 
 	</div>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

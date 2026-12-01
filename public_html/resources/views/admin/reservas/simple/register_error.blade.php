@@ -9,20 +9,15 @@
 @section('title', '予約新規登録 - ' . $siteName)
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約新規登録 確認</p>
+<x-ui.card title="予約新規登録 確認" class="max-w-2xl">
+<x-ui.alert variant="danger">エラーが発生しました。<br />大変お手数ですが、再度<a href="{{ route('admin.reservas.simple.customer-search') }}" class="underline">予約新規登録</a>よりお進みください。</x-ui.alert>
 
-<p>エラーが発生しました。<br />大変お手数ですが、再度<a href="{{ route('admin.reservas.simple.customer-search') }}">予約新規登録</a>よりお進みください。</p>
-
-<div class="btnBox">
-<form method="post" action="{{ route('admin.reservas.simple.create') }}">
+<form method="post" action="{{ route('admin.reservas.simple.create') }}" class="mt-4 flex justify-center">
 @csrf
-<input type="submit" name="modoru" id="act" value="登録内容を修正する" />
+<x-ui.button type="submit" name="modoru" id="act" value="登録内容を修正する" icon="pencil">登録内容を修正する</x-ui.button>
 @foreach ($hidden as $key => $val)
 <input type="hidden" name="{{ $key }}" value="{{ $val }}">
 @endforeach
 </form>
-</div>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

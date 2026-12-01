@@ -74,28 +74,28 @@ $(document).ready(function() {
 @endphp
 
 @section('content')
-<div class="contents{{ $isConfirm ? ' form' : '' }}">
-<p class="h2Title">■{{ $act === 'new' ? '予約新規登録' : '予約登録情報 修正' }}</p>
+<x-ui.card :title="$act === 'new' ? '予約新規登録' : '予約登録情報 修正'">
 
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.reservas.simple.confirm') }}">
+<form method="post" name="form1" id="form1" action="{{ route('admin.reservas.simple.confirm') }}">
 @csrf
 
-<fieldset>
-<legend>予約情報</legend>
-<table class="tableBox">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 
 @if ($isMember)
-	<tr>
-		<th>会員番号</th>
-		<td>{{ $customer?->id }}</td>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">会員番号</div>
+		<div>{{ $customer?->id }}</div>
+	</div>
 		<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $data['kaiin_cd'] }}" />
-	</tr>
+	
+
 @endif
 
-	<tr>
-		<th><label for="tb_shop_cd">店舗<em>※</em></label></th>
-		<td{!! $err('shopcd') !!}>
-@if ($shops->count() == 1)
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tb_shop_cd">店舗<em>※</em></label></div>
+		<div{!! $err('shopcd') !!}>@if ($shops->count() == 1)
 {{ $shops->first()->kaishamei }}
 <input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $shops->first()->cd }}">
 @else
@@ -106,55 +106,51 @@ $(document).ready(function() {
 @endforeach
 			</select>
 @endif
-		{!! $errText('shopcd') !!}
-		</td>
-	</tr>
+		{!! $errText('shopcd') !!}</div>
+	</div>
 
-	<tr>
-		<th><label for="name">名前<em>※</em></label></th>
-		<td{!! $err('name') !!}>
-@if ($isMember)
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="name">名前<em>※</em></label></div>
+		<div{!! $err('name') !!}>@if ($isMember)
 		{{ $customer?->name }}
 		<input type="hidden" name="name" id="name" value="{{ $customer?->name }}" />
 @else
 		<input type="text" name="name" id="name" class="inputL" value="{{ $data['name'] }}" />
 @endif
-		{!! $errText('name') !!}
-		</td>
-	</tr>
+		{!! $errText('name') !!}</div>
+	</div>
 
-	<tr>
-		<th><label for="tel">{{ $isConfirm ? '電話番号' : '携帯電話番号' }}<em>※</em></label></th>
-		<td{!! $err('tel') !!}>
-			<input type="text" name="tel" id="tel" class="inputL" value="{{ $data['tel_display'] ?? $data['tel'] }}" style="ime-mode: disabled;" />
-			{!! $errText('tel') !!}
-		</td>
-	</tr>
 
-	<tr>
-		<th><label for="email">メールアドレス<em>※</em></label></th>
-		<td{!! $err('email') !!}>
-@if ($isMember)
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="tel">{{ $isConfirm ? '電話番号' : '携帯電話番号' }}<em>※</em></label></div>
+		<div{!! $err('tel') !!}><input type="text" name="tel" id="tel" class="inputL" value="{{ $data['tel_display'] ?? $data['tel'] }}" />
+			{!! $errText('tel') !!}</div>
+	</div>
+
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="email">メールアドレス<em>※</em></label></div>
+		<div{!! $err('email') !!}>@if ($isMember)
 		{{ $canSeeMail ? $customer?->email1 : '**********' }}
 		<input type="hidden" name="email" id="email" value="{{ $customer?->email1 }}" />
 @else
-		<input type="text" name="email" id="email" class="inputL" value="{{ $data['email'] }}" style="ime-mode: disabled;" />
+		<input type="text" name="email" id="email" class="inputL" value="{{ $data['email'] }}" />
 @endif
-		{!! $errText('email') !!}
-		</td>
-	</tr>
+		{!! $errText('email') !!}</div>
+	</div>
 
-	<tr>
-		<th><label for="hiduke">予約年月日<em>※</em></label></th>
-		<td{!! $err('hiduke') !!}><input type="text" name="hiduke" id="hiduke" class="inputM" maxlength="10" style="ime-mode:disabled;" onclick="format1(this.id);" value="{{ $data['hiduke'] }}" />(例: 2009/12/01)
-		{!! $errText('hiduke') !!}
-		</td>
-	</tr>
 
-	<tr>
-		<th>時間<em>※</em></th>
-		<td>
-			<select name="hour1" id="hour1">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="hiduke">予約年月日<em>※</em></label></div>
+		<div{!! $err('hiduke') !!}><input type="text" name="hiduke" id="hiduke" class="inputM" maxlength="10" onclick="format1(this.id);" value="{{ $data['hiduke'] }}" />(例: 2009/12/01)
+		{!! $errText('hiduke') !!}</div>
+	</div>
+
+
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">時間<em>※</em></div>
+		<div><select name="hour1" id="hour1">
 @for ($i = 0; $i < 24; $i++)
 @php $dispHour = sprintf('%02d', $i); @endphp
 			<option value="{{ $dispHour }}" @selected($data['hour1'] === $dispHour)>{{ $dispHour }}</option>
@@ -165,37 +161,38 @@ $(document).ready(function() {
 @php $dispMin = $i == 0 ? '00' : (string) ($i * 10); @endphp
 			<option value="{{ $dispMin }}" @selected($data['min1'] === $dispMin)>{{ $dispMin }}</option>
 @endfor
-			</select>分
-		</td>
-	</tr>
+			</select>分</div>
+	</div>
+
 
 @if ($ninsuFlg)
-	<tr>
-		<th><label for="ninsuu">予約人数</label></th>
-		<td{!! $err('ninsuu') !!}><input type="text" name="ninsuu" id="ninsuu" class="inputS" maxlength="3" style="ime-mode:disabled;" value="{{ $data['ninsuu'] }}" />人
-		{!! $errText('ninsuu') !!}
-		</td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="ninsuu">予約人数</label></div>
+		<div{!! $err('ninsuu') !!}><input type="text" name="ninsuu" id="ninsuu" class="inputS" maxlength="3" value="{{ $data['ninsuu'] }}" />人
+		{!! $errText('ninsuu') !!}</div>
+	</div>
+
 @endif
 
-	<tr id="category_disp" @if ($categories->isEmpty()) style="display:none" @endif>
-		<th><label for="category_cd">予約内容</label></th>
-		<td>
-			<select name="category_cd" id="category_cd">
+	<div id="category_disp" class="col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2" @if ($categories->isEmpty()) style="display:none" @endif>
+		
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="category_cd">予約内容</label></div>
+		<div><select name="category_cd" id="category_cd">
 			<option value="">選択して下さい</option>
 {{-- reserve_cate_name se guarda con entidades (get_form2): sin escapar, como el legacy --}}
 @foreach ($categories as $category)
 <option value="{{ $category->cd }}" @selected($data['category_cd'] === (string) $category->cd)>{!! $category->reserve_cate_name !!}</option>
 @endforeach
-			</select>
-		</td>
-	</tr>
+			</select></div>
+	</div>
+</div>
+
 
 @if ($shimeiFlg)
-	<tr>
-		<th><label for="staff_cd">指名</label></th>
-		<td>
-			<select name="staff_cd" id="staff_cd">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted"><label for="staff_cd">指名</label></div>
+		<div><select name="staff_cd" id="staff_cd">
 @if ($staffList->isEmpty())
 <option value="">登録されていません</option>
 @else
@@ -204,21 +201,20 @@ $(document).ready(function() {
 <option value="{{ $member->cd }}" @selected($data['staff_cd'] === (string) $member->cd)>{{ $member->name }}</option>
 @endforeach
 @endif
-			</select>
-		</td>
-	</tr>
+			</select></div>
+	</div>
+
 @endif
 
-</table>
+</div>
 </fieldset>
 
-<div class="btnBox">
+<div class="flex justify-center pt-2">
 <input type="hidden" name="act" id="act" value="{{ $act }}">
 <input type="hidden" name="reserve_cd" id="reserve_cd" value="{{ $data['reserve_cd'] }}">
-<input type="submit" name="enter" id="enter" class="btn" value="この内容で予約する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="この内容で予約する" icon="check">この内容で予約する</x-ui.button>
 </div>
 
 </form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

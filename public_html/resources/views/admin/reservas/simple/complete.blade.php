@@ -25,102 +25,46 @@ $(document).ready(function() {
 @php $at = $reservation->reservedAt(); @endphp
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約新規登録 完了</p>
-
-
-
-<div class="btnBox">
-
-<ul>
-@can('kengen', [1026, 2])<li style="display: inline;"><a href="{{ route('admin.reservas.simple.customer-search') }}"><img src="{{ asset('legacy/system/img/next_touroku_off.gif') }}" alt="続けて新規登録する" /></a></li>@endcan
-@can('kengen', [1026, 1])<li style="display: inline;"><a href="{{ route('admin.reservas.simple.calendar') }}"><img src="{{ asset('legacy/system/img/next_kensaku_off.gif') }}" alt="予約一覧から検索する" /></a></li>@endcan
-</ul>
-
+<x-ui.card title="予約新規登録 完了">
+<div class="flex flex-wrap justify-center gap-3">
+@can('kengen', [1026, 2])<x-ui.button :href="route('admin.reservas.simple.customer-search')" icon="plus">続けて新規登録する</x-ui.button>@endcan
+@can('kengen', [1026, 1])<x-ui.button :href="route('admin.reservas.simple.calendar')" icon="search">予約一覧から検索する</x-ui.button>@endcan
 </div>
 
+<p class="mt-5 mb-3">登録情報は以下の通りです。</p>
 
-<div class="form">
-
-<p>登録情報は以下の通りです。</p>
-
-<fieldset>
-<legend>予約情報</legend>
-<table class="tableBox">
-
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
+<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 @if ($customer)
-	<tr>
-		<th>会員番号</th>
-		<td>{{ $customer->id }}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">会員番号</dt><dd class="mt-0.5 break-words text-ink">{{ $customer->id }}</dd></div>
 @endif
 
-	<tr>
-		<th>店舗</th>
-		<td>{{ $shopName }}</td>
-	</tr>
-
-	<tr>
-		<th>名前</th>
-		<td>{!! $reservation->user_name !!}</td>
-	</tr>
-
-	<tr>
-		<th>携帯電話番号</th>
-		<td>{!! $reservation->user_tel !!}</td>
-	</tr>
-
-	<tr>
-		<th>メールアドレス</th>
-		<td>{!! $canSeeMail ? $reservation->user_mail : '**********' !!}</td>
-	</tr>
-
-	<tr>
-		<th>予約年月日</th>
-		<td>{{ $at?->format('Y/m/d') }}</td>
-	</tr>
-
-	<tr>
-		<th>時間</th>
-		<td>{{ $at?->format('H:i') }}</td>
-	</tr>
-
+	
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ $shopName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">名前</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_name !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">携帯電話番号</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_tel !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">メールアドレス</dt><dd class="mt-0.5 break-words text-ink">{!! $canSeeMail ? $reservation->user_mail : '**********' !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">予約年月日</dt><dd class="mt-0.5 break-words text-ink">{{ $at?->format('Y/m/d') }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">時間</dt><dd class="mt-0.5 break-words text-ink">{{ $at?->format('H:i') }}</dd></div>
 @if ((string) $reservation->reserve_people !== '')
-	<tr>
-		<th>人数</th>
-		<td>{!! $reservation->reserve_people !!}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">人数</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->reserve_people !!}</dd></div>
 @endif
 
-	<tr>
-		<th>予約内容</th>
-		<td>{!! $categoryName !!}</td>
-	</tr>
-
+	
+	<div><dt class="text-xs font-medium text-muted">予約内容</dt><dd class="mt-0.5 break-words text-ink">{!! $categoryName !!}</dd></div>
 @if ((string) $reservation->reserve_nomination !== '')
-	<tr>
-		<th>指名</th>
-		<td>{{ $staff?->name }}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">指名</dt><dd class="mt-0.5 break-words text-ink">{{ $staff?->name }}</dd></div>
 @endif
-
-</table>
+</dl>
 </fieldset>
 
+<div class="flex flex-wrap justify-center gap-3">
+@can('kengen', [1026, 2])<x-ui.button :href="route('admin.reservas.simple.customer-search')" icon="plus">続けて新規登録する</x-ui.button>@endcan
+@can('kengen', [1026, 1])<x-ui.button :href="route('admin.reservas.simple.calendar')" icon="search">顧客一覧から検索する</x-ui.button>@endcan
 </div>
-
-
-<div class="btnBox">
-
-<ul>
-@can('kengen', [1026, 2])<li style="display: inline;"><a href="{{ route('admin.reservas.simple.customer-search') }}"><img src="{{ asset('legacy/system/img/next_touroku_off.gif') }}" alt="続けて新規登録する" /></a></li>@endcan<!--
--->@can('kengen', [1026, 1])<li style="display: inline;"><a href="{{ route('admin.reservas.simple.calendar') }}"><img src="{{ asset('legacy/system/img/next_kensaku_off.gif') }}" alt="顧客一覧から検索する" /></a></li>@endcan
-</ul>
-
-</div>
-
-
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

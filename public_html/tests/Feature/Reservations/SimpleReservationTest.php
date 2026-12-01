@@ -57,19 +57,19 @@ it('reserve_customer_search: buscador y lista de socios con el botón 予約', f
 
     $this->get('/system/category3/reservation/reserve_customer_search.php')->assertOk()
         ->assertSee('顧客一覧・検索 - ', false)
-        ->assertSee('■顧客検索')
+        ->assertSee('顧客検索')
         ->assertSee('非会員の予約')
-        ->assertDontSee('■顧客一覧');
+        ->assertDontSee('>顧客一覧<', false);
 
     $html = $this->post(route('admin.reservas.simple.customer-search'), ['act' => 'up', 'se_flg' => '1'])->assertOk()->getContent();
-    expect($html)->toContain('■顧客一覧')->toContain('M700')->toContain('K-7')->toContain('会員 太郎')
+    expect($html)->toContain('>顧客一覧<')->toContain('M700')->toContain('K-7')->toContain('会員 太郎')
         ->toContain('value="予約"')->toContain('name="kaiin_cd" id="kaiin_cd" value="700"')
         ->toContain('1件～1件目/1件中');
 });
 
 it('reserve_new → confirm → register → complete: alta de 非会員 con correos', function () {
     $form = $this->post('/system/category3/reservation/reserve_new.php', ['mitouroku' => 'mitouroku', 'act' => 'new'])->assertOk()->getContent();
-    expect($form)->toContain('■予約新規登録')
+    expect($form)->toContain('予約新規登録')
         ->toContain('<option value="">▼店舗選択</option>')
         ->toContain('携帯電話番号')
         ->toContain('予約人数')
@@ -81,7 +81,7 @@ it('reserve_new → confirm → register → complete: alta de 非会員 con cor
         ->assertOk()->getContent();
     expect($errors)->toContain('※必ず選択して下さい。')->toContain('※必須入力項目です。')->toContain('※不適切な形式です。')
         ->toContain('※2026/02/30は不適切な形式です。')->toContain('※半角数字で入力して下さい。')->toContain(' class="Ng"')
-        ->toContain('<div class="contents form">');
+        ->toContain('<label for="tel">電話番号');
 
     // Confirmación: 予約内容 de 全店舗 y 指名
     $confirm = $this->post(route('admin.reservas.simple.confirm'), simpleValidInput())->assertOk()->getContent();
@@ -92,7 +92,7 @@ it('reserve_new → confirm → register → complete: alta de 非会員 con cor
 
     // Registro
     $register = $this->post('/system/category3/reservation/reserve_new_register.php', simpleValidInput(['tel' => '09011112222']))->assertOk()->getContent();
-    expect($register)->toContain('登録中です。')->toContain('■予約新規登録 確認');
+    expect($register)->toContain('登録中です。')->toContain('予約新規登録 確認');
 
     $row = DB::table('tb_reserve')->where('cd', 50)->first();
     expect($row)->not->toBeNull()
@@ -116,7 +116,7 @@ it('reserve_new → confirm → register → complete: alta de 非会員 con cor
 
     // 完了 (también por la URL legacy ?reserve_cd=)
     $this->get('/system/category3/reservation/reserve_new_complete.php?reserve_cd=50')->assertOk()
-        ->assertSee('■予約新規登録 完了')
+        ->assertSee('予約新規登録 完了')
         ->assertSee('田中 &lt;花子&gt;', false)
         ->assertSee('2026/12/05')->assertSee('14:30')
         ->assertSee('全店 相談')
@@ -150,7 +150,7 @@ it('reserve_new: socio (nombre, móvil y correo del socio) y modificación act=u
 
     // 修正する: carga la reserva guardada
     $this->post('/system/category3/reservation/reserve_new.php', ['act' => 'up', 'reserve_cd' => '50'])->assertOk()
-        ->assertSee('■予約登録情報 修正')
+        ->assertSee('予約登録情報 修正')
         ->assertSee('value="2026/12/05"', false)
         ->assertSee('<option value="14" selected>14</option>', false)
         ->assertSee('<input type="hidden" name="reserve_cd" id="reserve_cd" value="50">', false);
@@ -166,10 +166,10 @@ it('reserve_calendar: mes con el número de reservas y formulario a reserve_list
     simpleReserve(2, ['shop_cd' => '2']);
 
     $html = $this->get('/system/category3/reservation/reserve_calendar.php')->assertOk()->getContent();
-    expect($html)->toContain('■予約・来店一覧')->toContain('2026年12月')
+    expect($html)->toContain('予約・来店一覧')->toContain('2026年12月')
         ->toContain('<option value="">全店舗</option>')
         ->toContain('<option value="2">駅前店</option>')
-        ->toContain('全<font style="font-weight: bold; color: #EE0000">2</font>件')
+        ->toContain('全<strong class="text-danger tnum">2</strong>件')
         ->toContain('value="2026/12/5"')
         ->toContain(route('admin.reservas.simple.index'));
 
@@ -183,10 +183,10 @@ it('reserve_list: reservas del día con estado, 会員ID y enlace al detalle', f
     simpleReserve(3, ['reserve_time' => (string) Carbon::create(2026, 12, 6, 9, 0, 0, 'Asia/Tokyo')->getTimestamp()]);
 
     $html = $this->post('/system/category3/reservation/reserve_list.php', ['dd' => '2026/12/5', 'shop_cd' => '1'])->assertOk()->getContent();
-    expect($html)->toContain('■予約一覧 (2026/12/05)')
-        ->toContain('<span class="attention">1件</span>の該当結果がありました。')
+    expect($html)->toContain('予約一覧 (2026/12/05)')
+        ->toContain('1件</span>の該当結果がありました。')
         ->toContain('M700')->toContain('田中 &amp; 花子')->toContain('2026/12/05 14:00')
-        ->toContain('alt="来店済"')->toContain('alt="予約確定"')
+        ->toContain('来店済</span>')->toContain('予約確定</span>')
         ->toContain('value="顧客情報"')
         ->toContain(e(route('admin.reservas.simple.show', ['reservation' => 1, 'page' => 1, 'dd' => '2026/12/5', 'shop_cd' => '1', 'kensu' => 10])));
 
@@ -199,14 +199,14 @@ it('reserve_detail y reserve_change_status: 取り消し, 予約確定 y 来店�
     simpleReserve(1);
 
     $html = $this->get('/system/category3/reservation/reserve_detail.php?reserve_cd=1&dd=2026/12/5&shop_cd=1')->assertOk()->getContent();
-    expect($html)->toContain('■予約詳細')->toContain('本店')->toContain('田中 &amp; 花子')->toContain('hana@example.jp')
+    expect($html)->toContain('予約詳細')->toContain('本店')->toContain('田中 &amp; 花子')->toContain('hana@example.jp')
         ->toContain('2026/12/05')->toContain('14:00')->toContain('カット')->toContain('山田')
         ->toContain('value="修正する"')->toContain('value="取り消し"')->toContain('value="予約確定"')
         ->not->toContain('value="来店処理"');
 
     // 予約確定 (correo) → 来店処理 (sin correo)
     $this->post(route('admin.reservas.simple.status', 1), ['act' => 'kakutei', 'dd' => '2026/12/5', 'shop_cd' => '1'])->assertOk()
-        ->assertSee('■予約情報 予約確定')->assertSee('予約確定中です。')
+        ->assertSee('予約情報 予約確定')->assertSee('予約確定中です。')
         ->assertSee('reserve_cd=1', false);
     expect(DB::table('tb_reserve')->where('cd', 1)->value('reserve_flg'))->toBe('2');
     Mail::assertSent(ReservationMail::class, fn ($m) => $m->mailSubject === '予約確定確認メール' && $m->hasTo('hana@example.jp'));

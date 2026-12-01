@@ -113,7 +113,7 @@ it('carga 売上データ作成 y su formulario emergente', function () {
     ventasDiscount();
 
     $this->get('/system/category1/karute_menu/karute_new.php?shop=1')->assertOk()
-        ->assertSee('■売上データ作成')->assertSee('売上データ作成フォームを開く');
+        ->assertSee('売上データ作成')->assertSee('売上データ作成フォームを開く');
     $this->get(route('admin.ventas.sales.form', ['shop' => 1, 'status' => 'saved']))->assertOk()
         ->assertSee('売上データ内容')->assertSee('担当スタッフ選択')->assertSee('山田')
         ->assertSee('menuData_', false)->assertSee('waribikiData_', false)->assertSee('登録しました。')
@@ -196,7 +196,7 @@ it('lista y borra ventas (karute_delete_list.php / karute_delete_register.php)',
     ventasSale($customer->cd, ['menu_cd' => [$menu->cd]]);
 
     $this->get('/system/category1/karute_menu/karute_delete_list.php?shop=1')->assertOk()
-        ->assertSee('■売上データ削除')->assertSee('■検索結果')->assertSee('田中 太郎')->assertSee('3,000円')->assertSee('山田');
+        ->assertSee('売上データ削除')->assertSee('検索結果')->assertSee('田中 太郎')->assertSee('3,000円')->assertSee('山田');
     $today = Carbon::now('Asia/Tokyo')->format('Y/m/d');
     $this->post(route('admin.ventas.sales.index'), ['shop' => 1, 'date1' => '2000/01/01', 'date2' => '2000/01/02'])
         ->assertOk()->assertSee('履歴がありません。');
@@ -246,7 +246,7 @@ it('calcula スタッフ別集計 y 日報・週報・月報 como ajax_staffTota
     $this->post(route('admin.ventas.expenses.store'), ['shop' => '1', 'date1' => '2026/11/02', 'mokuteki' => '消耗品', 'price' => '1000']);
 
     $this->get('/system/category1/karute_menu/staff_total.php')->assertOk()->assertSee('■スタッフ別集計')->assertSee('(最大60日分)');
-    $this->get('/system/category1/karute_menu/report.php')->assertOk()->assertSee('■日報・週報・月報')->assertSee('全店舗');
+    $this->get('/system/category1/karute_menu/report.php')->assertOk()->assertSee('日報・週報・月報')->assertSee('全店舗');
 
     // 3500 + 3600 = 7100 de 売上; comisión (int)(3500*10/100) + (int)(3600*10/100) = 350 + 360
     $this->post(route('legacy.ventas.staff-total'), ['shop_cd' => 1, 'staff_cd' => 10, 'date1' => '2026/11/01', 'date2' => '2026/12/31'])
@@ -257,9 +257,9 @@ it('calcula スタッフ別集計 y 日報・週報・月報 como ajax_staffTota
 
     // 売上 8000 - 割引 500 - その他 400 - 経費 1000 = 純利益 6100; - 歩合 710 = 粗利 5390. Sin límite de 60 días
     $this->post(route('legacy.ventas.report'), ['shop_cd' => -1, 'date1' => '2026/01/01', 'date2' => '2026/12/31'])
-        ->assertOk()->assertSee('■全店舗')->assertSee('8,000円')->assertSee('500円')->assertSee('400円')->assertSee('1,000円')
+        ->assertOk()->assertSee('全店舗　2026')->assertSee('8,000円')->assertSee('500円')->assertSee('400円')->assertSee('1,000円')
         ->assertSee('6,100円')->assertSee('710円')->assertSee('5,390円')->assertSee('2026/11/02');
-    $this->post(route('legacy.ventas.report'), ['shop_cd' => 1, 'date1' => '2020/01/01'])->assertOk()->assertSee('■本店')->assertSee('データがありません。');
+    $this->post(route('legacy.ventas.report'), ['shop_cd' => 1, 'date1' => '2020/01/01'])->assertOk()->assertSee('本店　')->assertSee('データがありません。');
 });
 
 it('obliga a la tienda de la sesión al personal que no es master', function () {

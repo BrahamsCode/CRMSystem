@@ -19,80 +19,6 @@
 
 @section('title', 'トップ -総合業務管理システム-')
 
-@section('css')
-<link href="{{ asset('legacy/system/category9/yoyaku/css/time_table.css') }}" rel="stylesheet" type="text/css" media="all" />
-<style type="text/css">
-
-#container {
-	min-width: 500px;
-}
-
-.scheduleTable {
-
-}
-
-.scheduleTable td {
-	height: 35px;
-}
-
-.scheChildTableTH td {
-	padding: 0 5px;
-	border: 1px solid #000000;
-	text-align: right;
-	font-weight: bold;
-}
-
-.tableHead {
-	background: #EEEEEE;
-}
-
-.scheChildTableTD td {
-	padding: 0 5px;
-	border: 1px solid #000000;
-	border-left: 0;
-}
-
-.scheBtn {
-	overflow: hidden;
-	width: 300px;
-	height: 32px;
-	text-align: left;
-}
-
-
-
-.yoyakuObj {
-	margin-right: 5px;
-	text-decoration: underline;
-}
-
-#popWindow {
-	display: none;
-	position: absolute;
-	top: 0;
-	left: 0;
-	padding: 10px;
-	background: #FFFFFF;
-	border: 1px solid #999999;
-}
-
-.choiceMenu {
-	margin: 10px auto;
-}
-
-.choiceMenu th {
-	padding: 5px 10px;
-	border: 1px solid #333333;
-	background: #EEF3FF
-}
-
-.choiceMenu td {
-	padding: 1px 5px;
-	border: 1px solid #333333;
-}
-
-</style>
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -142,138 +68,74 @@ $(document).ready(function() {
     $slot = $day['slot'];
     $customerUrl = fn (array $row) => route('admin.reservas.customer-select') . '?' . $getData . '&kijun_time=' . $kijunTime . ($row['plus'] ? '&plus=1' : '') . '&yoyaku_date=' . $ymd . $row['hhmm'];
 @endphp
-<div class="contents">
+<x-ui.card>
+<x-slot:actions>
+<x-ui.button variant="ghost" size="sm" icon="chevron-left" :href="route('admin.reservas.create') . '?' . $getData . (($input['kijun_time'] ?? '') !== '' ? '&kijun_time=' . $input['kijun_time'] : '')">メニュー選択に戻る</x-ui.button>
+</x-slot:actions>
 
-
-<div style="margin-bottom: 5px;">
-<a href="{{ route('admin.reservas.create') }}?{{ $getData }}{{ ($input['kijun_time'] ?? '') !== '' ? '&kijun_time=' . $input['kijun_time'] : '' }}">&lt;&lt;メニュー選択に戻る</a>
+<div class="flex items-center justify-between gap-3">
+<x-ui.button size="sm" class="tsukiNaviBtn" icon="chevron-left" :href="route('admin.reservas.calendar-select') . '?' . $getData . '&kijun_time=' . $preKijun">前へ</x-ui.button>
+<p class="text-center font-heading font-bold text-accent-fg"><span class="text-2xl tnum">{{ $dateTitle }}</span> <span class="text-xl">({{ $weekday }})</span></p>
+<x-ui.button size="sm" class="tsukiNaviBtn" icon-right="chevron-right" :href="route('admin.reservas.calendar-select') . '?' . $getData . '&kijun_time=' . $nextKijun">次へ</x-ui.button>
 </div>
 
+<dl class="choiceMenu wordBreakAll mx-auto my-4 grid max-w-xl grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-card border border-line bg-surface2 p-4 text-sm">
+	<dt class="font-medium text-muted">お店 / 指名</dt>
+	<dd>{{ $shopName }} / {{ $staffName }}</dd>
+	<dt class="font-medium text-muted">選択メニュー</dt>
+	<dd>@foreach ($menus as $menu)【{{ $menu->name }}<span class="text-muted">&nbsp;({{ $menu->shoyou_time }}分)</span>】<br />@endforeach</dd>
+	<dt class="font-medium text-muted">受付人数</dt>
+	<dd>{{ $input['people'] ?? '' }}人</dd>
+</dl>
 
-<div style="text-align: center;">
-<a class="tsukiNaviBtn" style="float: left;" href="{{ route('admin.reservas.calendar-select') }}?{{ $getData }}&kijun_time={{ $preKijun }}">&lt;&lt;前へ</a>
-<a class="tsukiNaviBtn" style="float: right;" href="{{ route('admin.reservas.calendar-select') }}?{{ $getData }}&kijun_time={{ $nextKijun }}">次へ&gt;&gt;</a>
-<span style="color: #476A87; font-size: 30px; font-weight: bold;">{{ $dateTitle }}</span>
-<span style="color: #476A87; font-size:25px; font-weight: bold;">({{ $weekday }})</span>
-</div>
-
-
-
-
-<table class="choiceMenu wordBreakAll">
+<x-ui.table class="scheduleTable mx-auto max-w-xl">
 	<tr>
-	<th>お店 / 指名</th>
-	<td>{{ $shopName }} / {{ $staffName }}</td>
-	</tr>
-
-	<tr>
-	<th>選択メニュー</th>
-	<td>@foreach ($menus as $menu)【{{ $menu->name }}<span style="font-size:90%;">&nbsp;({{ $menu->shoyou_time }}分)</span>】<br />@endforeach</td>
-	</tr>
-
-	<tr>
-	<th>受付人数</th>
-	<td>{{ $input['people'] ?? '' }}人</td>
-	</tr>
-</table>
-
-
-
-
-<table class="scheduleTable">
-	<tr>
+	<th scope="row" class="w-24 text-right">設定</th>
 	<td>
-		<table class="scheChildTableTH" style="width:100%;">
-
-		<tr>
-		<td class="tableHead"></td>
-		</tr>
-
-		<tr>
-		<td class="tableHead" style="height:5em;">設定</td>
-		</tr>
-@foreach ($day['rows'] as $row)
-		<tr>
-		<td class="tableHead">
-		{{ $row['time'] }}
-		</td>
-		</tr>
-@endforeach
-		</table>
-	</td>
-	<td>
-		<table class="scheChildTableTD" style="width:100%;">
-			<tr>
-			<td>
-			<div style="text-align: center; background: #FFEEEE; border: 1px solid #999999;">
+		<div class="mb-1">
 @if (\Illuminate\Support\Facades\Route::has('admin.reservas.slots.edit'))
-			<a href="{{ $slotEditUrl }}">{{ $slot ? '設定内容・予約状況閲覧' : '新規設定を行う' }}</a>
+		<a href="{{ $slotEditUrl }}" class="font-medium text-accent-fg underline">{{ $slot ? '設定内容・予約状況閲覧' : '新規設定を行う' }}</a>
 @endif
-			</div>
-			</td>
-			</tr>
-
-			<tr>
-			<td style="height:5em;">
+		</div>
 @if ($slot)
-			設定最大人数　<span style="font-weight: bold;">{{ $slot->people }}人</span><br />
-			設定時間　<span style="font-weight: bold;">{{ \App\Services\Reservations\ReservationSlotService::clock($slot->start_time) }}</span> ～
-			<span style="font-weight: bold;">{{ \App\Services\Reservations\ReservationSlotService::clock($slot->end_time) }}</span>
+		設定最大人数　<strong>{{ $slot->people }}人</strong><br />
+		設定時間　<strong class="tnum">{{ \App\Services\Reservations\ReservationSlotService::clock($slot->start_time) }}</strong> ～
+		<strong class="tnum">{{ \App\Services\Reservations\ReservationSlotService::clock($slot->end_time) }}</strong>
 @endif
-			</td>
-			</tr>
-
+	</td>
+	</tr>
 @foreach ($day['rows'] as $row)
-			<tr>
-			<td>
-			<div class="scheBtn">
+	<tr>
+	<th scope="row" class="text-right tnum">{{ $row['time'] }}</th>
+	<td>
+	<div class="scheBtn flex flex-wrap items-center gap-2">
 @if ($slot)
 @if ($row['status'] === 'closed')
 -
 @else
-@if ($row['status'] === 'break')
-<a href="{{ $customerUrl($row) }}" onclick="displayAlert2();" >
-<img class="yoyakuObj" ninzu="{{ $row['people'] }}" src="{{ asset('legacy/system/img/batsu.gif') }}" alt="{{ $row['people'] }}" style="float:left;" /></a>
-<span style="color: #336699;">[休憩・外出]</span>
-@elseif ($row['status'] === 'setsubi')
-<a href="{{ $customerUrl($row) }}" onclick="displayAlert();" >
-<img class="yoyakuObj" ninzu="{{ $row['people'] }}" src="{{ asset('legacy/system/img/batsu.gif') }}" alt="{{ $row['people'] }}" style="float:left;" /></a>
-<span style="color: #336699;">[{{ $row['error'] }}]</span>
-@elseif ($row['status'] === 'full')
-<a href="{{ $customerUrl($row) }}" onclick="displayAlert();" >
-<img class="yoyakuObj" ninzu="{{ $row['people'] }}" src="{{ asset('legacy/system/img/batsu.gif') }}" alt="{{ $row['people'] }}" style="float:left;" /></a>
-<span style="color: #336699;">[予約不可]</span>
-@else
-<a href="{{ $customerUrl($row) }}">
-<img class="yoyakuObj" ninzu="{{ $row['people'] }}" src="{{ asset('legacy/system/img/maru.gif') }}" alt="{{ $row['people'] }}" style="float:left;" /></a>
-<span style="color: #EE0000;">[予約可]　&nbsp;</span>
-@endif
-@if ($row['status'] !== 'break')予約人数：<span style="font-size: 18px; font-weight: bold;">{{ $row['people'] }}</span>人<small>/最大{{ $slot->people }}人中</small>@endif
+@php
+    // ○ 予約可 / × 予約不可・休憩・設備: .yoyakuObj[ninzu] lo lee el JS (popup con el número de reservas)
+    $ok = ! in_array($row['status'], ['break', 'setsubi', 'full'], true);
+    $label = match ($row['status']) { 'break' => '[休憩・外出]', 'setsubi' => '[' . $row['error'] . ']', 'full' => '[予約不可]', default => '[予約可]' };
+    $onclick = match ($row['status']) { 'break' => 'displayAlert2();', 'setsubi', 'full' => 'displayAlert();', default => null };
+@endphp
+<a href="{{ $customerUrl($row) }}"@if ($onclick) onclick="{{ $onclick }}"@endif class="yoyakuObj inline-flex size-8 items-center justify-center rounded-full border-2 font-bold {{ $ok ? 'border-danger text-danger' : 'border-line-strong text-muted' }}" ninzu="{{ $row['people'] }}" title="{{ $row['people'] }}" aria-label="{{ $label }}">{{ $ok ? '○' : '×' }}</a>
+<span class="{{ $ok ? 'font-semibold text-danger' : 'text-info' }}">{{ $label }}</span>
+@if ($row['status'] !== 'break')<span>予約人数：<strong class="text-lg tnum">{{ $row['people'] }}</strong>人<small class="text-muted">/最大{{ $slot->people }}人中</small></span>@endif
 @endif
 @endif
-			</div>
-			</td>
-			</tr>
-@endforeach
-		</table>
+	</div>
 	</td>
-
-
 	</tr>
+@endforeach
+</x-ui.table>
 
-</table>
-
-<div class="btnBox">
-<input type="button" value="閉じる" class="popCloseBtn" />
+<div class="mt-4 flex justify-center">
+<x-ui.button variant="ghost" value="閉じる" class="popCloseBtn">閉じる</x-ui.button>
 </div>
+</x-ui.card>
 
-
-
-<!-- / .contents --></div>
-
-
-<div id="popWindow">
-
+<div id="popWindow" class="absolute z-50 rounded-ctl border border-line bg-surface p-2.5 text-sm shadow-md">
 <div id="ninzu"></div>
 </div>
 @endsection
