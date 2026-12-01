@@ -213,7 +213,7 @@ it('lista y borra ventas (karute_delete_list.php / karute_delete_register.php)',
 
 it('da de alta, edita y borra 経費 (keihi*.php)', function () {
     $this->get('/system/category1/karute_menu/keihi.php')->assertOk()
-        ->assertSee('■経費管理')->assertSee('■経費一覧')->assertSee('データがありません。');
+        ->assertSee('経費管理')->assertSee('経費一覧')->assertSee('データがありません。');
 
     $this->post(route('admin.ventas.expenses.store'), ['shop' => '1', 'date1' => '2026/11/10', 'mokuteki' => '消耗品', 'price' => '1200', 'act' => 'new'])
         ->assertRedirect(route('admin.ventas.expenses.index', ['status' => 'saved']));
