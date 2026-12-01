@@ -86,7 +86,7 @@ function searchShopConfig() {
 
 			if ( $("#setsubi_capacity").length > 0 ) $("#setsubi_capacity").val(data.setsubi_capacity);
 
-			$("input[name='uketuke_type'][value='"+data.uketuke_type+"']").prop("checked",true); // jQuery 3: prop (attr no cambia una casilla ya tocada)
+			$("input[name='uketuke_type'][value='"+data.uketuke_type+"']").prop("checked",true); // prop en vez de attr (con la capa del jQuery compuesto attr también funciona)
 			$("input[name='timeline_sort_type'][value='"+data.timeline_sort_type+"']").prop("checked",true);
 			$(".hideSection").show();
 			displayShimekiriTime();

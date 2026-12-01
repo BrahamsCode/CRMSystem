@@ -4,7 +4,8 @@
 	$appQrs (null = sin bloque de la app) y $mobileQrs (null = sin 携帯WEBマイページ), listas de ['name', 'query'];
 	$info (QrBaseInfo) para la URL absoluta de data-qr_code.
 	UI moderna (paso 1): x-ui.card/section/button; QR en tarjetas; mismos #print_button, #qr_print_pdf y qr_print_flg[] (data-name,
-	data-qr_code). Arreglo: el JS leía attr('checked'), que con jQuery 3 no refleja el clic; pasa a prop('checked').
+	data-qr_code). El JS lee la casilla con prop('checked') (antes attr; funcionaba igual por la capa de compatibilidad del
+	jQuery compuesto, ver Doc/qa/jquery3-legacy.md).
 --}}
 @extends('layouts.legacy')
 
@@ -43,7 +44,7 @@ $(function(){
 
 		$("input[name^=qr_print_flg\\[\\]]").each(function(){
 			var in_html = "";
-			if ( $(this).prop('checked') ) { // jQuery 3: attr('checked') no refleja el clic
+			if ( $(this).prop('checked') ) {
 				in_html += "<input type='hidden' name='print_name[]' value='" + $(this).attr("data-name") + "'>";
 				in_html += "<input type='hidden' name='qr_code[]' value='" + $(this).attr("data-qr_code") + "'>";
 			}

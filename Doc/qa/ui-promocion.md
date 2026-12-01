@@ -275,7 +275,7 @@ Si alguno se sustituye por Alpine, `x-ui.modal` o `<input type=date>`, necesita 
 - クーポンお知らせ: 店舗 → スタンプ数 → 表示 carga el formulario y los cupones.
 
 **Arreglos hechos por el camino:**
-- **QR印刷 nunca imprimía nada.** El JS de `mail_mag/base` leía `attr('checked')`, que con jQuery 3 no refleja el clic, así que siempre salía la hoja «表示したい店舗を一店舗以上設定下さい». Pasa a `prop('checked')`.
+- ~~QR印刷 nunca imprimía nada~~ **Corrección (auditoría jQuery 3):** no era un fallo. El jQuery compuesto trae una capa que devuelve el estado real con `attr('checked')`, y QR印刷 imprimía bien. El cambio a `prop('checked')` es inocuo y se mantiene. Ver `Doc/qa/jquery3-legacy.md`.
 - **回答解析:** el 詳細 usaba `$pop` de `popupwindow-1.8.js` con su hoja del legacy. Ahora usa un `x-ui.modal` con el mismo iframe, y `viewAnswerDetail` se conserva porque el iframe la llama.
 - **ポイント / スタンプ仕様管理:** se quitan `jquery.alerts.css` (el puente ya pinta jAlert) y `popInline.css` (ahora `inc/_estilos_popinline`). En móvil la tabla se apila y las tablas anidadas tienen scroll propio.
 
