@@ -116,12 +116,16 @@ class LegacyUi
         return trim($short) !== '' ? trim($short) : $title;
     }
 
-    /** Tienda actual del staff (la de la sesión, como el legacy) para la barra superior */
+    /**
+     * Tienda actual del staff (la de la sesión, como el legacy) para la barra superior, en texto plano: el
+     * `kaishamei` puede venir guardado con entidades (get_form2) y el layout lo pinta con {{ }}, una sola vez escapado
+     * (el legacy lo imprimía tal cual).
+     */
     public function currentShopName(?Staff $staff): string
     {
         $shopCd = session('shop_cd', $staff?->shop_cd);
 
-        return $shopCd ? (string) Shop::query()->whereKey($shopCd)->value('kaishamei') : '';
+        return $shopCd ? html_entity_decode((string) Shop::query()->whereKey($shopCd)->value('kaishamei'), ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
     }
 
     public function adminMaster(): AdminMaster

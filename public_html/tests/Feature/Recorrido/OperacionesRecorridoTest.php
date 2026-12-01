@@ -378,8 +378,10 @@ it('nombres con & < > " guardados como el legacy (get_form) salen una sola vez e
     $seed = sembrarRecorridoOperaciones();
     $member = Staff::active()->where('email1', 'like', 'qa-operaciones-%')->whereIn('cd', KintaiHiduke::query()->select('tb_staff_cd'))->firstOrFail();
     DB::table('tb_staff')->where('cd', $member->cd)->update(['name' => App\Support\LegacyText::input('A&B <i>"QA"</i>')]);
-    DB::table('tb_shop')->where('cd', $member->shop_cd)->update(['kaishamei' => App\Support\LegacyText::input('S&T <店>')]);
     loginAs('master', 'secreto1')->assertRedirect();
+    // También la tienda de la sesión: la barra superior la pinta en todas las páginas (antes solo se probaba cuando
+    // el azar elegía staff de esa tienda, y el doble escape de la cabecera pasaba con otras semillas)
+    DB::table('tb_shop')->whereIn('cd', array_filter([$member->shop_cd, session('shop_cd')]))->update(['kaishamei' => App\Support\LegacyText::input('S&T <店>')]);
     // Un día con jornada del terminal y タイムカード
     $day = jornadaOperaciones(KintaiHiduke::query()->where('tb_staff_cd', $member->cd)->firstOrFail(), (int) $member->shop_cd);
     $dd = "{$day->year}/{$day->month}/{$day->day}";
