@@ -35,13 +35,10 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-
-<!-- / .contents --></div>
+{{-- La ventana se cierra sola al registrar (JS de arriba); solo queda el aviso 登録中 mientras recarga --}}
+@include('admin.clientes.partials.processing-card', ['title' => '予約管理', 'message' => '登録中です。'])
 
 <div id="popWindow">
-
 <div id="ninzu"></div>
 </div>
 @endsection

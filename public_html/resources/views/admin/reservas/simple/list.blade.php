@@ -45,39 +45,35 @@ function kensuSet(parts){
 @endphp
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約一覧 ({{ $date?->format('Y/m/d') }})</p>
-
-<p class="maxListLength">表示件数<select name="kensu" id="kensu" class="selectBox" onchange="kensuSet(this)"><option value="" ></option>
+<x-ui.card :title="'予約一覧 (' . $date?->format('Y/m/d') . ')'" flush>
+<x-slot:actions>
+<label for="kensu" class="text-sm text-muted">表示件数</label>
+<select name="kensu" id="kensu" class="selectBox" onchange="kensuSet(this)"><option value="" ></option>
 @for ($i = 1; $i <= 6; $i++)
 <option value="{{ $i * 5 }}" @selected($kensu == $i * 5)>{{ $i * 5 }}</option>
 @endfor
-</select></p>
+</select>
+</x-slot:actions>
 
-<form method="post" name="form_search" id="form_search" class="form" action="{{ route('admin.reservas.simple.index') }}">
+<form method="post" name="form_search" id="form_search" action="{{ route('admin.reservas.simple.index') }}">
 @csrf
-
-<div class="btnBox">
 <input type="hidden" name="kensu" id="kensu" value="{{ $kensu }}" />
 <input type="hidden" name="dd" value="{{ $dd }}" />
 <input type="hidden" name="shop_cd" value="{{ $shopCd }}" />
-</div>
-
 </form>
 
 @if ($rows->isNotEmpty())
-<p><span class="attention">{{ $total }}件</span>の該当結果がありました。</p>
+<p class="px-5 pt-4 text-sm"><span class="font-semibold text-accent-fg tnum">{{ $total }}件</span>の該当結果がありました。</p>
 
-<table class="tableBox2">
-  <tr>
-    <th>会員ID</th>
-    <th>名前</th>
-    <th>予約日時</th>
-    <th style="width: 7em;">来店状況</th>
-    <th style="width: 7em;">予約状況</th>
-    <th style="width: 11em;">&nbsp;</th>
-  </tr>
-
+<x-ui.table class="mt-3">
+<x-slot:head><tr>
+    <th scope="col">会員ID</th>
+    <th scope="col">名前</th>
+    <th scope="col">予約日時</th>
+    <th scope="col">来店状況</th>
+    <th scope="col">予約状況</th>
+    <th scope="col"><span class="sr-only">操作</span></th>
+</tr></x-slot:head>
 @foreach ($rows as $row)
 @php
     $status = $statusIcons[(string) $row->reserve_flg] ?? null;
@@ -85,59 +81,42 @@ function kensuSet(parts){
     $shousaiPopJs = $isTablet
         ? "roid.popUp('" . $popupUrl . "');"
         : "javascript:window.open('" . $popupUrl . "', 'mywindow1', 'width=970, height=550, menubar=no, toolbar=no, scrollbars=yes');";
+    $detailJs = 'location.href=' . \Illuminate\Support\Js::from(route('admin.reservas.simple.show', ['reservation' => $row->cd, 'page' => $page] + $searchParams)) . ';';
 @endphp
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
-  <tr>
-@endif
-    <td>
+<tr>
+    <td class="tnum whitespace-nowrap">
 @if ((string) $row->user_cd !== '' && $row->customer_id !== null)
 {{ $row->customer_id }}
 @else
-非会員
+<span class="text-muted">非会員</span>
 @endif
     </td>
-    <td>{!! $row->user_name !!}</td>
-    <td>{{ $row->reservedAt()?->format('Y/m/d H:i') }}</td>
-    <td align="center">@if ((string) $row->raiten_flg === '1')<img src="{{ asset('legacy/hp/inc_m/img/icon_reserve_raiten.gif') }}" height="13" alt="来店済" />@else　@endif</td>
-    <td align="center">@if ($status)<img src="{{ asset('legacy/hp/inc_m/img/' . $status[0]) }}" height="13" alt="{{ $status[1] }}" />@endif</td>
-    <td align="center">
-    @if ($canSeeCustomer && (string) $row->user_cd !== '')<input type="button" value="顧客情報" onclick="{{ $shousaiPopJs }}" />@endif
-    <input type="button" value="予約詳細" onclick="location.href='{{ route('admin.reservas.simple.show', ['reservation' => $row->cd, 'page' => $page] + $searchParams) }}';" />
+    <td class="whitespace-nowrap">{!! $row->user_name !!}</td>
+    <td class="tnum whitespace-nowrap">{{ $row->reservedAt()?->format('Y/m/d H:i') }}</td>
+    <td>@if ((string) $row->raiten_flg === '1')<x-ui.badge variant="success">来店済</x-ui.badge>@endif</td>
+    <td>@if ($status)<x-ui.badge :variant="match ((string) $row->reserve_flg) { '1' => 'warning', '2' => 'accent', '9' => 'danger', default => 'neutral' }">{{ $status[1] }}</x-ui.badge>@endif</td>
+    <td class="whitespace-nowrap text-right">
+    @if ($canSeeCustomer && (string) $row->user_cd !== '')<x-ui.button size="sm" value="顧客情報" :onclick="$shousaiPopJs">顧客情報</x-ui.button>@endif
+    <x-ui.button size="sm" variant="primary" value="予約詳細" :onclick="$detailJs">予約詳細</x-ui.button>
     </td>
-  </tr>
+</tr>
 @endforeach
-</table>
-<ul class="btnBox2">
-@if ($page != 1 && $kensu < $total)
-<li class="btn"><a href="{{ $pageUrl($page - 1) }}"><img src="{{ asset('legacy/system/img/btn_back_off.gif') }}" width="92" height="32" alt="戻る" /></a></li>
-@endif
+</x-ui.table>
 @if ($maxPage > 1)
-@for ($l = max(1, $page - 5); $l <= min($maxPage, $page + 5); $l++)
-@if ($l == $page)
-<li class="now"><b>{{ $l }}</b></li>
+<x-slot:footer>
+<x-ui.pager :page="$page" :last="$maxPage" :window="5" :url="$pageUrl" />
+</x-slot:footer>
+@endif
 @else
-<li><a href="{{ $pageUrl($l) }}">{{ $l }}</a></li>
+<x-ui.empty icon="calendar" title="現在予約はありません" />
 @endif
-@endfor
-@endif
-@if ($page < $maxPage)
-<li class="btn"><a href="{{ $pageUrl($page + 1) }}"><img src="{{ asset('legacy/system/img/btn_next_off.gif') }}" width="92" height="32" alt="次へ" /></a></li>
-@endif
-</ul>
-@else
-現在予約はありません
-@endif
+</x-ui.card>
 
-<form method="post" name="reserve_list" id="reserve_list" class="form mT10" action="{{ route('admin.reservas.simple.calendar') }}">
+<form method="post" name="reserve_list" id="reserve_list" class="mt-4 flex justify-center" action="{{ route('admin.reservas.simple.calendar') }}">
 @csrf
-<input type="image" name="reserve_list_btn" id="reserve_list_btn" src="{{ asset('legacy/system/img/btn_back_list_off.gif') }}" value="戻る" />
+<x-ui.button variant="ghost" type="submit" name="reserve_list_btn" id="reserve_list_btn" value="戻る" icon="chevron-left">戻る</x-ui.button>
 <input type="hidden" name="dd" id="dd" value="{{ $dd }}" />
 <input type="hidden" name="se_flg" id="se_flg" value="1" />
 <input type="hidden" name="act" id="act" value="up" />
 </form>
-
-
-<!-- / .contents --></div>
 @endsection

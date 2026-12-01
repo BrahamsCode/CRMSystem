@@ -23,39 +23,19 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約・来店一覧</p>
+@php
+    // Navegación de mes (arriba y abajo, como el legacy): mismos POST year/mon
+    $monthNav = function () use ($prevMonth, $nextMonth, $month) {
+        return view('admin.reservas.simple.partials.month-nav', compact('prevMonth', 'nextMonth', 'month'));
+    };
+@endphp
+<x-ui.card title="予約・来店一覧">
+{!! $monthNav() !!}
 
-
-
-<div class="btnBox">
-
-<form action="{{ route('admin.reservas.simple.calendar') }}" method="post" style="float: left;">
-@csrf
-<input type="submit" value="&lt;&lt;&nbsp;{{ $prevMonth->year }}年{{ $prevMonth->month }}月へ">
-<input type="hidden" name="year" id="year" value="{{ $prevMonth->year }}">
-<input type="hidden" name="mon" id="mon" value="{{ $prevMonth->month }}">
-</form>
-
-<form action="{{ route('admin.reservas.simple.calendar') }}" method="post" style="float: right;">
-@csrf
-<input type="submit" value="{{ $nextMonth->year }}年{{ $nextMonth->month }}月へ&nbsp;&gt;&gt;">
-<input type="hidden" name="year" id="year" value="{{ $nextMonth->year }}">
-<input type="hidden" name="mon" id="mon" value="{{ $nextMonth->month }}">
-</form>
-
-
-<span class="text3L bold">{{ $month->year }}年{{ $month->month }}月</span>
-
-
-
-</div>
-
-
-
-<table class="calenderTable">
+<div class="my-4 overflow-x-auto">
+<table class="calenderTable min-w-[720px]">
 <tr>
-<th><span class="attention">日</span></th>
+<th><span class="text-danger">日</span></th>
 <th>月</th>
 <th>火</th>
 <th>水</th>
@@ -70,41 +50,20 @@ $(document).ready(function() {
 @if ($cell === null)
 <td>&nbsp;</td>
 @else
-<td{!! $cell['closed'] ? ' class="holidaySet"' : '' !!}><span class="{{ $cell['dayClass'] }}">{{ $cell['day'] }}</span><form action="{{ route('admin.reservas.simple.index') }}" method="post">@csrf
+<td{!! $cell['closed'] ? ' class="holidaySet"' : '' !!}><span class="{{ $cell['dayClass'] }}">{{ $cell['day'] }}</span><form action="{{ route('admin.reservas.simple.index') }}" method="post" class="mt-1 grid gap-1">@csrf
 @if ($shops->count() > 1)
-<select name="shop_cd" style="width: 100%;"><option value="">全店舗</option>@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>@endforeach</select>@if ($cell['count'] > 0)<span style="background: #FFFFCF;">全<font style="font-weight: bold; color: #EE0000">{{ $cell['count'] }}</font>件</span>@else<span style="background: transparent;">&nbsp;</span>@endif
+<select name="shop_cd" class="w-full"><option value="">全店舗</option>@foreach ($shops as $shop)<option value="{{ $shop->cd }}">{{ $shop->kaishamei }}</option>@endforeach</select>@if ($cell['count'] > 0)<span class="rounded-ctl bg-warning-soft px-1 text-xs">全<strong class="text-danger tnum">{{ $cell['count'] }}</strong>件</span>@else<span>&nbsp;</span>@endif
 @else
-({{ $cell['count'] }}件)<input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />
+<span class="text-xs text-muted tnum">({{ $cell['count'] }}件)</span><input type="hidden" name="shop_cd" value="{{ $shops->first()?->cd }}" />
 @endif
-<input type="hidden" name="dd" id="{{ $cell['day'] }}" class="inputDay" value="{{ $cell['dd'] }}" ><input type="submit" id="{{ $cell['day'] }}" class="inputDay" value="表　示"></form></td>
+<input type="hidden" name="dd" id="{{ $cell['day'] }}" class="inputDay" value="{{ $cell['dd'] }}" ><x-ui.button size="sm" type="submit" :id="$cell['day']" class="inputDay" value="表　示">表　示</x-ui.button></form></td>
 @endif
 @endforeach
 </tr>
 @endforeach
 </table>
-
-
-
-<div class="btnBox">
-
-<form action="{{ route('admin.reservas.simple.calendar') }}" method="post" style="float: left;">
-@csrf
-<input type="submit" value="&lt;&lt;&nbsp;{{ $prevMonth->year }}年{{ $prevMonth->month }}月へ">
-<input type="hidden" name="year" id="year" value="{{ $prevMonth->year }}">
-<input type="hidden" name="mon" id="mon" value="{{ $prevMonth->month }}">
-</form>
-
-
-<form action="{{ route('admin.reservas.simple.calendar') }}" method="post" style="float: right;">
-@csrf
-<input type="submit" value="{{ $nextMonth->year }}年{{ $nextMonth->month }}月へ&nbsp;&gt;&gt;">
-<input type="hidden" name="year" id="year" value="{{ $nextMonth->year }}">
-<input type="hidden" name="mon" id="mon" value="{{ $nextMonth->month }}">
-</form>
-
 </div>
 
-
-
-<!-- / .contents --></div>
+{!! $monthNav() !!}
+</x-ui.card>
 @endsection

@@ -207,11 +207,9 @@ function submitChk2(val) {
 <input type="submit" name="delete" id="delete" class="btn" value="削除する">
 </form>
 
-<ul class="btnBox2">
 @include('admin.ventas.partials.page_control', [
     'pageUrl' => fn (int $p) => route('admin.ventas.expenses.index', ['page' => $p, 'kensu' => $paginator->perPage()]),
 ])
-</ul>
 
 @else
 <p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;">データがありません。</p>

@@ -105,7 +105,7 @@ it('lista el 来店履歴 con su tienda y el ciclo de visitas', function () {
         ->assertOk()
         ->assertSee('来店履歴一覧')
         ->assertSee('2026/11/01 10:30', false)
-        ->assertSee("raiten_delete('1')", false)
+        ->assertSee(e("raiten_delete('1')"), false)
         ->assertDontSee('2026/10/01')
         ->assertSee('来店履歴処理実行');
 });

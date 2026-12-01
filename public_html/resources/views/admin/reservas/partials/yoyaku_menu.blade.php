@@ -8,55 +8,50 @@
 --}}
 @if (count($baseMenus) > 0)
 
-	<table class="tableBox2 wordBreakAll">
-		<tr>
-			<th style="width:20px;"></th>
-			<th style="width: 7em;">カテゴリ</th>
-			<th>ベースメニュー</th>
-			<th style="width:6em;">目安時間</th>
-		</tr>
+	<x-ui.table class="wordBreakAll text-left">
+		<x-slot:head><tr>
+			<th scope="col"><span class="sr-only">選択</span></th>
+			<th scope="col">カテゴリ</th>
+			<th scope="col">ベースメニュー</th>
+			<th scope="col">目安時間</th>
+		</tr></x-slot:head>
 @foreach ($baseMenus as $i => $menu)
-		<tr{!! $i % 2 == 1 ? ' class="tableBg"' : '' !!}>
-
-			<td style="text-align:center;"><input class="base_menu_cd menuBtn" type="checkbox" name="menu[{{ $menu->cd }}]" value="1"{{ in_array((string) $menu->cd, $checked, true) ? ' checked' : '' }} /></td>
-
-			<td>{{ (string) $menu->category !== '' ? $menu->category : 'カテゴリ設定無し' }}</td>
-
-			<td><span style="font-weight:bold;">{{ $menu->name }}</span><div style="padding-left:10px; font-size:90%;">{!! nl2br(e($menu->naiyou)) !!}</div></td>
-			<td><span style="font-weight:bold;">{{ $menu->shoyou_time }}</span>分</td>
+		<tr>
+			<td class="text-center"><input class="base_menu_cd menuBtn" type="checkbox" name="menu[{{ $menu->cd }}]" value="1"{{ in_array((string) $menu->cd, $checked, true) ? ' checked' : '' }} /></td>
+			<td class="whitespace-nowrap">{{ (string) $menu->category !== '' ? $menu->category : 'カテゴリ設定無し' }}</td>
+			<td><strong>{{ $menu->name }}</strong><div class="pl-2.5 text-sm text-muted">{!! nl2br(e($menu->naiyou)) !!}</div></td>
+			<td class="whitespace-nowrap tnum"><strong>{{ $menu->shoyou_time }}</strong>分</td>
 		</tr>
 @endforeach
-	</table>
-	<div class="right">※1つ以上のベースメニューを選択して下さい。</div>
-
-	<br/>
+	</x-ui.table>
+	<p class="mt-1 text-right text-sm text-muted">※1つ以上のベースメニューを選択して下さい。</p>
 
 @if (count($optionMenus) > 0)
-	<table class="tableBox2 wordBreakAll">
-		<tr>
-			<th style="width:20px"></th>
-			<th style="width: 7em;">カテゴリ</th>
-			<th>オプションメニュー</th>
-			<th style="width:6em">目安時間</th>
-		</tr>
+<div class="mt-4">
+	<x-ui.table class="wordBreakAll text-left">
+		<x-slot:head><tr>
+			<th scope="col"><span class="sr-only">選択</span></th>
+			<th scope="col">カテゴリ</th>
+			<th scope="col">オプションメニュー</th>
+			<th scope="col">目安時間</th>
+		</tr></x-slot:head>
 @foreach ($optionMenus as $i => $menu)
-		<tr{!! $i % 2 == 1 ? ' class="tableBg"' : '' !!}>
-			<td style="text-align:center;"><input class="menuBtn" type="checkbox" name="option_menu[{{ $menu->cd }}]" value="1"{{ in_array((string) $menu->cd, $checked, true) ? ' checked' : '' }} /></td>
-
-			<td>{{ (string) $menu->category !== '' ? $menu->category : 'カテゴリ設定無し' }}</td>
-			<td><span style="font-weight:bold;">{{ $menu->name }}</span><div style="padding-left:10px; font-size:90%;">{!! nl2br(e($menu->naiyou)) !!}</div></td>
-			<td><span style="font-weight:bold;">{{ $menu->shoyou_time }}</span>分</td>
+		<tr>
+			<td class="text-center"><input class="menuBtn" type="checkbox" name="option_menu[{{ $menu->cd }}]" value="1"{{ in_array((string) $menu->cd, $checked, true) ? ' checked' : '' }} /></td>
+			<td class="whitespace-nowrap">{{ (string) $menu->category !== '' ? $menu->category : 'カテゴリ設定無し' }}</td>
+			<td><strong>{{ $menu->name }}</strong><div class="pl-2.5 text-sm text-muted">{!! nl2br(e($menu->naiyou)) !!}</div></td>
+			<td class="whitespace-nowrap tnum"><strong>{{ $menu->shoyou_time }}</strong>分</td>
 		</tr>
 @endforeach
-	</table>
+	</x-ui.table>
+</div>
 @endif
 
-	<div class="btnBox">
+	<div class="mt-4 flex justify-center">
 	<input type="hidden" name="act" id="act" value="reg" />
-	<input type="submit" name="enter" id="enter" class="btn" value="確定" />
-
+	<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="確定" icon="check">確定</x-ui.button>
 	</div>
 
 @else
-<p>メニューデータはありません</p>
+<x-ui.empty icon="inbox" title="メニューデータはありません" />
 @endif

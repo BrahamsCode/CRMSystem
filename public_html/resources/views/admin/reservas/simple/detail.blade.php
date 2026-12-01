@@ -62,146 +62,89 @@ function submitRaiten () {
 @endphp
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■予約詳細</p>
-
-<div class="form">
-
-<fieldset>
-<legend>予約情報</legend>
-<table class="tableBox">
-
+<x-ui.card title="予約詳細">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">予約情報</legend>
+<dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 @if ($customer)
-	<tr>
-		<th>会員番号</th>
-		<td>{{ $customer->id }}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">会員番号</dt><dd class="mt-0.5 break-words text-ink">{{ $customer->id }}</dd></div>
 @endif
 
-	<tr>
-		<th>店舗</th>
-		<td>{{ $shopName }}</td>
-	</tr>
-
-	<tr>
-		<th>名前</th>
-		<td>{!! $reservation->user_name !!}</td>
-	</tr>
-
-	<tr>
-		<th>電話番号</th>
-		<td>{!! $reservation->user_tel !!}</td>
-	</tr>
-
-	<tr>
-		<th>メールアドレス</th>
-		<td>{!! $canSeeMail ? $reservation->user_mail : '**********' !!}</td>
-	</tr>
-
-	<tr>
-		<th>予約年月日</th>
-		<td>{{ $at?->format('Y/m/d') }}</td>
-	</tr>
-
-	<tr>
-		<th>時間</th>
-		<td>{{ $at?->format('H:i') }}</td>
-	</tr>
-
+	
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5 break-words text-ink">{{ $shopName }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">名前</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_name !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">電話番号</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->user_tel !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">メールアドレス</dt><dd class="mt-0.5 break-words text-ink">{!! $canSeeMail ? $reservation->user_mail : '**********' !!}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">予約年月日</dt><dd class="mt-0.5 break-words text-ink">{{ $at?->format('Y/m/d') }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">時間</dt><dd class="mt-0.5 break-words text-ink">{{ $at?->format('H:i') }}</dd></div>
 @if ((string) $reservation->reserve_people !== '')
-	<tr>
-		<th>人数</th>
-		<td>{!! $reservation->reserve_people !!}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">人数</dt><dd class="mt-0.5 break-words text-ink">{!! $reservation->reserve_people !!}</dd></div>
 @endif
 
-	<tr>
-		<th>予約内容</th>
-		<td>{!! $categoryName !!}</td>
-	</tr>
-
+	
+	<div><dt class="text-xs font-medium text-muted">予約内容</dt><dd class="mt-0.5 break-words text-ink">{!! $categoryName !!}</dd></div>
 @if ((string) $reservation->reserve_nomination !== '')
-	<tr>
-		<th>指名</th>
-		<td>{{ $staff?->name }}</td>
-	</tr>
+	
+	<div><dt class="text-xs font-medium text-muted">指名</dt><dd class="mt-0.5 break-words text-ink">{{ $staff?->name }}</dd></div>
 @endif
-
-</table>
+</dl>
 </fieldset>
 
-</div>
-
-<form method="post" name="reserve_list" id="reserve_list" class="form mT10" action="{{ route('admin.reservas.simple.index') }}">
+<div class="flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
+<form method="post" name="reserve_list" id="reserve_list" action="{{ route('admin.reservas.simple.index') }}">
 @csrf
-<input type="image" name="reserve_list_btn" id="reserve_list_btn" src="{{ asset('legacy/system/img/btn_back_list_off.gif') }}" value="戻る" />
+<x-ui.button variant="ghost" type="submit" name="reserve_list_btn" id="reserve_list_btn" value="戻る" icon="chevron-left">戻る</x-ui.button>
 <input type="hidden" name="se_flg" id="se_flg" value="1" />
 @foreach ($listParams as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}" />
 @endforeach
 </form>
 
-<div class="btnBox">
-
-<ul>
-
 @if ($flg !== '9' && ! $visited) {{-- 取り消しでなければ --}}
 @if ($canEdit)
-<li style="display: inline;">
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.reservas.simple.create') }}" style="display: inline;">
+<form method="post" name="form1" id="form1" action="{{ route('admin.reservas.simple.create') }}">
 @csrf
 <input type="hidden" name="reserve_cd" id="reserve_cd" value="{{ $reservation->cd }}" />
 <input type="hidden" name="act" id="act" value="up" />
-<input type="submit" name="enter" id="enter" class="btn" value="修正する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="修正する">修正する</x-ui.button>
 </form>
-</li>
 @endif
 
 @if ($canCancel)
-<li style="display: inline;">
-<form method="post" name="form2" id="form2" class="form" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('取り消し')" style="display: inline;">
+<form method="post" name="form2" id="form2" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('取り消し')">
 @csrf
 @foreach ($listParams as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}" />
 @endforeach
 <input type="hidden" name="act" id="act" value="del" />
-<input type="submit" name="enter" id="enter" class="btn" value="取り消し" />
+<x-ui.button variant="danger" type="submit" name="enter" id="enter" value="取り消し">取り消し</x-ui.button>
 </form>
-</li>
 @endif
 @endif
 @if (! $visited) {{-- 来店していなければ --}}
 @if ($flg === '1') {{-- 仮予約の場合 --}}
-<li style="display: inline;">
-<form method="post" name="form3" id="form3" class="form" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('予約確定')" style="display: inline;">
+<form method="post" name="form3" id="form3" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('予約確定')">
 @csrf
 @foreach ($listParams as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}" />
 @endforeach
 <input type="hidden" name="act" id="act" value="kakutei" />
-<input type="submit" name="enter" id="enter" class="btn" value="予約確定" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="予約確定">予約確定</x-ui.button>
 </form>
-</li>
 @endif
 @endif
 @if ($flg === '2' && ! $visited) {{-- 本予約の場合 --}}
-<li style="display: inline;">
-<form method="post" name="form3" id="form4" class="form" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('来店処理')" style="display: inline;">
+<form method="post" name="form3" id="form4" action="{{ route('admin.reservas.simple.status', $reservation->cd) }}" onsubmit="return submitChk('来店処理')">
 @csrf
 @foreach ($listParams as $key => $val)
 	<input type="hidden" name="{{ $key }}" value="{{ $val }}" />
 @endforeach
 <input type="hidden" name="act" id="act" value="visit" />
-<input type="submit" name="enter" id="enter" class="btn" value="来店処理" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" value="来店処理">来店処理</x-ui.button>
 </form>
-</li>
 @endif
-</ul>
-
 </div>
-
-
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

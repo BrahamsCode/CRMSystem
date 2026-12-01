@@ -320,7 +320,7 @@ function send_tab(tabNo, search_cate_cd) {
 @endcan
 
 @if ($popup ?? false)
-<x-ui.button variant="ghost" name="close_window" value="閉じる" onclick="{{ ($isTablet ?? false) ? 'roid.windowClose()' : 'javascript:window.close();' }}">閉じる</x-ui.button>
+<x-ui.button variant="ghost" name="close_window" value="閉じる" :onclick="($isTablet ?? false) ? 'roid.windowClose()' : 'javascript:window.close();'">閉じる</x-ui.button>
 @endif
 </div>
 @endsection

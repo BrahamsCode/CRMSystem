@@ -88,109 +88,81 @@ function deleteHandler( customerCD, innerGroup ) {
 @endsection
 
 @section('content')
-<div>
-<p class="h2Title">■売上データ削除</p>
-@if (! $isMaster)
-&nbsp;<br />
-@else
-<form action="{{ route('admin.ventas.sales.index') }}" method="get" name="shop_select">
-<select name="shop" id="shop" style="margin-bottom: 10px; padding: 1px; border: 1px solid #7F9DB9;">
+<x-ui.card title="売上データ削除">
+@if ($isMaster)
+<form action="{{ route('admin.ventas.sales.index') }}" method="get" name="shop_select" class="mb-4 flex flex-wrap items-center gap-3">
+<select name="shop" id="shop">
 @include('admin.ventas.partials.shop_options', ['selected' => $shopCd])
-</select>&emsp;
-※登録・閲覧したい店舗を選択してください。
+</select>
+<span class="text-sm text-muted">※登録・閲覧したい店舗を選択してください。</span>
 </form>
 @endif
-</div>
 
 @if ($shopCd)
-<div class="contents">
-
-<p class="h3Title">■{{ $shopCd === -1 ? '全店舗用' : $shopName }}</p>
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.ventas.sales.index') }}">
+<x-ui.section :title="$shopCd === -1 ? '全店舗用' : $shopName" :level="3">
+<form method="post" name="form1" id="form1" action="{{ route('admin.ventas.sales.index') }}">
 @csrf
 <input type="hidden" name="shop" value="{{ $shopCd }}" />
 
-<fieldset>
-<legend>検索条件</legend>
-
-<table class="tableBox">
-
-	<tr>
-	<th style="width:15%"><label for="data1">登録日時</label></th>
-	<td><input type="text" name="date1" id="date1" class="inputM" value="{{ $filters['date1'] }}" />
-	&nbsp;～&nbsp;
-	<input type="text" name="date2" id="date2" class="inputM" value="{{ $filters['date2'] }}" />
-	<br />例)2012/01/01～2012/02/29
-	</td>
-	</tr>
-
-	<tr>
-	<th style="width:15%"><label for="shop">スタッフ名</label></th>
-	<td>
-	<select name="staff" id="staff" style="padding: 1px; border: 1px solid #7F9DB9;">
-	<option value="">▼スタッフ選択</option>
-	@foreach ($staffOptions as $staff)
-	<option value="{{ $staff->cd }}"@if ((string) $staff->cd === $filters['staff']) selected="selected"@endif>{{ $staff->name }}</option>
-	@endforeach
-	</select>
-	</td>
-	</tr>
-
-</table>
-
+<fieldset class="min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">検索条件</legend>
+<x-ui.toolbar>
+<x-ui.field label="登録日時" for="date1" help="例)2012/01/01～2012/02/29">
+<div class="flex items-center gap-2"><input type="text" name="date1" id="date1" class="inputM" value="{{ $filters['date1'] }}" /><span>～</span><input type="text" name="date2" id="date2" class="inputM" value="{{ $filters['date2'] }}" /></div>
+</x-ui.field>
+<x-ui.field label="スタッフ名" for="staff">
+<select name="staff" id="staff">
+<option value="">▼スタッフ選択</option>
+@foreach ($staffOptions as $staff)
+<option value="{{ $staff->cd }}"@if ((string) $staff->cd === $filters['staff']) selected="selected"@endif>{{ $staff->name }}</option>
+@endforeach
+</select>
+</x-ui.field>
+<x-slot:actions>
+<x-ui.button variant="primary" type="submit" name="search" id="search" value="この条件で検索する" icon="search">この条件で検索する</x-ui.button>
+</x-slot:actions>
+</x-ui.toolbar>
 </fieldset>
-
-<div class="btnBox">
-<input type="submit" name="search" id="search" class="btn btnStyleM" value="この条件で検索する" />
-</div>
-
 </form>
-
 <div id="result"> </div>
+</x-ui.section>
+@endif
+</x-ui.card>
 
-<!-- / .contents --></div>
-
-<div class="contents">
-
-<p class="h2Title">■検索結果</p>
-
-<div class="form">
-
+@if ($shopCd)
+<x-ui.card title="検索結果" flush>
 @if ($paginator && $paginator->count() > 0)
-<table class="tableBox2">
-
-<tr>
-<th style="width: 8.5em;">登録日時</th>
-<th style="width: 5.5em;">顧客ID</th>
-<th>顧客名</th>
-<th style="width: 8.5em;">金額</th>
-<th>スタッフ名</th>
-<th style="width: 4em;">&nbsp;</th>
-</tr>
-
+<x-ui.table>
+<x-slot:head><tr>
+<th scope="col">登録日時</th>
+<th scope="col">顧客ID</th>
+<th scope="col">顧客名</th>
+<x-ui.th numeric>金額</x-ui.th>
+<th scope="col">スタッフ名</th>
+<th scope="col"><span class="sr-only">削除</span></th>
+</tr></x-slot:head>
 @foreach ($paginator as $i => $row)
-<tr @if ($i % 2 == 0) class="tableBg" @endif>
-<td>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d h:i') }}</td>
-<td>{{ $row->id }}</td>
+@php $deleteJs = 'deleteHandler(' . \Illuminate\Support\Js::from((string) (int) $row->tb_customer_cd) . ',' . \Illuminate\Support\Js::from((string) (int) $row->category_inner_group) . ')'; @endphp
+<tr>
+<td class="tnum whitespace-nowrap">{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d h:i') }}</td>
+<td class="tnum">{{ $row->id }}</td>
 <td>{{ $row->name }}</td>
-<td>{{ number_format((float) $row->float_data) }}円</td>
+<td class="is-num tnum whitespace-nowrap">{{ number_format((float) $row->float_data) }}円</td>
 <td>{{ $row->staff_name }}</td>
-<td align="center">
-<input class="btn btnStyle" type="button" value="削除" onclick="deleteHandler({{ \Illuminate\Support\Js::from((string) (int) $row->tb_customer_cd) }},{{ \Illuminate\Support\Js::from((string) (int) $row->category_inner_group) }})" /></td>
+<td class="text-right">
+<x-ui.button size="sm" variant="danger" icon="trash" value="削除" :onclick="$deleteJs">削除</x-ui.button></td>
 </tr>
 @endforeach
+</x-ui.table>
 
-</table>
-
-<ul class="btnBox2">
+<div class="px-5 pb-4">
 @include('admin.ventas.partials.page_control', [
     'pageUrl' => fn (int $p) => route('admin.ventas.sales.index', [
         'page' => $p, 'shop' => $shopCd, 'date1' => $filters['date1'], 'date2' => $filters['date2'],
         'staff' => $filters['staff'], 'kensu' => $paginator->perPage(),
     ]),
 ])
-</ul>
+</div>
 
 <form method="post" name="form_delete" id="form_delete" class="displayNone" action="{{ route('admin.ventas.sales.destroy') }}">
 @csrf
@@ -204,11 +176,8 @@ function deleteHandler( customerCD, innerGroup ) {
 </form>
 
 @else
-<div>履歴がありません。</div>
+<x-ui.empty icon="receipt" title="履歴がありません。" />
 @endif
-
-</div>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endif
 @endsection

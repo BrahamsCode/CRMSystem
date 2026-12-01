@@ -29,15 +29,5 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $heading }}</p>
-
-@if ($boxClass === 'textCenter')
-<p class="textCenter"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $alt }}" /><br />{{ $message }}</p>
-@else
-<div class="center"><p><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $alt }}" />
-<br />{{ $message }}</p></div>
-@endif
-
-<!-- / .contents --></div>
+@include('admin.clientes.partials.processing-card', ['title' => $heading, 'message' => $message])
 @endsection

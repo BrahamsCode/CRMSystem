@@ -25,7 +25,6 @@
 <style type="text/css">
 
 #container {
-	min-width: 500px;
 	position:fixed;
 	top:0;
 	bottom:0;
@@ -239,75 +238,87 @@ function selectCheckBox(){
 
 @section('content')
 @if ($isIpad)
-<style>#ipad_window_close { cursor: pointer; }</style>
-<div style="text-align:right;margin-bottom:15px">
-	<button id="ipad_window_close" ontouchstart="window.opener.location.reload();window.close();">閉じる</button>
+<div class="mb-4 text-right">
+	<x-ui.button id="ipad_window_close" ontouchstart="window.opener.location.reload();window.close();">閉じる</x-ui.button>
 </div>
 @endif
 
-<div class="contents">
+<x-ui.card>
 
-<form class="form" action="{{ route('admin.reservas.calendar-select') }}" method="get" name="form1" onsubmit="return submitChk()">
-<table class="tableBox">
-	<tr>
-		<th style="width:25%;">会員</th>
-		<td><span id="kaiin_name"></span><input type="button" name="kaiin_btn" id="kaiin_btn" value="会員検索" /><input type="hidden" id="kaiin" name="kaiin" value="" /></td>
-	</tr>
+<form action="{{ route('admin.reservas.calendar-select') }}" method="get" name="form1" onsubmit="return submitChk()">
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">会員</div>
+		<div><span id="kaiin_name"></span><x-ui.button size="sm" name="kaiin_btn" id="kaiin_btn" value="会員検索" icon="search" class="ml-2">会員検索</x-ui.button><input type="hidden" id="kaiin" name="kaiin" value="" /></div>
+	</div>
 
-	<tr class="NoMemberTR">
-		<th>お名前</th>
-		<td><input type="text" name="name" value="{{ $input['name'] ?? '' }}" class="inputM NoMember" />様</td>
-	</tr>
+
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">お名前</div>
+		<div><input type="text" name="name" value="{{ $input['name'] ?? '' }}" class="inputM NoMember" />様</div>
+	</div>
+</div>
+
 
 @if (($koumoku['name_kana']['koumoku_disp'] ?? '') == '1')
-	<tr class="NoMemberTR">
-		<th>{{ $koumoku['name_kana']['tb_koumoku_name'] }}</th>
-		<td><input type="text" name="name_kana" value="{{ $input['name_kana'] ?? '' }}" class="inputM NoMember" /></td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['name_kana']['tb_koumoku_name'] }}</div>
+		<div><input type="text" name="name_kana" value="{{ $input['name_kana'] ?? '' }}" class="inputM NoMember" /></div>
+	</div>
+</div>
+
 @endif
 
 @if (($koumoku['tel']['koumoku_disp'] ?? '') == '1')
-	<tr class="NoMemberTR">
-		<th>{{ $koumoku['tel']['tb_koumoku_name'] }}</th>
-		<td><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" /></td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['tel']['tb_koumoku_name'] }}</div>
+		<div><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" onKeyPress="return numbersonly(this, event)" /></div>
+	</div>
+</div>
+
 @endif
 
 @if (($koumoku['people']['koumoku_disp'] ?? '') == '1')
-	<tr class="">
-		<th>{{ $koumoku['people']['tb_koumoku_name'] }}</th>
-		<td><input type="number" min="1" name="people" value="{{ $people }}" class="inputM" style="ime-mode:disabled;" onKeyPress="return numbersonly(this, event)" /></td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['people']['tb_koumoku_name'] }}</div>
+		<div><input type="number" min="1" name="people" value="{{ $people }}" class="inputM" onKeyPress="return numbersonly(this, event)" /></div>
+	</div>
+
 @endif
 
 @if (($koumoku['mark']['koumoku_disp'] ?? '') == '1')
-	<tr class="">
-		<th>{{ $koumoku['mark']['tb_koumoku_name'] }}</th>
-		<td><input type="text" name="mark" value="{{ $input['mark'] ?? '' }}" class="inputM" /></td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['mark']['tb_koumoku_name'] }}</div>
+		<div><input type="text" name="mark" value="{{ $input['mark'] ?? '' }}" class="inputM" /></div>
+	</div>
+
 @endif
 
 @if (($koumoku['mail']['koumoku_disp'] ?? '') == '1')
-	<tr class="NoMemberTR">
-		<th>{{ $koumoku['mail']['tb_koumoku_name'] }}</th>
-		<td><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" style="ime-mode:disabled;" /></td>
-	</tr>
+	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $koumoku['mail']['tb_koumoku_name'] }}</div>
+		<div><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" /></div>
+	</div>
+</div>
+
 @endif
 
 
 @foreach ($freeFields as $n => $field)
-	<tr>
-		<th>{{ $field['tb_koumoku_name'] }}</th>
-		<td>
-			<input type="text" name="free_koumoku[{{ $n }}]" value="{{ $input['free_koumoku'][$n] ?? '' }}" class="inputM" ref="{{ $field['tb_koumoku_name'] }}" />
-		</td>
-	</tr>
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $field['tb_koumoku_name'] }}</div>
+		<div><input type="text" name="free_koumoku[{{ $n }}]" value="{{ $input['free_koumoku'][$n] ?? '' }}" class="inputM" ref="{{ $field['tb_koumoku_name'] }}" /></div>
+	</div>
+
 @endforeach
 
-	<tr>
-		<th>{{ $staffWord }}を選択</th>
-		<td>
-@if (! $isMaster)
+		<div>
+		<div class="mb-1 block text-xs font-medium text-muted">{{ $staffWord }}を選択</div>
+		<div>@if (! $isMaster)
 			{{ $sessionShopName }}<input type="hidden" name="shop" id="shop" value="{{ $sessionShopCd }}" />
 @else
 			<select name="shop" id="shop">
@@ -320,21 +331,19 @@ function selectCheckBox(){
 			&emsp;&emsp;
 			<select name="staff" id="staff">
 				<option value="">店舗を選択して下さい</option>
-			</select>
-		</td>
-	</tr>
-</table>
+			</select></div>
+	</div>
 
-<div id="mess" style="display:none;text-align:center;background:#FFFF00;color:red;margin:5px;"></div>
+</div>
 
-<div id="menu" style="text-align:center;">
+<div id="mess" class="my-3 hidden rounded-ctl bg-warning-soft p-2 text-center font-semibold text-danger"></div>
+
+<div id="menu" class="mt-4 text-center">
 </div>
 
 <input type="hidden" name="td" value="{{ $input['td'] ?? '' }}" />
 <input type="hidden" name="kijun_time" value="{{ $kijunTime }}" />
 
 </form>
-
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

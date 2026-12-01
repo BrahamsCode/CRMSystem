@@ -44,24 +44,21 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-
-<p class="h2Title">■売上データ作成</p>
-@if (! $isMaster)
-&nbsp;<br />
-@else
-<form action="{{ route('admin.ventas.sales.create') }}" method="get" name="shop_select">
-<select name="shop" id="shop" style="margin-bottom: 10px; padding: 1px; border: 1px solid #7F9DB9;">
+<x-ui.card title="売上データ作成">
+@if ($isMaster)
+<form action="{{ route('admin.ventas.sales.create') }}" method="get" name="shop_select" class="mb-4 flex flex-wrap items-center gap-3">
+<select name="shop" id="shop">
 @include('admin.ventas.partials.shop_options', ['selected' => $shopCd])
-</select>&emsp;
-※登録・閲覧したい店舗を選択してください。
+</select>
+<span class="text-sm text-muted">※登録・閲覧したい店舗を選択してください。</span>
 </form>
 @endif
 
 @if ($shopCd)
 <div id="karteForm">
-<input type="button" onclick="window.open('{{ route('admin.ventas.sales.form', ['shop' => $shopCd]) }}', '売上データ作成', 'menubar=no, toolbar=no, scrollbars=yes');" name="karteFormOpen" id="karteFormOpen" class="btn btnStyleM" value="　　売上データ作成フォームを開く　　" />
+@php $formOpenJs = 'window.open(' . \Illuminate\Support\Js::from(route('admin.ventas.sales.form', ['shop' => $shopCd])) . ", '売上データ作成', 'menubar=no, toolbar=no, scrollbars=yes');"; @endphp
+<x-ui.button variant="primary" size="lg" icon="receipt" :onclick="$formOpenJs" name="karteFormOpen" id="karteFormOpen" value="　　売上データ作成フォームを開く　　">売上データ作成フォームを開く</x-ui.button>
 <!--■□■ /#karteForm ■□■--></div>
 @endif
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection
