@@ -133,7 +133,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/reports/model2` | 【項目】集計 (model2) | popup / informe | — | no | P2 || tanda 3d |
 | `admin/clientes/reports/point2` | 【ポイント】集計結果 | popup / informe | `ui.datepicker-ja.js`; inline: #kikan_type_input #kikan_type_input1; datepicker | sí: width 500px fijo, 17 col | P2 || tanda 3d |
 | `admin/clientes/reports/visit-csv` | csv出力管理画面 (来店履歴抽出) | popup / informe | `jquery.colorbox.js`; `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; colorbox, datepicker | no | P2 || tanda 3d |
-| `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 |  |
+| `admin/clientes/statistics/index` | 顧客情報集計 | popup / informe | document.form_search | no | P2 || tanda 3d |
 | `admin/clientes/tabs/custom` | ficha: pestaña de 顧客追加情報カテゴリ | ficha (pestaña) | tabs | no | P2 || tanda 3b |
 | `admin/clientes/tabs/tab10` | ficha: スタンプ | ficha (pestaña) | inline: #stamp_qty | no | P2 || tanda 3a |
 | `admin/clientes/tabs/tab11` | ficha: 購買履歴 | ficha (pestaña) | inline: #koubaiKekkaResult #memo_value #nextRireki #popUpDialog #pos_tenpo #sendDataForm #tb_customer_sub_cd; .item_memo .ui-dialog-titlebar-close; dialog, jAlert | sí: 11 col | P2 || tanda 3c |
@@ -230,10 +230,10 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/clientes/reports/partials/type-links` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | no || tanda 3d |
 | `admin/clientes/reports/partials/visit-search-form` | admin/clientes/reports/kaikei, admin/clientes/reports/model1, admin/clientes/reports/model2 | — | sí: width 500px fijo || tanda 3d |
 | `admin/clientes/settings/pager` | admin/clientes/custom-categories/index, admin/clientes/custom-fields/index | — | no |  |
-| `admin/clientes/statistics/partials/age-bar` | admin/clientes/statistics/index | — | no |  |
-| `admin/clientes/statistics/partials/age-list-small` | admin/clientes/statistics/partials/cell | — | no |  |
-| `admin/clientes/statistics/partials/cell` | admin/clientes/statistics/index | — | no |  |
-| `admin/clientes/statistics/partials/sex-bar` | admin/clientes/statistics/index, admin/clientes/statistics/partials/cell | — | no |  |
+| `admin/clientes/statistics/partials/age-bar` | admin/clientes/statistics/index | — | no || tanda 3d |
+| `admin/clientes/statistics/partials/age-list-small` | admin/clientes/statistics/partials/cell | — | no || tanda 3d |
+| `admin/clientes/statistics/partials/cell` | admin/clientes/statistics/index | — | no || tanda 3d |
+| `admin/clientes/statistics/partials/sex-bar` | admin/clientes/statistics/index, admin/clientes/statistics/partials/cell | — | no || tanda 3d |
 | `admin/clientes/tabs/_custom-fields` | admin/clientes/tabs/custom, admin/clientes/tabs/tab9 | — | no |  |
 | `admin/reservas/partials/customer_bar` | admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
 | `admin/reservas/partials/free_yoyaku_rank` | AJAX en admin/reservas/free_yoyaku | — | no | S3 (préstamo): 8584f38 |
@@ -318,3 +318,4 @@ Tanda 3d (P2, 集計ツール):
 - S3 (préstamo): entries (入退室一覧), custom-records (顧客登録情報) y ventas/reports/staff (スタッフ別集計) 3564cdf; ya no cargan stafftotal.css ni jquery.alerts.css.
 
 Corrida de grupo (turno de S0, 2026-12-01, sobre 968e726): Customers + Reservations + Sales + ClientesRecorridoTest + UiModernaArquitecturaTest, 337 en verde (9514 aserciones, 554 s).
+- `statistics/index` (顧客情報集計) y sus parciales: barras flex sin el `<style>` legacy (en línea solo el ancho % y el color de la paleta), tarjetas por año o grupo en rejilla, y buscador en rejilla. Usado: 県別 (47 grupos), 1440/390 sin scroll horizontal.
