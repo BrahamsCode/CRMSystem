@@ -1,28 +1,35 @@
 {{--
-    Resultado del 会員検索 del colorbox de カード管理 (legacy: system/category7/felica/ajax_search_kaiin.php).
+    Resultado del 会員検索 de カード管理 (legacy: system/category7/felica/ajax_search_kaiin.php), dentro de #result
+    del x-ui.modal «kaiin-search».
       $members  Collection<Customer>|null  socios 本登録 de la tienda (máx. 200), con kaishamei; null sin tienda
     Al hacer clic llama a setMember(cd, '【id】  name') de cards.blade.php (texto pasado con Js::from).
 --}}
 @php($max = $members?->count())
-<p><span class="attention">{{ $max }}件</span>ヒット（MAX200件まで）</p>
+<p class="cnt-hits"><strong>{{ $max }}件</strong>ヒット（MAX200件まで）</p>
 
-<table class="tableBox2" style="width:95%;overflow:auto;table-layout:fixed;">
 @if ($max)
-<tr style="line-height:15px;">
-<th width="15%" style="line-height:15px;">ID</th>
-<th width="30%" style="line-height:15px;">店舗</th>
-<th width="40%" style="line-height:15px;">名前</th>
-<th width="15%" style="line-height:15px;">生年月日</th>
+<div class="ui-table-wrap">
+<table class="ui-table cnt-pick">
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">店舗</th>
+<th scope="col">名前</th>
+<th scope="col">生年月日</th>
 </tr>
+</thead>
+<tbody>
 @foreach ($members as $member)
-<tr style="line-height:15px;cursor:pointer;" onclick="setMember({{ (int) $member->cd }}, {{ \Illuminate\Support\Js::from('【' . $member->id . '】  ' . $member->name) }});">
-<td style="line-height:15px;">{{ $member->id }}</td>
-<td style="line-height:15px;">{{ $member->kaishamei }}</td>
-<td style="line-height:15px;">{{ $member->name }}</td>
-<td style="line-height:15px;">{{ $member->kojin_birth }}</td>
+<tr tabindex="0" onclick="setMember({{ (int) $member->cd }}, {{ \Illuminate\Support\Js::from('【' . $member->id . '】  ' . $member->name) }});" onkeydown="if (event.key === 'Enter') this.click();">
+<td>{{ $member->id }}</td>
+<td>{{ $member->kaishamei }}</td>
+<td>{{ $member->name }}</td>
+<td>{{ $member->kojin_birth }}</td>
 </tr>
 @endforeach
-@else
-<p>データが見つかりませんでした</p>
-@endif
+</tbody>
 </table>
+</div>
+@else
+<x-ui.empty icon="search" title="データが見つかりませんでした" />
+@endif

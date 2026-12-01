@@ -41,7 +41,6 @@ function kensuSet(parts){
 @php
     $page = $programs->currentPage();
 @endphp
-@include('admin.terminales.partials.sub-navi', ['family' => 'programs'])
 
 <form method="post" name="form_search" id="form_search" class="movie_programNone" action="{{ route('admin.terminales.signage-programs.index') }}">
 @csrf
@@ -49,55 +48,44 @@ function kensuSet(parts){
 <input type="hidden" name="page" id="page" value="1" />
 </form>
 
-
-<div class="contents">
-
-<p class="h2Title">■放映プログラム管理 </p>
+<div class="cnt-page">
+<x-ui.page-header title="放映プログラム管理">
+<x-slot:actions>
+@include('admin.terminales.partials.sub-navi', ['family' => 'programs'])
+</x-slot:actions>
+</x-ui.page-header>
 
 @if ($programs->count() > 0)
+<x-ui.card :description="$programs->total() . '件の該当結果がありました。'" flush>
+<x-slot:actions>
 @include('admin.terminales.partials.kensu-select', ['kensu' => $kensu])
-
-<p><span class="attention">{{ $programs->total() }}件</span>の該当結果がありました。</p>
-
-<table class="tableBox2">
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <!--<th>ID</th>-->
-    <th>ID</th>
-    <th>番組名</th>
-    <th>システム</th>
-    <th>メモ</th>
-    <th>&nbsp;</th>
-  <!--  <th>並び</th>-->
+    <th scope="col" class="is-num">ID</th>
+    <th scope="col">番組名</th>
+    <th scope="col">システム</th>
+    <th scope="col">メモ</th>
+    <th scope="col"><span class="sr-only">詳細</span></th>
   </tr>
-
+</x-slot:head>
 @foreach ($programs as $program)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
   <tr>
-@endif
-
-    <td>{{ $program->cd }}</td>
+    <td class="is-num">{{ $program->cd }}</td>
     <td>{{ $program->name }}</td>
     <td>{{ $program->disp_conf == '1' ? 'ユーザ設定「放映プログラム」' : ($program->disp_conf == '2' ? 'システム内蔵「出力画面」' : '') }}</td>
-    <td align="center">{{ $program->comment }}</td>
-    <td align="center">
-	<ul>
-	<li><a href="{{ route('admin.terminales.signage-programs.show', [$program->cd, 'page' => $page, 'kensu' => $kensu]) }}"><img src="{{ asset('legacy/system/img/icon_syosai.gif') }}" width="40" height="40" alt="詳細" /></a></li>
-	</ul>
-    </td>
+    <td class="cnt-clip">{{ $program->comment }}</td>
+    <td><x-ui.button size="sm" icon="search" :href="route('admin.terminales.signage-programs.show', [$program->cd, 'page' => $page, 'kensu' => $kensu])">詳細</x-ui.button></td>
 {{-- Columna 並び (▲▼) comentada en el legacy --}}
   </tr>
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 
-<ul class="btnBox2">
 @include('admin.terminales.partials.pagination', ['paginator' => $programs, 'baseUrl' => route('admin.terminales.signage-programs.index')])
-</ul>
-
 @else
-放映プログラム管理データはありません。
+<x-ui.card><x-ui.empty icon="inbox" title="放映プログラム管理データはありません。" /></x-ui.card>
 @endif
-
-<!-- / .contents --></div>
+</div>
 @endsection

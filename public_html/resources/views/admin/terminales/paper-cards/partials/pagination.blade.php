@@ -1,6 +1,6 @@
 {{--
-    Paginación de card_signage/cPageControl.php: como la de page_control.php pero con los textos 前へ / 次へ
-    (sin imágenes). Imprime solo los <li>.
+    Paginación de card_signage/cPageControl.php: como la de page_control.php pero con los textos 前へ / 次へ,
+    con el estilo de x-ui.pager. Pinta el <nav class="ui-pager"> completo (antes, los <li> de <ul class="btnBox2">).
 
     Parámetros:
       $paginator   LengthAwarePaginator
@@ -12,19 +12,24 @@
     $pcMaxPage = $paginator->lastPage();
     $pcKensu = $paginator->perPage();
     $pcUrl = fn (int $n): string => $baseUrl . '?' . http_build_query(array_merge(['page' => $n, 'kensu' => $pcKensu], $extraQuery ?? []));
+    $pcBack = $pcPage != 1 && $pcKensu < $paginator->total();
 @endphp
-@if ($pcPage != 1 && $pcKensu < $paginator->total())
-<li class="btn"><a href="{{ $pcUrl($pcPage - 1) }}">前へ</a></li>
+@if ($pcBack || $pcMaxPage > 1)
+<nav class="ui-pager" aria-label="ページ">
+@if ($pcBack)
+<a href="{{ $pcUrl($pcPage - 1) }}" rel="prev"><x-ui.icon name="chevron-left" :size="16" />前へ</a>
 @endif
 @if ($pcMaxPage > 1)
 @for ($pcLink = max(1, $pcPage - 5); $pcLink <= min($pcMaxPage, $pcPage + 5); $pcLink++)
 @if ($pcLink == $pcPage)
-<li class="now"><b>{{ $pcLink }}</b></li>
+<span aria-current="page">{{ $pcLink }}</span>
 @else
-<li><a href="{{ $pcUrl($pcLink) }}">{{ $pcLink }}</a></li>
+<a href="{{ $pcUrl($pcLink) }}">{{ $pcLink }}</a>
 @endif
 @endfor
 @endif
 @if ($pcPage < $pcMaxPage)
-<li class="btn"><a href="{{ $pcUrl($pcPage + 1) }}">次へ</a></li>
+<a href="{{ $pcUrl($pcPage + 1) }}" rel="next">次へ<x-ui.icon name="chevron-right" :size="16" /></a>
+@endif
+</nav>
 @endif

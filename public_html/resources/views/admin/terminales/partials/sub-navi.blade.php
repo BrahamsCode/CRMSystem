@@ -10,9 +10,11 @@
                             materials: ['page' => '', 'kensu' => int, 'display_cd' => int]
 
     El texto del enlace al listado es 検索・一覧 en materiales y 一覧 en el resto (igual que el legacy).
+    UI moderna (paso 1, S4): dos botones para el slot «actions» de x-ui.page-header (mismas URL).
 --}}
 @php
     $subNaviRoute = 'admin.terminales.signage-' . $family;
     $subNaviListLabel = $family === 'materials' ? '検索・一覧' : '一覧';
 @endphp
-<a href="{{ route($subNaviRoute . '.create', $createQuery ?? []) }}">新規追加</a> / <a href="{{ route($subNaviRoute . '.index', $listQuery ?? ['page' => '']) }}">{{ $subNaviListLabel }}</a>
+<x-ui.button icon="layers" :href="route($subNaviRoute . '.index', $listQuery ?? ['page' => ''])">{{ $subNaviListLabel }}</x-ui.button>
+<x-ui.button variant="primary" icon="plus" :href="route($subNaviRoute . '.create', $createQuery ?? [])">新規追加</x-ui.button>

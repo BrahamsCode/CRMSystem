@@ -1,0 +1,672 @@
+/*
+ * Pantallas de contenido y terminales (S4, paso 1 de la UI moderna): admin/mypage, admin/terminales y la gestión
+ * de signage/. Solo lo que los componentes x-ui.* no cubren; prefijo cnt-. Medidas en px (UI-MODERNA.md §1).
+ */
+@layer components {
+    .cnt-page,
+    .cnt-page * {
+        box-sizing: border-box;
+    }
+    .cnt-page {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 100%;
+        text-align: left;
+    }
+    .cnt-page > form {
+        margin: 0;
+    }
+    /* El reset del puente centra div/table con margin: auto: dentro de las pantallas migradas, sin margen
+       (si no, los elementos de rejilla y flex se encogen y se descentran) */
+    :where(.cnt-page) :where(div, table, section, form, ul, ol, dl) {
+        margin: 0;
+    }
+    /* Contenedores que rellena el JS (#result de control.php…): sin hueco mientras están vacíos */
+    .cnt-page > :is(#result, #toolTip, #qrDialog):empty {
+        display: none;
+    }
+
+    /* Una tabla que ocupa toda la tarjeta (card flush) no repite el borde de la tarjeta */
+    .ui-card__body--flush > .ui-table-wrap {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* Grupos de radios / casillas en línea */
+    .cnt-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        min-height: 38px;
+        align-items: center;
+    }
+
+    /* 表示件数 en las acciones de la tarjeta */
+    .crm-kensu {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+    .crm-kensu .ui-field__label {
+        margin: 0;
+        white-space: nowrap;
+    }
+    .crm-kensu .ui-select {
+        width: auto;
+        min-width: 72px;
+    }
+
+    /* Texto libre largo en una celda (メモ, 内容) */
+    .cnt-clip {
+        min-width: 160px;
+        max-width: 360px;
+        overflow-wrap: anywhere;
+    }
+    .cnt-nowrap {
+        white-space: nowrap;
+    }
+    .cnt-loading {
+        text-align: center;
+        color: var(--crm-muted);
+    }
+    .cnt-hits {
+        margin: 0 0 12px;
+        color: var(--crm-muted);
+        font-size: 13px;
+    }
+    .cnt-hits strong {
+        color: var(--crm-ink);
+    }
+
+    /* Socio de la fila (ICカード) */
+    .cnt-member {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 180px;
+    }
+
+    /* Selectores en tablas: anchos razonables */
+    .ui-table .ui-select,
+    .ui-table .ui-input {
+        min-width: 120px;
+    }
+
+    /* Buscador dentro de un modal */
+    .cnt-modal-search {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .cnt-modal-search .ui-field {
+        flex: 1 1 160px;
+        margin: 0;
+    }
+    .cnt-modal-result {
+        max-height: 50vh;
+        overflow: auto;
+    }
+
+    /* Formularios */
+    .cnt-static {
+        margin: 0;
+        padding: 8px 0;
+    }
+    .cnt-date,
+    .cnt-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .cnt-date .ui-select {
+        width: auto;
+        min-width: 84px;
+    }
+    .cnt-inline .ui-select {
+        width: auto;
+    }
+    .cnt-inline .ui-input {
+        flex: 1 1 200px;
+        width: auto;
+        min-width: 0;
+    }
+    .cnt-prefix {
+        color: var(--crm-muted);
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+    }
+    .cnt-thumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .cnt-thumb:empty {
+        display: none;
+    }
+    .cnt-thumb img {
+        max-width: 240px;
+        height: auto;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+    }
+    /* Botón de AjaxUpload (#photo, #photo2): ancho de su texto */
+    .ui-field > :is(#photo, #photo2) {
+        align-self: flex-start;
+        width: auto;
+    }
+    .cnt-muted {
+        color: var(--crm-muted);
+        font-size: 12px;
+    }
+
+    /* Celda con imagen + texto (オススメ, 求人) */
+    .cnt-article {
+        display: flex;
+        gap: 10px;
+        min-width: 220px;
+        max-width: 420px;
+        max-height: 160px;
+        overflow-y: auto;
+    }
+    .cnt-article__img img {
+        display: block;
+        border-radius: var(--crm-radius-ctl);
+    }
+    .cnt-article__body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Botones de fila */
+    .cnt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    /* Contenido de los diálogos jQuery UI (ペーパーサイネージ 詳細 y QR) */
+    .cnt-dialog,
+    .cnt-dialog * {
+        box-sizing: border-box;
+    }
+    .cnt-dialog {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 4px;
+        text-align: left;
+    }
+    .cnt-dialog__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--crm-muted);
+    }
+    .cnt-dialog__head .ui-field__label {
+        margin: 0;
+    }
+    .cnt-dialog__head .ui-select {
+        width: auto;
+    }
+    .cnt-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .cnt-qr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+    .cnt-qr a {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+    .cnt-qr p {
+        margin: 0;
+    }
+
+    /* Huecos de archivo (放映ファイル: 5 imágenes, FLV, SWF) */
+    .cnt-files {
+        display: grid;
+        gap: 10px;
+    }
+    .cnt-file {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface-2);
+    }
+    .cnt-file__num {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: var(--crm-accent-soft);
+        color: var(--crm-accent-soft-fg);
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .cnt-file__img {
+        max-width: 120px;
+        max-height: 96px;
+        border-radius: var(--crm-radius-ctl);
+    }
+    .cnt-file__body {
+        display: flex;
+        flex: 1 1 260px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        min-width: 0;
+    }
+    .cnt-file__body input[type='file'] {
+        flex: 1 1 220px;
+        min-width: 0;
+        height: auto;
+        padding: 6px;
+    }
+    .cnt-w-num {
+        width: 72px;
+    }
+    .cnt-swf {
+        display: grid;
+        place-items: center;
+        width: 300px;
+        max-width: 100%;
+        height: 200px;
+        margin-bottom: 8px;
+        border-radius: var(--crm-radius-ctl);
+        background: #000;
+        color: #fff;
+        font-family: ui-monospace, monospace;
+    }
+
+    /* Fichas (詳細): etiqueta | valor */
+    .cnt-dl {
+        display: grid;
+        margin: 0;
+    }
+    .cnt-dl > div {
+        display: grid;
+        grid-template-columns: minmax(120px, 200px) 1fr;
+        gap: 4px 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--crm-line);
+    }
+    .cnt-dl > div:last-child {
+        border-bottom: 0;
+    }
+    .cnt-dl dt {
+        color: var(--crm-muted);
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .cnt-dl dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+        .cnt-dl > div {
+            grid-template-columns: 1fr;
+        }
+    }
+    .cnt-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .cnt-gallery img {
+        max-width: 150px;
+        height: auto;
+        border-radius: var(--crm-radius-ctl);
+        border: 1px solid var(--crm-line);
+    }
+
+    /* Pantalla intermedia 登録中です。/ 削除中です。 */
+    .cnt-processing {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 24px 0;
+        color: var(--crm-muted);
+    }
+    .cnt-processing p {
+        margin: 0;
+    }
+    .cnt-spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--crm-line);
+        border-top-color: var(--crm-accent);
+        border-radius: 999px;
+        animation: cnt-spin 0.8s linear infinite;
+    }
+    @keyframes cnt-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cnt-spinner {
+            animation: none;
+        }
+    }
+
+    /* Pie de tarjeta con un botón a la izquierda (一覧へ戻る) y formularios en línea */
+    .ui-card__foot > form {
+        display: inline-flex;
+        margin: 0;
+    }
+    .ui-card__foot > .cnt-footer-start {
+        margin-right: auto;
+    }
+    .cnt-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* プレビュー / データ編集 en un modal con iframe */
+    .cnt-preview-frame {
+        width: 100%;
+        max-height: 75vh;
+        border-radius: var(--crm-radius-ctl);
+        overflow: hidden;
+        background: #000;
+    }
+    .cnt-preview-frame iframe,
+    .cnt-popup-frame iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .cnt-popup-frame {
+        height: min(70vh, 640px);
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        overflow: hidden;
+    }
+
+    /* 放映プログラム 新規登録 / 修正: form1 y form2 hermanos en una rejilla */
+    .cnt-program {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+    }
+    .cnt-program > form {
+        display: contents;
+    }
+    .cnt-program__main,
+    .cnt-program__buttons {
+        grid-column: 1 / -1;
+    }
+    .cnt-program__left {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+    }
+    .cnt-program__right {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+    }
+    .cnt-program__buttons {
+        grid-row: 3;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .cnt-program__buttons > form {
+        margin: 0;
+    }
+    @media (max-width: 900px) {
+        .cnt-program {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .cnt-program__left,
+        .cnt-program__right {
+            grid-column: 1;
+            grid-row: auto;
+        }
+        .cnt-program__buttons {
+            grid-row: auto;
+        }
+    }
+    .cnt-actions-set {
+        display: grid;
+        gap: 12px;
+    }
+    .cnt-subsection {
+        display: grid;
+        gap: 6px;
+        padding: 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+    }
+    .cnt-subsection .ui-field__label {
+        margin: 4px 0 0;
+    }
+    .cnt-checklist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+    }
+    .cnt-picker {
+        height: 100%;
+    }
+    .cnt-picker__box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 520px;
+        padding: 12px;
+        overflow-y: auto;
+        border: 0;
+        background: transparent;
+    }
+    .cnt-picker__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .cnt-picker__head .ui-icon {
+        width: auto;
+        height: auto;
+        text-indent: 0;
+        background: none;
+    }
+    .cnt-picker__search {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 8px;
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface-2);
+    }
+    .cnt-picker__search .ui-field__label {
+        margin: 0;
+    }
+    .cnt-picker__search .ui-select,
+    .cnt-picker__search .ui-input {
+        flex: 1 1 120px;
+        width: auto;
+        min-width: 0;
+    }
+    .list_gallery.cnt-list,
+    #list_trash,
+    #list_gallery {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 60px;
+    }
+    .cnt-pick-item {
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+    }
+    #list_trash .cnt-pick-item {
+        cursor: grab;
+    }
+    .cnt-pick-item h5 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .cnt-pick-item p {
+        margin: 0;
+        color: var(--crm-muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+    .cnt-pick-item__actions,
+    .cnt-pick-item {
+        align-items: center;
+    }
+    .cnt-pick-item__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    /* 「選択する」/「選択解除」 (a.ui-icon que añade y quita drag_io.js): botón con texto, sin el sprite de jQuery UI */
+    .cnt-pick-item a.ui-icon {
+        display: inline-flex;
+        align-items: center;
+        width: auto;
+        height: 30px;
+        padding: 0 12px;
+        overflow: visible;
+        border: 1px solid var(--crm-accent);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-accent-soft);
+        color: var(--crm-accent-soft-fg);
+        font-size: 13px;
+        font-weight: 600;
+        text-indent: 0;
+        text-decoration: none;
+    }
+    .cnt-pick-item.ui-state-highlight,
+    #list_trash .ui-state-highlight {
+        border: 1px dashed var(--crm-accent);
+        background: var(--crm-accent-soft);
+    }
+
+    /* Imágenes con pie (求人 画像１ / 画像２) y botones sueltos al pie de una ficha */
+    .cnt-gallery--captions {
+        gap: 16px;
+    }
+    .cnt-gallery--captions figure {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0;
+    }
+    .cnt-gallery--captions figcaption {
+        color: var(--crm-muted);
+        font-size: 12px;
+    }
+    .cnt-buttons--page {
+        margin-top: 0;
+    }
+    .cnt-buttons--page > form {
+        display: inline-flex;
+        margin: 0;
+    }
+    .cnt-buttons--page > .cnt-footer-start {
+        margin-right: auto;
+    }
+    .cnt-card-note {
+        margin: 0;
+        padding: 12px 20px;
+        color: var(--crm-muted);
+        font-size: 13px;
+    }
+
+    /* 集計: 5 métricas en una fila (2 por fila en móvil) */
+    .ui-stats.cnt-stats {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    @media (max-width: 640px) {
+        .ui-stats.cnt-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* 集計 (Highcharts) */
+    .cnt-chart {
+        width: 100%;
+        min-width: 0;
+        height: 400px;
+    }
+
+    /* Columna 並び (▲▼) */
+    .cnt-sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+    .cnt-sort__pos {
+        min-width: 20px;
+        color: var(--crm-muted);
+        text-align: right;
+    }
+    .cnt-sort__arrows {
+        display: inline-flex;
+        gap: 2px;
+    }
+    .cnt-sort__gap {
+        display: inline-block;
+        width: 32px;
+    }
+
+    /* Filas que se eligen con clic */
+    .cnt-pick tbody tr {
+        cursor: pointer;
+    }
+    .cnt-pick tbody tr:focus-visible {
+        outline: 2px solid var(--crm-accent);
+        outline-offset: -2px;
+    }
+}
