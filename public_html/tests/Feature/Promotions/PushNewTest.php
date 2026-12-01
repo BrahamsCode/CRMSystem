@@ -44,7 +44,7 @@ it('発行条件選択: el motor común con el título, el menú y el paso sigui
     $this->get(route('admin.promocion.push.select'))
         ->assertOk()
         ->assertSee('<title>プッシュ通知 発行条件選択 - ', false)
-        ->assertSee('■振分配信条件抽出')
+        ->assertSee('<h2 class="ui-card__title">振分配信条件抽出</h2>', false)
         ->assertSee('action="'.route('admin.promocion.push.select').'"', false)
         ->assertSee('$(".ac12").accordion', false);
 

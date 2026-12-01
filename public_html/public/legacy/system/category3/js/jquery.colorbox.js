@@ -109,7 +109,9 @@
 	// Convert % values to pixels
 	function setSize (size, dimension) {
 		dimension = dimension === 'x' ? document.documentElement.clientWidth : document.documentElement.clientHeight;
-		return (typeof size === 'string') ? (size.match(/%/) ? (dimension / 100) * parseInt(size, 10) : parseInt(size, 10)) : size;
+		var px = (typeof size === 'string') ? (size.match(/%/) ? (dimension / 100) * parseInt(size, 10) : parseInt(size, 10)) : size;
+		// CRM L13 (UI moderna): en móvil el cuadro no pasa del ancho/alto de la ventana (antes width:500 fijo → scroll horizontal)
+		return (typeof px === 'number' && !isNaN(px)) ? Math.min(px, dimension - 16) : px;
 	}
 
 	// Checks an href to see if it is a photo.
