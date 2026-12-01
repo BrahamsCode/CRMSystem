@@ -56,7 +56,7 @@
 
 @section('js')
 @if (! $isUpdate)
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/category1/inc/js/raiten_list.js') }}"></script>
 @endif
 
@@ -288,7 +288,7 @@ $(document).ready(function() {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
-	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 
 			<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="user_id">顧客ID</label></div>
@@ -305,7 +305,7 @@ $(document).ready(function() {
 			<div>
 		<div class="mb-1 block text-xs font-medium text-muted"><label for="user_id">処理店舗</label></div>
 		<div>@if ($isMaster)
-				<select name="selected_shop_cd" id="selected_shop_cd">
+				<select class="max-w-full" name="selected_shop_cd" id="selected_shop_cd">
 				@foreach ($shops as $shopCd => $shopName)
 				<option value="{{ $shopCd }}" @selected((string) $selectedShopCd === (string) $shopCd) >{{ $shopName }}</option>
 				@endforeach
@@ -323,7 +323,7 @@ $(document).ready(function() {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">来店履歴</legend>
-	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 			<div>
 		<div class="mb-1 block text-xs font-medium text-muted">来店日時</div>
 		<div @if ($raitenError !== '')class="Ng"@endif><span id="raiten_timestamp">
@@ -387,7 +387,7 @@ $(document).ready(function() {
 @endif
 
 @else
-	<div class="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,26rem)_1fr]">
+	<div class="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,26rem)_1fr]">
 		<div class="col-span-full">
 			<div class="mb-1 block text-xs font-medium text-muted">現在の所有{{ $logType }}</div>
 			<div><span class="genzaiPoint font-heading text-2xl font-bold text-danger tnum">{{ number_format($actualUnits) }}</span> {{ $logUnit }}<input type="hidden" id="genzai_point" value="{{ $actualUnits }}" /></div>
@@ -398,7 +398,7 @@ $(document).ready(function() {
 			<div class="grid grid-cols-[auto_auto] items-center justify-start gap-x-3 gap-y-2 rounded-card border border-line bg-surface2 p-4 [&>*:nth-child(odd)]:text-right">
 				<label for="shiharai_houhou">支払方法</label>
 				<div>
-					<select name="shiharai_houhou" id="shiharai_houhou">
+					<select class="max-w-full" name="shiharai_houhou" id="shiharai_houhou">
 						<option value="1" @selected(($log['shiharai_houhou'] ?? '') == '1')>現金</option>
 						<option value="2" @selected(($log['shiharai_houhou'] ?? '') == '2')>カード</option>
 					</select>
@@ -414,7 +414,7 @@ $(document).ready(function() {
 				<span>獲得{{ $logType }}</span>
 				<div class="tnum"><span id="jidou_point"></span>&nbsp;{{ $logUnit }}</div>
 				<label for="sounyu_point" class="flex items-center justify-end gap-2">手動{{ $logType }}
-					<select name="sounyu_point_add_remove_flg" id="sounyu_point_add_remove_flg">
+					<select class="max-w-full" name="sounyu_point_add_remove_flg" id="sounyu_point_add_remove_flg">
 						<option value="" @selected(($log['sounyu_point_add_remove_flg'] ?? '') != '2')>加算</option>
 						<option value="2" @selected(($log['sounyu_point_add_remove_flg'] ?? '') == '2')>減算</option>
 					</select>
@@ -440,7 +440,7 @@ $(document).ready(function() {
 @endphp
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $category['name'] ?? '' }}</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 
 
 @foreach ($fields as $row => $form)

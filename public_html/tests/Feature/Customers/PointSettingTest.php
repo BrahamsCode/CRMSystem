@@ -166,3 +166,14 @@ it('sube, guarda (con miniatura _s y mypage_config) y borra las imágenes 『ポ
     Storage::disk('public')->assertMissing('hp/uploads/c1/point_setting/1.jpg');
     Storage::disk('public')->assertMissing('hp/uploads/c1/point_setting/1_s.jpg');
 });
+
+it('muestra la imagen del hueco 0 (全店舗用): 0.jpg no se pierde por el strstr falsy', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put(PointSettingImageStore::BASE . '/point_setting/0.jpg', 'x');
+    Storage::disk('public')->put(PointSettingImageStore::BASE . '/point_setting/0_s.jpg', 'x');
+
+    $frames = app(PointSettingImageStore::class)->frames();
+
+    expect($frames[0]['index'])->toBe(0)
+        ->and($frames[0]['image'])->toContain('/point_setting/0.jpg?t=');
+});

@@ -47,14 +47,14 @@ $(document).ready(function() {
 					end_time_option += '<option value="'+i+':00">'+i+':00</option>\n';
 				} // end for ($i)
 
-				in_html  = '<select name="search_rireki_start_year">'+year_option+'</select>&nbsp;年&nbsp;';
-				in_html += '<select name="search_rireki_start_month">'+start_month_option+'</select>&nbsp;月&nbsp;';
-				in_html += '<select name="search_rireki_start_day">'+start_day_option+'</select>&nbsp;日&nbsp;';
-				in_html += '<select name="search_rireki_start_time">'+start_time_option+'</select>&nbsp;時&nbsp;から<br />\n';
-				in_html += '<select name="search_rireki_end_year">'+year_option+'</select>&nbsp;年&nbsp;';
-				in_html += '<select name="search_rireki_end_month">'+end_month_option+'</select>&nbsp;月&nbsp;';
-				in_html += '<select name="search_rireki_end_day">'+end_day_option+'</select>&nbsp;日&nbsp;';
-				in_html += '<select name="search_rireki_end_time">'+end_time_option+'</select>&nbsp;時&nbsp;まで\n';
+				in_html  = '<select class="max-w-full" name="search_rireki_start_year">'+year_option+'</select>&nbsp;年&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_start_month">'+start_month_option+'</select>&nbsp;月&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_start_day">'+start_day_option+'</select>&nbsp;日&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_start_time">'+start_time_option+'</select>&nbsp;時&nbsp;から<br />\n';
+				in_html += '<select class="max-w-full" name="search_rireki_end_year">'+year_option+'</select>&nbsp;年&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_end_month">'+end_month_option+'</select>&nbsp;月&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_end_day">'+end_day_option+'</select>&nbsp;日&nbsp;';
+				in_html += '<select class="max-w-full" name="search_rireki_end_time">'+end_time_option+'</select>&nbsp;時&nbsp;まで\n';
 
 				$("#search_rireki_span").html(in_html);
 				break;
@@ -75,11 +75,11 @@ $(document).ready(function() {
 ※また、適正な抽出値を入力しなかった場合は、抽出条件が正しく動作いたしませんのでご注意ください。<br />
 ※予測来店日は最終来店日に来店周期の日数を足したものを予測来店日として検索します。
 </p>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">期間の選択</span>過去&nbsp;
-			<select name="search_rireki_type_flg" id="search_rireki_type_flg" clss="mR10">
+			<select class="max-w-full" name="search_rireki_type_flg" id="search_rireki_type_flg" clss="mR10">
 			@foreach ($rirekiTypes as $i => $rirekiType)
 <option value="{{ $i }}"@if ((int) $v('search_rireki_type_flg') === $i) selected @endif>{!! $rirekiType !!}</option>
 			@endforeach
@@ -87,22 +87,22 @@ $(document).ready(function() {
 			<br />
 			<span id="search_rireki_span">
 		@if ((string) $v('search_rireki_type_flg') === '6')
-				<select name="search_rireki_start_year">@for ($y = $today->year; $y >= $minYear; $y--)<option value="{{ $y }}" @selected($v('search_rireki_start_year') == $y)>{{ $y }}</option>@endfor</select>&nbsp;年&nbsp;
-				<select name="search_rireki_start_month">@for ($m = 1; $m <= 12; $m++)<option value="{{ sprintf('%02d', $m) }}" @selected($v('search_rireki_start_month') == sprintf('%02d', $m))>{{ sprintf('%02d', $m) }}</option>@endfor</select>&nbsp;月&nbsp;
-				<select name="search_rireki_start_day">@for ($d = 1; $d <= 31; $d++)<option value="{{ sprintf('%02d', $d) }}" @selected($v('search_rireki_start_day') == sprintf('%02d', $d))>{{ sprintf('%02d', $d) }}</option>@endfor</select>&nbsp;日&nbsp;
-				<select name="search_rireki_start_time">@for ($h = 0; $h < 24; $h++)<option value="{{ $h }}:00" @selected($v('search_rireki_start_time') == $h . ':00')>{{ $h }}:00</option>@endfor</select>&nbsp;時&nbsp;から<br />
+				<select class="max-w-full" name="search_rireki_start_year">@for ($y = $today->year; $y >= $minYear; $y--)<option value="{{ $y }}" @selected($v('search_rireki_start_year') == $y)>{{ $y }}</option>@endfor</select>&nbsp;年&nbsp;
+				<select class="max-w-full" name="search_rireki_start_month">@for ($m = 1; $m <= 12; $m++)<option value="{{ sprintf('%02d', $m) }}" @selected($v('search_rireki_start_month') == sprintf('%02d', $m))>{{ sprintf('%02d', $m) }}</option>@endfor</select>&nbsp;月&nbsp;
+				<select class="max-w-full" name="search_rireki_start_day">@for ($d = 1; $d <= 31; $d++)<option value="{{ sprintf('%02d', $d) }}" @selected($v('search_rireki_start_day') == sprintf('%02d', $d))>{{ sprintf('%02d', $d) }}</option>@endfor</select>&nbsp;日&nbsp;
+				<select class="max-w-full" name="search_rireki_start_time">@for ($h = 0; $h < 24; $h++)<option value="{{ $h }}:00" @selected($v('search_rireki_start_time') == $h . ':00')>{{ $h }}:00</option>@endfor</select>&nbsp;時&nbsp;から<br />
 
-				<select name="search_rireki_end_year">@for ($y = $today->year; $y >= $minYear; $y--)<option value="{{ $y }}" @selected($v('search_rireki_end_year') == $y)>{{ $y }}</option>@endfor</select>&nbsp;年&nbsp;
-				<select name="search_rireki_end_month">@for ($m = 1; $m <= 12; $m++)<option value="{{ sprintf('%02d', $m) }}" @selected($v('search_rireki_end_month') == sprintf('%02d', $m))>{{ sprintf('%02d', $m) }}</option>@endfor</select>&nbsp;月&nbsp;
-				<select name="search_rireki_end_day">@for ($d = 1; $d <= 31; $d++)<option value="{{ sprintf('%02d', $d) }}" @selected($v('search_rireki_end_day') == sprintf('%02d', $d))>{{ sprintf('%02d', $d) }}</option>@endfor</select>&nbsp;日&nbsp;
-				<select name="search_rireki_end_time">@for ($h = 0; $h < 24; $h++)<option value="{{ $h }}:00" @selected($v('search_rireki_end_time') == $h . ':00')>{{ $h }}:00</option>@endfor</select>&nbsp;時&nbsp;まで
+				<select class="max-w-full" name="search_rireki_end_year">@for ($y = $today->year; $y >= $minYear; $y--)<option value="{{ $y }}" @selected($v('search_rireki_end_year') == $y)>{{ $y }}</option>@endfor</select>&nbsp;年&nbsp;
+				<select class="max-w-full" name="search_rireki_end_month">@for ($m = 1; $m <= 12; $m++)<option value="{{ sprintf('%02d', $m) }}" @selected($v('search_rireki_end_month') == sprintf('%02d', $m))>{{ sprintf('%02d', $m) }}</option>@endfor</select>&nbsp;月&nbsp;
+				<select class="max-w-full" name="search_rireki_end_day">@for ($d = 1; $d <= 31; $d++)<option value="{{ sprintf('%02d', $d) }}" @selected($v('search_rireki_end_day') == sprintf('%02d', $d))>{{ sprintf('%02d', $d) }}</option>@endfor</select>&nbsp;日&nbsp;
+				<select class="max-w-full" name="search_rireki_end_time">@for ($h = 0; $h < 24; $h++)<option value="{{ $h }}:00" @selected($v('search_rireki_end_time') == $h . ':00')>{{ $h }}:00</option>@endfor</select>&nbsp;時&nbsp;まで
 		@endif
 			</span> <!--search_rireki_span-->
 		</div>
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">期間中の指定の日にち</span><small class="mb-1 block text-xs text-muted">(例：過去三カ月の毎25日のみ)</small>
-			<select name="search_rireki_day" id="search_rireki_day">
+			<select class="max-w-full" name="search_rireki_day" id="search_rireki_day">
 				<option value="">&nbsp;</option>
 		@for ($d = 1; $d <= 31; $d++)
 				<option value="{{ sprintf('%02d', $d) }}" @if ($v('search_rireki_day') != '' && (int) $v('search_rireki_day') === $d) selected @endif>{{ $d }}日</option>
@@ -112,7 +112,7 @@ $(document).ready(function() {
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">期間中の指定の曜日</span><small class="mb-1 block text-xs text-muted">(例：過去三カ月の毎木曜日のみ)</small>
-			<select name="search_rireki_dow" id="search_rireki_dow">
+			<select class="max-w-full" name="search_rireki_dow" id="search_rireki_dow">
 				<option value="">&nbsp;</option>
 		@for ($i = 1; $i <= 7; $i++)
 				<option value="{{ $i }}" @if ($v('search_rireki_dow') != '' && (int) $v('search_rireki_dow') === $i) selected @endif>{{ $dow[$i - 1] }}</option>
@@ -122,7 +122,7 @@ $(document).ready(function() {
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">来店店舗</span>
-			<select name="search_rireki_shop_cd" id="search_rireki_shop_cd">
+			<select class="max-w-full" name="search_rireki_shop_cd" id="search_rireki_shop_cd">
 			<option value="">&nbsp;</option>
 			@foreach ($shops as $shop)
 <option value="{{ $shop['cd'] }}"@if ($v('search_rireki_shop_cd') == $shop['cd']) selected @endif>{{ $shop['kaishamei'] }}</option>
@@ -139,7 +139,7 @@ $(document).ready(function() {
 
 
 </div>
-<div class="mt-4 grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
 		<div class="min-w-0">
 			<span class="mb-1 block text-xs font-medium text-muted">最終来店日から</span>

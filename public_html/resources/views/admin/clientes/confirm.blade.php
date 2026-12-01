@@ -49,7 +49,7 @@
 
 @section('js')
 @include('admin.clientes.partials.ac')
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 
 <script type="text/javascript" src="{{ asset('legacy/system/category1/inc/js/search_kaiin.js') }}"></script>
 
@@ -139,7 +139,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">会員番号</div>
 		<div>{{ $d('id') }}</div>
@@ -256,7 +256,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">個人情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">生年月日</div>
 		<div>@can('kengen', [23, 1]){{ $kojinBirth }}@else****/**/**@endcan
@@ -334,7 +334,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">法人情報</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">設立年月日</div>
 		<div>{{ $houjinSetsuritsu }}</div>
@@ -406,7 +406,7 @@ function change_addr(data) {
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">販促用情報</legend>
 
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">メールマガジン配信有無</div>
 		<div>@if ((float) $d('mailmaga_flg') == 1)配信する@elseif ((float) $d('mailmaga_flg') == 0)配信しない@elseif ((float) $d('mailmaga_flg') == 9)不達配信@endif</div>
@@ -454,7 +454,7 @@ function change_addr(data) {
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">ログイン</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
   	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">ID</div>
 		<div>@can('kengen', [1, 1]){{ $d('id') }}@else**********@endcan</div>

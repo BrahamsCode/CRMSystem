@@ -17,7 +17,7 @@
 <fieldset class="mb-5 min-w-0">
 @include('admin.clientes.partials.search_legend', ['menu' => $menuKey, 'label' => $searchCate['name'], 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="{{ $menuKey }}"@if (in_array($menuKey, $hiddenSearchMenus)) style="display:none;"@endif>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 @foreach ($forms as $searchForm)
 @php $num = $loop->iteration; @endphp
 	<div class="min-w-0">

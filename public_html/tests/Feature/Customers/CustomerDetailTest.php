@@ -129,7 +129,7 @@ it('lista y borra una マイクーポン del cliente', function () {
         'time_limit' => (string) (time() + 86400 * 10)]);
 
     $this->get(route('admin.clientes.show', [$customer->cd, 'tab' => '6']))
-        ->assertOk()->assertSee('■未使用クーポン一覧')->assertSee('10%OFF')->assertSee('全店舗');
+        ->assertOk()->assertSee('未使用クーポン一覧')->assertSee('10%OFF')->assertSee('全店舗');
 
     $this->delete(route('admin.clientes.coupons.destroy', $customer->cd), ['coupon_cd' => '70', 'tab' => '6', 'kaiin_cd' => $customer->cd])
         ->assertRedirect(route('admin.clientes.show', [$customer->cd, 'tab' => '6', 'kaiin_cd' => $customer->cd]));
@@ -151,7 +151,7 @@ it('muestra la pestaña de categoría con el último registro y sus campos', fun
         ->assertOk()
         ->assertSee('施術記録番号：　2', false)
         ->assertSee('腰<br />首<br />', false)
-        ->assertSee('■施術記録一覧')
+        ->assertSee('施術記録一覧')
         ->assertSee('カット');
 
     $this->get(route('admin.clientes.show', [$customer->cd, 'tab' => 'custom', 'search_cate_cd' => $cate, 'fukusu_group_cd' => 1]))
@@ -263,7 +263,7 @@ it('muestra la pestaña カルテ (関連情報) con la visita, su punto enlazad
         ->assertOk()
         ->assertSee('ポイントのみを表示')
         ->assertSee('施術記録のみを表示')
-        ->assertSee('■施術記録情報')
+        ->assertSee('施術記録情報')
         ->assertSee('ヘッドスパ')
         ->assertSee('3,000')
         ->assertSee('2026/11/02 15:00', false)

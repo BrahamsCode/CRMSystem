@@ -108,7 +108,7 @@ it('llena la lista y las pestañas de la ficha con los socios demo', function ()
     $lastVisit = DB::table('tb_raiten_rireki')->where('user_cd', $cd)->orderByDesc('raiten_time')->value('raiten_time');
     $tab('4')->assertSee(Carbon::createFromTimestamp((int) $lastVisit, 'Asia/Tokyo')->format('Y/m/d H:i'))->assertSee('本店');
     $tab('8')->assertSee(number_format((int) DB::table('tb_point_log')->where('tb_customer_cd', $cd)->orderByDesc('touroku_date')->orderByDesc('cd')->value('kaikei')));
-    $tab('10')->assertSee('<span class="genzaiStamp">' . $customer->stamp_count . '</span>', false);
+    $tab('10')->assertSee('<span class="genzaiStamp font-heading text-2xl font-bold text-danger tnum">' . number_format((int) $customer->stamp_count) . '</span>', false);
 
     // Orden total y la カルテ pedida por karute_cd (sin él, la pestaña muestra la última del cliente)
     $karte = DB::table('tb_karute')->orderBy('cd')->first();

@@ -66,9 +66,7 @@
 @section('wrapClass', 'yoyakuWrap')
 
 @section('css')
-@if ($versionFlg == '1')
-<link href="{{ asset('legacy/system/category9/yoyaku/css/time_table.css') }}" rel="stylesheet" type="text/css" media="all" />
-@endif
+{{-- Estilos del 予約表 en resources/css/ui/reservas.css (antes mainStyle.css / time_table.css del legacy) --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
 <style type="text/css">
 @if ($isIpad)
@@ -375,10 +373,10 @@ $(document).ready(function() {
 @section('content')
 <input type="hidden" id="customerCd" value="{{ $customerCd }}" />
 
-<form action="{{ route('admin.reservas.timetable') }}" method="get" name="shop_select" style="position: absolute; top: 5px; right: 5px; z-index: 2;">
+<form action="{{ route('admin.reservas.timetable') }}" method="get" name="shop_select" class="tt-shop-select">
 
-<div style="display: inline-block; width: 5em; border: 1px solid #00479D; background-color: #FFBBBB; color: #00479D; text-align: center;">会員</div>
-<div style="display: inline-block; width: 5em; border: 1px solid #00479D; background-color: #AACCFF; color: #00479D; text-align: center;">非会員</div>
+<span class="tt-legend tt-legend--kaiin">会員</span>
+<span class="tt-legend tt-legend--hikaiin">非会員</span>
 
 @if (! $isMaster)
 			{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
@@ -408,20 +406,18 @@ $(document).ready(function() {
 @include('admin.reservas.partials.yoyaku_navi')
 
 @if ($configError)
-<div style="text-align: center; color:#EE0000;">※この店舗の予約設定は未設定です。まず、予約設定を行って下さい。</div>
+<p class="tt-config-error">※この店舗の予約設定は未設定です。まず、予約設定を行って下さい。</p>
 @else
 @include('admin.reservas.partials.yoyaku_control')
 
 @if ($ctiParams)
-<div style="height:24px; margin: 3px;">
-	<div style="border:2px solid #E60000;background-color: #FFFF00;z-index:2;font-weight:bold;font-size:16px;padding:5px;position:absolute;">
+<div class="tt-cti">
 		<span>電話予約モード</span>
-		<input type="button" id="clearCtiMode" value="解除" />
-	</div>
+		<x-ui.button size="sm" id="clearCtiMode" value="解除">解除</x-ui.button>
 </div>
 @endif
 
-<div class="contents" id="timeTableDiv" style="position:relative;">
+<div id="timeTableDiv">
 
 <div class="yoyakuField">
 
@@ -435,7 +431,7 @@ $(document).ready(function() {
 
 @foreach ($days as $day)
 
-	<tr><td class="date-header" rel="{{ $day['key'] }}" colspan="3" style="background:#202124; text-align: center; color:white; padding:5px;"></td></tr>
+	<tr><td class="date-header" rel="{{ $day['key'] }}" colspan="3"></td></tr>
 
 @foreach ($day['rows'] as $row)
 @php
@@ -460,11 +456,11 @@ $(document).ready(function() {
 	<tr class="{{ $day['key'] }}">
 	<th class="{{ $bgStyle }}">
 		{{-- name: se escapa dos veces porque selDest() lo concatena como HTML --}}
-		<div id="st{{ $row['cd'] }}" style="min-height:60px;" class="staffData" cd="{{ $row['cd'] }}" name="{{ e($staffName) }}">
-		<a href="{{ route('admin.reservas.timetable.staff', ['shop' => $shopCd, 'staff' => $row['cd'], 'd' => $d]) }}" style="text-decoration: underline;">{{ $staffNameShort }}</a>
+		<div id="st{{ $row['cd'] }}" class="staffData" cd="{{ $row['cd'] }}" name="{{ e($staffName) }}">
+		<a href="{{ route('admin.reservas.timetable.staff', ['shop' => $shopCd, 'staff' => $row['cd'], 'd' => $d]) }}">{{ $staffNameShort }}</a>
 
-			<br /><a class="popWindowAnchor" onClick="wopen('{{ $row['cd'] }}', '{{ $day['key'] }}');" style="font-weight:normal; font-size:10px; text-decoration: underline;">[予約]</a>
-			<a class="popWindowAnchor" onClick="wopen_config('{{ $row['cd'] }}', '{{ $slot['cd'] ?? '' }}', '{{ $day['key'] }}');" style="font-weight:normal; font-size:10px; text-decoration: underline;">[設定]</a><br />
+			<br /><a class="popWindowAnchor" onClick="wopen('{{ $row['cd'] }}', '{{ $day['key'] }}');">[予約]</a>
+			<a class="popWindowAnchor" onClick="wopen_config('{{ $row['cd'] }}', '{{ $slot['cd'] ?? '' }}', '{{ $day['key'] }}');">[設定]</a><br />
 
 		</div>
 	</th>
@@ -472,9 +468,9 @@ $(document).ready(function() {
 @php
     if ($day['valid']) {
         $thStyle = match ((string) $slot['status_flg']) {
-            '1' => ['class' => null, 'style' => 'background:#778899; text-align: center;'],
-            '2' => ['class' => null, 'style' => 'background:#998888; text-align: center;'],
-            default => ['class' => $bgStyle, 'style' => 'text-align: center;'],
+            '1' => ['class' => 'tt-status-tel', 'style' => null],
+            '2' => ['class' => 'tt-status-closed', 'style' => null],
+            default => ['class' => $bgStyle, 'style' => null],
         };
     } else {
         $thStyle = ['class' => $bgStyle, 'style' => null];
@@ -491,18 +487,18 @@ $(document).ready(function() {
 	</select>
 	<input type="button" name="flgbtn_{{ $row['cd'] }}" value="状況変更" class="btn yoyakuStatusChenge" onclick="setStatus('{{ $row['cd'] }}', '{{ $day['key'] }}')" />
 @else
-	<span style="color:#FF3333;font-weight:bold;">終了しました</span>
+	<span class="tt-ended">終了しました</span>
 @endif
 	</th>
 	<td class="{{ $bgStyle }}"@if ($startsAtHalfHour) style="background-position: -30px 0;"@endif>
 
-	<div style="position:relative;border:none;min-height:60px;">
+	<div class="tt-cell">
 @foreach ($slot['breaks'] as $break)
-		<div style="position:absolute; width:{{ $break['width'] }}px; height:100%; left:{{ $break['left'] }}px; top:0px; background: #777777" title="休憩"></div>
+		<div class="tt-off" style="width:{{ $break['width'] }}px; left:{{ $break['left'] }}px;" title="休憩"></div>
 @endforeach
 
-		@if ($slot['noWorkLeft'] > 0)<div style="position:absolute; width:{{ $slot['noWorkLeft'] }}px; height:100%; left:1px; top:0px; background: #777777"></div>@endif
-		@if ($slot['noWorkRight'] > 0)<div style="position:absolute; width:{{ $slot['noWorkRight'] }}px; height:100%; right:0px; top:0px; background: #777777"></div>@endif
+		@if ($slot['noWorkLeft'] > 0)<div class="tt-off" style="width:{{ $slot['noWorkLeft'] }}px; left:1px;"></div>@endif
+		@if ($slot['noWorkRight'] > 0)<div class="tt-off" style="width:{{ $slot['noWorkRight'] }}px; right:0px;"></div>@endif
 
 		<div class="timeZone"></div>
 		<div class="customerBarParent">
@@ -524,7 +520,7 @@ $(document).ready(function() {
 	</tr>
 @endforeach
 
-	<tr><td colspan="3" style="height:5px; background:white; border:0;"></td></tr>
+	<tr><td colspan="3" class="tt-spacer"></td></tr>
 @endforeach
 
 </table>
@@ -532,7 +528,7 @@ $(document).ready(function() {
 
 <!-- / .yoyakuField --></div>
 
-<div id="popFormWrap" class="wordBreakAll" style="position:absolute;padding:2px;">
+<div id="popFormWrap" class="wordBreakAll">
 </div>
 
 <!-- / .contents --></div>
@@ -553,50 +549,30 @@ $(document).ready(function() {
 	<div id="basicContainer">
 		<div class="customerInfo"></div>
 
-		<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-			<tr style="border-bottom: 1px solid #CCCCCC;">
-				<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">目安時間</th>
-			</tr>
-
-			<tr>
-				<td style="padding: 0 3px;"><span id="startTime"></span> ～ <span id="endTime"></span></td>
-			</tr>
-		</table>
+		<dl class="tt-pop-block">
+			<dt>目安時間</dt>
+			<dd><span id="startTime"></span> ～ <span id="endTime"></span></dd>
+		</dl>
 
 
-		<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-			<tr style="border-bottom: 1px solid #CCCCCC;">
-				<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">施術内容</th>
-			</tr>
-
-			<tr>
-				<td style="padding: 0 3px;"><span id="menu"></span></td>
-			</tr>
-		</table>
+		<dl class="tt-pop-block">
+			<dt>施術内容</dt>
+			<dd><span id="menu"></span></dd>
+		</dl>
 
 @foreach ($freeKoumokuLabels as $freeKoumokuLabel)
 		{{-- índice = número correlativo de los visibles (2013.05.16【大野】) --}}
-		<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-			<tr style="border-bottom: 1px solid #CCCCCC;">
-				<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">{{ $freeKoumokuLabel }}</th>
-			</tr>
-
-			<tr>
-				<td style="padding: 0 3px;"><span id="free_koumoku_{{ $loop->iteration }}">&emsp;</span></td>
-			</tr>
-		</table>
+		<dl class="tt-pop-block">
+			<dt>{{ $freeKoumokuLabel }}</dt>
+			<dd><span id="free_koumoku_{{ $loop->iteration }}">&emsp;</span></dd>
+		</dl>
 @endforeach
 
 
-		<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-			<tr style="border-bottom: 1px solid #CCCCCC;">
-				<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">備考</th>
-			</tr>
-
-			<tr>
-				<td style="padding: 0 3px;"><span id="comment"></span></td>
-			</tr>
-		</table>
+		<dl class="tt-pop-block">
+			<dt>備考</dt>
+			<dd><span id="comment"></span></dd>
+		</dl>
 	</div> <!-- 基本情報 -->
 
 @if ($isIpad)
@@ -606,7 +582,7 @@ $(document).ready(function() {
 </div>
 
 @if ($realtimePrintEnabled)
-<div style="display: none;">
+<div class="hidden">
 <iframe src="{{ route('admin.reservas.printer') }}" frameborder="0" width="100" height="100"></iframe>
 </div>
 @endif

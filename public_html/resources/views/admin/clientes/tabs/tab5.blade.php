@@ -14,106 +14,81 @@
     $addParams = array_filter(['tab' => request('tab'), 'kaiin_cd' => $customer->cd, 'from' => request('from')], fn ($v) => $v !== null && $v !== '');
 @endphp
 {{-- ************************************************************ カルテ 開始 ************************************************************ --}}
-<!--カルテ情報table start-->
-<div class="tabBody">
+<div class="space-y-4">
 @if ($karuteSelected)
-<strong style="font-size: 120%;">カルテ番号：　{{ $karuteSelected->cd }}</strong>
-<table class="tableBox">
-	<tr>
-		<th>店舗</th>
-		<td>{{ $shopList[$karuteSelected->tb_shop_cd] ?? '' }}</td>
-	</tr>
-
-	<tr>
-		<th>受付年月日</th>
-		<td>{{ $dateDisp($karuteSelected->uketsuke_date) }}</td>
-	</tr>
-
-	<tr>
-		<th>施術</th>
-		<td>{!! $karuteSelected->sejutsu_name !!}</td>{{-- tb_sejutsu_cate.name se guarda con get_form2() --}}
-	</tr>
-
-	<tr>
-		<th>備考</th>
-		<td>{!! nl2br(e($karuteSelected->comment)) !!}</td>
-	</tr>
-</table>
-</div>
+<x-ui.card :title="'カルテ番号：　' . $karuteSelected->cd">
+<dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div><dt class="text-xs font-medium text-muted">店舗</dt><dd class="mt-0.5">{{ $shopList[$karuteSelected->tb_shop_cd] ?? '' }}</dd></div>
+	<div><dt class="text-xs font-medium text-muted">受付年月日</dt><dd class="mt-0.5 tnum">{{ $dateDisp($karuteSelected->uketsuke_date) }}</dd></div>
+	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">施術</dt><dd class="mt-0.5">{!! $karuteSelected->sejutsu_name !!}</dd></div>{{-- tb_sejutsu_cate.name se guarda con get_form2() --}}
+	<div class="sm:col-span-2"><dt class="text-xs font-medium text-muted">備考</dt><dd class="mt-0.5">{!! nl2br(e($karuteSelected->comment)) !!}</dd></div>
+</dl>
+</x-ui.card>
 @endif
 
-<div class="btnBox">
-
-<form method="get" name="add_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.kartes.create', $customer->cd) }}">
-<input type="submit" name="add_record" id="add_record" class="btn" value="カルテを追加する" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<div class="flex flex-wrap justify-center gap-3">
+<form method="get" name="add_record_form" id="add_record_form" action="{{ $pendingRoute('admin.clientes.kartes.create', $customer->cd) }}">
+<x-ui.button variant="primary" type="submit" name="add_record" id="add_record" value="カルテを追加する" icon="plus">カルテを追加する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 {!! $popupInput ?? '' !!}
 </form>
 @if ($karuteSelected)
-<form method="get" name="update_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.kartes.edit', [$customer->cd, $karuteSelected->cd]) }}">
-<input type="submit" name="add_record" id="add_record" class="btn" value="カルテを修正する" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<form method="get" name="update_record_form" id="add_record_form" action="{{ $pendingRoute('admin.clientes.kartes.edit', [$customer->cd, $karuteSelected->cd]) }}">
+<x-ui.button type="submit" name="add_record" id="add_record" value="カルテを修正する" icon="pencil">カルテを修正する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
-<input type="hidden" name="karute_cd" id="karute_cd" class="btn" value="{{ $karuteSelected->cd }}">
+<input type="hidden" name="karute_cd" id="karute_cd" value="{{ $karuteSelected->cd }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 {!! $popupInput ?? '' !!}
 </form>
-<form method="post" name="delete_record_form" id="add_record_form" class="form" action="{{ $pendingRoute('admin.clientes.kartes.destroy', [$customer->cd, $karuteSelected->cd]) }}" onsubmit="submitChk(this); return false;">
+<form method="post" name="delete_record_form" id="add_record_form" action="{{ $pendingRoute('admin.clientes.kartes.destroy', [$customer->cd, $karuteSelected->cd]) }}" onsubmit="submitChk(this); return false;">
 @csrf
-<input type="submit" name="add_record" id="add_record" class="btn" value="カルテを削除する" />
-<input type="hidden" name="kaiin_cd" id="kaiin_cd" class="btn" value="{{ $customer->cd }}">
+<x-ui.button variant="danger" type="submit" name="add_record" id="add_record" value="カルテを削除する" icon="trash">カルテを削除する</x-ui.button>
+<input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}">
 <input type="hidden" name="tab" id="tab" value="{{ request('tab') }}">
-<input type="hidden" name="karute_cd" id="karute_cd" class="btn" value="{{ $karuteSelected->cd }}">
+<input type="hidden" name="karute_cd" id="karute_cd" value="{{ $karuteSelected->cd }}">
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 </form>
 @endif
-
 </div>
 
-<!--カルテ情報table end-->
-<p class="h2Title">■カルテ一覧</p>
-
+<x-ui.card title="カルテ一覧" flush>
 @if ($karuteList->total() > 0)
-<div class="form">
-<p><span class="attention">{{ $karuteList->firstItem() }}件～{{ $karuteList->lastItem() }}件目/{{ $karuteList->total() }}件中</span></p>
-
-<table class="tableBox2">
-<tr>
-<th>カルテ番号</th>
-<th>店舗</th>
-<th>受付年月日</th>
-<th>施術</th>
-<th></th>
-</tr>
+<p class="px-5 pt-4 text-sm font-semibold tnum">{{ $karuteList->firstItem() }}件～{{ $karuteList->lastItem() }}件目/{{ $karuteList->total() }}件中</p>
+<x-ui.table class="mt-3">
+<x-slot:head><tr>
+<th scope="col">カルテ番号</th>
+<th scope="col">店舗</th>
+<th scope="col">受付年月日</th>
+<th scope="col">施術</th>
+<th scope="col"><span class="sr-only">詳細</span></th>
+</tr></x-slot:head>
 @foreach ($karuteList as $karute)
-<tr @if ($karuteSelected && $karute->cd == $karuteSelected->cd) style="background-color: #FFEEAA"@endif>
-<td>{{ $karute->cd }}</td>
+<tr @if ($karuteSelected && $karute->cd == $karuteSelected->cd) class="bg-accent-soft"@endif>
+<td class="tnum">{{ $karute->cd }}</td>
 <td>{{ $shopList[$karute->tb_shop_cd] ?? '' }}</td>
-<td>{{ $dateDisp($karute->uketsuke_date) }}</td>
+<td class="tnum whitespace-nowrap">{{ $dateDisp($karute->uketsuke_date) }}</td>
 <td>{!! $karute->sejutsu_name !!}</td>
-<td>
+<td class="text-right">
 @if ($karuteSelected && $karute->cd == $karuteSelected->cd)
-<span style="padding: 2px; border: 1px solid #FF9955; color: #EE6622;">選択中</span>
+<x-ui.badge variant="warning">選択中</x-ui.badge>
 @else
-<a href="{{ route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $karuteList->perPage(), 'karute_cd' => $karute->cd], $addParams)) }}">詳細</a>
+<a href="{{ route('admin.clientes.show', array_merge([$customer->cd, 'page' => request('page'), 'kensu' => $karuteList->perPage(), 'karute_cd' => $karute->cd], $addParams)) }}" class="font-medium text-accent-fg underline">詳細</a>
 @endif
 </td>
 </tr>
 @endforeach
-
-
-</table>
-
-
+</x-ui.table>
+@if ($karuteList->lastPage() > 1)
+<x-slot:footer>
 @include('admin.clientes.partials.page-control', ['paginator' => $karuteList, 'params' => $addParams])
-
-
-@else
-カルテはありません。
+</x-slot:footer>
 @endif
+@else
+<x-ui.empty icon="inbox" title="カルテはありません。" />
+@endif
+</x-ui.card>
 </div>
-
-
 {{-- ************************************************************ カルテ 終了 ************************************************************ --}}

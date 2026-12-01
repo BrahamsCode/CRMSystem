@@ -79,7 +79,7 @@ $(document).ready(function() {
 <fieldset class="mb-5 min-w-0">
 @include('admin.clientes.partials.search_legend', ['menu' => 'kihon', 'label' => '顧客情報項目', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="kihon"@if (in_array('kihon', $hiddenSearchMenus)) style="display:none;"@endif>
-<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
 @foreach ($searchItems as $item)
 @php
     $itemNo = $loop->iteration;
@@ -111,7 +111,7 @@ $(document).ready(function() {
 	{{-- ■ 都道府県 --}}
 	@case('都道府県')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}" class="selectBox">
+			<select size="1" name="{{ $field }}" class="selectBox max-w-full">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -125,7 +125,7 @@ $(document).ready(function() {
 	{{-- ■ 個人・法人 --}}
 	@case('個人・法人')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -138,7 +138,7 @@ $(document).ready(function() {
 	{{-- ■ 性別 --}}
 	@case('性別')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -151,7 +151,7 @@ $(document).ready(function() {
 	{{-- ■ 生年月日 (月/日). El controlador separa el valor "Y/m/d" que llega por GET desde la ficha. --}}
 	@case('生年月日')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}(月/日)</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 				<option value="{{ $v($field) }}">{{ str_replace('/', '', (string) $v($field)) }}月</option>
 			@endif
@@ -161,7 +161,7 @@ $(document).ready(function() {
 			@endfor
 			</select>
 
-			<select size="1" name="{{ $field }}2">
+			<select class="max-w-full" size="1" name="{{ $field }}2">
 			@if ($v($field . '2') != '')
 			<option value="{{ $v($field . '2') }}">{{ str_replace('/', '', (string) $v($field . '2')) }}日</option>
 			@endif
@@ -175,7 +175,7 @@ $(document).ready(function() {
 	{{-- ■ 血液型 --}}
 	@case('血液型')
 		<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-<select size="1" name="{{ $field }}">
+<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -190,7 +190,7 @@ $(document).ready(function() {
 	{{-- ■ 職業 (make_job_options) --}}
 	@case('職業')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 <option value="">▼職業選択</option>
 @foreach ($jobs as $job)
 <option value="{{ $job }}" @selected($v($field) == $job)>{{ $job }}</option>
@@ -215,7 +215,7 @@ $(document).ready(function() {
 	{{-- ■ 登録区分 --}}
 	@case('登録区分')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -228,7 +228,7 @@ $(document).ready(function() {
 	{{-- ■ メルマガ区分 --}}
 	@case('メルマガ区分')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}" class="selectBox">
+			<select size="1" name="{{ $field }}" class="selectBox max-w-full">
 			<option value="">&nbsp;</option>
 			<option value="配信あり"@if ($v($field) == '配信あり') selected="selected"@endif>配信あり</option>
 			<option value="配信なし"@if ($v($field) == '配信なし') selected="selected"@endif>配信なし</option>
@@ -245,7 +245,7 @@ $(document).ready(function() {
 	{{-- ■ 業種 (make_houjin_gyoushu_options) --}}
 	@case('業種')
 		<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-		<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
+		<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px] max-w-full">
 		<option value="">▼業種選択</option>
 		@foreach ($gyoushuOptions as $gyoushu)
 		<option value="{{ $gyoushu }}" @selected($v($field) == $gyoushu)>{{ $gyoushu }}</option>
@@ -256,7 +256,7 @@ $(document).ready(function() {
 	{{-- ■ 顧客グループ (make_customer_group_options) --}}
 	@case('顧客グループ')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
+			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px] max-w-full">
 			<option value="">&nbsp;</option>
 			@foreach ($customerGroups as $group)
 			<option value="{{ $group['cd'] }}" @selected((string) $v($field) === (string) $group['cd'])>{{ $group['name'] }}</option>
@@ -267,7 +267,7 @@ $(document).ready(function() {
 	{{-- ■ 初回来店動機 (make_raiten_douki_options) --}}
 	@case('初回来店動機')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px]">
+			<select name="{{ $field }}" id="{{ $field }}" class="selectBox w-[100px] max-w-full">
 			<option value="">&nbsp;</option>
 			@foreach ($raitenDoukis as $douki)
 			<option value="{{ $douki['cd'] }}" @selected($v($field) == $douki['cd'])>{{ $douki['name'] }}</option>
@@ -279,7 +279,7 @@ $(document).ready(function() {
 	@case('マイコレ使用')
 	@case('端末登録')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -306,7 +306,7 @@ $(document).ready(function() {
 	{{-- ■ 端末機ID --}}
 	@case('端末機ID')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if ($v($field) != '')
 			<option value="{{ $v($field) }}">{{ $v($field) }}</option>
 			@endif
@@ -320,7 +320,7 @@ $(document).ready(function() {
 	{{-- ■ 指名担当者 (master: optgroup por tienda) --}}
 	@case('指名担当者')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 			@if (count($staffs))
 <option value="">▼担当者選択</option>
 				@php $tempShopCd = ''; @endphp
@@ -355,7 +355,7 @@ $(document).ready(function() {
 	@case('来店ランク（今回）')
 	@case('来店ランク（前回）')
 			<span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
-			<select size="1" name="{{ $field }}">
+			<select class="max-w-full" size="1" name="{{ $field }}">
 <option value="">&nbsp;</option>
 			@foreach ($raitenRanks as $rankCd => $rankName)
 <option value="{{ $rankCd }}"@if ($v($field) != '' && $rankCd == $v($field)) selected @endif>{{ $rankName }}</option>
@@ -409,7 +409,7 @@ $(document).ready(function() {
 @include('admin.clientes.partials.search_legend', ['menu' => 'gps', 'label' => '位置情報', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="gps"@if (in_array('gps', $hiddenSearchMenus)) style="display:none;"@endif>
 <div class="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-4">
-		<select id="interval_gps" name="interval_gps">
+		<select class="max-w-full" id="interval_gps" name="interval_gps">
 		@foreach (range(1, 24) as $intervalGps)
 			<option value="{{ $intervalGps }}" @selected($v('interval_gps') == $intervalGps)>{{ $intervalGps }}</option>
 		@endforeach
@@ -417,7 +417,7 @@ $(document).ready(function() {
 		<span>時間以内に</span>
 
 	@if ($isMaster)
-		<select name="distance_shop_cd">
+		<select class="max-w-full" name="distance_shop_cd">
 			<option value="">&nbsp;</option>
 		@foreach ($shops as $shop)
 				<option value="{{ $shop['cd'] }}" @selected($selectedShopCd == $shop['cd'])>{{ $shop['kaishamei'] }}</option>
@@ -429,7 +429,7 @@ $(document).ready(function() {
 		<input type="hidden" name="distance_shop_cd" id="distance_shop_cd" value="{{ $shopCd }}" />
 	@endif
 
-		<select name="distance">
+		<select class="max-w-full" name="distance">
 			<option value="">&nbsp;</option>
 		@foreach ($distOptions as $distLabel => $distValue)
 			<option value="{{ $distValue }}" @selected($v('distance') == $distValue)>{{ $distLabel }}</option>

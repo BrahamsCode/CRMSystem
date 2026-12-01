@@ -10,25 +10,22 @@
     $sel = fn (string $name, int|string $value) => (string) ($in[$name] ?? '') !== '' && (int) $in[$name] === (int) $value ? ' selected' : '';
     $pad = fn (int $i) => sprintf('%02d', $i);
 @endphp
-<form method="get" name="form_search" id="form_search" action="{{ $selfUrl }}">
-	<table class="tableBox" style="margin:0;width:500px;">
-	<tr>
-	<th>集計タイプ</th>
-	<td>
-		<select name="cond" id="cond">
+<form method="get" name="form_search" id="form_search" action="{{ $selfUrl }}" class="rounded-card border border-line bg-surface p-4 [&_div]:m-0">
+	<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="min-w-0">
+		<label for="cond" class="mb-1 block text-xs font-medium text-muted">集計タイプ</label>
+		<select name="cond" id="cond" class="max-w-full">
 			<option value="">&nbsp;</option>
 			@foreach ($types as $i => $type)
 			<option value="{{ $i }}"@if ($cond !== '' && (int) $cond === $i) selected @endif>{{ $type }}別</option>
 			@endforeach
 		</select>
-	</td>
-	</tr>
+	</div>
 
-	<tr>
-	<th>登録店舗</th>
-	<td>
+	<div class="min-w-0">
+		<div class="mb-1 block text-xs font-medium text-muted">登録店舗</div>
 		@if ($isMaster)
-		<select name="touroku_shop_cd" @if (count($shops) < 2) class="displayNone" @endif>
+		<select name="touroku_shop_cd" class="max-w-full{{ count($shops) < 2 ? ' displayNone' : '' }}">
 		<option value="">▼店舗選択</option>
 		@foreach ($shops as $cd => $name)
 		<option value="{{ $cd }}"{{ $sel('touroku_shop_cd', $cd) }}>{{ $name }}</option>
@@ -38,39 +35,35 @@
 		{{ $staffShopName }}
 		<input type="hidden" name="touroku_shop_cd" value="{{ $staffShopCd }}">
 		@endif
-	</td>
-	</tr>
+	</div>
 
-	<tr>
-	<th>来店履歴</th>
-	<td>
-		来店店舗：<br/>
-		&emsp;&emsp;<select name="shop_cd" @if (count($shops) < 2) class="displayNone" @endif>
+	<div class="min-w-0 sm:col-span-2">
+		<div class="mb-1 block text-xs font-medium text-muted">来店履歴</div>
+		<div class="flex flex-wrap items-center gap-2 text-sm">
+		<span>来店店舗：</span>
+		<select name="shop_cd" class="max-w-full{{ count($shops) < 2 ? ' displayNone' : '' }}">
 		<option value="">▼店舗選択</option>
 		@foreach ($shops as $cd => $name)
 		<option value="{{ $cd }}"{{ $sel('shop_cd', $cd) }}>{{ $name }}</option>
 		@endforeach
 		</select>
-		<br/>
+		</div>
 
-		来店期間：<br/>
+		<div class="mt-3 text-sm">来店期間：</div>
 		@foreach (['start' => 'から', 'end' => 'まで'] as $side => $suffix)
-		&emsp;&emsp;<select name="rireki_{{ $side }}_year"><option value="">&nbsp;</option>@foreach ($years as $y)<option value="{{ $y }}"{{ $sel("rireki_{$side}_year", $y) }}>{{ $y }}</option>@endforeach</select>&nbsp;年&nbsp;
-		<select name="rireki_{{ $side }}_month"><option value="">&nbsp;</option>@for ($i = 1; $i <= 12; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_month", $i) }}>{{ $pad($i) }}</option>@endfor</select>&nbsp;月&nbsp;
-		<select name="rireki_{{ $side }}_day"><option value="">&nbsp;</option>@for ($i = 1; $i <= 31; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_day", $i) }}>{{ $pad($i) }}</option>@endfor</select>&nbsp;日&nbsp;
-		<select name="rireki_{{ $side }}_time"><option value="">&nbsp;</option>@for ($i = 0; $i < 24; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_time", $i) }}>{{ $pad($i) }}</option>@endfor</select>&nbsp;時&nbsp;{{ $suffix }}
-		@if ($side === 'start')<br />@endif
-
+		<div class="mt-1 flex flex-wrap items-center gap-1 text-sm">
+		<select name="rireki_{{ $side }}_year"><option value="">&nbsp;</option>@foreach ($years as $y)<option value="{{ $y }}"{{ $sel("rireki_{$side}_year", $y) }}>{{ $y }}</option>@endforeach</select>年
+		<select name="rireki_{{ $side }}_month"><option value="">&nbsp;</option>@for ($i = 1; $i <= 12; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_month", $i) }}>{{ $pad($i) }}</option>@endfor</select>月
+		<select name="rireki_{{ $side }}_day"><option value="">&nbsp;</option>@for ($i = 1; $i <= 31; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_day", $i) }}>{{ $pad($i) }}</option>@endfor</select>日
+		<select name="rireki_{{ $side }}_time"><option value="">&nbsp;</option>@for ($i = 0; $i < 24; $i++)<option value="{{ $pad($i) }}"{{ $sel("rireki_{$side}_time", $i) }}>{{ $pad($i) }}</option>@endfor</select>時{{ $suffix }}
+		</div>
 		@endforeach
-	</td>
-	</tr>
+	</div>
+	</div>
 
-	<tr>
-	<td colspan="2" style="text-align:center;">
-		<input type="submit" value="　　表示　　" />
-	</td>
-	</tr>
-	</table>
+	<div class="mt-4 flex justify-center">
+		<x-ui.button variant="primary" type="submit" value="表示" icon="search">表示</x-ui.button>
+	</div>
 @if ($formCd !== null)
 <input type="hidden" name="f" value="{{ $formCd }}" />
 @endif

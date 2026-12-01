@@ -338,6 +338,11 @@ class ClientesAleatorioSeeder extends Seeder
 
     private function applyCase(string $case, array &$row, int $n): void
     {
+        // Solo el caso baja va de baja: el disp_flg 9 al azar (3 %) de la fila base sacaba otros casos de listas y CSV
+        if ($case !== 'baja') {
+            $row['disp_flg'] = '1';
+        }
+
         switch ($case) {
             case 'houjin':
                 [$company, $kana] = $this->pick(self::COMPANIES);

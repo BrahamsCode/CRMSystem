@@ -69,11 +69,11 @@ it('集計ツール: lista los enlaces visibles por rank en su URL legacy y en l
     ]);
 
     $this->get('/system/category1/shukei/shukei_list.php')->assertOk()
-        ->assertSee('■集計ツール')->assertSee('用途を選択してください')
+        ->assertSee('集計ツール')->assertSee('用途を選択してください')
         ->assertSeeInOrder(['施術内容集計', '会員登録データ集計'])
         ->assertSee("window.open('/system/category1/shukei/model1.php?f=53', 'popShukei2'", false)
         ->assertDontSee('非表示の集計');
-    $this->get(route('admin.clientes.reports.index'))->assertOk()->assertSee('■集計ツール');
+    $this->get(route('admin.clientes.reports.index'))->assertOk()->assertSee('集計ツール');
 });
 
 // ---------------------------------------------------------------- model1
@@ -85,8 +85,9 @@ it('model1: cuenta las respuestas del campo de opciones, por 男女別 y con fil
     // Sin cruce: un bloque con todas las visitas (A: 2, B: 1, C: 0)
     $this->get('/system/category1/shukei/model1.php')->assertOk()
         ->assertSee('【施術内容】集計')->assertSee('述べ人数：3人')
-        ->assertSee('[<a href="javascript:void(0);" onclick="sendMailConfirm(\'10\');">A</a>]<span style="margin-left: 3px; font-weight: bold;">2</span>人(66.7%)', false)
-        ->assertSee('[C]<span style="margin-left: 3px; font-weight: bold;">0</span>人(0.0%)', false)
+        ->assertSee('<a href="javascript:void(0);" onclick="sendMailConfirm(\'10\');" class="font-medium text-accent-fg underline">A</a></td>', false)
+        ->assertSeeInOrder(['>A</a></td>', '<strong>2</strong>人</td>', '66.7%</td>'], false)
+        ->assertSeeInOrder(['C</td>', '<strong>0</strong>人</td>', '0.0%</td>'], false)
         ->assertSee('/system/inc/graph_pie.php?w=500&amp;h=200&amp;v=' . rawurlencode('A,2|B,1|C,0'), false)
         ->assertSee('【施術内容】全ての人にメールを送信する');
 
@@ -150,11 +151,11 @@ it('model2: 顧客数, 延べ数 y 合計/平均/最大/最小 del campo numéri
 
     $this->get('/system/category1/shukei/model2.php')->assertOk()
         ->assertSee('【施術時間】集計')
-        ->assertSee('[顧客数]<span style="margin-left: 3px; font-weight: bold;">2</span>', false)
-        ->assertSee('[顧客延べ数]<span style="margin-left: 3px; font-weight: bold;">3</span>', false)
-        ->assertSee('[合計]<span style="margin-left: 3px; font-weight: bold;">85分</span>', false)
-        ->assertSee('[平均]<span style="margin-left: 3px; font-weight: bold;">28.33分</span>', false)
-        ->assertSee('[最小]<span style="margin-left: 3px; font-weight: bold;">10分</span>', false);
+        ->assertSee('<dt class="text-xs text-muted">顧客数</dt><dd class="font-heading text-lg font-semibold tnum">2</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">顧客延べ数</dt><dd class="font-heading text-lg font-semibold tnum">3</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">合計</dt><dd class="font-heading text-lg font-semibold tnum">85分</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">平均</dt><dd class="font-heading text-lg font-semibold tnum">28.33分</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">最小</dt><dd class="font-heading text-lg font-semibold tnum">10分</dd>', false);
 
     $this->get(route('admin.clientes.reports.model2', ['cond' => 2]))->assertOk()
         ->assertSeeInOrder(['職業不明', '会社員']);
@@ -168,13 +169,13 @@ it('point1 y stamp1: 会計 de las visitas con puntos o sellos', function () {
 
     $this->get('/system/category1/shukei/point1.php')->assertOk()
         ->assertSee('【会計金額】集計')
-        ->assertSee('顧客数：<span style="margin-left: 3px; font-weight: bold;">2人</span>', false)
-        ->assertSee('[合計]<span style="margin-left: 3px; font-weight: bold;">8,500円</span>', false)
-        ->assertSee('[最大]<span style="margin-left: 3px; font-weight: bold;">4,500円</span>', false);
+        ->assertSee('<dt class="text-xs text-muted">顧客数</dt><dd class="font-heading text-lg font-semibold tnum">2人</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">会計 合計</dt><dd class="font-heading text-lg font-semibold tnum">8,500円</dd>', false)
+        ->assertSee('<dt class="text-xs text-muted">会計 最大</dt><dd class="font-heading text-lg font-semibold tnum">4,500円</dd>', false);
 
     $this->get('/system/category1/shukei/stamp1.php?cond=0')->assertOk()
         ->assertSee('【会計金額】男女別集計')
-        ->assertSeeInOrder(['女性', '2,000円', '男性', '[合計]<span style="margin-left: 3px; font-weight: bold;">15,000円</span>'], false);
+        ->assertSeeInOrder(['女性', '2,000円', '男性', '<dt class="text-xs text-muted">会計 合計</dt><dd class="font-heading text-lg font-semibold tnum">15,000円</dd>'], false);
 });
 
 // ---------------------------------------------------------------- point2

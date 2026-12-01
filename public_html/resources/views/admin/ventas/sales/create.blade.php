@@ -19,7 +19,7 @@
 
 @section('js')
 <script type="text/javascript" src="{{ asset('legacy/system/js/jquery.alerts.js') }}"></script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/js/ajaxupload-3.5.js') }}"></script>
 
 <script type="text/javascript">

@@ -4,6 +4,6 @@
 @if (! array_key_exists('sex', $in) && ! array_key_exists('age', $in) && ! array_key_exists('job', $in))
 @foreach (\App\Services\Customers\Reports\CustomerReportService::TYPES as $i => $type)
 @continue((string) ($in['cond'] ?? '') !== '' && (int) $in['cond'] === $i)
-<span style="font-size: 140%;font-weight: bold;"><a href="{{ $selfUrl }}?cond={{ $i }}{{ $meta['field'] !== '' ? '&' . $meta['field'] . '=' . rawurlencode($block['value']) : '' }}{{ $meta['addRirekiStr'] }}">{{ $type }}別</a></span>&emsp;&emsp;
+<x-ui.button size="sm" variant="ghost" :href="$selfUrl . '?cond=' . $i . ($meta['field'] !== '' ? '&' . $meta['field'] . '=' . rawurlencode($block['value']) : '') . $meta['addRirekiStr']">{{ $type }}別</x-ui.button>
 @endforeach
 @endif

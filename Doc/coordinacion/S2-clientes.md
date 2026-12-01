@@ -15,12 +15,20 @@ Trabajas sin pedir confirmación. Al terminar cada tarea: actualizar este archiv
   - Flujos usados de verdad: buscar, plegar, paginar, alta→確認→登録, 来店履歴処理, ポイント処理, 来店履歴の追加 con cálculo de puntos y 削除.
   - Pruebas: Customers 191 ✓; Reservations + recorrido 124 ✓.
   - Un fallo intermitente de «CSV de clientes en SJIS» (ClientesRecorridoTest): no se repitió en 7 vueltas y se perdió la semilla. Lo vigilo.
-- **Tanda 2 (P1 reservas y ventas):** siguiente. simple/*, popups de alta del 予約表, ventas/sales/*, reports/period*, options/*; el 予約表 al final.
-- **Tanda 3 (P2):** pendiente.
-- **Tanda 4 (P3):** la migra S1 en préstamo (S0). No tocar esas vistas; apuntar sus commits.
-- **colorbox:**
-  - copia category3 con `?v` (hecho);
-  - copia común `legacy/system/js/jquery.colorbox.js`: poner `?v` cuando S0 confirme el arreglo de S1.
+- **Tanda 2 (P1 reservas y ventas): HECHA.** 2a b9305b3 (+5080fe2, `:onclick`), 2b 064c8ca (売上データ作成, `ventas.css`), 2c e589455 (予約表, `reservas.css`).
+  - El 予約表 se da por terminado cuando S0 avise de que el import de S1 (95602c7) está integrado y yo lo vea bien en el navegador.
+- **Arreglo P1 (aviso de S1):** `customer_new.php` medía 3953 px por el campo personalizado 「テーブル」. Ahora la tabla se desplaza dentro de su caja (`partials/custom_field`).
+- **Tanda 3 (P2): HECHA.**
+  - 3a d267783: pestañas 5/6/7/10/13/14.
+  - 3b 1c4c878: pestañas 9 y custom.
+  - 3c b1e2da5: pestaña 11, y arreglos de ancho de select y rejilla.
+  - 3d: 98c84b0 集計ツール y ventanas, 968e726 visit-csv, 06ce794 統計.
+  - 3e: 806f1b4 lists/by_shop (lists/print y printer comprobados), 050180c ventas/home.
+  - Recorrido reproducible y seeder de casos límite: d2038d4.
+  - Préstamos ya apuntados en «migrada»: S3, S4 y S1.
+  - Pendiente: cerrar el 予約表 (y sus parciales AJAX timetable/*) cuando S0 integre el import de S1 (95602c7).
+- **Tanda 4 (P3):** la migra S1 en préstamo (S0). No tocar esas vistas; apuntar sus commits (3d67c93, 89e85dc apuntados).
+- **colorbox:** `?v=filemtime` en la copia category3 y en la común (hecho).
 - Servidor propio: contenedor `crm-s2-web` en :8082 (`php -S`; `artisan serve` no pasa DB_DATABASE al proceso hijo). Usuario `qa_s2` solo en mi BD.
 
 ## Fase anterior — pruebas con datos aleatorios (terminada, incluido el navegador)

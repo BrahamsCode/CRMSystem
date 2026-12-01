@@ -32,7 +32,7 @@
         : '';
 @endphp
 <!--マイクーポンtable start-->
-<div class="tabBody">
+<div class="space-y-4">
 
 <script type="text/javascript">
 
@@ -63,45 +63,44 @@ function deleteMyCoupon( cd ) {
 	<input type="hidden" name="coupon_cd" value="" />
 </form>
 
-	<p style="text-align:right"><a href="{{ route('admin.clientes.show', array_merge([$customer->cd], $anchorParams)) }}">{{ $anchorLabel }}クーポン</a></p>
+	<p class="text-right"><a href="{{ route('admin.clientes.show', array_merge([$customer->cd], $anchorParams)) }}" class="font-medium text-accent-fg underline">{{ $anchorLabel }}クーポン</a></p>
+	<x-ui.card :title="$listTitle . 'クーポン一覧'" flush>
 @if ($couponList->total() > 0)
-	<p class="h2Title">■{{ $listTitle }}クーポン一覧</p>
-
-	<div class="form">
-		<table class="tableBox2">
-			<tr>
+		<x-ui.table>
+			<x-slot:head><tr>
 			@if ($isMaster ?? false)
-				<th>{{ $storeColumnTitle }}</th>
+				<th scope="col">{{ $storeColumnTitle }}</th>
 			@endif
-				<th>{{ $limitColumnTitle }}</th>
-				<th>タイトル</th>
-				<th>内容</th>
+				<th scope="col">{{ $limitColumnTitle }}</th>
+				<th scope="col">タイトル</th>
+				<th scope="col">内容</th>
 				@if (! $couponUsed)
-				<th>&nbsp;</th>
+				<th scope="col"><span class="sr-only">削除</span></th>
 				@endif
-			</tr>
+			</tr></x-slot:head>
 	@foreach ($couponList as $mycoupon)
-
-			<tr @if ($loop->even) class="tableBg"@endif>
+			<tr>
 			@if ($isMaster ?? false)
 				<td>{{ $mycoupon->shop_name }}</td>
 			@endif
-				<td>{{ $couponUsed ? $epochDisp($mycoupon->used_date, 'Y/m/d H:i') : $epochDisp($mycoupon->time_limit, 'Y/m/d') }}</td>
+				<td class="tnum whitespace-nowrap">{{ $couponUsed ? $epochDisp($mycoupon->used_date, 'Y/m/d H:i') : $epochDisp($mycoupon->time_limit, 'Y/m/d') }}</td>
 				<td>{{ $mycoupon->title }}</td>
 				<td>{{ $mycoupon->comment }}</td>
 				@if (! $couponUsed)
-				<td><input type="button" onclick="deleteMyCoupon('{{ $mycoupon->cd }}')" value="削除" class="btn btnStyleS"></td>
+				<td class="text-right"><x-ui.button size="sm" variant="danger" :onclick="'deleteMyCoupon(' . \Illuminate\Support\Js::from((string) $mycoupon->cd) . ')'" value="削除">削除</x-ui.button></td>
 				@endif
 			</tr>
-
 	@endforeach
-		</table>
-	</div> <!--form-->
-
+		</x-ui.table>
+	@if ($couponList->lastPage() > 1)
+	<x-slot:footer>
 	@include('admin.clientes.partials.page-control', ['paginator' => $couponList, 'params' => $pageParams])
+	</x-slot:footer>
+	@endif
 @else
-	<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>現在{{ $listTitle }}クーポンがありません。<br/><br/></p>
+	<x-ui.empty icon="inbox" :title="'現在' . $listTitle . 'クーポンがありません。'" />
 @endif
+	</x-ui.card>
 
 </div>
 <!--マイクーポンtable end-->

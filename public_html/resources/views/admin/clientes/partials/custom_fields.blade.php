@@ -19,7 +19,7 @@
 
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $category['name'] }}</legend>
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 @foreach ($forms as $row => $form)
 @php
     // ラベルの値を設定
@@ -30,7 +30,7 @@
         default => 'form'.$form['cd'],
     };
 @endphp
-	<div class="min-w-0">
+	<div class="min-w-0{{ in_array($form['form_type'], ['テーブル', 'メニュー項目', 'テキストエリア'], true) ? ' sm:col-span-2' : '' }}">
 	<div class="mb-1 block text-xs font-medium text-muted"><label for="{{ $mode === 'input' ? $formLabelName : 'bikou' }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label></div>
 	<div>
 @include('admin.clientes.partials.custom_field', ['field' => $form, 'values' => $values, 'mode' => $mode, 'menuItems' => $menuItems ?? []])

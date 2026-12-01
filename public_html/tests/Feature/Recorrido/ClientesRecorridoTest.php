@@ -44,14 +44,25 @@ function recorridoRutasGet(): array
         ->values()->all();
 }
 
+/**
+ * Elige una fila al azar con la semilla de mt_rand: inRandomOrder() en PostgreSQL compila a RANDOM() e ignora
+ * CRM_SEED. Ordena por $key para que la misma semilla elija siempre la misma fila.
+ */
+function recorridoAzar(\Illuminate\Database\Query\Builder $query, string $key, array $columns = ['*']): ?object
+{
+    $rows = $query->orderBy($key)->get($columns);
+
+    return $rows->isEmpty() ? null : $rows[mt_rand(0, $rows->count() - 1)];
+}
+
 /** Valores reales de los parámetros de ruta y de la consulta, sacados de los datos sembrados */
 function recorridoValores(): array
 {
-    $customer = DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')
-        ->whereExists(fn ($q) => $q->from('tb_raiten_rireki')->whereColumn('user_cd', 'tb_customer.cd'))->inRandomOrder()->value('cd')
+    $customer = recorridoAzar(DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')
+        ->whereExists(fn ($q) => $q->from('tb_raiten_rireki')->whereColumn('user_cd', 'tb_customer.cd')), 'cd', ['cd'])?->cd
         ?? DB::table('tb_customer')->value('cd');
-    $slot = DB::table('tb_yoyaku as y')->join('tb_yoyaku_uketsuke_day as d', 'd.cd', '=', 'y.tb_yoyaku_uketsuke_day_cd')
-        ->where('y.disp_flg', '1')->inRandomOrder()->first(['y.cd', 'd.moushikomi_date', 'd.tb_staff_cd']);
+    $slot = recorridoAzar(DB::table('tb_yoyaku as y')->join('tb_yoyaku_uketsuke_day as d', 'd.cd', '=', 'y.tb_yoyaku_uketsuke_day_cd')
+        ->where('y.disp_flg', '1'), 'y.cd', ['y.cd', 'd.moushikomi_date', 'd.tb_staff_cd']);
 
     return [
         'customer' => $customer,
@@ -61,8 +72,8 @@ function recorridoValores(): array
         'field' => DB::table('tb_search_form')->where('category', 'category1')->value('cd') ?? 1,
         'type' => 'kingaku',
         'rank' => DB::table('tb_kingaku_rank_master')->value('cd') ?? 1,
-        'product' => DB::table('sales_items')->inRandomOrder()->value('cd') ?? 1,
-        'reservation' => DB::table('tb_reserve')->inRandomOrder()->value('cd') ?? 1,
+        'product' => recorridoAzar(DB::table('sales_items'), 'cd', ['cd'])?->cd ?? 1,
+        'reservation' => recorridoAzar(DB::table('tb_reserve'), 'cd', ['cd'])?->cd ?? 1,
         'yoyaku' => $slot?->cd ?? 1,
         'date' => $slot?->moushikomi_date ?? now('Asia/Tokyo')->format('Y/m/d'),
         'staff' => $slot?->tb_staff_cd ?? 1,
@@ -306,7 +317,7 @@ it('ficha: cada caso límite con sus 14 pestañas, edición, popup, borrar y rec
         ->toContain(e((string) DB::table('tb_customer')->where('cd', $houjin)->value('daihyousha_name')));
 
     // Borrar y recuperar un socio activo
-    $cd = DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')->inRandomOrder()->value('cd');
+    $cd = recorridoAzar(DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1'), 'cd', ['cd'])?->cd;
     $this->delete(route('admin.clientes.destroy', $cd), ['delete_flg' => 'del', 'customer_cd' => $cd])->assertOk()->assertSee('削除中です。');
     expect(DB::table('tb_customer')->where('cd', $cd)->value('disp_flg'))->toBe('9');
     $this->post(route('admin.clientes.restore', $cd), ['delete_flg' => 'recover'])->assertOk()->assertSee('復元中です。');
@@ -362,9 +373,9 @@ it('POST principales con datos aleatorios válidos e inválidos: alta, カルテ
     expect((int) $total)->toBe((int) DB::table('tb_karute_menu')->where('cd', $venta['menu_cd'][0])->value('kingaku'), $msg);
 
     // 予約 (category9): franja nueva a +200 días de un empleado con 施術; inválida sin nombre ni teléfono
-    $work = DB::table('tb_staff_works as w')->join('tb_staff as s', 's.cd', '=', 'w.tb_staff_cd')
+    $work = recorridoAzar(DB::table('tb_staff_works as w')->join('tb_staff as s', 's.cd', '=', 'w.tb_staff_cd')
         ->join('tb_yoyaku_koumoku_master as m', 'm.cd', '=', 'w.tb_yoyaku_koumoku_master_cd')
-        ->where('w.disp_flg', '1')->where('m.type_flg', '1')->where('s.disp_flg', '1')->inRandomOrder()->first(['s.cd as staff', 's.shop_cd', 'm.cd as menu']);
+        ->where('w.disp_flg', '1')->where('m.type_flg', '1')->where('s.disp_flg', '1'), 'w.cd', ['s.cd as staff', 's.shop_cd', 'm.cd as menu']);
     expect($work)->not->toBeNull($msg);
     $day = now('Asia/Tokyo')->addDays(200);
     App\Models\Reservations\ReservationSlot::create(['tb_staff_cd' => $work->staff, 'moushikomi_date' => $day->format('Y/m/d'), 'start_time' => 9 * 3600,
@@ -442,7 +453,7 @@ it('r/ y reserve/ con los datos aleatorios: mismo contrato JSON, alta válida e 
     }
 
     // Socio por token (md5 de cd:touroku_date, Customer::TOKEN_EXPRESSION): r/ le saluda por su nombre
-    $member = DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')->where('touroku_kubun', '2')->inRandomOrder()->first();
+    $member = recorridoAzar(DB::table('tb_customer')->where('email1', 'like', 'rnd%')->where('disp_flg', '1')->where('touroku_kubun', '2'), 'cd');
     // Con 店舗グループ (機能設定 aleatorio de S1) r/ exige shop_cd, como el legacy
     $page = $this->get('/r/index.php?shop_cd=' . $member->tb_shop_cd . '&token=' . md5($member->cd . ':' . $member->touroku_date))->assertOk()->getContent();
     expect(str_contains($page, e($member->name) . '　様'))->toBeTrue($msg . ' socio ' . json_encode(['cd' => $member->cd, 'name' => $member->name,
@@ -494,7 +505,7 @@ it('日報 y スタッフ別集計 cuadran con la fórmula del legacy (ajax_repo
 
     // Fórmula del legacy recalculada en PHP sobre las filas: por cuenta (cliente + category_inner_group) con fila スタッフ (-1)
     // vigente y empleado existente; 売上 = Σ メニュー (-2), その他割引 = Σ -4, 歩合 = Σ rank de -1 (una vez por fila -5)
-    $shop = DB::table('tb_customer_sub')->where('tb_search_form_cd', -1)->inRandomOrder()->value('int_data');
+    $shop = recorridoAzar(DB::table('tb_customer_sub')->where('tb_search_form_cd', -1), 'cd', ['int_data'])?->int_data;
     $from = now('Asia/Tokyo')->subYear()->format('Y/m/d');
     $to = now('Asia/Tokyo')->format('Y/m/d');
     $rows = DB::table('tb_customer_sub')->where('tb_search_cate_cd', -1)->where('disp_flg', '1')->get()

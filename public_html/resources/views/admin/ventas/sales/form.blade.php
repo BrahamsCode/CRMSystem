@@ -16,7 +16,6 @@
 @section('title', '売上データ作成 - ' . $siteName)
 
 @section('css')
-<link href="{{ asset('legacy/system/category1/karute_menu/css/karute_frm.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link href="{{ asset('legacy/system/css/jquery.alerts.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link href="{{ asset('legacy/system/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
@@ -28,7 +27,7 @@
 <script type="text/javascript" src="{{ asset('legacy/system/plugin/ui-datepicker/gcalendar-holidays.js') }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.js') }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/js/jquery.alerts.js') }}"></script>
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/js/ajaxupload-3.5.js') }}"></script>
 
 <script type="text/javascript">
@@ -619,10 +618,7 @@ function numbersonly(myfield, e, dec)
 @endsection
 
 @section('content')
-{{-- El legacy pone class="main popup"; el layout emergente no la tiene, así que .popup envuelve el contenido --}}
-<div class="popup">
-<div class="contents">
-
+{{-- Estilos en resources/css/ui/ventas.css (sustituye a karute_frm.css del legacy); ids y clases que leen los JS sin cambios --}}
 @if ($shopCd)
 
 <div id="karteForm">
@@ -630,59 +626,51 @@ function numbersonly(myfield, e, dec)
 <div id="leftColumn">
 
 <div id="karuteData">
-<p class="h2Title">売上データ内容</p>
+<h2 class="vt-title">売上データ内容</h2>
 <div class="container">
 
-<form class="form" action="{{ route('admin.ventas.sales.store') }}" method="post" name="form1" onsubmit="return submitChk()">
+<form action="{{ route('admin.ventas.sales.store') }}" method="post" name="form1" onsubmit="return submitChk()">
 @csrf
 
-<div class="h3Title mB5">基本情報</div>
+<h3 class="vt-subtitle">基本情報</h3>
 
-<table class="tableBox5">
-
-<tr>
-<th>登録日時</th>
-<td>
+<dl class="vt-basic">
+<dt><label for="update_date">登録日時</label></dt>
+<dd>
 <input type="text" name="update_date" id="update_date" class="inputM" value="{{ $today }}" />
 <input type="hidden" name="add_record_verify" id="add_record_verify" value="{{ $verifyToken }}" />
 <input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
-</td>
-</tr>
+</dd>
 
-<tr>
-<th>会員</th>
-<td>
+<dt>会員</dt>
+<dd>
 <span id="kaiinDisp">&nbsp;</span>
 <span id="kaiinBtn">
-<input type="button" name="kaiinKarte" id="kaiinKarte" class="btn btnStyle" value="　カルテ　" />
-<input type="button" name="kaiinRemove" id="kaiinRemove" class="btn btnStyle" value="　取消　" />
+<x-ui.button size="sm" name="kaiinKarte" id="kaiinKarte" value="　カルテ　">カルテ</x-ui.button>
+<x-ui.button size="sm" variant="ghost" name="kaiinRemove" id="kaiinRemove" value="　取消　">取消</x-ui.button>
 </span>
 <input type="hidden" name="kaiin_cd" id="kaiin_cd" value="" />
-</td>
-</tr>
+</dd>
 
-<tr>
-<th>担当スタッフ</th>
-<td>
+<dt>担当スタッフ</dt>
+<dd>
 <span id="staffDisp">&nbsp;</span>
-<input type="button" name="staffRemove" id="staffRemove" class="btn btnStyle" value="　取消　" />
+<x-ui.button size="sm" variant="ghost" name="staffRemove" id="staffRemove" value="　取消　">取消</x-ui.button>
 <input type="hidden" name="staff_cd" id="staff_cd" value="" />
 <input type="hidden" name="staff_name" id="staff_name" value="" />
 <input type="hidden" name="kingaku_kihon" id="kingaku_kihon" value="" />
 <input type="hidden" name="kingaku_buai" id="kingaku_buai" value="" />
-</td>
-</tr>
+</dd>
+</dl>
 
-</table>
-
-<div class="h3Title mB5">メニュー</div>
+<h3 class="vt-subtitle">メニュー</h3>
 
 <div class="inner">
 <table id="selectedMenuTbl">
 </table>
 <!--□□ /.inner □□--></div>
 
-<div class="h3Title mB5">割引</div>
+<h3 class="vt-subtitle">割引</h3>
 
 <div class="inner">
 <table id="selectedWaribikiTbl">
@@ -690,19 +678,13 @@ function numbersonly(myfield, e, dec)
 <!--□□ /.inner □□--></div>
 
 <div id="otherWaribiki">
-<table>
-<tr>
-<th>その他の割引</th>
-<td>
-	<input type="text" name="otherWaribikiValue" id="otherWaribikiValue" class="inputM" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" value="" />
-	<select name="otherWaribikiType" id="otherWaribikiType" style="padding: 1px; border: 1px solid #7F9DB9;">
-	<option value="1">％</option>
-	<option value="2">円</option>
-	</select>
-</td>
-<td><input type="button" name="otherWaribikiRemove" id="otherWaribikiRemove" class="btn btnStyle" value="　取消　" /></td>
-</tr>
-</table>
+<label for="otherWaribikiValue" class="vt-label">その他の割引</label>
+<input type="text" name="otherWaribikiValue" id="otherWaribikiValue" class="inputM" inputmode="numeric" onKeyPress="return numbersonly(this, event)" onkeyup="replace_value(this)" onmouseover="replace_value(this)" onchange="replace_value(this)" value="" />
+<select name="otherWaribikiType" id="otherWaribikiType">
+<option value="1">％</option>
+<option value="2">円</option>
+</select>
+<x-ui.button size="sm" variant="ghost" name="otherWaribikiRemove" id="otherWaribikiRemove" value="　取消　">取消</x-ui.button>
 <!--□□ /#otherWaribiki □□--></div>
 
 <dl id="resultDisplay"><!--
@@ -714,20 +696,22 @@ function numbersonly(myfield, e, dec)
 <!--
 <input type="button" name="memoWindowOpen" id="memoWindowOpen" class="btn btnStyleM" value="　施術メモ　" />
 -->
-<input type="submit" name="enter" id="enter" class="btn btnStyleM" value="　　確定　　" />
+<x-ui.button variant="primary" size="lg" type="submit" name="enter" id="enter" value="　　確定　　" icon="check">確定</x-ui.button>
 <!--□□ /#btnArea □□--></div>
 
 <div id="dialogWindow">
 <div id="dialog">
 
-<div class="h2Title mB5">施術内容</div>
+<h3 class="vt-subtitle">施術内容</h3>
 <textarea name="sejyutuText" id="sejyutuText"></textarea>
 
-<div class="h2Title mB5">所見内容</div>
+<h3 class="vt-subtitle">所見内容</h3>
 <textarea name="shokenText" id="shokenText"></textarea>
 
-<input type="button" name="dialogCancel" id="dialogCancel" class="btn btnStyleM" value="キャンセル" />
-<input type="button" name="dialogEnter" id="dialogEnter" class="btn btnStyleM" value="確定" />
+<div class="mt-3 flex justify-end gap-2">
+<x-ui.button name="dialogCancel" id="dialogCancel" value="キャンセル">キャンセル</x-ui.button>
+<x-ui.button variant="primary" name="dialogEnter" id="dialogEnter" value="確定">確定</x-ui.button>
+</div>
 
 <!--□□ /#dialog □□--></div>
 <!--□□ /#dialogWindow □□--></div>
@@ -742,15 +726,14 @@ function numbersonly(myfield, e, dec)
 <div id="rightColumn">
 
 <div id="kaiinSearch">
-<p class="h2Title">会員検索</p>
+<h2 class="vt-title">会員検索</h2>
 
-<ul class="form"><li>
-<label for="kaiinSearchKeyWord">検索キーワード：</label><input type="text" name="kaiinSearchKeyWord" id="kaiinSearchKeyWord" class="inputL" value="" />
-</li><li>
-<input type="button" name="kaiinSearchSubmit" id="kaiinSearchSubmit" class="btn btnStyle" value="　　　 検索 　　　" />
-<input type="button" name="kaiinAdd" id="kaiinAdd" class="btn btnStyle" value="　　 新規登録 　　" />
-&emsp;※最大200件表示
-</li></ul>
+<div class="vt-search">
+<label for="kaiinSearchKeyWord" class="text-sm text-muted">検索キーワード：</label><input type="text" name="kaiinSearchKeyWord" id="kaiinSearchKeyWord" class="inputL" value="" />
+<x-ui.button variant="primary" size="sm" name="kaiinSearchSubmit" id="kaiinSearchSubmit" value="　　　 検索 　　　" icon="search">検索</x-ui.button>
+<x-ui.button size="sm" name="kaiinAdd" id="kaiinAdd" value="　　 新規登録 　　" icon="user-plus">新規登録</x-ui.button>
+<span class="text-xs text-muted">※最大200件表示</span>
+</div>
 
 <div class="inner">
 <table id="kaiinSearchResult">
@@ -762,14 +745,14 @@ function numbersonly(myfield, e, dec)
 <!--■■ /#kaiinSearch ■■--></div>
 
 <div id="staffSelect">
-<p class="h2Title">担当スタッフ選択</p>
+<h2 class="vt-title">担当スタッフ選択</h2>
 <div class="inner">
 <table>
 @forelse ($staffList as $staff)
 <tr id="staffData_{{ $staff->cd }}">
 <th>{{ $staff->name }}</th>
 <td>
-	<input type="button" name="staff_{{ $staff->cd }}" id="staff_{{ $staff->cd }}" class="addStaff btn btnStyle" value="　選択　" />
+	<x-ui.button size="sm" :name="'staff_' . $staff->cd" :id="'staff_' . $staff->cd" class="addStaff" value="　選択　">選択</x-ui.button>
 	<input type="hidden" name="staff_kihon" class="staff_kihon" value="{{ $staff->kingaku_kihon }}" />
 	<input type="hidden" name="staff_buai" class="staff_buai" value="{{ $staff->kingaku_buai }}" />
 </td>
@@ -789,36 +772,31 @@ function numbersonly(myfield, e, dec)
 --></ul>
 
 <ul id="menuPallet"><!--
---><li id="menuPallet_1"><table>@forelse ($menus as $menu)<tr id="menuData_{{ $menu->cd }}"><th>{{ $menu->name }}</th><td><input type="button" name="menu_{{ $menu->cd }}" id="menu_{{ $menu->cd }}" class="addMenu btn btnStyle" value="　選択　" /><input type="hidden" name="menuName" class="menuName" value="{{ $menu->name }}" /><input type="hidden" name="menuKingaku" class="menuKingaku" value="{{ $menu->kingaku }}" /><input type="hidden" name="menuType" class="menuType" value="{{ $menu->type }}" /></td></tr>@empty<tr><td class="noData">メニューが登録されていません。</td></tr>@endforelse</table></li><!--
---><li id="menuPallet_2"><table>@forelse ($discounts as $discount)<tr id="waribikiData_{{ $discount->cd }}"><th>{{ $discount->name }}</th><td><input type="button" name="waribiki_{{ $discount->cd }}" id="waribiki_{{ $discount->cd }}" class="addWaribiki btn btnStyle" value="　選択　" /><input type="hidden" name="waribikiName" class="waribikiName" value="{{ $discount->name }}" /><input type="hidden" name="waribikiValue" class="waribikiValue" value="{{ $discount->value }}" /><input type="hidden" name="waribikiType" class="waribikiType" value="{{ $discount->type }}" /><input type="hidden" name="waribikiBuaiFlg" class="waribikiBuaiFlg" value="{{ $discount->buai_flg }}" /></td></tr>@empty<tr><td class="noData">割引が登録されていません。</td></tr>@endforelse</table></li><!--
+--><li id="menuPallet_1"><table>@forelse ($menus as $menu)<tr id="menuData_{{ $menu->cd }}"><th>{{ $menu->name }}</th><td><x-ui.button size="sm" :name="'menu_' . $menu->cd" :id="'menu_' . $menu->cd" class="addMenu" value="　選択　">選択</x-ui.button><input type="hidden" name="menuName" class="menuName" value="{{ $menu->name }}" /><input type="hidden" name="menuKingaku" class="menuKingaku" value="{{ $menu->kingaku }}" /><input type="hidden" name="menuType" class="menuType" value="{{ $menu->type }}" /></td></tr>@empty<tr><td class="noData">メニューが登録されていません。</td></tr>@endforelse</table></li><!--
+--><li id="menuPallet_2"><table>@forelse ($discounts as $discount)<tr id="waribikiData_{{ $discount->cd }}"><th>{{ $discount->name }}</th><td><x-ui.button size="sm" :name="'waribiki_' . $discount->cd" :id="'waribiki_' . $discount->cd" class="addWaribiki" value="　選択　">選択</x-ui.button><input type="hidden" name="waribikiName" class="waribikiName" value="{{ $discount->name }}" /><input type="hidden" name="waribikiValue" class="waribikiValue" value="{{ $discount->value }}" /><input type="hidden" name="waribikiType" class="waribikiType" value="{{ $discount->type }}" /><input type="hidden" name="waribikiBuaiFlg" class="waribikiBuaiFlg" value="{{ $discount->buai_flg }}" /></td></tr>@empty<tr><td class="noData">割引が登録されていません。</td></tr>@endforelse</table></li><!--
 --></ul>
 
 <!--■■ /#menuSelect ■■--></div>
 
 <div id="raitenList">
-<p class="h2Title">履歴</p>
+<h2 class="vt-title">履歴</h2>
 <div class="inner">
 <table>
 @forelse ($history as $row)
 <tr>
-<td>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d H:i:s') }}</td>
+<td class="tnum whitespace-nowrap">{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $row->touroku_date, 'Asia/Tokyo')->format('Y/m/d H:i:s') }}</td>
 <td>【&nbsp;ID：&nbsp;{{ $row->id }}&nbsp;】&emsp;{{ $row->name }}&nbsp;様</td>
-<td>{{ number_format((float) $row->float_data) }}円</td>
+<td class="tnum">{{ number_format((float) $row->float_data) }}円</td>
 </tr>
 @empty
 <tr><td class="noData">履歴がありません。</td></tr>
 @endforelse
 </table>
-
 <!--□□ /.inner □□--></div>
-<table class="tableBox">
-<tr>
-<th style="width:25%;">総施術顧客数</th>
-<td style="width:25%;text-align:center;">{{ number_format($history->count()) }}人</td>
-<th style="width:25%;">当日売上金額</th>
-<td style="width:25%;text-align:center;">{{ number_format($historyTotal) }}円</td>
-</tr>
-</table>
+<dl class="vt-summary">
+<div><dt>総施術顧客数</dt><dd>{{ number_format($history->count()) }}人</dd></div>
+<div><dt>当日売上金額</dt><dd>{{ number_format($historyTotal) }}円</dd></div>
+</dl>
 <!--■■ /#raitenList ■■--></div>
 
 <!--■□■ /#rightColumn ■□■--></div>
@@ -826,6 +804,4 @@ function numbersonly(myfield, e, dec)
 <!--■□■ /#karteForm ■□■--></div>
 
 @endif
-<!-- / .contents --></div>
-</div>
 @endsection

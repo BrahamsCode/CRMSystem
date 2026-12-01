@@ -24,9 +24,6 @@
 @section('wrapClass', 'yoyakuWrap')
 
 @section('css')
-@if ($versionFlg == '1')
-<link href="{{ asset('legacy/system/category9/yoyaku/css/time_table.css') }}" rel="stylesheet" type="text/css" media="all" />
-@endif
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/css/popInline.css') }}">
 <style type="text/css"><!--
 
@@ -148,7 +145,7 @@ function wopen_config(cd){
 @endsection
 
 @section('content')
-<form action="{{ route('admin.reservas.timetable') }}" method="get" name="shop_select" style="position: absolute; top: 5px; right: 5px; z-index: 2;">
+<form action="{{ route('admin.reservas.timetable') }}" method="get" name="shop_select" class="tt-shop-select">
 
 @if (! $isMaster)
 			{{ $shopName }}<input type="hidden" name="shop" id="shop" value="{{ $shopCd }}" />
@@ -176,7 +173,7 @@ function wopen_config(cd){
 @endphp
 
 <div class="yoyakuDayControlArea">
-<div style="text-align:left;margin: 0 0 0 10px;position:absolute;"><a class="tsukiNaviBtn" href="{{ $timetableAt(['shop' => $shopCd, 'd' => $backDay], 'st'.$staffRequest) }}">　戻る　</a></div>
+<div class="mb-2 text-left"><a class="tsukiNaviBtn" href="{{ $timetableAt(['shop' => $shopCd, 'd' => $backDay], 'st'.$staffRequest) }}">　戻る　</a></div>
 <a class="tsukiNaviBtn" href="{{ route('admin.reservas.timetable.staff', ['shop' => $shopCd, 'staff' => $staffRequest, 'd' => $prevMonth, 'bd' => $backDay]) }}">&lt;&lt;前月</a>
 
 <span class="hyoujiDate">[{{ $month->format('Y') }}<small>年</small>{{ $month->format('m') }}<small>月</small>] {{ $staffName }} <small>予約状況</small></span>
@@ -186,7 +183,7 @@ function wopen_config(cd){
 
 <form action="{{ route('admin.reservas.slots.bulk') }}" method="get" name="form1" onsubmit="return submitChk()">
 
-<div class="contents" id="timeTableDiv" style="position:relative;overflow:auto;">
+<div id="timeTableDiv">
 
 <div class="yoyakuField">
 
@@ -211,17 +208,17 @@ function wopen_config(cd){
     $bgStyle = $day['bg'];
 @endphp
 	<tr>
-	<th class="{{ $bgStyle }}" style="text-align:right;">
-	<a href="{{ $timetableAt(['shop' => $shopCd, 'd' => $day['ymd']], 'st'.$staffRequest) }}" style="text-decoration: underline;">{{ $day['day'] }}日</a>（<span style="color:{{ $day['dowColor'] }}">{{ $day['dowDisp'] }}</span>）
+	<th class="{{ $bgStyle }} text-right">
+	<a href="{{ $timetableAt(['shop' => $shopCd, 'd' => $day['ymd']], 'st'.$staffRequest) }}" class="underline">{{ $day['day'] }}日</a>（<span class="{{ match ((int) $day['dow']) { 0 => 'text-danger', 6 => 'text-info', default => '' } }}">{{ $day['dowDisp'] }}</span>）
 @if ($day['valid'])
-		<br/><a href="javascript:{{ $slot ? "wopen_config('".$slot['cd']."');" : "wopen_config_day('".$day['ymd']."');" }}" style="font-weight:normal; font-size:10px; text-decoration: underline;" >[設定]</a>
+		<br/><a href="javascript:{{ $slot ? "wopen_config('".$slot['cd']."');" : "wopen_config_day('".$day['ymd']."');" }}" class="text-[11px] font-normal underline">[設定]</a>
 @endif
 	</th>
 @if ($slot)
 @php
-    $flgStyle = $day['valid'] ? match ((string) $slot['status_flg']) { '1' => '#778899', '2' => '#998888', default => null } : null;
+    $flgStyle = $day['valid'] ? match ((string) $slot['status_flg']) { '1' => 'tt-status-tel', '2' => 'tt-status-closed', default => null } : null;
 @endphp
-	<th @if ($flgStyle) style="background:{{ $flgStyle }}" @else class="{{ $bgStyle }}" @endif>
+	<th class="{{ $flgStyle ?? $bgStyle }}">
 
 @if ($day['valid'])
 	<select name="status_flg_{{ $day['ymd'] }}" id="status_flg_{{ $day['ymd'] }}">
@@ -232,17 +229,17 @@ function wopen_config(cd){
 	</select>
 	<input type="button" name="flgbtn_{{ $day['ymd'] }}" value="　状況変更　" onclick="setDayStatus('{{ $day['ymd'] }}')" />
 @else
-	<span style="color:#FF3333;font-weight:bold;">終了しました</span>
+	<span class="tt-ended">終了しました</span>
 @endif
 	</th>
 	<td class="{{ $bgStyle }}">
-	<div style="position:relative;border:none;min-height:60px;">
+	<div class="tt-cell">
 @foreach ($slot['breaks'] as $break)
-		<div style="position:absolute; width:{{ $break['width'] }}px; height:100%; left:{{ $break['left'] }}px; top:0px; background: #777777" title="休憩"></div>
+		<div class="tt-off" style="width:{{ $break['width'] }}px; left:{{ $break['left'] }}px;" title="休憩"></div>
 @endforeach
 
-		@if ($slot['noWorkLeft'] > 0)<div style="position:absolute; width:{{ $slot['noWorkLeft'] }}px; height:100%; left:1px; top:0px; background: #777777"></div>@endif
-		@if ($slot['noWorkRight'] > 0)<div style="position:absolute; width:{{ $slot['noWorkRight'] }}px; height:100%; right:0px; top:0px; background: #777777"></div>@endif
+		@if ($slot['noWorkLeft'] > 0)<div class="tt-off" style="width:{{ $slot['noWorkLeft'] }}px; left:1px;"></div>@endif
+		@if ($slot['noWorkRight'] > 0)<div class="tt-off" style="width:{{ $slot['noWorkRight'] }}px; right:0px;"></div>@endif
 
 		<div class="customerBarParent">
 @foreach ($slot['bars'] as $bar)
@@ -255,14 +252,14 @@ function wopen_config(cd){
 	</div>
 	</td>
 @else
-<th class="{{ $bgStyle }}" style="text-align:center;">@if ($day['valid'])<input class="day_check day{{ $day['dow'] }}" type="checkbox" name="days[]" value="{{ $day['value'] }}" dow="{{ $day['dow'] }}" />@endif</th><td class="yoyaku_none{{ $bgStyle }}">予約受付が開始されていません。</td>
+<th class="{{ $bgStyle }} text-center">@if ($day['valid'])<input class="day_check day{{ $day['dow'] }}" type="checkbox" name="days[]" value="{{ $day['value'] }}" dow="{{ $day['dow'] }}" />@endif</th><td class="yoyaku_none{{ $bgStyle }}">予約受付が開始されていません。</td>
 @endif
 	</tr>
 @endforeach
 </table>
 <!-- / .yoyakuField --></div>
 
-<div id="popFormWrap" style="position:absolute;padding:2px;">
+<div id="popFormWrap">
 </div>
 
 <!-- / .contents --></div>
@@ -270,9 +267,9 @@ function wopen_config(cd){
 
 <div class="btnBox">
 
-<table class="tableBox5" style="width:500px;">
+<table class="tableBox5 mx-auto max-w-[500px]">
 @foreach (['日', '月', '火', '水', '木', '金', '土'] as $i => $youbi)
-<td style="width:14%;">
+<td class="w-[14%]">
 {{ $youbi }}曜日<br />
 <input type="button" value="全て選択" class="btn" onclick="$('.day{{ $i }}').attr('checked', true);" /><br />
 <input type="button" value="全て解除" class="btn" onclick="$('.day{{ $i }}').attr('checked', false);" />
@@ -294,49 +291,29 @@ function wopen_config(cd){
 <div id="popWindow">
 	<div class="customerInfo"></div>
 
-	<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-	<tr style="border-bottom: 1px solid #CCCCCC;">
-	<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">所要時間</th>
-	</tr>
-
-	<tr>
-	<td style="padding: 0 3px;"><span id="startTime"></span> ～ <span id="endTime"></span></td>
-	</tr>
-	</table>
+	<dl class="tt-pop-block">
+		<dt>所要時間</dt>
+		<dd><span id="startTime"></span> ～ <span id="endTime"></span></dd>
+	</dl>
 
 
-	<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-	<tr style="border-bottom: 1px solid #CCCCCC;">
-	<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">施術内容</th>
-	</tr>
-
-	<tr>
-	<td style="padding: 0 3px;"><span id="menu"></span></td>
-	</tr>
-	</table>
+	<dl class="tt-pop-block">
+		<dt>施術内容</dt>
+		<dd><span id="menu"></span></dd>
+	</dl>
 
 @foreach ($freeKoumokuLabels as $freeKoumokuLabel)
-	<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-	<tr style="border-bottom: 1px solid #CCCCCC;">
-	<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">{{ $freeKoumokuLabel }}</th>
-	</tr>
-
-	<tr>
-	<td style="padding: 0 3px;"><span id="free_koumoku_{{ $loop->iteration }}">&emsp;</span></td>
-	</tr>
-	</table>
+	<dl class="tt-pop-block">
+		<dt>{{ $freeKoumokuLabel }}</dt>
+		<dd><span id="free_koumoku_{{ $loop->iteration }}">&emsp;</span></dd>
+	</dl>
 @endforeach
 
 
-	<table style="width: 100%; margin-bottom: 10px; border: 1px solid #CCCCCC;">
-	<tr style="border-bottom: 1px solid #CCCCCC;">
-	<th align="left" style="background:#EEEEEE;font-weight: normal; padding: 0 3px;">備考</th>
-	</tr>
-
-	<tr>
-	<td style="padding: 0 3px;"><span id="comment"></span></td>
-	</tr>
-	</table>
+	<dl class="tt-pop-block">
+		<dt>備考</dt>
+		<dd><span id="comment"></span></dd>
+	</dl>
 
 </div>
 @endsection

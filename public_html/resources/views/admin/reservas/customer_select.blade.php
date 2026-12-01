@@ -25,7 +25,7 @@
 @endsection
 
 @section('js')
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 
 <script type="text/javascript" src="{{ asset('legacy/system/category9/yoyaku/js/search_kaiin.js') }}"></script>
 
@@ -204,7 +204,7 @@ $(document).ready(function() {
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">予約内容</legend>
 
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">店舗</div>
 		<div>{{ $shopName }}</div>
@@ -230,7 +230,7 @@ $(document).ready(function() {
 		<div>{{ $dispDate }}</div>
 	</div>
 
-	<div class="col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2 @if (! $showOshirase) hidden @endif">
+	<div class="col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 @if (! $showOshirase) hidden @endif">
 	<div class="col-span-full"><div><input type="checkbox" name="oshirase" id="oshirase" class="checkBtn" value="1" /><label for="oshirase"><strong>予約受付の旨をお客様にお知らせする</strong></label>
 	<br />※お知らせするにはメールアドレスが必須です。
 	<br />メールアドレスが間違えている場合や、ドメイン指定解除されていない場合はメールが届かない事が考えられます。</div></div>
@@ -245,14 +245,14 @@ $(document).ready(function() {
 <fieldset class="mb-6 min-w-0">
 <legend class="mb-3 font-heading text-base font-semibold text-ink">顧客情報</legend>
 
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 		<div class="mb-1 block text-xs font-medium text-muted">会員</div>
 		<div><span id="kaiin_name"></span><x-ui.button size="sm" name="kaiin_btn" id="kaiin_btn" value="会員検索" icon="search" class="ml-2">会員検索</x-ui.button><input type="hidden" id="kaiin" name="kaiin" value="" /></div>
 	</div>
 
 
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">お名前<span class="attention">※</span></div>
 		<div><input type="text" name="name" value="{{ $input['name'] }}" class="inputM NoMember" />様</div>
@@ -262,7 +262,7 @@ $(document).ready(function() {
 
 @if (($koumoku['name_kana']['koumoku_disp'] ?? '') == '1')
 @php $kanaRequired = ($koumoku['name_kana']['koumoku_check'] ?? '') == '1'; @endphp
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">お名前(カナ)@if ($kanaRequired)<span class="attention">※</span>@endif</div>
 		<div><input type="text" name="name_kana" value="{{ $input['name_kana'] }}" class="inputM NoMember{{ $kanaRequired ? ' free_req' : '' }}" ref="お名前(カナ)" />様</div>
@@ -272,7 +272,7 @@ $(document).ready(function() {
 @endif
 
 @if (($koumoku['tel']['koumoku_disp'] ?? '') == '1')
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">電話番号</div>
 		<div><input type="text" name="tel" value="{{ $input['tel'] ?? '' }}" class="inputM NoMember" ref="電話番号" onKeyPress="return numbersonly(this, event)" /></div>
@@ -298,7 +298,7 @@ $(document).ready(function() {
 @endif
 
 @if (($koumoku['mail']['koumoku_disp'] ?? '') == '1')
-	<div class="NoMemberTR col-span-full grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="NoMemberTR col-span-full grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 	<div>
 		<div class="mb-1 block text-xs font-medium text-muted">メールアドレス</div>
 		<div><input type="text" name="mail" value="{{ $input['mail'] ?? '' }}" class="inputL NoMember" ref="メールアドレス" /></div>
