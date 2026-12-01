@@ -19,15 +19,14 @@ ob_start(static function (string $buffer): string {
     if ($pos === false) {
         return $buffer;
     }
-    // Ventanas emergentes del legacy (sin cabecera): sin botón
-    if (stripos($buffer, 'id="header"') === false && stripos($buffer, 'login.php') === false) {
-        return $buffer;
-    }
     $base = rtrim(getenv('CRM_UI_ALTERNA_URL') ?: 'http://localhost:8081', '/');
     $href = htmlspecialchars($base . ($_SERVER['REQUEST_URI'] ?? '/'), ENT_QUOTES, 'UTF-8');
-    $boton = '<a href="' . $href . '" title="同じ画面を新デザインで開く" style="position:fixed;right:16px;bottom:16px;z-index:2147483647;'
+    $boton = '<a id="crm-ui-alterna" href="' . $href . '" title="同じ画面を新デザインで開く" style="position:fixed;right:16px;bottom:16px;z-index:2147483647;'
         . 'display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#d63a3a;color:#fff;'
-        . 'font:600 13px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">⇄ 新デザイン</a>';
+        . 'font:600 13px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">⇄ 新デザイン</a>'
+        // Ventanas emergentes (window.open) e iframes (colorbox): sin botón. Se decide en el navegador porque no todas
+        // las pantallas normales del legacy tienen #header (p. ej. el inicio de 予約管理)
+        . '<script>(function(){try{if(window.opener||window.top!==window.self){var b=document.getElementById("crm-ui-alterna");if(b)b.remove();}}catch(e){}})();</script>';
 
     return substr($buffer, 0, $pos) . $boton . substr($buffer, $pos);
 });

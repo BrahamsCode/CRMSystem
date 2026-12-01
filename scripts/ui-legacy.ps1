@@ -15,7 +15,7 @@ $app = Join-Path $wt 'public_html'
 $contenedor = 'crm-ui-legacy'
 $imagen = 'crmsystem2-app'
 $puerto = 8090
-$receta = '2'  # subirla al cambiar los parametros de docker run (fuerza recrear el contenedor)
+$receta = '3'  # subirla al cambiar los parametros de docker run (fuerza recrear el contenedor)
 
 function Write-Paso($texto) { Write-Host "-> $texto" -ForegroundColor Cyan }
 function Write-Aviso($texto) { Write-Host "!! $texto" -ForegroundColor Yellow }
