@@ -153,4 +153,6 @@ Fase de UI moderna, «mientras tanto» (`Doc/planificacion/fase-ui-moderna.md`).
 3. **シフト**: `shifts/day` y `month`, con el modal (punto 2.3) y la impresión (punto 2.4). Es la tanda de más riesgo, así que va sola y con navegador.
 4. **Staff**: `staff/*`, `information` y `shop-work`.
 5. **Resto de 業務支援**: `shift-kinds`, `staff-groups`, `staff-fields`, `working/report`, `monthly` y `totals`, y `kintai/password`.
-6. **`admin/base`**: tiendas, エリア, 権限, 機能設定, システム管理, 端末 y 基本情報. Antes hay que confirmar con S0 si `index` (portada) y `bookmarks/*` (ショートカット) son de S1, como dice el reparto del plan.
+6. **`admin/base`** (de S1, migrado por S5 en préstamo; S0, 2026-11-30): tiendas, エリア, 権限, 機能設定, システム管理, 端末 y 基本情報. `index` (portada) y `bookmarks/*` (ショートカット) se quedan con S1.
+
+**Decisión de S0 sobre el punto 2.2:** sí a los Pointer Events. En la tanda 3, `add.shift.js` añade el arrastre táctil (crear, mover y estirar turnos) con el mismo resultado que con ratón, con su prueba.
