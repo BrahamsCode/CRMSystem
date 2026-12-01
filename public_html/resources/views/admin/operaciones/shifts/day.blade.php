@@ -1,5 +1,7 @@
-{{-- Legacy: system/category5/schedule/staff_shift.php (日別シフト管理). Mismo HTML, CSS (bootstrap del módulo) y JS
-     (add.shift.js, modales de bootstrap, html2canvas para 印刷). Cambios: el jQuery del módulo ya es el 3.7.1 del layout,
+{{-- Legacy: system/category5/schedule/staff_shift.php (日別シフト管理). UI moderna (2026-12-01): tarjetas y componentes alrededor de la
+     misma cuadrícula (bootstrap.min.css, time_table.css y add.style.css siguen: add.shift.js mide en px; colores y
+     alrededores en resources/css/ui/operaciones.css); modales con
+     x-ui.modal en lugar del plugin de Bootstrap; arrastre táctil en add.shift.js (ShiftTouch); html2canvas para 印刷. Cambios: el jQuery del módulo ya es el 3.7.1 del layout,
      así que `$1113` apunta al mismo; los datos del JS se emiten con @json; la fecha enlaza al propio día (el legacy
      enlazaba a time_table.php?shop=1&d=20150825, que no existe; el <a> se mantiene por el color de #dateDisp a:link).
      Variables: $day (CarbonImmutable), $d (Ymd), $shops, $shopCd, $staff, $slots, $hours, $shifts, $kinds, $calendars, $print --}}
@@ -20,8 +22,6 @@
 @section('css')
 <link rel="stylesheet" href="/system/category5/schedule/css/bootstrap.min.css" />
 <link rel="stylesheet" href="/system/category5/schedule/css/time_table.css" />
-<link rel="stylesheet" href="/system/category5/schedule/css/bootstrap-modal-bs3patch.css" />
-<link rel="stylesheet" href="/system/category5/schedule/css/bootstrap-modal.css" />
 <link rel="stylesheet" href="/system/category5/schedule/css/add.style.css" />
 @if ($print)
 <style>
@@ -46,9 +46,17 @@ body {
 .h2Title,
 .leftNavi,
 .submitWrap,
-#calendarControlWrap
+#calendarControlWrap,
+.crm-nav,
+.crm-top,
+.crm-foot,
+.crm-skip,
+.ui-page-header
 {
-	display:none;
+	display:none !important;
+}
+.crm-main{
+	padding: 0 !important;
 }
 .main2{
 	margin-left: 0px;
@@ -65,9 +73,6 @@ body {
 @endsection
 
 @section('js')
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap.min.js"></script>
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap-modalmanager.js"></script>
-<script type="text/javascript" src="/system/category5/schedule/js/bootstrap-modal.js"></script>
 <script>
 function inverseObject (obj, keyIsNumber) {
   return Object.keys(obj).reduceRight(function (ret, k) {
@@ -91,6 +96,17 @@ var shopWorkTime = [ "{{ sprintf('%02d', $hours['start'][0]) }}", "{{ sprintf('%
 <script type="text/javascript" src="/system/category5/schedule/js/add.shift.js?v={{ filemtime(public_path('legacy/system/category5/schedule/js/add.shift.js')) }}"></script>{{-- versión: sin ella el navegador usaba la copia vieja en caché --}}
 <script src="/system/category5/schedule/js/html2canvas.js"></script>
 <script>
+// UI moderna (S5, 2026-12-01): los modales son x-ui.modal (Alpine) en lugar del plugin de Bootstrap 3. add.shift.js y la
+// plantilla siguen usando data-toggle="modal" (href="#modal…") y data-dismiss="modal": aquí se traducen a open/close-modal.
+$(document).on('click', '[data-toggle="modal"]', function (e) {
+	e.preventDefault();
+	window.dispatchEvent(new CustomEvent('open-modal', { detail: String($(this).attr('href') || '').replace(/^#/, '') }));
+});
+$(document).on('click', '[data-dismiss="modal"]', function () {
+	window.dispatchEvent(new CustomEvent('close-modal', { detail: $(this).closest('.modal').attr('id') }));
+});
+</script>
+<script>
 function screenshot( selector) {
 	var element = $(selector)[0];
 	html2canvas(element, { onrendered: function(canvas) {
@@ -113,7 +129,8 @@ function printShift(){
 }
 @else
 function printShift(){
-	window.open('{{ route('admin.operaciones.shifts.day', ['shop_cd' => $shopCd, 'd' => $d]) }}&print', 'printWindow', 'width={{ 100 + 140 + 34 * count($slots) }}, height=300, menubar=no, toolbar=no, scrollbars=yes');
+	{{-- @json y no {{ }}: el escape HTML dejaba «&amp;d=» en la URL y la ventana imprimía el día de hoy, no el elegido --}}
+	window.open(@json(route('admin.operaciones.shifts.day', ['shop_cd' => $shopCd, 'd' => $d]).'&print'), 'printWindow', 'width={{ 100 + 140 + 34 * count($slots) }}, height=300, menubar=no, toolbar=no, scrollbars=yes');
 	return false;
 }
 @endif
@@ -121,20 +138,20 @@ function printShift(){
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■日別シフト管理</p>
-<div class="tableFrame">
+<div class="op-shift">
+<x-ui.page-header title="日別シフト管理" />
 
-<div style=" padding: 30px 0; background: #f3f5f8;" id="calendarControlWrap">
-<div id="calendarControl" class="clearfix" style="display: block; text-align: center;">
+<div id="calendarControlWrap" class="mb-5">
+<x-ui.card>
+<div id="calendarControl" class="op-shift__control">
 <div id="dateDispArea">
 <div id="nenDisp"><span>{{ $day->year }}</span>年</div>
 <div id="dateDisp"><a href="{{ route('admin.operaciones.shifts.day', ['d' => $d, 'shop_cd' => $shopCd]) }}">{{ $day->format('m') }}/{{ $day->format('d') }}<span>({{ $w[$day->dayOfWeek] }})</span></a></div>
 <div class="shop_select">
-<form action="{{ route('admin.operaciones.shifts.day') }}" method="get" name="form1">
+<form action="{{ route('admin.operaciones.shifts.day') }}" method="get" name="form1" class="flex flex-wrap items-center gap-2">
 	<input type="hidden" name="d" value="{{ $d }}">
 @can('nucleo.master')
-		店舗選択 : <select name="shop_cd">
+		<label for="shop_select_day">店舗選択 :</label> <select name="shop_cd" id="shop_select_day" class="ui-select">
 @foreach ($shops as $cd => $name)
 		<option value="{{ $cd }}" @selected($cd === $shopCd) >{!! e($name, false) !!}</option>
 @endforeach
@@ -143,14 +160,17 @@ function printShift(){
 		{!! e($shops->first(), false) !!}
 		<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $shopCd }}" />
 @endcan
-	<button type="button" onclick="document.form1.submit()" class="btn btn-primary">店舗選択</button>
+	<button type="button" onclick="document.form1.submit()" class="ui-btn ui-btn--primary">店舗選択</button>
 </form>
 </div>
 </div>
+<div class="op-shift__cals">
 @foreach ($calendars as $month)
 @include('admin.operaciones.shifts.partials.small-calendar', ['month' => $month, 'selected' => $day, 'shopCd' => $shopCd])
 @endforeach
+</div>
 <!-- /#calendarControl --></div>
+</x-ui.card>
 </div>
 
 <form method="post" name="sche_body" id="sche_body" class="form" action="{{ route('admin.operaciones.shifts.save') }}">
@@ -163,21 +183,13 @@ function printShift(){
 @foreach ($shifts as $key => $shift)
 <input type="hidden" name="sch[{{ $key }}]" class="sch{{ $key }}" value="{{ $shift['staff_cd'] }}_{{ $shift['start_unix'] }}_{{ $shift['end_unix'] }}">
 @endforeach
-	<div class="row">
-		<div class="col-md-12">
-			<div class="row">
-				<div class="col-md-6">
-					<h1 class="center-block">
-						{{ $day->year }}年{{ $day->format('m') }}月{{ $day->format('d') }}日 シフト一覧
-					</h1>
-				</div>
-				<div class="col-md-6 text-right">
+<x-ui.card :title="$day->year . '年' . $day->format('m') . '月' . $day->format('d') . '日 シフト一覧'" flush class="op-shift__board">
 @unless ($print)
-						<a href="#" onClick="printShift(); return false;" class="btn btn-default" style="margin-top:10px" >印刷</a>
+<x-slot:actions>
+<x-ui.button icon="printer" size="sm" onclick="printShift(); return false;">印刷</x-ui.button>
+</x-slot:actions>
 @endunless
-				</div>
-			</div>
-			<div id="printArea" style="padding:0;height:420px;overflow:scroll;position:relative;" class="center-block">
+			<div id="printArea" class="center-block">
 			<div id="printAreaInner">
 @if ($staff->isEmpty())
 				<div class="noData">
@@ -187,13 +199,13 @@ function printShift(){
 				<table class="table table-bordered table-striped timeTableBase">
 @foreach ($staff as $member)
 					<tr style="height: 24px;">
-						<th style="height: 25px;background-color: #F9F9F9;">&nbsp;</th>
+						<th class="op-shift__gap">&nbsp;</th>
 						<th class="setTh staffData">
 							<table>
 								<tr class="dataTh">
 @foreach ($slots as $k => $slot)
 @if ($k !== $lastSlot)
-											<th style="border-right: 1px solid #CCC; font-size: 11px;padding:0 3px;width:34px;"><div style="width:27px">{{ $slot['h'] }}:{{ $slot['m'] }}</div></th>
+											<th class="op-shift__slot"><div>{{ $slot['h'] }}:{{ $slot['m'] }}</div></th>
 @endif
 @endforeach
 								</tr>
@@ -201,40 +213,42 @@ function printShift(){
 						</th>
 					</tr>
 					<tr>
-						<th style="height: 64px;background:#FFF">
-							<table style="width: 100%;">
+						<th class="op-shift__name">
+							<table>
 								<tr>
-									<th colspan="2" style="">
+									<th colspan="2">
 										{{-- tb_staff.name se guarda con get_form2 (ya escapado) --}}
-										<a href="#modal{{ $member->cd }}" role="button" class="btn btn-default" data-toggle="modal" style="width: 100%;">{!! $member->name !!}</a>
-										@include('admin.operaciones.shifts.partials.shift-modal', ['id' => 'modal'.$member->cd, 'staffName' => $member->name, 'button' => 'setShift', 'staffCd' => $member->cd])
+										<a href="#modal{{ $member->cd }}" role="button" class="ui-btn ui-btn--sm op-shift__staff" data-toggle="modal">{!! $member->name !!}</a>
 									</th>
 								</tr>
 							</table>
 						</th>
-						<td class="timeTableWrapper staffCD" id="timeTable{{ $member->cd }}" data-staff_cd="{{ $member->cd }}" style="border:2px solid #CCCCCC;border-collapse:collapse;padding:0;">
-							<div class="timeTable" style="position:relative;background-color:#E2E6E8;min-height:60px;">
+						<td class="timeTableWrapper staffCD" id="timeTable{{ $member->cd }}" data-staff_cd="{{ $member->cd }}">
+							<div class="timeTable">
 							</div>
 						</td>
 					</tr>
 @endforeach
 				</table>
+				{{-- Modales fuera de la tabla: la columna de nombres es position:absolute con z-index (time_table.css) y los dejaría detrás --}}
+@foreach ($staff as $member)
+				@include('admin.operaciones.shifts.partials.shift-modal', ['id' => 'modal'.$member->cd, 'staffName' => $member->name, 'button' => 'setShift', 'staffCd' => $member->cd])
+@endforeach
 				@include('admin.operaciones.shifts.partials.shift-modal', ['id' => 'modalEdit', 'staffName' => null, 'button' => 'setShiftEdit', 'staffCd' => null])
 @endif
 			</div>
 			</div>
+<x-slot:footer>
 			<div class="submitWrap">
 				<input type="hidden" name="mode" value="update">
-				<button type="button" onclick="document.sche_body.submit()" class="btn btn-primary">更新</button>
+				<button type="button" onclick="document.sche_body.submit()" class="ui-btn ui-btn--primary">更新</button>
 			</div>
-			<p id="results" style="margin-top:30px;width:1000px;height:250px;border:1px solid red;overflow-y:auto;display:none;" class="center-block"></p>
-		</div>
-	</div>
+</x-slot:footer>
+</x-ui.card>
+			<p id="results" class="center-block" style="display:none;"></p>
 </form>
-</div>
 <div id="output_screen">
-  <img id="screen_image" src="" style="width:100%">
+  <img id="screen_image" src="" alt="">
 </div>
-
-<!-- / .contents --></div>
+</div>
 @endsection

@@ -1,0 +1,114 @@
+/*
+ * 業務支援 (admin/operaciones) y 基本情報 en préstamo (admin/base), S5. UI moderna, paso 1: solo lo que no sale con
+ * utilidades ni componentes. Sin capa, como el CSS propio de una página: gana a los CSS del legacy que aún cargan
+ * algunas vistas (Bootstrap 3 de schedule). Medidas en px.
+ */
+
+/* ── Calendario mensual (勤怠一覧 working_calendar y 営業日設定 shop_work_calendar) ────────────────────────────────
+   Rejilla de 7 columnas desde 640 px; en móvil, lista de días con su día de la semana. Clases del legacy conservadas:
+   .holidaySet (día no laborable), .nowday (hoy), .holiday (domingo o festivo), .normalday. */
+/* el reset del legacy (.crm-legacy) centra los div con margin:auto: la rejilla empieza sin margen */
+.op-cal, .op-cal * { box-sizing: border-box; }
+.op-cal :where(div, span, form) { margin: 0; }
+.op-cal { border: 1px solid var(--crm-card-line); border-radius: var(--crm-radius-card); background: var(--crm-surface); box-shadow: var(--crm-card-shadow); overflow: hidden; }
+.op-cal__week, .op-cal__grid { display: grid; grid-template-columns: 1fr; }
+.op-cal__week { display: none; }
+.op-cal__week > div { padding: 8px 10px; background: var(--crm-surface-2); color: var(--crm-muted); font-size: 12px; font-weight: 700; text-align: center; }
+.op-cal__cell { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 10px 12px; border-top: 1px solid var(--crm-line); }
+.op-cal__cell--empty { display: none; }
+.op-cal__cell.holidaySet { background: var(--crm-surface-2); }
+.op-cal__day { display: inline-flex; align-items: center; gap: 6px; min-width: 64px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.op-cal__wd { color: var(--crm-muted); font-size: 12px; font-weight: 600; }
+.op-cal .holiday { color: var(--crm-danger); }
+.op-cal .nowday { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: var(--crm-accent); color: var(--crm-on-accent); }
+.op-cal__cell form { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.op-cal__cell select { width: auto; max-width: 100%; }
+@media (min-width: 640px) {
+	.op-cal__week, .op-cal__grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+	.op-cal__week { display: grid; }
+	.op-cal__cell { flex-direction: column; align-items: stretch; min-height: 96px; border-left: 1px solid var(--crm-line); }
+	.op-cal__cell:nth-child(7n + 1) { border-left: 0; }
+	.op-cal__cell--empty { display: block; }
+	.op-cal__wd { display: none; }
+	.op-cal__cell form { flex-direction: column; align-items: stretch; }
+	.op-cal__cell select { width: 100%; }
+}
+
+/* ── Tablero de シフト (日別 / 月別: shifts/day, shifts/month) ─────────────────────────────────────────────────────
+   Siguen cargados bootstrap.min.css, time_table.css y add.style.css del módulo schedule: add.shift.js mide en px
+   (INTERVAL 34, filas de 86 = 24 + 62, columna de nombres de 140) con el border-box de Bootstrap 3, así que la
+   geometría de la cuadrícula no se toca: aquí van los colores (tokens, también en oscuro), lo que rodea a la
+   cuadrícula y el modal (x-ui.modal en lugar del plugin de Bootstrap). Bootstrap 3 fija html{font-size:10px}: nada de rem. */
+/* Bootstrap 3 redefine body: el fondo y el texto siguen siendo los del tema */
+html body:has(.op-shift) { background: var(--crm-paper); color: var(--crm-ink); font-size: 14px; }
+.op-shift a { color: inherit; }
+.op-shift h1, .op-shift h2, .op-shift h3, .ui-modal h2 { margin: 0; }
+/* Bootstrap 3 agranda h1/h2 (36/30 px): los títulos de los componentes vuelven a su tamaño */
+.op-shift .ui-page-header__title { font-size: 24px; line-height: 1.25; }
+.op-shift .ui-card__title { font-size: 16px; line-height: 1.4; }
+.ui-modal .ui-modal__title { font-size: 17px; line-height: 1.4; }
+.op-shift .ui-field__label, .ui-modal .ui-field__label { margin: 0; font-size: 13px; }
+/* Bootstrap 3 (sin capa) pisa a los componentes (capa components): button{color:inherit} y header/footer{display:block} */
+.op-shift .ui-btn, .ui-modal .ui-btn { color: var(--crm-ink); }
+.op-shift .ui-btn--primary, .ui-modal .ui-btn--primary { color: var(--crm-on-accent); }
+.op-shift .ui-card__head, .op-shift .ui-card__foot { display: flex; }
+
+/* Cabecera: fecha, tienda y calendarios pequeños (time_table.css oculta #calendarControl; el legacy lo mostraba con style) */
+.op-shift #calendarControl { display: block; }
+.op-shift #calendarControl.op-shift__control, .op-shift__control { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 32px; }
+.op-shift #dateDispArea { display: flex; flex-direction: column; gap: 8px; overflow: visible; }
+.op-shift #nenDisp { font-size: 15px; line-height: 1.2; color: var(--crm-muted); }
+.op-shift #nenDisp span { font-size: 15px; }
+.op-shift #dateDisp { height: auto; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+.op-shift #dateDisp a:link, .op-shift #dateDisp a:visited { color: var(--crm-ink); }
+.op-shift #dateDisp span { font-size: 20px; color: var(--crm-muted); }
+.op-shift .shop_select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--crm-muted); font-weight: 700; }
+.op-shift .shop_select select { width: auto; }
+.op-shift__cals { display: flex; gap: 12px; max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+.op-shift .smallCal { margin: 0; background: var(--crm-surface); border-collapse: separate; border-spacing: 0; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); overflow: hidden; }
+.op-shift .smallCal th { padding: 4px 6px; border: 0; background: var(--crm-surface-2); color: var(--crm-muted); font-size: 12px; font-weight: 700; }
+.op-shift .smallCal td { padding: 1px; border: 0; border-top: 1px solid var(--crm-line); font-size: 12px; }
+.op-shift .smallCal td span { width: 26px; padding: 3px 0; border-radius: 6px; }
+.op-shift .smallCal .weekday a:link, .op-shift .smallCal .weekday a:visited { color: var(--crm-ink); }
+.op-shift .smallCal .sunday a:link, .op-shift .smallCal .sunday a:visited { color: var(--crm-danger); }
+.op-shift .smallCal .saturday a:link, .op-shift .smallCal .saturday a:visited { color: var(--crm-info); }
+.op-shift .smallCal .today { background: var(--crm-warning-soft); }
+.op-shift .smallCal .selectday { background: var(--crm-accent); }
+.op-shift .smallCal .selectday a:link, .op-shift .smallCal .selectday a:visited { color: var(--crm-on-accent); font-weight: 800; }
+
+/* Cuadrícula: mismas medidas que el legacy, con colores del tema */
+.op-shift #printArea { height: 70vh; min-height: 420px; padding: 0; overflow: scroll; position: relative; margin: 0; background: var(--crm-surface); border-radius: 0 0 var(--crm-radius-card) var(--crm-radius-card); }
+.op-shift .timeTableBase { margin-bottom: 0; background: var(--crm-surface); }
+.op-shift .table-bordered, .op-shift .table-bordered > tbody > tr > th, .op-shift .table-bordered > tbody > tr > td { border-color: var(--crm-line); }
+.op-shift .table-striped > tbody > tr:nth-of-type(odd) { background: var(--crm-surface-2); }
+.op-shift .op-shift__gap { height: 25px; background: var(--crm-surface-2); }
+.op-shift .op-shift__name { height: 64px; background: var(--crm-surface); }
+.op-shift .op-shift__name table { width: 100%; }
+.op-shift .op-shift__slot { width: 34px; padding: 0 3px; border-right: 1px solid var(--crm-line); font-size: 11px; font-weight: 600; color: var(--crm-muted); }
+.op-shift .op-shift__slot > div { width: 27px; }
+.op-shift td.staffCD { padding: 0; border: 2px solid var(--crm-line-strong); border-collapse: collapse; }
+.op-shift .timeTable { position: relative; min-height: 60px; background-color: var(--crm-surface-3, var(--crm-surface-2)); }
+.op-shift .op-shift__staff { width: 100%; justify-content: center; white-space: normal; line-height: 1.3; }
+.op-shift .noData { padding: 32px 16px; text-align: center; color: var(--crm-muted); }
+.op-shift .submitWrap { display: flex; justify-content: center; margin: 0; }
+.op-shift .submitWrap .ui-btn { min-width: 160px; }
+.op-shift #output_screen img { width: 100%; }
+/* Táctil (add.shift.js, ShiftTouch): sin selección de texto ni menú en la pulsación larga; asa de estirar más ancha */
+.op-shift .timeTable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+	.op-shift .timeTable .resize { right: -10px !important; width: 20px !important; }
+}
+/* Móvil: columna de nombres más estrecha (add.shift.js solo mueve su left con el scroll) */
+@media (max-width: 639px) {
+	.op-shift .timeTableBase { margin-left: 96px; }
+	.op-shift .timeTableBase > tbody > tr > th:first-child { width: 96px; }
+	.op-shift #dateDisp { font-size: 32px; }
+}
+
+/* Modal スケジュール設定: x-ui.modal; dentro, .modal / .modal-body / .modal-footer siguen siendo los que lee add.shift.js */
+.ui-modal .op-shift-modal { position: static; display: block; overflow: visible; z-index: auto; outline: 0; }
+.ui-modal .op-shift-modal .modal-body { position: static; padding: 0; }
+.ui-modal .op-shift-modal .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 4px -20px -20px; padding: 14px 20px; border-top: 1px solid var(--crm-line); text-align: right; }
+.ui-modal .op-shift-modal .modal-footer .ui-btn + .ui-btn { margin-left: 0; }
+.ui-modal .op-shift-modal .form-group { margin: 0; }
+.ui-modal .op-shift-modal .staffName { font-weight: 700; }
