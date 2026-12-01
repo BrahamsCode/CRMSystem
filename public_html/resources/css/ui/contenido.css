@@ -665,6 +665,142 @@
         height: 400px;
     }
 
+    /* ── signage/ (gestión): cuerpo PHP del legacy dentro de layouts.moderno-simple + puente ─────────── */
+    .cnt-signage {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 1280px;
+        margin: 0 auto;
+        text-align: left;
+    }
+    .cnt-signage-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--crm-card-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        box-shadow: var(--crm-card-shadow);
+    }
+    .cnt-signage-tabs__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: var(--crm-radius-ctl);
+        color: var(--crm-muted);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .cnt-signage-tabs__tab:hover {
+        background: var(--crm-surface-2);
+        color: var(--crm-ink);
+        text-decoration: none;
+    }
+    .cnt-signage-tabs__tab[aria-current='page'] {
+        background: var(--crm-accent-soft);
+        color: var(--crm-accent-soft-fg);
+    }
+    .cnt-signage #layout {
+        width: 100%;
+        margin: 0;
+        padding: 0 !important;
+    }
+    /* データ一覧 de imágenes/vídeos: el <style> de la pantalla (sin capa) fija 138 px por tarjeta y corta los
+       botones modernos; aquí se ensancha (único !important: hace falta para ganar a ese <style>) */
+    .cnt-signage ul.datatable li {
+        width: 190px !important;
+    }
+    .cnt-signage ul.datatable .tablebox {
+        width: 100%;
+    }
+    /* Flecha decorativa bajo el título (signage_bottom_arrow.png) */
+    .cnt-signage .main-wrap > img {
+        display: none;
+    }
+    .cnt-signage #main {
+        margin: 0;
+    }
+    .cnt-signage #main > .content {
+        display: block;
+        margin: 0;
+        padding: 20px 24px 24px;
+        border: 1px solid var(--crm-card-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        box-shadow: var(--crm-card-shadow);
+        overflow-x: auto;
+    }
+    .cnt-signage h1,
+    .cnt-signage .page-title {
+        margin: 0 0 16px;
+        color: var(--crm-ink);
+        font-family: var(--crm-font-head);
+        font-size: 22px;
+        font-weight: 700;
+    }
+    .cnt-signage .title-box {
+        margin: 0;
+    }
+    .cnt-signage h2,
+    .cnt-signage .page-title-h2,
+    .cnt-signage h3 {
+        margin: 20px 0 10px;
+        padding-left: 10px;
+        border-left: 3px solid var(--crm-accent);
+        color: var(--crm-ink);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+    .cnt-signage h3 {
+        font-size: 15px;
+    }
+    .cnt-signage form {
+        margin: 0;
+    }
+    .cnt-signage .tablebox {
+        width: 100%;
+        margin: 0 0 12px;
+    }
+    .cnt-signage .tablebox img {
+        border-radius: 4px;
+    }
+    .cnt-signage .sub-wrap {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0 12px 12px 0;
+        padding: 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface-2);
+        vertical-align: top;
+        max-width: 100%;
+    }
+    .cnt-signage .sub-wrap a {
+        margin-top: 0 !important;
+        overflow-wrap: anywhere;
+    }
+    .cnt-signage iframe {
+        max-width: 100%;
+        border: 1px solid var(--crm-line);
+        border-radius: 4px;
+        background: #000;
+    }
+    .cnt-signage .terminal-number-box {
+        color: var(--crm-muted);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .cnt-signage input[type='submit'],
+    .cnt-signage input[type='button'] {
+        margin: 4px 4px 4px 0;
+    }
+
     /* Columna 並び (▲▼) */
     .cnt-sort {
         display: inline-flex;
