@@ -9,6 +9,10 @@
       @section('content') … @endsection                    dentro de <div class="main">
     Opcionales: @section('jquery', 'jquery-1.11.2.min.js'), @section('jquery_ui', 'jquery-ui-1.11.4.min.js'),
     @section('body_class', '…') (se agrega a pageCategory<N>), @section('wrapClass', 'customerDetail') (se agrega a .wrap).
+
+    Dos caras con el mismo contrato (fase de UI moderna, Doc/contratos/UI-MODERNA.md): CRM_UI=moderna (por defecto)
+    pinta layouts/moderna/panel (rail, menú del módulo, barra superior, sin CSS del legacy); CRM_UI=legacy pinta
+    layouts/legacy/clasico (cabecera, menú y CSS del legacy).
 --}}
 @php
     $legacyUi = app(\App\Services\Nucleo\LegacyUi::class);
@@ -20,78 +24,8 @@
     $category = $legacyUi->categoryFromUrl() ?? ($menu['category'] ?? null);
     $isTopPage = $__env->hasSection('top_page');
 @endphp
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja" dir="ltr">
-
-<head>
-@include('layouts.legacy.head')
-
-@yield('css')
-
-@if ($menu)
-{{-- Acordeones del menú lateral (inc/ac.php); se abre el bloque que contiene la página actual --}}
-<script type="text/javascript">
-$(document).ready(function() {
-	var acs = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,109,110,111];
-	for (var i = 0; i < acs.length; i++) {
-		$(".ac" + acs[i]).accordion({ collapsible: true , active: false});
-	}
-	var path = location.pathname;
-	$(".leftNavi dl.accordionBlock a").each(function() {
-		if (this.pathname === path || '/' + this.pathname === path) {
-			$(this).parents("dl.accordionBlock").accordion('option', 'active', 0);
-		}
-	});
-});
-</script>
+@if ($legacyUi->modern())
+@include('layouts.moderna.panel')
+@else
+@include('layouts.legacy.clasico')
 @endif
-
-@yield('js')
-
-<title>@yield('title')</title>
-</head>
-
-<body id="pTop" class="pageCategory{{ $legacyUi->pageCategory($category) }}{{ $__env->hasSection('body_class') ? ' ' . trim($__env->yieldContent('body_class')) : '' }}">
-
-<div id="container">
-
-@include('layouts.legacy.header')
-
-
-<div class="wrap{{ $menu ? '' : ' oneColumn' }}{{ $__env->hasSection('wrapClass') ? ' ' . trim($__env->yieldContent('wrapClass')) : '' }}">
-
-<div class="main1">
-<div class="main2">
-<div class="main3">
-<div class="main4">
-<div class="main5">
-<div class="main6">
-<div class="main7">
-
-<div class="main">
-
-@yield('content')
-
-<!-- / .main --></div>
-
-<!-- / .main7 --></div>
-<!-- / .main6 --></div>
-<!-- / .main5 --></div>
-<!-- / .main4 --></div>
-<!-- / .main3 --></div>
-<!-- / .main2 --></div>
-<!-- / .main1 --></div>
-
-@if ($menu)
-@include('layouts.legacy.left-navi')
-@endif
-
-<!-- / .wrap --></div>
-
-
-@include('layouts.legacy.footer')
-
-</div><!-- / #container -->
-
-</body>
-</html>

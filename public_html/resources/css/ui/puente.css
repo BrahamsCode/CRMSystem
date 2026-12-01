@@ -1,0 +1,896 @@
+/*
+ * CSS puente (Doc/contratos/UI-MODERNA.md §4): aspecto moderno para las clases genéricas del legacy que usan
+ * las vistas aún no migradas, dentro del contenido del layout moderno (.crm-legacy).
+ *
+ * - Capa «puente», por debajo de components y utilities: los componentes x-ui.* y las utilidades de Tailwind
+ *   ganan; el CSS propio de cada página (sus <style>, popInline.css, colorbox.css, calendar.css…) no tiene capa
+ *   y gana siempre.
+ * - Reproduce el reset de base.css del legacy (márgenes a 0, div/table centrados, listas sin viñeta) y deja
+ *   box-sizing en content-box: add.shift.js y otros JS calculan en px con esa geometría.
+ * - Las clases que ocultan elementos (displayNone, toolTipBody, #popWindow…) se mantienen: las usan los JS.
+ */
+@layer puente {
+    /* ── Reset del legacy (base.css), solo en el contenido ──────────────────────────────── */
+    .crm-legacy :where(*) {
+        margin: 0;
+        padding: 0;
+        font-style: normal;
+    }
+    .crm-legacy :where(div, table) {
+        margin: auto;
+        text-align: left;
+    }
+    .crm-legacy :where(table) {
+        border-spacing: 0;
+        border-collapse: collapse;
+        font-size: 1em;
+    }
+    .crm-legacy :where(h1, h2, h3, h4, h5, h6) {
+        font-size: 100%;
+        font-weight: normal;
+    }
+    .crm-legacy :where(p) {
+        margin: 10px 0;
+        line-height: 1.7;
+    }
+    .crm-legacy :where(ul, ol, li) {
+        list-style: none;
+    }
+    .crm-legacy :where(fieldset, img) {
+        border: 0;
+        vertical-align: middle;
+    }
+    .crm-legacy :where(address, caption, cite, code, dfn, em, var) {
+        font-style: normal;
+        font-weight: normal;
+    }
+    .crm-legacy :where(form label, a) {
+        cursor: pointer;
+    }
+    .crm-legacy :where(select option) {
+        padding: 0 5px;
+    }
+    .crm-legacy :where(strong, b) {
+        font-weight: 700;
+    }
+
+    /* ── Texto y enlaces ─────────────────────────────────────────────────────────────── */
+    .crm-legacy {
+        color: var(--crm-ink);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .crm-legacy :where(a) {
+        color: var(--crm-link);
+        text-decoration: none;
+        text-underline-offset: 3px;
+    }
+    .crm-legacy :where(a:hover) {
+        text-decoration: underline;
+    }
+    .crm-legacy :where(hr) {
+        margin: 20px 0;
+        border: 0;
+        border-top: 1px solid var(--crm-line);
+    }
+
+    /* ── Bloques: .contents como tarjeta ─────────────────────────────────────────────── */
+    .crm-legacy .main {
+        padding: 0;
+    }
+    .crm-legacy .contents {
+        clear: both;
+        margin: 0 0 20px;
+        padding: 22px 24px;
+        border: 1px solid var(--crm-card-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        box-shadow: var(--crm-card-shadow);
+    }
+    .crm-legacy .contents .contents {
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+    .crm-legacy .block,
+    .crm-legacy .block2,
+    .crm-legacy .column,
+    .crm-legacy .column2 {
+        margin: 0 0 20px;
+    }
+    .crm-legacy .block2,
+    .crm-legacy .column {
+        padding: 16px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+    }
+    .crm-legacy .topics,
+    .crm-legacy .topics2 {
+        overflow: auto;
+        min-height: 120px;
+        padding: 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+    }
+
+    /* ── Títulos ■ (el ■ inicial lo oculta app.js con .crm-mark) ──────────────────────── */
+    .crm-legacy .crm-mark {
+        display: none;
+    }
+    .crm-legacy .h2Title,
+    .crm-legacy .h2TitleLeft {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        padding: 0 0 14px;
+        border-bottom: 1px solid var(--crm-line);
+        background: none;
+        color: var(--crm-ink);
+        font-family: var(--crm-font-head);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: -0.005em;
+    }
+    .crm-legacy .h2Title::before,
+    .crm-legacy .h2TitleLeft::before {
+        content: '';
+        flex-shrink: 0;
+        width: 4px;
+        height: 20px;
+        border-radius: 4px;
+        background: var(--crm-accent);
+    }
+    .crm-legacy .h3Title {
+        margin: 24px 0 12px;
+        padding: 0 0 0 12px;
+        border: 0;
+        border-left: 3px solid var(--crm-accent);
+        color: var(--crm-ink);
+        font-family: var(--crm-font-head);
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.4;
+    }
+    .crm-legacy .h4Title {
+        margin: 16px 0 8px;
+        color: var(--crm-muted);
+        font-size: 14px;
+        font-weight: 750;
+    }
+    .crm-legacy .contents > .h2Title:first-child,
+    .crm-legacy .contents > .h3Title:first-child {
+        margin-top: 0;
+    }
+
+    /* ── Tablas de listado y de formulario ────────────────────────────────────────────── */
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+            .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) {
+        width: 100%;
+        margin: 0 0 16px;
+        border: 1px solid var(--crm-line);
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        overflow: hidden;
+        font-variant-numeric: tabular-nums;
+    }
+    .crm-legacy .tableBox3 {
+        width: 100%;
+    }
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+            .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) :is(th, td) {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--crm-line);
+        vertical-align: middle;
+        line-height: 1.5;
+    }
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+            .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) th {
+        background: var(--crm-surface-2);
+        color: var(--crm-muted);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+    }
+    /* Formularios en tabla (th a la izquierda): separador vertical */
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox)
+        > tbody > tr > th + td {
+        border-left: 1px solid var(--crm-line);
+    }
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+            .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) > :is(thead, tbody, tfoot):last-child > tr:last-child > :is(th, td) {
+        border-bottom: 0;
+    }
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox, table.table)
+        > thead th {
+        white-space: nowrap;
+        font-size: 12.5px;
+        letter-spacing: 0.02em;
+    }
+    .crm-legacy :is(.tableBox, .tableBox2, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox, table.table):has(> thead)
+        > tbody > tr:hover > td {
+        background: color-mix(in srgb, var(--crm-surface-2) 55%, transparent);
+    }
+    .crm-legacy .tableBox6,
+    .crm-legacy .tableBox7 {
+        text-align: center;
+    }
+    .crm-legacy .tableBox6 th,
+    .crm-legacy .tableBox7 th {
+        text-align: center;
+    }
+    .crm-legacy .tableBg {
+        background: var(--crm-surface-2);
+    }
+    .crm-legacy .tableFrame {
+        overflow-x: auto;
+        width: 100%;
+    }
+    .crm-legacy .tableList {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        text-align: left;
+    }
+    .crm-legacy .col2,
+    .crm-legacy .col4,
+    .crm-legacy .col6 {
+        background: color-mix(in srgb, var(--crm-success) 7%, var(--crm-surface));
+    }
+    .crm-legacy .col3,
+    .crm-legacy .col5,
+    .crm-legacy .col7 {
+        background: color-mix(in srgb, var(--crm-warning) 7%, var(--crm-surface));
+    }
+    .crm-legacy .calenderTable td .nowday {
+        color: var(--crm-accent-soft-fg);
+        font-weight: 800;
+    }
+
+    /* ── Formularios ─────────────────────────────────────────────────────────────────── */
+    .crm-legacy :is(input[type='text'], input[type='password'], input[type='email'], input[type='number'],
+            input[type='tel'], input[type='date'], input[type='datetime-local'], input[type='time'], input[type='month'],
+            input[type='search'], input[type='url'], input:not([type]), select) {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background-color: var(--crm-surface);
+        color: var(--crm-ink);
+        font: inherit;
+        font-size: 14px;
+        vertical-align: middle;
+        box-shadow: var(--crm-shadow-xs);
+        transition: border-color 0.12s, box-shadow 0.12s;
+    }
+    .crm-legacy select {
+        padding-right: 6px;
+    }
+    .crm-legacy select[multiple],
+    .crm-legacy select[size] {
+        height: auto;
+        padding: 4px;
+    }
+    .crm-legacy textarea {
+        padding: 8px 10px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.55;
+        vertical-align: middle;
+        box-shadow: var(--crm-shadow-xs);
+    }
+    .crm-legacy :is(input, select, textarea):hover {
+        border-color: color-mix(in srgb, var(--crm-line-strong) 60%, var(--crm-ink));
+    }
+    .crm-legacy :is(input, select, textarea):focus {
+        outline: none;
+        border-color: var(--crm-accent);
+        box-shadow: var(--crm-ring);
+    }
+    .crm-legacy :is(input, select, textarea):disabled,
+    .crm-legacy :is(input, textarea)[readonly] {
+        background-color: var(--crm-surface-2);
+        color: var(--crm-faint);
+    }
+    .crm-legacy :is(input[type='checkbox'], input[type='radio']) {
+        width: 16px;
+        height: 16px;
+        margin: 0 5px 0 0;
+        vertical-align: -3px;
+        accent-color: var(--crm-accent);
+        cursor: pointer;
+        box-shadow: none;
+    }
+    .crm-legacy label {
+        cursor: pointer;
+    }
+    .crm-legacy input[type='file'] {
+        font: inherit;
+        font-size: 13px;
+    }
+    .crm-legacy input[type='file']::file-selector-button {
+        margin-right: 10px;
+        padding: 7px 12px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* Anchos del legacy (+20 px por el padding nuevo; content-box) */
+    .crm-legacy .input3S { width: 34px; margin-right: 5px; }
+    .crm-legacy .input2S { width: 52px; margin-right: 5px; }
+    .crm-legacy .inputS { width: 80px; margin-right: 5px; }
+    .crm-legacy .inputM { width: 118px; margin-right: 5px; }
+    .crm-legacy .input2M { width: 168px; margin-right: 5px; }
+    .crm-legacy .inputL { width: 240px; max-width: 100%; }
+    .crm-legacy .inputD { margin-right: 5px; }
+    .crm-legacy .writeArea { width: 380px; max-width: calc(100% - 22px); margin-right: 5px; }
+    .crm-legacy .writeAreaL { width: 90%; margin-right: 5px; }
+    .crm-legacy .inputSmall,
+    .crm-legacy .form small {
+        color: var(--crm-faint);
+        font-size: 12.5px;
+    }
+
+    .crm-legacy .form dl {
+        margin: 0 0 12px;
+    }
+    .crm-legacy .form dt {
+        margin: 0 0 4px;
+        color: var(--crm-ink);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .crm-legacy :is(.form dd li, .checkBtn li, .selectBox li, .textBox li) {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+    }
+    .crm-legacy .form fieldset {
+        margin: 0 0 16px;
+    }
+    .crm-legacy .form legend {
+        margin: 0 0 8px;
+        font-weight: 750;
+    }
+
+    /* Errores de validación (LegacyCheck: class="Ng" en la celda y ※ en <p class="m0">) */
+    .crm-legacy .Ng {
+        background: var(--crm-danger-soft) !important;
+        color: var(--crm-danger);
+    }
+    .crm-legacy .Ng :is(input, select, textarea) {
+        border-color: var(--crm-danger);
+    }
+    .crm-legacy .Ng p {
+        color: var(--crm-danger);
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .crm-legacy #errorCom,
+    .crm-legacy .error_area {
+        margin: 0 0 16px;
+        padding: 12px 16px;
+        border: 1px solid var(--crm-danger-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-danger-soft);
+        color: var(--crm-danger);
+        font-weight: 600;
+    }
+    .crm-legacy .success_area {
+        margin: 0 0 16px;
+        padding: 12px 16px;
+        border: 1px solid var(--crm-success-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-success-soft);
+        color: var(--crm-success);
+        font-weight: 600;
+    }
+
+    /* ── Botones ─────────────────────────────────────────────────────────────────────── */
+    .crm-legacy :is(input[type='submit'], input[type='button'], input[type='reset'], button, .btnStyle, .btnStyleS,
+            .btnStyleM, .backBtnStyle, .backBtnStyleS, .backBtnStyleM, .existBtn, a.btn, a.btn3, .menuBtn) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        margin: 4px 4px;
+        padding: 0 16px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        vertical-align: middle;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: var(--crm-shadow-xs);
+        transition: background 0.12s, border-color 0.12s, box-shadow 0.12s, transform 0.06s;
+    }
+    .crm-legacy :is(input[type='submit'], input[type='button'], input[type='reset'], button, .btnStyle, .btnStyleS,
+            .btnStyleM, .backBtnStyle, .backBtnStyleS, .backBtnStyleM, .existBtn, a.btn, a.btn3, .menuBtn):hover {
+        background: var(--crm-surface-2);
+        text-decoration: none;
+    }
+    .crm-legacy :is(input[type='submit'], input[type='button'], input[type='reset'], button):active {
+        transform: translateY(1px);
+    }
+    .crm-legacy :is(input[type='submit'], input[type='button'], input[type='reset'], button):focus-visible {
+        outline: none;
+        border-color: var(--crm-accent);
+        box-shadow: var(--crm-ring);
+    }
+    .crm-legacy :is(input[type='submit'], input[type='button'], button):disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    /* Enviar = principal; 戻る, 書き直す, キャンセル, 閉じる, クリア = secundario; 削除 = peligro */
+    .crm-legacy input[type='submit'],
+    .crm-legacy button[type='submit'] {
+        border-color: var(--crm-accent);
+        background: var(--crm-accent);
+        color: var(--crm-on-accent);
+    }
+    .crm-legacy input[type='submit']:hover,
+    .crm-legacy button[type='submit']:hover {
+        border-color: var(--crm-accent-hover);
+        background: var(--crm-accent-hover);
+    }
+    .crm-legacy input:is([type='submit'], [type='button']):is([value*='戻'], [value*='書き直'], [value*='キャンセル'],
+            [value*='閉じ'], [value*='クリア'], [value*='リセット']) {
+        border-color: var(--crm-line-strong);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+    }
+    .crm-legacy input:is([type='submit'], [type='button'])[value*='削除'] {
+        border-color: var(--crm-danger-line);
+        background: var(--crm-danger-soft);
+        color: var(--crm-danger);
+    }
+    .crm-legacy input:is([type='submit'], [type='button'])[value*='削除']:hover {
+        border-color: var(--crm-danger);
+        background: var(--crm-danger);
+        color: #fff;
+    }
+    .crm-legacy :is(.btnStyleM, .backBtnStyleM) {
+        min-height: 46px;
+        padding: 0 22px;
+        font-size: 15px;
+    }
+    .crm-legacy :is(.btnStyleS, .backBtnStyleS) {
+        min-height: 30px;
+        padding: 0 10px;
+        font-size: 12.5px;
+    }
+    .crm-legacy input[type='image'] {
+        vertical-align: middle;
+    }
+    .crm-legacy .WD200 { width: 200px; }
+    .crm-legacy .WD140 { width: 140px; }
+    .crm-legacy .WDFL { width: 100%; }
+    .crm-legacy .WDHF { width: 50%; }
+
+    .crm-legacy .btnBox,
+    .crm-legacy .btnBox2,
+    .crm-legacy .formBtnCenter {
+        clear: both;
+        margin: 22px auto 4px;
+        text-align: center;
+    }
+    .crm-legacy .btnBox form,
+    .crm-legacy .formBtnCenter form {
+        display: inline-block;
+    }
+
+    /* Paginador de LegacyHtml::pager (ul.btnBox2 > li, li.now b, li.btn con GIF de 戻る/次へ) */
+    .crm-legacy ul.btnBox2 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .crm-legacy ul.btnBox2 > li {
+        display: inline-flex;
+    }
+    .crm-legacy ul.btnBox2 > li > a,
+    .crm-legacy ul.btnBox2 > li.now > b {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-muted);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .crm-legacy ul.btnBox2 > li > a:hover {
+        border-color: var(--crm-line-strong);
+        color: var(--crm-ink);
+    }
+    .crm-legacy ul.btnBox2 > li.now > b {
+        border-color: var(--crm-accent);
+        background: var(--crm-accent);
+        color: var(--crm-on-accent);
+    }
+    .crm-legacy ul.btnBox2 > li.btn > a > img {
+        display: none;
+    }
+    .crm-legacy ul.btnBox2 > li.btn > a:has(img[alt='戻る'])::before {
+        content: '‹ 戻る';
+    }
+    .crm-legacy ul.btnBox2 > li.btn > a:has(img[alt='次へ'])::after {
+        content: '次へ ›';
+    }
+    .crm-legacy .pagination {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin: 16px 0 0;
+    }
+    .crm-legacy .pagination .page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-muted);
+        text-decoration: none;
+    }
+    .crm-legacy .pagination .active .page-link {
+        border-color: var(--crm-accent);
+        background: var(--crm-accent);
+        color: var(--crm-on-accent);
+    }
+    .crm-legacy .maxListLength {
+        float: right;
+        margin: 0 0 12px;
+    }
+    .crm-legacy a.prev { float: left; }
+    .crm-legacy a.next { float: right; }
+
+    /* ── Pestañas de ficha (customerTabArea: .tabHeadline / .tabBody) ──────────────────── */
+    .crm-legacy .tabHeadline {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 2px -1px 0;
+        padding: 0;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: var(--crm-radius-ctl) var(--crm-radius-ctl) 0 0;
+        background: transparent;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .crm-legacy .tabHeadline a {
+        display: block;
+        padding: 10px 16px;
+        color: var(--crm-muted);
+        text-decoration: none;
+    }
+    .crm-legacy .tabHeadline:hover a {
+        color: var(--crm-ink);
+    }
+    .crm-legacy .tabHeadline:is(.now, .active, .selected, .on),
+    .crm-legacy .tabHeadline:not([style]) /* el legacy marca las inactivas con style en línea */ {
+        border-color: var(--crm-line);
+        background: var(--crm-surface);
+        box-shadow: inset 0 2px 0 var(--crm-accent);
+    }
+    .crm-legacy .tabHeadline:is(.now, .active, .selected, .on) a,
+    .crm-legacy .tabHeadline:not([style]) a {
+        color: var(--crm-ink);
+        font-weight: 750;
+    }
+    .crm-legacy .tabBody,
+    .crm-legacy .tabBody2 {
+        overflow: hidden;
+        margin: 0 0 16px;
+        padding: 16px;
+        border: 1px solid var(--crm-line);
+        border-radius: 0 var(--crm-radius-ctl) var(--crm-radius-ctl) var(--crm-radius-ctl);
+        background: var(--crm-surface);
+    }
+    .crm-legacy .tabBody .tableBox {
+        margin-bottom: 0;
+    }
+
+    /* ── Mensajes y estados ──────────────────────────────────────────────────────────── */
+    .crm-legacy .attention,
+    .crm-legacy .textRed {
+        color: var(--crm-danger);
+    }
+    .crm-legacy .kyouchouRed {
+        color: var(--crm-danger);
+        font-weight: 700;
+    }
+    .crm-legacy .kyouchouBlue,
+    .crm-legacy .pickup {
+        color: var(--crm-info);
+        font-weight: 700;
+    }
+    .crm-legacy :is(.noData, .NoMember) {
+        padding: 32px 16px;
+        border: 1px dashed var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        color: var(--crm-faint);
+        text-align: center;
+    }
+    .crm-legacy td.NoMember,
+    .crm-legacy tr.NoMemberTR td {
+        border-style: none;
+        border-radius: 0;
+    }
+
+    /* Tooltip de ayuda (LegacyHtml::tooltip: dl.toolTip > dt img + dd.toolTipBody) */
+    .crm-legacy dl.toolTip {
+        display: inline-block;
+        position: relative;
+        vertical-align: middle;
+    }
+    .crm-legacy dl.toolTip .toolTipBody {
+        display: none;
+        position: absolute;
+        bottom: 22px;
+        right: -8px;
+        z-index: 20;
+        width: 240px;
+        padding: 10px 12px;
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface) !important;
+        color: var(--crm-ink);
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.5;
+        box-shadow: var(--crm-shadow-md);
+    }
+    .crm-legacy dl.toolTip:hover .toolTipBody {
+        display: block;
+    }
+
+    /* ── Utilidades del legacy (default.css, main.css, mainStyle.css) ─────────────────── */
+    .crm-legacy .displayNone { display: none; }
+    .crm-legacy .couponDisp { display: inline-block; position: relative; cursor: pointer; }
+    .crm-legacy .couponDisp .couponDispChild { display: none; position: absolute; bottom: 0; right: 50px; }
+    .crm-legacy #printImg { display: none; }
+    .crm-legacy :is(#gazou, #gazou2, .mailKakuninNaiyou2) br { display: none; }
+    .crm-legacy :is(#popWindow, #popFormWrap) { display: none; position: absolute; top: 0; left: 0; }
+    .crm-legacy :is(#newYoyakuList, #newRaitenList) { display: none; height: 128px; overflow-y: scroll; }
+    .crm-legacy .text4L { font-size: 200%; }
+    .crm-legacy .text3L { font-size: 160%; }
+    .crm-legacy .text2L { font-size: 140%; }
+    .crm-legacy .textL { font-size: 120%; }
+    .crm-legacy .textS { font-size: 85%; }
+    .crm-legacy .text2S { font-size: 70%; }
+    .crm-legacy .bold { font-weight: 700; }
+    .crm-legacy .center { margin: auto; text-align: center; }
+    .crm-legacy .textCenter,
+    .crm-legacy .text-center { text-align: center; }
+    .crm-legacy .left { text-align: left; }
+    .crm-legacy .right { text-align: right; }
+    .crm-legacy .m0 { margin: 0; }
+    .crm-legacy .mT10,
+    .crm-legacy .MT10 { margin-top: 10px; }
+    .crm-legacy .mB5 { margin-bottom: 5px; }
+    .crm-legacy .mB10,
+    .crm-legacy .MB10 { margin-bottom: 10px; }
+    .crm-legacy .mB20 { margin-bottom: 20px; }
+    .crm-legacy .MB20 { margin-bottom: 20px !important; }
+    .crm-legacy .MB30 { margin-bottom: 30px !important; }
+    .crm-legacy .MB40 { margin-bottom: 40px !important; }
+    .crm-legacy .MB50 { margin-bottom: 50px !important; }
+    .crm-legacy .mR5 { margin-right: 5px; }
+    .crm-legacy .mR10 { margin-right: 10px; }
+    .crm-legacy .mR20 { margin-right: 20px; }
+    .crm-legacy .mL5 { margin-left: 5px; }
+    .crm-legacy .mL10 { margin-left: 10px; }
+    .crm-legacy .mL20 { margin-left: 20px; }
+    .crm-legacy .p0 { padding: 0; }
+    .crm-legacy .p10 { padding: 10px; }
+    .crm-legacy .pT5 { padding-top: 5px; }
+    .crm-legacy .pT10 { padding-top: 10px; }
+    .crm-legacy .pB10 { padding-bottom: 10px; }
+    .crm-legacy .pB20 { padding-bottom: 20px; }
+    .crm-legacy .pR10 { padding-right: 10px; }
+    .crm-legacy .pL10 { padding-left: 10px; }
+    .crm-legacy .floatLeft,
+    .crm-legacy .figLeft { float: left; }
+    .crm-legacy .floatRight,
+    .crm-legacy .figRight { float: right; }
+    .crm-legacy .clearBoth { clear: both; }
+    .crm-legacy .imgTop { vertical-align: top; }
+    .crm-legacy .imgBottom { vertical-align: bottom; }
+    .crm-legacy .imgMiddle { vertical-align: middle; }
+    .crm-legacy .OFH { overflow: hidden; }
+    .crm-legacy .elipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .crm-legacy .elipsisTable { table-layout: fixed; }
+    .crm-legacy .wordBreakAll { word-break: break-all; }
+    .crm-legacy .pointer,
+    .crm-legacy .searchLegend { cursor: pointer; }
+    .crm-legacy .icono { cursor: move; }
+    .crm-legacy .placeholder { background: var(--crm-warning-soft); }
+    .crm-legacy .listDisc { padding-left: 20px; }
+    .crm-legacy .listDisc li { list-style: disc; }
+    .crm-legacy .listDecimal { padding-left: 20px; }
+    .crm-legacy .listDecimal li { list-style: decimal; }
+    .crm-legacy .cover { text-align: center; }
+    .crm-legacy .textLightGray { color: var(--crm-faint); }
+    .crm-legacy .subMenu { margin-bottom: 8px; text-align: right; }
+    .crm-legacy .innerBody { overflow: hidden; }
+    .crm-legacy .innerTabLeft { float: left; width: 50%; }
+    .crm-legacy .innerTabRight { float: right; width: 49%; }
+    .crm-legacy .clearfix::after { content: ''; display: block; clear: both; }
+
+    /* ── Widgets del legacy: jquery.alerts (jAlert/jConfirm) y jQuery UI dialog ───────── */
+    #popup_container {
+        min-width: 300px;
+        max-width: min(520px, calc(100vw - 32px));
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font-family: var(--crm-font-sans);
+        font-size: 14px;
+        box-shadow: var(--crm-shadow-lg);
+        overflow: hidden;
+    }
+    #popup_title {
+        margin: 0;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--crm-line);
+        font-size: 15px;
+        font-weight: 800;
+        cursor: default;
+    }
+    #popup_content {
+        padding: 18px;
+    }
+    #popup_message {
+        line-height: 1.6;
+    }
+    #popup_panel {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+    }
+    #popup_panel input {
+        min-height: 38px;
+        padding: 0 16px;
+        border: 1px solid var(--crm-line-strong);
+        border-radius: var(--crm-radius-ctl);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    #popup_panel #popup_ok {
+        border-color: var(--crm-accent);
+        background: var(--crm-accent);
+        color: var(--crm-on-accent);
+    }
+    #popup_overlay {
+        background: rgb(12 14 20) !important;
+    }
+    .ui-widget-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgb(12 14 20 / 0.5);
+    }
+    .ui-dialog {
+        border: 1px solid var(--crm-line);
+        border-radius: var(--crm-radius-card);
+        background: var(--crm-surface);
+        color: var(--crm-ink);
+        box-shadow: var(--crm-shadow-lg);
+        overflow: hidden;
+    }
+    .ui-dialog .ui-dialog-titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--crm-line);
+        font-weight: 800;
+    }
+    .ui-dialog .ui-dialog-content {
+        padding: 16px;
+    }
+    .ui-dialog .ui-dialog-buttonpane {
+        padding: 12px 16px;
+        border-top: 1px solid var(--crm-line);
+        background: var(--crm-surface-2);
+        text-align: right;
+    }
+
+    /* ── Móvil: tablas con scroll propio y formularios en tabla apilados ───────────────── */
+    @media (max-width: 767.98px) {
+        .crm-legacy .contents {
+            padding: 16px;
+        }
+        .crm-legacy .h2Title,
+        .crm-legacy .h2TitleLeft {
+            font-size: 16px;
+        }
+        /* Listas (con thead o con una fila de títulos th + th): scroll dentro de la propia tabla */
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+                .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+                .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) > * > tr > :is(th, td) {
+            min-width: 7em;
+        }
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox6, .tableBox7, .tableBox8,
+                .tableBox9, .tablebox, .calenderTable, .tableDisp, table.table) > * > tr > th {
+            white-space: nowrap;
+        }
+        /* Formularios en tabla (filas th + td, sin thead ni filas de títulos): label encima del campo */
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox):not(:has(> thead, > tbody > tr > th + th)):has(> tbody > tr > th + td) {
+            display: table;
+            overflow: visible;
+        }
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox):not(:has(> thead, > tbody > tr > th + th)):has(> tbody > tr > th + td) > tbody > tr > :is(th, td) {
+            display: block;
+            width: auto !important;
+            min-width: 0;
+            white-space: normal;
+            border-left: 0 !important;
+        }
+        .crm-legacy :is(.tableBox, .tableBox2, .tableBox3, .tableBox4, .tableBox5, .tableBox8, .tableBox9, .tablebox):not(:has(> thead, > tbody > tr > th + th)):has(> tbody > tr > th + td) > tbody > tr > th {
+            padding-bottom: 6px;
+            border-bottom: 0;
+        }
+        .crm-legacy .writeArea,
+        .crm-legacy .inputL {
+            width: 100%;
+            max-width: calc(100% - 22px);
+        }
+        .crm-legacy .innerTabLeft,
+        .crm-legacy .innerTabRight {
+            float: none;
+            width: auto;
+        }
+    }
+
+    @media print {
+        .crm-legacy .contents {
+            border: 0;
+            box-shadow: none;
+            padding: 0;
+        }
+    }
+}

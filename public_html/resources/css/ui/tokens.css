@@ -1,0 +1,237 @@
+/*
+ * Tokens de la UI moderna (Doc/contratos/UI-MODERNA.md §1).
+ *
+ * Todo color, radio, sombra y tipografía sale de una variable --crm-*. Las utilidades de Tailwind
+ * (bg-surface, text-muted, border-line…) y los componentes leen estas variables, así que el tema
+ * cambia en caliente con atributos en <html>, sin recompilar:
+ *   data-mode="dark"            modo oscuro
+ *   data-theme="azul|ambar|minimal|washi"   otras propuestas de los mockups (sin atributo = Coral)
+ *   data-category="1"           acento del módulo (solo en Coral): 顧客 rojo, 販促 morado…
+ */
+
+:root {
+    color-scheme: light;
+
+    /* Superficies y texto (propuesta 1 «Coral») */
+    --crm-paper: #f5f6f8;
+    --crm-surface: #ffffff;
+    --crm-surface-2: #f1f2f5;
+    --crm-surface-3: #e9ebf0;
+    --crm-line: #e4e7ec;
+    --crm-line-strong: #cfd4dc;
+    --crm-ink: #14171f;
+    --crm-muted: #4a5162;
+    --crm-faint: #6b7280;
+
+    /* Acento: el del módulo (data-category) o el coral de los mockups */
+    --crm-accent: var(--crm-cat, #c8343a);
+    --crm-on-accent: #ffffff;
+    --crm-accent-hover: color-mix(in srgb, var(--crm-accent) 86%, #000);
+    --crm-accent-soft: color-mix(in srgb, var(--crm-accent) 10%, transparent);
+    --crm-accent-soft-fg: color-mix(in srgb, var(--crm-accent) 88%, #000);
+    --crm-link: var(--crm-accent-soft-fg);
+    --crm-ring: 0 0 0 3px color-mix(in srgb, var(--crm-accent) 30%, transparent);
+
+    /* Estados */
+    --crm-danger: #b42318;
+    --crm-danger-soft: #fef3f2;
+    --crm-danger-line: #fecdca;
+    --crm-success: #067647;
+    --crm-success-soft: #ecfdf3;
+    --crm-success-line: #abefc6;
+    --crm-warning: #b54708;
+    --crm-warning-soft: #fffaeb;
+    --crm-warning-line: #fedf89;
+    --crm-info: #175cd3;
+    --crm-info-soft: #eff8ff;
+    --crm-info-line: #b2ddff;
+
+    /* Barra de módulos (rail) y menú del módulo */
+    --crm-nav: #12151c;
+    --crm-nav-fg: #9aa3b2;
+    --crm-nav-strong: #ffffff;
+    --crm-nav-active: #2a303d;
+    --crm-nav-line: transparent;
+    --crm-side: var(--crm-surface);
+    --crm-side-line: var(--crm-line);
+
+    /* Forma */
+    --crm-radius-card: 14px;
+    --crm-radius-ctl: 9px;
+    --crm-radius-pill: 999px;
+    --crm-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+    --crm-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px rgb(16 24 40 / 0.05);
+    --crm-shadow-md: 0 4px 12px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
+    --crm-shadow-lg: 0 20px 48px rgb(16 24 40 / 0.18), 0 4px 12px rgb(16 24 40 / 0.08);
+    --crm-card-line: var(--crm-line);
+    --crm-card-shadow: var(--crm-shadow-xs);
+
+    /* Tipografía: Manrope (empaquetada con npm) para el latín; el japonés, la del sistema */
+    --crm-font-sans: 'Manrope Variable', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI',
+        Meiryo, system-ui, sans-serif;
+    --crm-font-head: var(--crm-font-sans);
+    --crm-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    /* Medidas (en px: Bootstrap 3 del módulo schedule fija html{font-size:10px} y rompería los rem) */
+    --crm-ctl-h: 40px;
+    --crm-row-h: 52px;
+    --crm-rail-w: 72px;
+    --crm-side-w: 256px;
+    --crm-top-h: 60px;
+    --crm-pad: 28px;
+}
+
+/* ── Acento de cada módulo (tb_base_system.cd): mismos colores que los mockups ─────────── */
+:root[data-category='0'] { --crm-cat: #15803d; --crm-cat-dark: #4ade80; } /* 基本情報管理: verde */
+:root[data-category='1'] { --crm-cat: #c8343a; --crm-cat-dark: #f06a6f; } /* 顧客管理: rojo */
+:root[data-category='2'] { --crm-cat: #b45309; --crm-cat-dark: #fbbf24; } /* 販売管理: ámbar */
+:root[data-category='3'] { --crm-cat: #a21caf; --crm-cat-dark: #e879f9; } /* 販売促進管理: morado */
+:root[data-category='5'] { --crm-cat: #2563eb; --crm-cat-dark: #6aa5f0; } /* 業務支援管理: azul */
+:root[data-category='6'] { --crm-cat: #7c3aed; --crm-cat-dark: #b39bfa; } /* マイページ管理: violeta */
+:root[data-category='7'] { --crm-cat: #0e7490; --crm-cat-dark: #22d3ee; } /* 端末管理: cian */
+:root[data-category='9'],
+:root[data-category='11'] { --crm-cat: #0f766e; --crm-cat-dark: #2dd4bf; } /* 予約管理: verde azulado */
+:root[data-category='12'] { --crm-cat: #be185d; --crm-cat-dark: #f472b6; } /* SNS管理: rosa */
+
+/* Colores de cada módulo para el rail y select.php (no dependen de la página actual) */
+:root {
+    --crm-mod-0: #15803d; --crm-mod-1: #c8343a; --crm-mod-2: #b45309; --crm-mod-3: #a21caf; --crm-mod-4: #4f46e5;
+    --crm-mod-5: #2563eb; --crm-mod-6: #7c3aed; --crm-mod-7: #0e7490; --crm-mod-9: #0f766e; --crm-mod-11: #0f766e;
+    --crm-mod-12: #be185d;
+}
+
+/* ── Modo oscuro (también en un contenedor con data-mode="dark", p. ej. la galería /system/ui-kit) ── */
+:root[data-mode='dark'],
+[data-mode='dark'] {
+    color-scheme: dark;
+    --crm-paper: #0e1015;
+    --crm-surface: #161920;
+    --crm-surface-2: #1e222b;
+    --crm-surface-3: #262b36;
+    --crm-line: #2a2f3a;
+    --crm-line-strong: #3a4150;
+    --crm-ink: #e8eaee;
+    --crm-muted: #b4bbc8;
+    --crm-faint: #8b93a3;
+
+    --crm-accent: var(--crm-cat-dark, #f06a6f);
+    --crm-on-accent: #0e1015;
+    --crm-accent-hover: color-mix(in srgb, var(--crm-accent) 85%, #fff);
+    --crm-accent-soft: color-mix(in srgb, var(--crm-accent) 16%, transparent);
+    --crm-accent-soft-fg: var(--crm-accent);
+    /* derivadas: se repiten para que un contenedor data-mode="dark" no herede las del :root claro */
+    --crm-link: var(--crm-accent-soft-fg);
+    --crm-ring: 0 0 0 3px color-mix(in srgb, var(--crm-accent) 30%, transparent);
+    --crm-side: var(--crm-surface);
+    --crm-side-line: var(--crm-line);
+    --crm-card-line: var(--crm-line);
+
+    --crm-danger: #f97066;
+    --crm-danger-soft: #2a1715;
+    --crm-danger-line: #5c2622;
+    --crm-success: #47cd89;
+    --crm-success-soft: #10241a;
+    --crm-success-line: #1f4a33;
+    --crm-warning: #fdb022;
+    --crm-warning-soft: #271d0b;
+    --crm-warning-line: #4f3a12;
+    --crm-info: #53b1fd;
+    --crm-info-soft: #0f1d2e;
+    --crm-info-line: #1d3d61;
+
+    --crm-nav: #090b0f;
+    --crm-nav-line: var(--crm-line);
+    --crm-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --crm-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.45);
+    --crm-shadow-md: 0 6px 16px rgb(0 0 0 / 0.5);
+    --crm-shadow-lg: 0 24px 56px rgb(0 0 0 / 0.6);
+    --crm-card-shadow: none;
+}
+
+/* ── Otras propuestas de los mockups (data-theme): acento propio en todos los módulos ──── */
+
+/* 2 · Azul corporativo (estilo Tabler): esquinas rectas, tarjetas con sombra */
+:root[data-theme='azul'] {
+    --crm-accent: #206bc4;
+    --crm-paper: #f3f5f9;
+    --crm-radius-card: 6px;
+    --crm-radius-ctl: 4px;
+    --crm-card-line: #e6e9ef;
+    --crm-card-shadow: var(--crm-shadow-sm);
+}
+:root[data-theme='azul'][data-mode='dark'] { --crm-accent: #6aa5f0; --crm-paper: #0e1015; --crm-card-line: var(--crm-line); }
+
+/* 3 · Ámbar (estilo Filament): menú claro, esquinas redondeadas */
+:root[data-theme='ambar'] {
+    --crm-accent: #b45309;
+    --crm-paper: #f8f9fa;
+    --crm-nav: #ffffff;
+    --crm-nav-fg: #4a5162;
+    --crm-nav-strong: #14171f;
+    --crm-nav-active: #fdf2e5;
+    --crm-nav-line: var(--crm-line);
+    --crm-radius-card: 18px;
+    --crm-radius-ctl: 12px;
+    --crm-card-shadow: var(--crm-shadow-sm);
+}
+:root[data-theme='ambar'][data-mode='dark'] {
+    --crm-accent: #f0a54a;
+    --crm-paper: #0e1015;
+    --crm-nav: #161920;
+    --crm-nav-fg: #b4bbc8;
+    --crm-nav-strong: #ffffff;
+    --crm-nav-active: #2e2414;
+}
+
+/* 4 · Minimal monocromo (estilo shadcn/ui): negro, compacto */
+:root[data-theme='minimal'] {
+    --crm-accent: #18181b;
+    --crm-paper: #fafafa;
+    --crm-nav: #ffffff;
+    --crm-nav-fg: #52525b;
+    --crm-nav-strong: #18181b;
+    --crm-nav-active: #f4f4f5;
+    --crm-nav-line: #e4e4e7;
+    --crm-line: #e4e4e7;
+    --crm-ctl-h: 36px;
+    --crm-row-h: 44px;
+    --crm-pad: 22px;
+}
+:root[data-theme='minimal'][data-mode='dark'] {
+    --crm-accent: #f4f4f5;
+    --crm-paper: #09090b;
+    --crm-nav: #09090b;
+    --crm-nav-fg: #a1a1aa;
+    --crm-nav-strong: #fafafa;
+    --crm-nav-active: #27272a;
+    --crm-nav-line: #27272a;
+    --crm-line: #27272a;
+}
+
+/* 5 · Washi · Ai-iro: papel cálido, índigo japonés, títulos Mincho */
+:root[data-theme='washi'] {
+    --crm-accent: #264c73;
+    --crm-paper: #f3eee4;
+    --crm-surface: #fffdf8;
+    --crm-surface-2: #f6f1e7;
+    --crm-surface-3: #ede6d8;
+    --crm-line: #e2d9c8;
+    --crm-line-strong: #cfc3ad;
+    --crm-nav: #264c73;
+    --crm-nav-fg: rgb(255 255 255 / 0.78);
+    --crm-nav-active: rgb(255 255 255 / 0.18);
+    --crm-radius-card: 4px;
+    --crm-radius-ctl: 3px;
+    --crm-card-shadow: none;
+    --crm-font-head: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+}
+:root[data-theme='washi'][data-mode='dark'] {
+    --crm-accent: #8db1db;
+    --crm-paper: #0e1015;
+    --crm-surface: #161920;
+    --crm-surface-2: #1e222b;
+    --crm-surface-3: #262b36;
+    --crm-line: #2a2f3a;
+    --crm-line-strong: #3a4150;
+    --crm-nav: #12243a;
+}
