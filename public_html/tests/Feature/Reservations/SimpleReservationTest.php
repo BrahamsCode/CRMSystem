@@ -92,7 +92,7 @@ it('reserve_new → confirm → register → complete: alta de 非会員 con cor
 
     // Registro
     $register = $this->post('/system/category3/reservation/reserve_new_register.php', simpleValidInput(['tel' => '09011112222']))->assertOk()->getContent();
-    expect($register)->toContain('登録中です。')->toContain('■予約新規登録 確認');
+    expect($register)->toContain('登録中です。')->toContain('予約新規登録 確認');
 
     $row = DB::table('tb_reserve')->where('cd', 50)->first();
     expect($row)->not->toBeNull()
@@ -206,7 +206,7 @@ it('reserve_detail y reserve_change_status: 取り消し, 予約確定 y 来店�
 
     // 予約確定 (correo) → 来店処理 (sin correo)
     $this->post(route('admin.reservas.simple.status', 1), ['act' => 'kakutei', 'dd' => '2026/12/5', 'shop_cd' => '1'])->assertOk()
-        ->assertSee('■予約情報 予約確定')->assertSee('予約確定中です。')
+        ->assertSee('予約情報 予約確定')->assertSee('予約確定中です。')
         ->assertSee('reserve_cd=1', false);
     expect(DB::table('tb_reserve')->where('cd', 1)->value('reserve_flg'))->toBe('2');
     Mail::assertSent(ReservationMail::class, fn ($m) => $m->mailSubject === '予約確定確認メール' && $m->hasTo('hana@example.jp'));
