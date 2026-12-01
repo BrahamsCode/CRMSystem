@@ -118,8 +118,8 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/ventas/sales/create` | 売上データ作成 (店舗選択) | formulario | `jquery.alerts.js`; `jquery.colorbox.js`; `ajaxupload-3.5.js`; inline: #shop; colorbox, window.open | no | P1 | b9305b3 (+5080fe2) |
 | `admin/ventas/sales/form` | 売上データ作成 (売上データ内容) | popup / formulario | `ui.datepicker-ja.js`; `myFlexSelect.js` → #week, select con clase flexselect; `jquery.alerts.js`; `jquery.colorbox.js`; `ajaxupload-3.5.js`; inline: #dialogCancel #dialogEnter #kaiinAdd #kaiinBtn #kaiinData_ #kaiinDisp #kaiinKarte #kaiinRemove #kaiinSearchKeyWord #kaiinSearchResult (+32); .addKaiin .addMenu .addStaff .addWaribiki .selectedMenu .selectedMenuKingaku; document.form1; colorbox, datepicker, jAlert, jConfirm, window.open | no | P1 | 064c8ca (ventas.css) |
 | `admin/ventas/sales/index` | 売上追加・修正・削除 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #shop; document.form_delete; datepicker, jConfirm | no | P1 | b9305b3 (+5080fe2) |
-| `admin/clientes/custom-records/form` | 顧客登録情報 (追加情報レコード登録) | formulario | `jquery.maskedinput-1.2.2.js` | no | P2 |  |
-| `admin/clientes/entries/index` | 入退室一覧 | lista | inline: #btnArea #close #kettei #staffID #syukkin_flg #syukkin_hour #syukkin_kubun #syukkin_min #syukkin_time #taikin_hour (+8); .img_btn; document.form_search | sí: 12 col | P2 |  |
+| `admin/clientes/custom-records/form` | 顧客登録情報 (追加情報レコード登録) | formulario | `jquery.maskedinput-1.2.2.js` | no | P2 | S3 (préstamo): 3564cdf |
+| `admin/clientes/entries/index` | 入退室一覧 | lista | inline: #btnArea #close #kettei #staffID #syukkin_flg #syukkin_hour #syukkin_kubun #syukkin_min #syukkin_time #taikin_hour (+8); .img_btn; document.form_search | sí: 12 col | P2 | S3 (préstamo): 3564cdf |
 | `admin/clientes/kartes/form` | カルテ 新規登録 / 修正 | formulario | `YahhoCal.js`; `calendar-min.js`; inline: #tb_sejutsu_cate_cd #tb_shop_cd | no | P2 | S4 (préstamo): 8f38869 |
 | `admin/clientes/kartes/processing` | カルテ 新規登録 (resultado) | formulario (resultado) | — | no | P2 | S4 (préstamo): 8f38869 |
 | `admin/clientes/kartes/show` | カルテ 詳細 | ficha | `ajaxupload-3.5.js`; `jquery.maskedinput-1.2.2.js` | no | P2 | S4 (préstamo): 8f38869 |
@@ -149,13 +149,13 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/reservas/lists/print` | 予約一覧 印刷 | impresión | — | sí: 8 col | P2 |  |
 | `admin/reservas/printer` | 予約印刷 (impresora de tienda) | impresión | inline: #result #tb_shop_cd | no | P2 |  |
 | `admin/reservas/related_customer` | 顧客関連づけ | popup / formulario | `jquery.alerts.js`; `ajaxupload-3.5.js`; inline: #easySearchWord #result; jConfirm | no | P2 | S3 (préstamo): ef2bd40 |
-| `admin/reservas/slots/edit` | 受付日設定 / 予約者一覧 | popup / formulario | inline: #mess; document.form2; jConfirm, window.open | no | P2 |  |
+| `admin/reservas/slots/edit` | 受付日設定 / 予約者一覧 | popup / formulario | inline: #mess; document.form2; jConfirm, window.open | no | P2 | S4 (préstamo): b88a0b3 |
 | `admin/ventas/expenses` | 経費管理 | lista | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #price #shop; document.form1 document.form_delete; datepicker, jAlert, jConfirm | no | P2 | S4 (préstamo): 87041d7 |
 | `admin/ventas/home` | 売上管理 トップ | lista (portada) | — | no | P2 |  |
 | `admin/ventas/products/edit` | 商品管理: 登録 / 修正 | formulario | `ckeditor.js` → textarea .discription / .discription_detail; inline: #clear #edit #form_editor #myImage #preview; .discription .discription_detail .error | no | P2 | S4 (préstamo): ef5cf76 |
 | `admin/ventas/products/index` | 商品管理: 商品検索 / 商品一覧 | lista | inline: #cd; .delete .error | no | P2 | S4 (préstamo): ef5cf76 |
-| `admin/ventas/reports/staff` | スタッフ別集計 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop #staff; datepicker | no | P2 |  |
-| `admin/ventas/reports/staff_data` | スタッフ別集計: 集計 (AJAX) | parcial (AJAX) / informe | — | no | P2 |  |
+| `admin/ventas/reports/staff` | スタッフ別集計 | informe | `ui.datepicker-ja.js`; `jquery.alerts.js`; inline: #date1 #date2 #enter #result #shop #staff; datepicker | no | P2 | S3 (préstamo): 3564cdf |
+| `admin/ventas/reports/staff_data` | スタッフ別集計: 集計 (AJAX) | parcial (AJAX) / informe | — | no | P2 | S3 (préstamo): 3564cdf |
 | `admin/clientes/config/cards` | カード管理 | lista | — | sí: 7 col | P3 | S1 (préstamo): 3d67c93 |
 | `admin/clientes/config/mail-comment` | メールコメント管理 | formulario | document.form1 | no | P3 | S1 (préstamo): 3d67c93 |
 | `admin/clientes/config/reader-mode` | カードリーダーモード設定 | formulario | — | no | P3 | S1 (préstamo): 3d67c93 |
@@ -170,7 +170,7 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/clientes/field-settings/index` | 表示・検索・CSV項目設定 | formulario | — | sí: 12 col | P3 | S4 (préstamo): f0435f4 |
 | `admin/clientes/import/create` | CSVインポート | formulario | — | no | P3 | S4 (préstamo): 7435133 |
 | `admin/clientes/masters/index` | 顧客グループ / 来店動機 / 顧客レベル管理 | lista | inline: #sort_form; document.form1 document.form_ | no | P3 | S1 (préstamo): 89e85dc |
-| `admin/clientes/point-settings/index` | ポイント設定管理 | formulario | inline: #picMainUploadBtn #sort_form #uploadDialog; .addMainImage .deleteMainPic .ui-dialog-titlebar-close; document.form1 document.form_; dialog | no | P3 | S4 (préstamo): b481426 |
+| `admin/clientes/point-settings/index` | ポイント設定管理 | formulario | inline: #picMainUploadBtn #sort_form #uploadDialog; .addMainImage .deleteMainPic .ui-dialog-titlebar-close; document.form1 document.form_; dialog | no | P3 | S4 (préstamo): b481426 + bd09e3f |
 | `admin/clientes/ranks/form` | 顧客ランク 登録 / 修正 | formulario | document.form1 | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/ranks/index` | 顧客ランク設定 | lista | inline: #dispFlgResult #rank_delete_form; .tsuchiArea; jConfirm, sortable | no | P3 | S1 (préstamo): 89e85dc |
 | `admin/clientes/ranks/schedule` | 顧客ランク振り分け設定 | formulario | inline: #kingaku_typeFlgTbl #raiten_typeFlgTbl; jAlert, jConfirm | no | P3 | S1 (préstamo): 89e85dc |
@@ -181,15 +181,15 @@ Los ids que usa cada JS externo del legacy se sacaron con grep sobre `public/leg
 | `admin/reservas/free_yoyaku` | フリー予約設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #shop; .popCloseBtn .tableDisp; document.form1; jConfirm | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/menu_categories` | 予約項目カテゴリ管理 | popup / lista | inline: #name; .tableDisp; popInline | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/menus` | 予約項目管理 (メニュー) | popup / lista | `ajaxupload-3.5.js`; inline: #alertDialog #confirmDialog #koumokuDeleteDialog #menu_end_time_column #menu_end_time_flg1 #menu_end_time_select #revise #shop; .popCloseBtn .tableDisp .ui-dialog .ui-dialog-buttonpane .ui-dialog-titlebar-close; document.form1 document.form_; dialog, jAlert | no | P3 | S3 (préstamo): 8584f38 |
-| `admin/reservas/model_changes` | 予約機種一覧 | lista | inline: #checkAll; .delCheckbox | sí: 9 col | P3 | S1 (préstamo) |
+| `admin/reservas/model_changes` | 予約機種一覧 | lista | inline: #checkAll; .delCheckbox | sí: 9 col | P3 | S4 (préstamo): d2806b8 |
 | `admin/reservas/settings/comment` | 予約設定: 注釈設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/settings/features` | 予約設定: 機能設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; .tsuchiArea | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/settings/form` | 予約設定: 予約フォーム設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #mess; window.open | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/reservas/settings/shop` | 予約設定: 各店舗設定 | popup / formulario | `ajaxupload-3.5.js`; inline: #automail #automail_time1 #automail_time2 #end_time #end_time1 #end_time2 #mess #setsubi_capacity #shimekiri #shimekiri_time (+3); .hideSection; window.open | no | P3 | S3 (préstamo): 8584f38 |
-| `admin/reservas/simple/categories` | 予約カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S1 (préstamo) |
-| `admin/reservas/simple/config` | 予約項目設定 | formulario | — | no | P3 | S1 (préstamo) |
-| `admin/reservas/slots/bulk` | 受付日設定 (一括) | popup / formulario | — | no | P3 | S1 (préstamo) |
-| `admin/reservas/slots/deleted` | 予約受付削除 (resultado) | popup (resultado) | inline: #mess; window.open | no | P3 | S1 (préstamo) |
+| `admin/reservas/simple/categories` | 予約カテゴリー管理 | lista | document.form1 document.form_ | no | P3 | S4 (préstamo): 997756c |
+| `admin/reservas/simple/config` | 予約項目設定 | formulario | — | no | P3 | S4 (préstamo): d329e98 |
+| `admin/reservas/slots/bulk` | 受付日設定 (一括) | popup / formulario | — | no | P3 | S4 (préstamo): af8c868 |
+| `admin/reservas/slots/deleted` | 予約受付削除 (resultado) | popup (resultado) | inline: #mess; window.open | no | P3 | S4 (préstamo): 2cfbf02 |
 | `admin/reservas/staff_works` | スタッフ施術管理 | popup / formulario | `ajaxupload-3.5.js`; inline: #menu #mess #shop #staff; window.open | no | P3 | S3 (préstamo): 8584f38 |
 | `admin/ventas/discounts` | 割引管理 | lista | `ajaxupload-3.5.js`; inline: #shop; .tableDisp; document.form1 document.form_ | no | P3 | S4 (préstamo): 3d16350 |
 | `admin/ventas/discounts_list` | 割引管理: 一覧 (AJAX) | parcial (AJAX) | — | no | P3 | S4 (préstamo): 3d16350 |
@@ -249,9 +249,9 @@ Se migran junto con la vista que los incluye; el estilo lo hereda el contenedor.
 | `admin/reservas/partials/yoyaku_control` | admin/reservas/timetable | window.open | no | tanda 2c (reservas.css; pendiente del import de S1) |
 | `admin/reservas/partials/yoyaku_menu` | AJAX en admin/reservas/create | — | no | b9305b3 (+5080fe2) |
 | `admin/reservas/partials/yoyaku_navi` | admin/reservas/lists/by_shop, admin/reservas/timetable, admin/reservas/timetable_staff | — | no | tanda 2c (reservas.css; pendiente del import de S1) |
-| `admin/reservas/slots/partials/form_js` | admin/reservas/slots/bulk, admin/reservas/slots/edit | inline: #selectBreakTime #shop_end_time #shop_start_time; .timeSelect; document.form1; jAlert, jConfirm | no |  |
-| `admin/reservas/slots/partials/page_control` | admin/reservas/slots/edit | — | no |  |
-| `admin/reservas/slots/partials/time_rows` | admin/reservas/slots/bulk, admin/reservas/slots/edit | — | no |  |
+| `admin/reservas/slots/partials/form_js` | admin/reservas/slots/bulk, admin/reservas/slots/edit | inline: #selectBreakTime #shop_end_time #shop_start_time; .timeSelect; document.form1; jAlert, jConfirm | no | S4 (préstamo): b88a0b3 |
+| `admin/reservas/slots/partials/page_control` | admin/reservas/slots/edit | — | no | S4 (préstamo): b88a0b3 |
+| `admin/reservas/slots/partials/time_rows` | admin/reservas/slots/bulk, admin/reservas/slots/edit | — | no | S4 (préstamo): b88a0b3 |
 | `admin/ventas/partials/numbersonly` | admin/ventas/discounts, admin/ventas/expenses, admin/ventas/menus | — | no |  |
 | `admin/ventas/partials/page_control` | admin/ventas/expenses, admin/ventas/sales/index | — | no | b9305b3 (+5080fe2) |
 | `admin/ventas/partials/shop_options` | admin/ventas/discounts, admin/ventas/expenses, admin/ventas/menus, admin/ventas/reports/period, admin/ventas/reports/staff, admin/ventas/sales/create, admin/ventas/sales/index | — | no |  |
@@ -314,3 +314,7 @@ Tanda 3d (P2, 集計ツール):
   - point1 年代別 → 男女別 de 年齢不明;
   - sin scroll horizontal a 1440/390 y sin errores de consola.
 - `reports/visit-csv` (csv出力管理画面): la búsqueda y 件づつ van en una tarjeta, y los botones de bloque en rejilla, con los mismos value. Usado: 検索 de 269.126 visitas en bloques de 5000 (54 botones), descarga del bloque 1, 検索条件クリア.
+- S4 (préstamo cerrado): simple/config d329e98, model_changes d2806b8, simple/categories 997756c, slots/edit (+ slots/partials) b88a0b3, slots/bulk af8c868, slots/deleted 2cfbf02, point-settings (retoque) bd09e3f; category_register también es de S4.
+- S3 (préstamo): entries (入退室一覧), custom-records (顧客登録情報) y ventas/reports/staff (スタッフ別集計) 3564cdf; ya no cargan stafftotal.css ni jquery.alerts.css.
+
+Corrida de grupo (turno de S0, 2026-12-01, sobre 968e726): Customers + Reservations + Sales + ClientesRecorridoTest + UiModernaArquitecturaTest, 337 en verde (9514 aserciones, 554 s).
