@@ -16,14 +16,16 @@
 - `Doc/database/ESTANDARES_BD.md` y `TABLAS_MODULO_*.md` **ya no aplican** (eran para un esquema nuevo).
 - Lo que CRMSystem tenía sobre tablas nuevas (clientes, promociones, layout Tailwind) se borró; queda en git (commit `8d84c98`) solo como referencia de lógica.
 
-**UI = la del legacy.**
+**UI: moderna (Antony, 2026-11-30).** Sustituye a la regla «UI = la del legacy» de abajo, que vale solo para las pantallas aún no migradas. CSS nuevo con Tailwind 4, layout nuevo y responsive, con la misma función y los mismos textos, campos y rutas. Plan: `Doc/planificacion/fase-ui-moderna.md`. Guía: `Doc/contratos/UI-MODERNA.md` (la escribe S1).
+
+**UI = la del legacy (hasta 2026-11-30; base de la paridad).**
 - Mismo HTML y **mismos CSS**, imágenes y JS del legacy. S1 copia los estáticos de `crm2-php8/public_html` (`system/css`, `system/js`, `system/images`, `common/`…) a `public_html/public/legacy/` conservando la estructura relativa (así funcionan los `url(../images/...)` de los CSS), y arma el layout Blade con la cabecera y el menú lateral idénticos.
 - Cada módulo pasa a Blade el HTML de cada pantalla, con las mismas clases e ids, y usa los mismos JS (jQuery 3.7.1 + compat del legacy). Textos japoneses directamente en el Blade, copiados del legacy.
-- **Responsive y rediseño: al final**, cuando todo funcione igual.
+- **Responsive y rediseño: al final**, cuando todo funcione igual. *Empezado el 2026-11-30 (fase de UI moderna).*
 
 ## 1. Versiones
 
-- **PHP 8.5** (Docker `php:8.5-fpm-trixie`), **Laravel 13** (`laravel/framework ^13.0`, `php: ^8.3` en `composer.json`), PostgreSQL 18, Pest. UI con los CSS y JS del legacy (sección 0); Vite/Tailwind solo para lo nuevo, si hace falta.
+- **PHP 8.5** (Docker `php:8.5-fpm-trixie`), **Laravel 13** (`laravel/framework ^13.0`, `php: ^8.3` en `composer.json`), PostgreSQL 18, Pest. UI moderna con Vite + Tailwind 4 + Alpine (sección 0, fase de UI moderna); jQuery y los JS del legacy siguen mientras alguna pantalla los use.
 - Solo **S1** cambia `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `config/`, `bootstrap/`. Otra sesión que necesite un paquete lo pide a S0.
 
 ## 2. Propiedad de carpetas

@@ -16,7 +16,8 @@ Reescritura en **Laravel 13 + PHP 8.5** del CRM legacy (VivaTech / Japón). El c
 
 ## Reglas
 
-- **Misma BD y misma UI que el legacy** (Antony, 2026-11-26): modelos Eloquent sobre las `tb_*`, mismos CSS/HTML; responsive y rediseño al final. Detalle en `CONVENCIONES.md`, sección 0.
+- **Misma BD que el legacy** (Antony, 2026-11-26): modelos Eloquent sobre las `tb_*`. Detalle en `CONVENCIONES.md`, sección 0.
+- **UI moderna** (Antony, 2026-11-30): CSS nuevo (Tailwind 4), layout nuevo y responsive, con la misma función, textos, campos y rutas del legacy. Plan en `Doc/planificacion/fase-ui-moderna.md`.
 - **Paridad funcional:** todo lo que el legacy hace, Laravel lo hace. Los servicios viejos se reemplazan por los de Laravel (Mail + colas, Scheduler, Storage, Policies, StreamedResponse…), paso a paso.
 - **Fuera de alcance:** `hp/` (sitio viejo), `admin/` y `system/category8` (女の子管理).
 - **Fuera de alcance por ahora:** POS (`system/category11`, terminales `CRMPOS-<id>` y conexión a los servidores POS de tienda), SNS (`system/category12`) y touchcation (quiosco táctil y su gestión `category7/kiosk/`): confirmado que no se usan (Antony, 2026-11-26).

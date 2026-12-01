@@ -5,9 +5,9 @@
 
 ## Próximo paso
 
-1. Fase de pruebas con datos aleatorios CERRADA (2026-11-30, 19:20). S1–S5, libres. `crmsystem2` (:8081) queda con los datos aleatorios (`CRM_SEED=20261130`).
-2. Esperar a Antony: スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3), la fase siguiente (responsive y rediseño) y si se hace `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
-3. Con su respuesta: escribir el plan en `Doc/planificacion/` y repartirlo con el protocolo.
+1. **Fase de UI moderna** (`Doc/planificacion/fase-ui-moderna.md`), repartida el 2026-11-30 por la noche. S1 hace el paso 0 (base común) y S2–S5 el inventario `Doc/qa/ui-<grupo>.md`. Cuando S1 entregue: integrar, `npm run build` en el contenedor y mandar a S2–S5 al paso 1.
+2. Siguen esperando a Antony: スマトピ, la tabla 5.1 de `FUNCIONALIDADES-LEGACY.md` (10 (f)), el grupo desactivado (#3) y el `git stash drop` de los 5 archivos de Pint de `CRMSystem-promocion` (`stash@{0}`). Despliegue aplazado.
+3. `crmsystem2` (:8081) sigue con los datos aleatorios (`CRM_SEED=20261130`).
 
 ## Protocolo de orquestación
 
@@ -223,3 +223,4 @@
 
 - 2026-11-26: Docker igual que crm2-php8 (PHP 8.5 FPM + Apache + PostgreSQL 18), documentación de referencia y análisis legacy.
 - 2026-11-26: `CRMSystem/` con Laravel 12.69.3 en el Docker nuevo: `migrate --seed` OK (121 clientes, 13 envíos de promoción); la web responde en `http://localhost:8081`.
+- 2026-11-30 (noche, Antony): **UI moderna.** Vio :8081 en Chrome y dijo: «yo esperaba un css nuevo… muy moderno». Plan en `fase-ui-moderna.md`. CONVENCIONES §0 y CLAUDE.md actualizados. Decidido sin preguntarle, porque no eligió: el tema por defecto es Coral (mockups, propuesta 1) y las demás quedan como `data-theme`; primero el panel y las páginas públicas al final; quedan fuera los reproductores, los correos y los PDF. Se cerró en Chrome la ventana de VIVACRM y se dejó abierto :8081, como pidió.
