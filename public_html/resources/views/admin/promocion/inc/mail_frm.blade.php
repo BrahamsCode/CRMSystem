@@ -55,7 +55,7 @@
 <script type="text/javascript">
 var search_uniqid = '{{ $searchUniqid }}';
 </script>
-<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/category3/js/jquery.colorbox.js')) }}"></script>
 @if (! $reminder)
 	@if (! $recurring)
 <script type="text/javascript" src="{{ asset('legacy/system/category3/js/reigai_kaiin.js') }}"></script>

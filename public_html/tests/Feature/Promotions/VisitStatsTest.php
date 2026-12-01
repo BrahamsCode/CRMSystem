@@ -24,7 +24,7 @@ it('来店履歴一覧: el día de negocio en curso con su análisis y su lista 
         ->assertSeeInOrder(['9時', '2', '10時', '0'], false)
         ->assertSee('CSV出力する')
         // 来客一覧: última visita primero; la borrada no cuenta
-        ->assertSeeInOrder(['■来客一覧 (2026/11/27)', 'K102', 'M-102', '佐藤花子', '2026/11/28 03:00:00', 'K101', '山田太郎', '2026/11/27 09:40:00'], false)
+        ->assertSeeInOrder(['来客一覧 (2026/11/27)', 'K102', 'M-102', '佐藤花子', '2026/11/28 03:00:00', 'K101', '山田太郎', '2026/11/27 09:40:00'], false)
         ->assertSee('/system/category1/inc/customer_detail.php?kaiin_cd=102&wintype=no_headers', false)
         ->assertSee('月間表へ戻る');
 });
@@ -37,12 +37,12 @@ it('来店履歴一覧: 月間, 年間 y 過去全て, y otra tienda', function 
         ->assertSee('日別表&nbsp;&nbsp;2026年11月', false)
         ->assertSeeInOrder(['27日', 'ChangeKikan(2,0,'.VisitStatsService::at(2026, 11, 27, 5).')', '4'], false)
         ->assertSee('年間表へ戻る')
-        ->assertDontSee('■来客一覧');
+        ->assertDontSee('来客一覧');
 
     $this->get(route('admin.promocion.visit.stats', ['kikan' => 2, 'udate' => $nov]))
         ->assertOk()
         ->assertSeeInOrder(['10月', '1', '11月', '4'], false)
-        ->assertSee('来店人数は<span style="font-size:120%;font-weight:bold; color: #336699;">5人</span>', false);
+        ->assertSee('来店人数は<strong class="vs-hl">5人</strong>', false);
 
     $this->get(route('admin.promocion.visit.stats', ['kikan' => 3]))
         ->assertOk()
@@ -51,14 +51,14 @@ it('来店履歴一覧: 月間, 年間 y 過去全て, y otra tienda', function 
 
     $this->post(route('admin.promocion.visit.stats'), ['shop_cd' => 2, 'kikan' => 0, 'sbm' => '表示'])
         ->assertOk()
-        ->assertSee('来店人数は<span style="font-size:120%;font-weight:bold; color: #336699;">1人</span>', false);
+        ->assertSee('来店人数は<strong class="vs-hl">1人</strong>', false);
 });
 
 it('来店履歴一覧: la lista de una hora y la URL del menú legacy', function () {
     $hour = VisitStatsService::at(2026, 11, 27, 9);
     $this->get(route('admin.promocion.visit.stats', ['kikan' => 0, 'udate' => $hour, 'disp' => 1]))
         ->assertOk()
-        ->assertSee('■来客一覧 (2026/11/27 09:00)')
+        ->assertSee('来客一覧 (2026/11/27 09:00)')
         ->assertSee('山田太郎')
         ->assertDontSee('佐藤花子');
 
@@ -72,18 +72,18 @@ it('来店履歴一覧: un staff que no es master solo ve su tienda y no ve el C
     $this->get(route('admin.promocion.visit.stats', ['shop_cd' => 1]))
         ->assertOk()
         ->assertSee('<input type="hidden" name="shop_cd" value="2">', false)
-        ->assertSee('来店人数は<span style="font-size:120%;font-weight:bold; color: #336699;">1人</span>', false)
+        ->assertSee('来店人数は<strong class="vs-hl">1人</strong>', false)
         ->assertDontSee('CSV出力する');
 });
 
 it('日別: tabla por horas desde las 05:00, lista del día y de una hora (también de madrugada)', function () {
     $this->post(route('admin.promocion.visit.day'), ['shop_cd' => 1, 'kikan' => 0, 'submit' => '表示'])
         ->assertOk()
-        ->assertSeeInOrder(['■来客数一覧', '2026/11/27'], false)
+        ->assertSeeInOrder(['来客数一覧', '2026/11/27'], false)
         ->assertSee('<small class="graKensu">2</small>', false)
         ->assertSee('&amp;ddd=27&amp;hhh=9&amp;page=1', false)
         ->assertSee('CSVファイル出力')
-        ->assertSeeInOrder(['■来客一覧', 'K101', '山田太郎', '2', 'K102', '佐藤花子', '2'], false);
+        ->assertSeeInOrder(['来客一覧', 'K101', '山田太郎', '2', 'K102', '佐藤花子', '2'], false);
 
     $date = VisitStatsService::at(2026, 11, 27, 5);
     $this->get(route('admin.promocion.visit.day', ['shop_cd' => 1, 'kikan' => 0, 'date' => $date, 'ddd' => 27, 'hhh' => 9]))
@@ -101,41 +101,41 @@ it('日別: tabla por horas desde las 05:00, lista del día y de una hora (tambi
 it('日別: 今月 con totales por hora y 今年 por días', function () {
     $this->post(route('admin.promocion.visit.day'), ['shop_cd' => 1, 'kikan' => 1, 'submit' => '表示'])
         ->assertOk()
-        ->assertSee('<th>小計</th>', false)
+        ->assertSee('<th scope="col" class="vs-total">小計</th>', false)
         ->assertSeeInOrder(['2026/11/01', '2026/11/30', '合計'], false)
-        ->assertSee('<th>4</th>', false);
+        ->assertSee('<th class="vs-total">4</th>', false);
 
     $this->post(route('admin.promocion.visit.day'), ['shop_cd' => 1, 'kikan' => 2, 'submit' => '表示'])
         ->assertOk()
         ->assertSeeInOrder(['10月', '11月', '12月', '合計'], false)
         ->assertSee('mmm=11&amp;ddd=27&amp;hhh=5', false)
-        ->assertSee('<th>5</th>', false);
+        ->assertSee('<th class="vs-total">5</th>', false);
 
     // Sin tienda no calcula
-    $this->get(route('admin.promocion.visit.day'))->assertOk()->assertDontSee('■来客数一覧');
+    $this->get(route('admin.promocion.visit.day'))->assertOk()->assertDontSee('来客数一覧');
 });
 
 it('個別来店履歴: todas las tiendas por hora, día y mes', function () {
-    $this->get(route('admin.promocion.visit.store-list'))->assertOk()->assertSee('■個別来店履歴抽出')->assertDontSee('■来客数一覧');
+    $this->get(route('admin.promocion.visit.store-list'))->assertOk()->assertSee('個別来店履歴抽出')->assertDontSee('来客数一覧');
 
     // 今日 (días naturales): 本店 3 (la de las 03:00 del 28 no entra), 支店 1
     $this->post(route('admin.promocion.visit.store-list'), ['kikan' => 0, 'submit' => '表示'])
         ->assertOk()
         ->assertSeeInOrder(['0時', '23時', '小計'], false)
         ->assertSeeInOrder(['本店', '支店', '合計'], false)
-        ->assertSee('<td style="font-weight:bold;border-right:1px solid #87AFAE;">3</td>', false)
-        ->assertSee('<th>4</th>', false);
+        ->assertSee('<td class="vs-total">3</td>', false)
+        ->assertSee('<th class="vs-total">4</th>', false);
 
     $this->post(route('admin.promocion.visit.store-list'), ['kikan' => 1, 'submit' => '表示'])
         ->assertOk()
         ->assertSee(e(route('admin.promocion.visit.day', ['shop_cd' => 1, 'kikan' => 0, 'date' => VisitStatsService::at(2026, 11, 27)])), false)
-        ->assertSee('<th>5</th>', false)
-        ->assertSeeInOrder(['■来客一覧', 'K101', '山田太郎', '3', 'K102', '佐藤花子', '2'], false);
+        ->assertSee('<th class="vs-total">5</th>', false)
+        ->assertSeeInOrder(['来客一覧', 'K101', '山田太郎', '3', 'K102', '佐藤花子', '2'], false);
 
     $this->post(route('admin.promocion.visit.store-list'), ['kikan' => 2, 'submit' => '表示'])
         ->assertOk()
         ->assertSee(e(route('admin.promocion.visit.day', ['shop_cd' => 1, 'kikan' => 1, 'date' => VisitStatsService::at(2026, 10, 1)])), false)
-        ->assertSee('<th>6</th>', false);
+        ->assertSee('<th class="vs-total">6</th>', false);
 });
 
 it('rendimiento: countRanges por width_bucket cuenta igual con franjas seguidas, con huecos y solapadas', function () {
