@@ -26,7 +26,7 @@ Que el panel del personal (las 414 vistas Blade) se vea como una aplicación web
   - los reproductores y salidas de señalización (`publico/senalizacion`, `signage/`, `digitalsignage/`), que son contrato con los equipos;
   - las plantillas de correo y los PDF;
   - las API, `tool/api`, appview y CTI.
-- **Páginas públicas para el cliente final** (`r/`, `reserve/`, マイページ pública): van al final, en el paso 3, con el mismo sistema de diseño.
+- **Páginas públicas para el cliente final** (`r/`, `reserve/`): van al final, en el paso 3, con el mismo sistema de diseño. La マイページ pública es appview (S5), que se ve dentro de la app: queda fuera, como las demás integraciones.
 
 ## Reglas técnicas
 
@@ -67,6 +67,7 @@ S1 entrega, en una sola rama y con sus pruebas:
    - cómo migrar una vista (antes y después con una real de cada tipo: lista, formulario, ficha con pestañas, informe y popup);
    - qué ids y clases conservar por el JS;
    - cómo compilar Vite en un worktree y cómo se pasa `public/build` (y que `en-docker.sh` no copie un build viejo).
+4b. **Layout simple** (`layouts.moderno-simple`, sin rail ni menú del panel, con los mismos tokens, componentes y modo oscuro) para las pantallas con layout propio: la gestión de `signage/` (S4) y lo que haga falta en popups.
 5. **Galería** `GET /system/ui-kit` (solo fuera de producción), con todos los componentes en claro y oscuro.
 6. **Build de producción:**
    - etapa de Node en la imagen de `Doc/contratos/DESPLIEGUE.md` (`npm ci && npm run build`);
@@ -106,7 +107,7 @@ Cada sesión pasa **sus** vistas a los componentes, en tandas por prioridad, sig
 | S1 Nucleo | `admin/nucleo`, layout, login, select, portadas, cabecera, ショートカット, お問い合わせ |
 | S2 Clientes | `admin/clientes`, `admin/reservas`, `admin/ventas` |
 | S3 Promocion | `admin/promocion` |
-| S4 Contenido | `admin/mypage`, `admin/senalizacion` (pantallas de gestión, no los reproductores), `admin/terminales` |
+| S4 Contenido | `admin/mypage`, `admin/senalizacion` (pantallas de gestión, no los reproductores; la gestión de `signage/` sobre `layouts.moderno-simple`), `admin/terminales` |
 | S5 Operaciones | `admin/operaciones`, `admin/base` |
 
 ## Paso 2 — Cierre del panel
@@ -117,7 +118,7 @@ Cada sesión pasa **sus** vistas a los componentes, en tandas por prioridad, sig
 
 ## Paso 3 — Páginas públicas
 
-Reserva web (`r/`, `reserve/`: S2) y マイページ pública (S4) con el mismo sistema de diseño y la marca de la tienda, sin cambiar URL, parámetros ni contrato.
+Reserva web (`r/`, `reserve/`: S2) con el mismo sistema de diseño y la marca de la tienda, sin cambiar URL, parámetros ni contrato.
 
 ## Integración (S0)
 
