@@ -16,13 +16,5 @@
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $heading }}</p>
-
-
-<div class="center"><p><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="登録中です。" />
-<br />{{ $message }}</p></div>
-
-
-<!-- / .contents --></div>
+@include('admin.clientes.partials.processing-card', ['title' => $heading, 'message' => $message])
 @endsection

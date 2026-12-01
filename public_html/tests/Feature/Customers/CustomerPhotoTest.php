@@ -45,7 +45,7 @@ it('carga 新規登録 con los textos del legacy y la fecha de hoy', function ()
 
     $this->get(route('admin.clientes.photos.create', [$customer->cd, 'tab' => 7]))
         ->assertOk()
-        ->assertSee('■フォトアルバム 新規登録')
+        ->assertSee('フォトアルバム 新規登録')
         ->assertSee('顧客ID')
         ->assertSee('1100123')
         ->assertSee('山田 花子')
@@ -104,7 +104,7 @@ it('registra la foto: fila con hatuban, tamaños en hp/uploads/c1/photoalbum y v
 
     $this->post(route('admin.clientes.photos.store', $customer->cd), [
         'kaiin_cd' => $customer->cd, 'tab' => '7', 'hiduke' => '2026/05/01', 'comment' => " 誕生日の\"写真\" ", 'pic_name' => [$name], 'add_record_verify' => '111',
-    ])->assertOk()->assertSee('■フォトアルバム 新規登録')->assertSee('登録中です。')->assertSee('photoalbum_cd=', false);
+    ])->assertOk()->assertSee('フォトアルバム 新規登録')->assertSee('登録中です。')->assertSee('photoalbum_cd=', false);
 
     $row = DB::table('tb_photo_album')->where('tb_customer_cd', $customer->cd)->first();
     expect($row->pic_flg)->toBe('1')
@@ -147,12 +147,12 @@ it('modifica: carga la fila, conserva la foto si no se sube otra y la reemplaza 
     $cd = clientesPhotoAlbum($customer->cd);
 
     $this->get(route('admin.clientes.photos.edit', [$customer->cd, $cd]))
-        ->assertOk()->assertSee('■フォトアルバム 更新')->assertSee('value="2026/04/01"', false)
+        ->assertOk()->assertSee('フォトアルバム 更新')->assertSee('value="2026/04/01"', false)
         ->assertSee('前回の写真')->assertSee("/hp/uploads/c1/photoalbum/{$cd}/0_m.jpg", false);
 
     $this->put(route('admin.clientes.photos.update', [$customer->cd, $cd]), [
         'kaiin_cd' => $customer->cd, 'hiduke' => '2026/04/02', 'comment' => '修正', 'pic_name' => [''], 'add_record_verify' => '1',
-    ])->assertOk()->assertSee('■フォトアルバム 更新')->assertSee("photoalbum_cd={$cd}", false);
+    ])->assertOk()->assertSee('フォトアルバム 更新')->assertSee("photoalbum_cd={$cd}", false);
     $row = DB::table('tb_photo_album')->where('cd', $cd)->first();
     expect($row->pic_flg)->toBe('1')->and($row->comment)->toBe('修正')
         ->and((int) $row->disp_date)->toBe(Carbon::create(2026, 4, 2, 0, 0, 0, 'Asia/Tokyo')->getTimestamp());
@@ -174,7 +174,7 @@ it('borra: disp_flg = 9 y pantalla 「削除中です。」', function () {
     $cd = clientesPhotoAlbum($customer->cd);
 
     $this->delete(route('admin.clientes.photos.destroy', [$customer->cd, $cd]), ['kaiin_cd' => $customer->cd, 'tab' => '7'])
-        ->assertOk()->assertSee('■顧客登録情報')->assertSee('削除中です。')->assertSee('content="2; URL=', false);
+        ->assertOk()->assertSee('顧客登録情報')->assertSee('削除中です。')->assertSee('content="2; URL=', false);
 
     expect(DB::table('tb_photo_album')->where('cd', $cd)->value('disp_flg'))->toBe('9');
 });
