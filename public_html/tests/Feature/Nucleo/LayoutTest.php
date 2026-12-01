@@ -9,9 +9,10 @@ use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__ . '/helpers.php';
 
-// Layout legacy (cabecera, menú lateral, pie), システム選択, permisos cKengen y estáticos
+// Layout del panel (moderno con CRM_UI=moderna, el del legacy con CRM_UI=legacy), システム選択, permisos cKengen y estáticos
 
-it('muestra システム選択 con los módulos activos en orden, sin 女の子管理', function () {
+it('UI clásica: muestra システム選択 con los módulos activos en orden, sin 女の子管理', function () {
+    config(['crm.ui' => 'legacy']);
     seedNucleo();
     DB::table('tb_base_system')->insert(['cd' => 4, 'system_name' => 'ホームページ管理', 'system_flg' => '1', 'narabi' => 4]);
     loginAs('master', 'secreto1');
@@ -51,7 +52,8 @@ it('oculta 基本情報管理 y SNS管理 a quien no es master ni tiene el permi
         ->and($html)->not->toContain('id="functionSelect_12"');
 });
 
-it('arma la página de un módulo con cabecera, pestañas, menú lateral y pie', function () {
+it('UI clásica: arma la página de un módulo con cabecera, pestañas, menú lateral y pie', function () {
+    config(['crm.ui' => 'legacy']);
     seedNucleo();
     loginAs('master', 'secreto1');
 
@@ -191,7 +193,8 @@ it('calcula etiquetas del menú con label_from y title_from', function () {
         ->and(array_column($menu['blocks'][0]['links'], 'label'))->toBe(['オススメ管理', 'おすすめ']);
 });
 
-it('fuerza la UI clásica en una pantalla con @section(ui_version)', function () {
+it('UI clásica: fuerza la UI 1 en una pantalla con @section(ui_version)', function () {
+    config(['crm.ui' => 'legacy']);
     seedNucleo();
     loginAs('master', 'secreto1');
     $dir = storage_path('framework/testing/qa-views');
@@ -255,4 +258,120 @@ it('los JS comunes del legacy no arman URL con location.hostname: perderían el 
 
     expect($offending)->toBe([])
         ->and(File::get(public_path('legacy/system/js/popInline.js')))->toContain('location.protocol + "//" + location.host + location.pathname');
+});
+
+// ── UI moderna (CRM_UI=moderna, por defecto): mismo contrato de secciones, shell nuevo ─────────────────────
+
+it('UI moderna: システム選択 en tarjetas con los mismos módulos y el mismo orden, sin CSS del legacy', function () {
+    seedNucleo();
+    DB::table('tb_base_system')->insert(['cd' => 4, 'system_name' => 'ホームページ管理', 'system_flg' => '1', 'narabi' => 4]);
+    loginAs('master', 'secreto1');
+
+    $html = $this->get('/system/select.php')
+        ->assertOk()
+        ->assertSee('<title>システム選択 - shop</title>', false)
+        ->assertSee('<html lang="ja" data-ui="moderna">', false)
+        ->assertSee('<body id="pTop" class="pageCategoryselect.php">', false)
+        ->assertSee('機能選択')
+        ->assertSee('ご利用になりたい機能を選択してください。')
+        ->assertSee('/system/logout.php', false)
+        ->assertDontSee('/system/css/', false)
+        ->getContent();
+
+    expect($html)->toContain('id="functionSelect_1"')
+        ->and($html)->toContain('id="functionSelect_0"')
+        ->and($html)->toContain('id="functionSelect_12"')
+        ->and($html)->not->toContain('id="functionSelect_8"')
+        ->and($html)->not->toContain('id="functionSelect_4"')
+        ->and($html)->not->toContain('id="functionSelect_2"')
+        ->and(strpos($html, 'functionSelect_1"'))->toBeLessThan(strpos($html, 'functionSelect_3"'))
+        ->and($html)->toContain('href="category1/"')
+        // el rail lleva los mismos módulos que las pestañas del legacy, sin menú de módulo
+        ->and($html)->toContain('id="selectCategory1"')
+        ->and($html)->not->toContain('id="selectCategory8"')
+        ->and($html)->not->toContain('class="crm-side"')
+        ->and($html)->toContain('Copyright &copy; shop');
+});
+
+it('UI moderna: la página de un módulo lleva rail, menú del módulo con permisos, barra superior y las librerías del legacy, sin sus CSS', function () {
+    seedNucleo();
+    loginAs('master', 'secreto1');
+
+    $html = $this->get('/system/category0/shop/shop_list.php')
+        ->assertOk()
+        ->assertSee('data-category="0"', false)
+        ->assertSee('<body id="pTop" class="pageCategory0">', false)
+        ->assertSee('<div class="wrap">', false)
+        ->assertSee('<p class="loginName0"><b>LOGIN NAME</b><span>管理者</span></p>', false)
+        ->assertSee('ac1 accordionBlock crm-group', false)
+        ->assertSee('/system/category0/config/features_config.php', false)
+        ->assertSee('総合トップ')
+        ->assertSee('/system/logout.php', false)
+        ->assertSee("window.open('/system/contact/?wintype=no_headers'", false)
+        ->assertSee('/system/js/jquery-1.11.2.min.js', false) // shop_list pide su jQuery con @section('jquery')
+        ->assertSee('/system/js/jquery-ui-1.11.4.min.js', false)
+        ->assertSee('/system/js/jquery.alerts.js', false)
+        ->assertSee("xhr.setRequestHeader('X-CSRF-TOKEN'", false)
+        ->assertSee('accordion.crmShim', false)
+        ->assertDontSee('/system/css/', false)
+        ->getContent();
+
+    // Rail: el módulo actual marcado; menú: el bloque de la página abierto y su enlace marcado
+    expect($html)->toMatch('#<a href="/system/category0/" id="selectCategory0" class="crm-rail-item"[^>]*aria-current="page"#')
+        ->and($html)->toMatch('#<a href="/system/category0/shop/shop_list.php"\s*aria-current="page">#')
+        ->and($html)->toMatch('#accordionBlock crm-group" data-open="1"[^>]*>\s*<button[^>]*>店舗情報管理#u')
+        // los de mantenimiento siguen ocultos sin soporte ni IP de desarrollo
+        ->and($html)->not->toContain('システム管理')
+        ->and($html)->not->toContain('店舗新規登録')
+        // ruta de la barra superior: módulo y página
+        ->and($html)->toContain('<a href="/system/category0/">基本情報管理</a>');
+});
+
+it('UI moderna: legacy-popup sin rail ni barra, con wrapClass y body_class; moderno-simple sin menú del panel', function () {
+    seedNucleo();
+    $this->actingAs(Staff::find(1), 'admin');
+
+    $popup = Illuminate\Support\Facades\Blade::render("@extends('layouts.legacy-popup')\n@section('wrapClass', 'customerDetail')\n@section('body_class', 'popup')\n@section('content')<p>hola</p>@endsection");
+    expect($popup)->toContain('crm-app--popup')
+        ->and($popup)->toContain('<div class="wrap customerDetail">')
+        ->and($popup)->toContain('class="pageCategory popup"')
+        ->and($popup)->toContain('/system/js/jquery-1.3.2.min.js')
+        ->and($popup)->not->toContain('crm-rail')
+        ->and($popup)->not->toContain('/system/css/');
+
+    $simple = Illuminate\Support\Facades\Blade::render("@extends('layouts.moderno-simple')\n@section('title', 'サイネージ管理 - shop')\n@section('content')<x-ui.card title=\"一覧\"><p>hola</p></x-ui.card>@endsection");
+    expect($simple)->toContain('data-ui="moderna"')
+        ->and($simple)->toContain('<p class="crm-simple-title">サイネージ管理</p>')
+        ->and($simple)->toContain('<h2 class="ui-card__title">一覧</h2>')
+        ->and($simple)->toContain('表示テーマ')
+        ->and($simple)->not->toContain('crm-rail')
+        ->and($simple)->not->toContain('jquery-1.3.2') // sin @section('jquery') no carga jQuery
+        ->and($simple)->not->toContain('/system/css/');
+});
+
+it('UI moderna: la vista puede pedir otro jQuery y las ショートカット salen en la barra superior con sus permisos', function () {
+    seedNucleo();
+    DB::table('tb_bookmark')->insert([
+        ['cd' => 1, 'bookmark_name' => '店舗検索・一覧', 'url' => '/system/category0/shop/shop_list.php', 'bookmark_flg' => '1', 'user_rank' => 1],
+    ]);
+    $this->actingAs(Staff::find(1), 'admin');
+
+    $html = Illuminate\Support\Facades\Blade::render("@extends('layouts.legacy')\n@section('menu', 'base')\n@section('jquery', 'jquery-1.11.2.min.js')\n@section('jquery_ui', 'jquery-ui-1.11.4.min.js')\n@section('content')<p>x</p>@endsection");
+    expect($html)->toContain('/system/js/jquery-1.11.2.min.js')
+        ->and($html)->toContain('/system/js/jquery-ui-1.11.4.min.js')
+        ->and($html)->not->toContain('jquery-1.3.2.min.js')
+        ->and($html)->toContain('<p class="crm-dd-head">ショートカット</p>')
+        ->and($html)->toMatch('#<a class="crm-dd-item" href="[^"]*shop_list\.php">.*店舗検索・一覧</a>#u');
+});
+
+it('Iconos: cada módulo y cada icono que usan el shell y los componentes existen', function () {
+    foreach (App\Services\Nucleo\LegacyUi::MODULE_ICONS as $icon) {
+        expect(App\Support\Ui\Icons::svg($icon))->not->toBeNull();
+    }
+    $used = collect(File::allFiles(resource_path('views')))
+        ->flatMap(fn ($f) => [...(preg_match_all("#Icons::svg\\('([a-z-]+)'#", $f->getContents(), $m) ? $m[1] : []),
+            ...(preg_match_all('#<x-ui\.icon name="([a-z-]+)"#', $f->getContents(), $n) ? $n[1] : []),
+            ...(preg_match_all('#\bicon="([a-z-]+)"#', $f->getContents(), $o) ? $o[1] : [])])
+        ->unique()->values();
+    expect($used->reject(fn ($name) => isset(App\Support\Ui\Icons::PATHS[$name]))->values()->all())->toBe([]);
 });

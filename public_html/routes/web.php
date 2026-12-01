@@ -26,6 +26,11 @@ Route::get('system/logout.php', [LoginController::class, 'logout'])->name('logou
 Route::middleware(['auth:admin', ValidateStaffSession::class])->group(function () {
     Route::get('system/select.php', SelectController::class)->name('nucleo.select');
 
+    // Galería de la UI moderna (componentes x-ui.* y CSS puente, claro y oscuro): solo fuera de producción
+    if (! app()->isProduction()) {
+        Route::view('system/ui-kit', 'admin.nucleo.ui-kit')->name('nucleo.ui-kit');
+    }
+
     // Pantallas de cada módulo: routes/modulos/<modulo>.php (prefijo admin, nombre admin.<modulo>.*)
     Route::prefix(MyApp::ADMINS_SUBDIR)->name('admin.')->group(function () {
         foreach (glob(base_path('routes/modulos/*.php')) ?: [] as $archivo) {
