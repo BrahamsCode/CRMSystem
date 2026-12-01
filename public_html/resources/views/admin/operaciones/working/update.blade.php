@@ -1,4 +1,5 @@
 {{-- Legacy: system/category5/working/work_list_update.php (勤怠情報): guarda y vuelve a la lista del día con un Refresh de 1 s.
+     UI moderna (2026-12-01): indicador de carga con CSS en lugar de loading.gif.
      Se quitan ajaxupload-3.5.js y ./js/staff_entry.js, que la página cargaba sin usarlos. Variables: $back (URL de la lista) --}}
 @extends('layouts.legacy')
 
@@ -19,12 +20,11 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■勤怠情報</p>
+<x-ui.page-header title="勤怠情報" />
 
-
-<p class="center"><img src="/system/img/loading.gif" alt="更新中です。" />
-<br />更新中です。</p>
-
-<!-- / .contents --></div>
+<x-ui.card>
+<p class="center flex flex-col items-center gap-3 py-8" role="status">
+<span class="inline-block size-9 animate-spin rounded-full border-4 border-line border-t-accent" aria-hidden="true"></span>
+更新中です。</p>
+</x-ui.card>
 @endsection

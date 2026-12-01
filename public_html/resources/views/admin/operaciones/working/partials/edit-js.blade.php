@@ -1,6 +1,8 @@
 {{-- creatForm() de work_list.php / work_list2.php (edición en la fila: horas, 出勤状況, 出勤区分), copiado del legacy.
+     UI moderna (2026-12-01): solo cambian las clases del HTML que pinta (ui-select / ui-btn); ids, nombres y lógica iguales.
      Variables: $selectClass (work_list2 añade class="selectBox" y quita el "：" entre hora y minuto), $onDecide (JS que se
      ejecuta en 決定 con staff_cd, nengappi, syukkin_hour… ya leídos) --}}
+@php($selectAttr = $selectClass === '' ? ' class=\"ui-select w-auto\"' : ' class=\"selectBox ui-select w-auto\"')
 var jikkouFlg = 0;
 var dousaFlg;
 
@@ -20,7 +22,7 @@ function creatForm(val){
 		tmp_syukkin_hour = $("#syukkin_hour" + val).val();
 		tmp_syukkin_min = $("#syukkin_min" + val).val();
 
-		syukkinForm = "<select name=\"user_syukkin_hour\" id=\"user_syukkin_hour\"{!! $selectClass !!}>";
+		syukkinForm = "<select name=\"user_syukkin_hour\" id=\"user_syukkin_hour\"{!! $selectAttr !!}>";
 		if (tmp_syukkin_hour == '') syukkinForm += '<option value="" ></option>';
 		for (i=0; i<24; i++) {
 			disp_i = i<10 ? '0'+i : i;
@@ -29,7 +31,7 @@ function creatForm(val){
 		}
 		syukkinForm += "</select>&nbsp;{!! $selectClass === '' ? '：' : '' !!}";
 
-		syukkinForm += "<select name=\"user_syukkin_min\" id=\"user_syukkin_min\"{!! $selectClass !!}>";
+		syukkinForm += "<select name=\"user_syukkin_min\" id=\"user_syukkin_min\"{!! $selectAttr !!}>";
 		if (tmp_syukkin_min == '') syukkinForm += '<option value="" ></option>';
 		for (i=0; i<60; i++) {
 			disp_i = i<10 ? '0'+i : i;
@@ -43,7 +45,7 @@ function creatForm(val){
 		tmp_taikin_hour = $("#taikin_hour" + val).val();
 		tmp_taikin_min = $("#taikin_min" + val).val();
 
-		taikinForm = "<select name=\"user_taikin_hour\" id=\"user_taikin_hour\"{!! $selectClass !!}>";
+		taikinForm = "<select name=\"user_taikin_hour\" id=\"user_taikin_hour\"{!! $selectAttr !!}>";
 		if (tmp_taikin_hour == '') taikinForm += '<option value="" ></option>';
 		for (i=0; i<24; i++) {
 			disp_i = i<10 ? '0'+i : i;
@@ -52,7 +54,7 @@ function creatForm(val){
 		}
 		taikinForm += "</select>&nbsp;{!! $selectClass === '' ? '：' : '' !!}";
 
-		taikinForm += "<select name=\"user_taikin_min\" id=\"user_taikin_min\"{!! $selectClass !!}>";
+		taikinForm += "<select name=\"user_taikin_min\" id=\"user_taikin_min\"{!! $selectAttr !!}>";
 		if (tmp_taikin_min == '') taikinForm += '<option value="" ></option>';
 		for (i=0; i<60; i++) {
 			disp_i = i<10 ? '0'+i : i;
@@ -64,7 +66,7 @@ function creatForm(val){
 		//---------- 出勤状況 ----------
 		tmp_syukkin_flg = $("#syukkin_flg" + val).html();
 		jyokyou_opt = new Array("早出","出勤","遅刻");
-		jyoukyouForm = "<select name=\"user_syukkin_flg\" id=\"user_syukkin_flg\" class=\"selectBox\">";
+		jyoukyouForm = "<select name=\"user_syukkin_flg\" id=\"user_syukkin_flg\" class=\"selectBox ui-select w-auto\">";
 		jyoukyouForm += '<option value="'+tmp_syukkin_flg+'" >'+tmp_syukkin_flg+'</option>';
 		for (i=0; i<jyokyou_opt.length; i++) {
 			selected = '' ;
@@ -75,7 +77,7 @@ function creatForm(val){
 		//---------- 出勤区分 ----------
 		tmp_syukkin_kubun = $("#syukkin_kubun" + val).html();
 		kubun_opt = new Array("早退","残業","退社");
-		kubunForm = "<select name=\"user_syukkin_kubun\" id=\"user_syukkin_kubun\" class=\"selectBox\">";
+		kubunForm = "<select name=\"user_syukkin_kubun\" id=\"user_syukkin_kubun\" class=\"selectBox ui-select w-auto\">";
 		kubunForm += '<option value="'+tmp_syukkin_kubun+'" >'+tmp_syukkin_kubun+'</option>';
 		for (i=0; i<kubun_opt.length; i++) {
 			selected = '' ;
@@ -84,8 +86,8 @@ function creatForm(val){
 		kubunForm += "</select>";
 
 		tmp_henkou = $("#btnArea" + val).html();
-		henkouForm = "<input type=\"submit\" name=\"kettei\" id=\"kettei\" class=\"btn\" value=\"決定\" />&nbsp;";
-		henkouForm += "<input type=\"button\" name=\"close\" id=\"close\" class=\"btn\" value=\"閉じる\" />";
+		henkouForm = "<span class=\"inline-flex gap-2\"><input type=\"submit\" name=\"kettei\" id=\"kettei\" class=\"btn ui-btn ui-btn--sm ui-btn--primary\" value=\"決定\" />";
+		henkouForm += "<input type=\"button\" name=\"close\" id=\"close\" class=\"btn ui-btn ui-btn--sm\" value=\"閉じる\" /></span>";
 
 		$("#syukkin_time" + val).html(syukkinForm);
 		$("#taikin_time" + val).html(taikinForm);
