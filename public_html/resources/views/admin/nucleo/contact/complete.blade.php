@@ -1,27 +1,23 @@
-{{-- 要望・お問い合わせ [送信]: system/contact/contact_complete.php --}}
+{{-- 要望・お問い合わせ [送信]: system/contact/contact_complete.php. UI moderna (paso 1): el resultado en un aviso. --}}
 @extends('layouts.legacy-popup')
 
 @section('title', '要望・お問い合わせ - ' . $siteName)
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■要望・お問い合わせ</p>
+<x-ui.card title="要望・お問い合わせ">
+<x-ui.alert :variant="$failed ? 'danger' : 'success'">{!! $failed ? $message : e($message) !!}</x-ui.alert>
 
-<p style="padding: 25px 10px; border: 1px solid #CCCCCC; text-align: center;">
-{!! $failed ? $message : e($message) !!}
-</p>
-
+<x-slot:footer>
+<div class="ui-actions">
+@include('admin.nucleo.contact._close')
 @if ($failed)
-<div style="padding-bottom: 10px; text-align: center;">
 <form method="post" action="/system/contact/index.php">
 @csrf
 @include('admin.nucleo.contact._hidden')
-<input type="submit" name="modoru" value="戻る" class="existBtn btnStyleM" />
+<x-ui.button variant="primary" type="submit" name="modoru" value="戻る" icon="chevron-left">戻る</x-ui.button>
 </form>
-</div>
 @endif
-
-@include('admin.nucleo.contact._close')
-
-<!-- / .contents --></div>
+</div>
+</x-slot:footer>
+</x-ui.card>
 @endsection

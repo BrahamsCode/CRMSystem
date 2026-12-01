@@ -23,35 +23,10 @@
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■放映ファイル管理 </p>
-
-<div class="form">
-
-<fieldset>
-<legend>放映ファイル管理</legend>
-
-<table class="tableBox">
-
-
-
-	<tr>
-		<td>削除しました</td>
-	</tr>
-
-
-
-</table>
-</fieldset>
-
-
-
-<div class="btnBox">
+<div class="cnt-page">
+<x-ui.page-header title="放映ファイル管理" />
+<x-ui.card title="放映ファイル管理">
+<x-ui.alert variant="success">削除しました</x-ui.alert>
+</x-ui.card>
 </div>
-
-<!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
 @endsection

@@ -54,7 +54,7 @@ it('muestra el listado y el formulario de alta con cupones, sistemas y materiale
 
     $this->get(route('admin.terminales.signage-programs.create'))
         ->assertOk()
-        ->assertSee('■放映プログラム管理 新規登録', false)
+        ->assertSee('放映プログラム管理 新規登録', false)
         ->assertSee('name="tb_mycoupon_master_cds0" id="tb_mycoupon_master_cds0" value="72"', false)
         ->assertSee('non_coupon_flg="0" value="61"', false)
         ->assertSee('【803】スタッフ紹介', false)
@@ -99,7 +99,8 @@ it('rechaza un programa sin nombre con el mensaje del legacy', function () {
     $this->from(route('admin.terminales.signage-programs.create'))
         ->followingRedirects()
         ->post(route('admin.terminales.signage-programs.store'), s4ProgramPayload(['name' => '']))
-        ->assertSee('<p class="m0">※必須項目です。</p>', false)
+        ->assertSee('id="name" maxlength="100" class="ui-input" value="" aria-invalid="true"', false) // antes class="Ng"
+        ->assertSee('※必須項目です。')
         ->assertSee('<div id="listItem-802"', false);
 });
 
@@ -118,7 +119,7 @@ it('muestra el detalle con archivos, cupones y vista previa, y edita', function 
         ->assertSee('出力クーポン⇒クーポンA', false)
         ->assertSee('クーポンB')
         ->assertSee('display_cd=20', false)
-        ->assertSee('width: 550, height: 900', false);
+        ->assertSee('aspect-ratio: 550 / 900', false); // プレビュー vertical
 
     $this->post(route('admin.terminales.signage-programs.edit', 910), ['cd' => 910])
         ->assertOk()

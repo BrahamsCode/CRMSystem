@@ -42,4 +42,8 @@
 <script type="text/javascript" src="/system/js/jquery-ui-dialog-compat.js"></script>
 @endif
 
+{{-- Componentes x-ui.* de las vistas ya migradas (paso 1 de la UI moderna): también con CRM_UI=legacy. Sin efecto
+     en el HTML del legacy (el CSS puente solo actúa dentro de .crm-legacy, que este layout no usa). --}}
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+
 @include('layouts.legacy.csrf')

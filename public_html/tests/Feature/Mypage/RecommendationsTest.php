@@ -32,7 +32,7 @@ it('carga la pantalla con el nombre del menú y la プッシュ通知 de la app'
     $this->get(route('admin.mypage.recommendations.index'))
         ->assertOk()
         ->assertSee('<title>オススメ管理 - shop</title>', false)
-        ->assertSee('■オススメ情報登録')
+        ->assertSee('オススメ情報登録')
         ->assertSee('アプリへのプッシュ通知')
         ->assertSee('データがありません。');
 });
@@ -53,7 +53,7 @@ it('da de alta una オススメ, la lista y envía el push a la app', function (
         && $request['domain'] === 'localhost' && $request['type'] === 'recommend' && (int) $request['cd'] === $recommendation->cd);
 
     $this->get(route('admin.mypage.recommendations.index'))
-        ->assertSee('■オススメ情報一覧')
+        ->assertSee('オススメ情報一覧')
         ->assertSee('<a href="http://example.com" target="_blank">セール</a>', false)
         ->assertSee("本日<br />\n限定", false)
         ->assertSee('全店舗');
@@ -116,7 +116,7 @@ it('guarda el texto como get_form2 (LegacyText::input) y lo imprime sin escapar 
     $this->post(route('admin.mypage.recommendations.store'), recommendForm(['title' => '  A&B "特価"　', 'link' => '']));
 
     expect(Recommendation::query()->sole()->title)->toBe('A&amp;B &quot;特価&quot;');
-    $this->get(route('admin.mypage.recommendations.index'))->assertSee('A&amp;B &quot;特価&quot;<br />', false);
+    $this->get(route('admin.mypage.recommendations.index'))->assertSee('A&amp;B &quot;特価&quot;</strong>', false);
 });
 
 it('con el interruptor de g-api apagado guarda la オススメ sin enviar el push', function () {

@@ -48,7 +48,7 @@ it('lista los materiales del primer display con paginación por kensu', function
         ->assertSee('12件', false)
         ->assertSee('素材101')
         ->assertDontSee('別の display')
-        ->assertSee('<li class="now"><b>1</b></li>', false);
+        ->assertSee('<span aria-current="page">1</span>', false);
 
     $this->post(route('admin.terminales.signage-materials.index'), ['display_cd' => 11, 'kensu' => 20])
         ->assertOk()
@@ -61,7 +61,7 @@ it('muestra el formulario de alta y guarda un material de imagen con sus miniatu
 
     $this->get(route('admin.terminales.signage-materials.create', ['tb_display_cd' => 10]))
         ->assertOk()
-        ->assertSee('■放映ファイル管理 新規登録', false)
+        ->assertSee('放映ファイル管理 新規登録', false)
         ->assertSee('name="tb_display_cd" id="tb_display_cd" value="10"', false)
         ->assertSee('先頭に追加', false);
 
@@ -86,7 +86,7 @@ it('muestra el formulario de alta y guarda un material de imagen con sus miniatu
         ->and(getimagesizefromstring(Storage::disk('public')->get("{$dir}/0.jpg"))[0])->toBe(1280);
 });
 
-it('rechaza un alta sin título con la marca Ng y el mensaje del legacy', function () {
+it('rechaza un alta sin título con la marca de error y el mensaje del legacy', function () {
     $this->from(route('admin.terminales.signage-materials.create'))
         ->post(route('admin.terminales.signage-materials.store'), s4MaterialPayload(['title' => '']))
         ->assertRedirect(route('admin.terminales.signage-materials.create'))
@@ -95,8 +95,9 @@ it('rechaza un alta sin título con la marca Ng y el mensaje del legacy', functi
     $this->from(route('admin.terminales.signage-materials.create'))
         ->followingRedirects()
         ->post(route('admin.terminales.signage-materials.store'), s4MaterialPayload(['title' => '']))
-        ->assertSee('<td class="Ng">', false)
-        ->assertSee('<p class="m0">※必須項目です。</p>', false)
+        ->assertSee('name="title" id="title" maxlength="100" class="ui-input" value="" aria-invalid="true"', false) // antes <td class="Ng">
+        ->assertSee('id="title-error" role="alert"', false)
+        ->assertSee('※必須項目です。')
         ->assertSee('value="店頭用"', false);
 
     expect(SignageMaterial::query()->count())->toBe(0);
@@ -121,7 +122,7 @@ it('muestra el detalle y edita conservando los huecos sin archivo nuevo', functi
 
     $this->post(route('admin.terminales.signage-materials.edit', 300), ['cd' => 300])
         ->assertOk()
-        ->assertSee('■放映ファイル管理 修正', false)
+        ->assertSee('放映ファイル管理 修正', false)
         ->assertSee('value="素材300"', false)
         ->assertDontSee('先頭に追加', false);
 

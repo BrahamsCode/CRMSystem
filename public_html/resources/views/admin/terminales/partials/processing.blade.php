@@ -52,22 +52,23 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
+<div class="cnt-page">
+<x-ui.page-header :title="$pageTitle">
 @if ($subNaviFamily)
+<x-slot:actions>
 @include('admin.terminales.partials.sub-navi', ['family' => $subNaviFamily])
+</x-slot:actions>
 @endif
-<div class="contents">
-<p class="h2Title">■{{ $pageTitle }}</p>
+</x-ui.page-header>
 
-
-
-<p class="center"><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $message }}" />
-<br />{{ $message }}</p>
-
+<x-ui.card>
+<div class="cnt-processing" role="status">
+<span class="cnt-spinner" aria-hidden="true"></span>
+<p>{{ $message }}</p>
+</div>
 @foreach ($uploadErrors ?? [] as $uploadError)
-{{ $uploadError }}<br />
+<x-ui.alert variant="danger">{{ $uploadError }}</x-ui.alert>
 @endforeach
-
-
-
-<!-- / .contents --></div>
+</x-ui.card>
+</div>
 @endsection

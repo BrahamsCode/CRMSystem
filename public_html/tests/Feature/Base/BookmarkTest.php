@@ -81,7 +81,7 @@ it('resuelve cada URL de fábrica de bookmark_reset.sql a una ruta existente o l
 
 it('lista las registradas por user_rank y oculta las de categorías deshabilitadas', function () {
     $this->get('/system/category0/config/bookmark.php')->assertOk()
-        ->assertSee('■登録ショートカット一覧')
+        ->assertSee('<h2 class="ui-card__title">登録ショートカット一覧</h2>', false)
         ->assertSeeInOrder(['cd="2"', '顧客検索', 'cd="1"', '新規会員登録'], false)
         ->assertDontSee('売上登録の説明')
         ->assertDontSee('クーポン管理');
@@ -95,7 +95,7 @@ it('guarda el orden por AJAX y deja en null las que no llegan', function () {
 
 it('agrupa las funciones por categoría y omite 顧客ランク sin su pantalla habilitada', function () {
     $this->get('/system/category0/config/bookmark_list.php')->assertOk()
-        ->assertSee('■登録できる機能一覧')
+        ->assertSee('<h2 class="ui-card__title">登録できる機能一覧</h2>', false)
         ->assertSeeInOrder(['顧客管理', '顧客情報', 'name="bookmark_1" value="1" checked="checked"', '販売促進管理', 'クーポン', 'name="bookmark_5" value="1" /'], false)
         ->assertDontSee('顧客ランク設定')
         ->assertDontSee('売上登録の説明');

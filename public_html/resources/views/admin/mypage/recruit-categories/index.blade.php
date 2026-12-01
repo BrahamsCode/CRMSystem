@@ -70,27 +70,19 @@ function submitChk2 (val) {
 @php
     $selectedShop = $category === null ? null : ($category->tb_shop_cd === null ? '-1' : (string) $category->tb_shop_cd);
 @endphp
-<div class="contents">
-
-<p class="h2Title">■職種登録</p>
-
+<div class="cnt-page">
+<x-ui.page-header title="職種管理" />
 
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recruit-categories.store') }}" onsubmit="return submitChk()">
 @csrf
-
-
-<fieldset>
-<legend>職種情報</legend>
-
-<table class="tableBox">
-<tr>
-<th><label for="shop_cd">登録店舗<em>※</em></label></th>
-<td>
+<x-ui.card title="職種登録" description="職種情報">
+<div class="ui-grid">
+<x-ui.field label="登録店舗" for="shop_cd" required>
 @if ($singleShop !== null)
-{{ $singleShop->kaishamei }}
+<p class="cnt-static">{{ $singleShop->kaishamei }}</p>
 <input type="hidden" name="shop_cd" value="{{ $singleShop->cd }}">
 @else
-<select name="shop_cd">
+<select name="shop_cd" id="shop_cd" class="ui-select">
 @foreach ($shops as $shop)
 <option value="{{ $shop->cd }}" @if ($selectedShop === (string) $shop->cd) selected="selected"@endif>{{ $shop->kaishamei }}</option>
 @endforeach
@@ -99,70 +91,51 @@ function submitChk2 (val) {
 @endif
 </select>
 @endif
-</td>
-</tr>
+</x-ui.field>
 
-<tr>
-<th><label for="cate_name">職種名<em>※</em></label></th>
-<td>
-<input type="text" name="cate_name" id="cate_name" class="writeArea" value="{{ $category?->shokushu }}" />
-</td>
-</tr>
-
-</table>
-
-</fieldset>
-
-<div class="btnBox">
+<x-ui.field label="職種名" for="cate_name" required>
+<input type="text" name="cate_name" id="cate_name" class="ui-input" value="{{ $category?->shokushu }}" />
+</x-ui.field>
+</div>
+<x-slot:footer>
 @if ($editing)
-<input type="submit" name="enter" id="revise" value="この内容で修正する" />
 <input type="hidden" name="act" id="act" value="up" />
 <input type="hidden" name="cd" id="cd" value="{{ $category?->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する">この内容で修正する</x-ui.button>
 @else
-<input type="submit" name="enter" id="reivse" value="この内容で登録する" />
 <input type="hidden" name="act" id="act" value="new" />
+<x-ui.button variant="primary" type="submit" name="enter" id="reivse" value="この内容で登録する">この内容で登録する</x-ui.button>
 @endif
-</div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
-<p class="h2Title">■職種一覧</p>
-<div class="form">
 @if ($pager['total'] > 0)
 @php
     $dispMaxKensu = min($pager['from'] + $pager['kensu'], $pager['total']);
 @endphp
-<p><span class="attention">{{ $pager['from'] + 1 }}件～{{ $dispMaxKensu }}件目/{{ $pager['total'] }}件中</span><br />表示ページでは、当ページの順番で該当店舗の情報が表示され、登録・更新したものが一番上に移動します。</p>
-
-<table class="tableBox2">
+<x-ui.card title="職種一覧" :description="($pager['from'] + 1) . '件～' . $dispMaxKensu . '件目/' . $pager['total'] . '件中'" flush>
+<p class="cnt-card-note">表示ページでは、当ページの順番で該当店舗の情報が表示され、登録・更新したものが一番上に移動します。</p>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th>No</th>
-    <th>職種名</th>
-    <th>店舗</th>
-    <th>修正・削除</th>
+    <th scope="col" class="is-num">No</th>
+    <th scope="col">職種名</th>
+    <th scope="col">店舗</th>
+    <th scope="col">修正・削除</th>
   </tr>
-
-
+</x-slot:head>
 @foreach ($pager['items'] as $row)
 @php($memCnt = $loop->iteration)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
   <tr>
-@endif
-    <td>{{ $row->cd }}</td>
+    <td class="is-num">{{ $row->cd }}</td>
     <td>{{ $row->shokushu }}</td>
-    <td>{{ $row->tb_shop_cd === null ? '全店舗' : ($shopNames[$row->tb_shop_cd] ?? '') }}
-    </td>
-    <td class="textCenter" width="100">
-    	<a href="{{ route('admin.mypage.recruit-categories.index', ['cd' => $row->cd, 'kensu' => $pager['kensu'], 'page' => $pager['page']]) }}"><img src="{{ asset('legacy/system/img/btn_revise_off.gif') }}" width="40" height="20" alt="修正" /></a>
+    <td>{{ $row->tb_shop_cd === null ? '全店舗' : ($shopNames[$row->tb_shop_cd] ?? '') }}</td>
+    <td>
+    <div class="cnt-actions">
+    	<x-ui.button size="sm" icon="pencil" :href="route('admin.mypage.recruit-categories.index', ['cd' => $row->cd, 'kensu' => $pager['kensu'], 'page' => $pager['page']])">修正</x-ui.button>
 @if (! $service->inUse($row))
-		<a href="javascript:void(0)" onclick="submitChk2({{ $memCnt }}); return false;"><img src="{{ asset('legacy/system/img/btn_delete_off.gif') }}" width="40" height="20" alt="削除" /></a>
+		<x-ui.button size="sm" variant="danger" icon="trash" onclick="submitChk2({{ $memCnt }}); return false;">削除</x-ui.button>
 
 <form method="post" name="form_{{ $memCnt }}" id="form_{{ $memCnt }}" class="displayNone" action="{{ route('admin.mypage.recruit-categories.destroy') }}">
 @csrf
@@ -171,22 +144,19 @@ function submitChk2 (val) {
 <input type="submit" name="delete" id="delete" class="btn" value="削除する">
 </form>
 @endif
-  </td>
-</tr>
-
+    </div>
+    </td>
+  </tr>
 @endforeach
-
-</table>
-<p class="right">※掲載中の記事があるカテゴリは削除できませんのでご注意ください。</p>
+</x-ui.table>
+<x-slot:footer>
+<p class="cnt-muted cnt-footer-start">※掲載中の記事があるカテゴリは削除できませんのでご注意ください。</p>
+</x-slot:footer>
+</x-ui.card>
 @else
-職種は登録されていません。
+<x-ui.card title="職種一覧"><x-ui.empty icon="inbox" title="職種は登録されていません。" /></x-ui.card>
 @endif
 
-<ul class="btnBox2">
 @include('admin.mypage.partials.page-control', ['pageUrl' => route('admin.mypage.recruit-categories.index')])
-</ul>
-
 </div>
-
-<!-- / .contents --></div>
 @endsection

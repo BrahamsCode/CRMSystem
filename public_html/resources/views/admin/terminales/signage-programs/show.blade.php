@@ -33,6 +33,7 @@
     lo que el código pretendía): enlace プレビュー, títulos de cupón de フェリカ / マイページ, nombre del
     sistema y cupones de システム内蔵. Además el legacy no mostraba el cupón seleccionado en la posición 0
     (array_search devuelve 0) y condicionaba el de マイページ a feli_tb_mycoupon_master_cds: corregido.
+    UI moderna (paso 1, S4): ficha en x-ui.card (dl); la プレビュー es partials/preview-modal (antes $pop).
 --}}
 @extends('layouts.legacy')
 
@@ -47,10 +48,6 @@
 @section('menu', 'terminales')
 
 @section('title', '放映プログラム管理' . (request('register_type') == 'new' ? ' 新規登録' : ' 修正') . ' - ' . ($siteName ?? ''))
-
-@section('css')
-<link href="{{ asset('legacy/system/css/popupwindow.css') }}" rel="stylesheet" type="text/css" media="all" />
-@endsection
 
 @section('js')
 <script type="text/javascript">
@@ -73,177 +70,118 @@ function delChk () {
 <script type="text/javascript" src="{{ asset('legacy/system/js/ajaxupload-3.5.js') }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/js/jquery.maskedinput-1.2.2.js') }}"></script>
 
-
-<script type="text/javascript" src="{{ asset('legacy/system/js/popupwindow-1.8.js') }}"></script>
 @endsection
 
 @section('content')
+<div class="cnt-page">
+<x-ui.page-header title="放映プログラム管理">
+<x-slot:actions>
 @include('admin.terminales.partials.sub-navi', ['family' => 'programs'])
-<div class="contents">
-<p class="h2Title">■放映プログラム管理 </p>
+</x-slot:actions>
+</x-ui.page-header>
 
-<div class="form">
-
-<fieldset>
-<legend>放映プログラム管理</legend>
-
-<table class="tableBox">
-
-
-
-
-	<tr>
-		<th>放映プログラム管理名</th>
-		<td>{{ $program->name }}
+<x-ui.card title="放映プログラム管理">
+<dl class="cnt-dl">
+	<div><dt>放映プログラム管理名</dt><dd>
+		<div class="cnt-inline">
+		<span>{{ $program->name }}</span>
 @if ($previewDisplayCd ?? null)
- <a href="#" onclick="new $pop('{{ url('digitalsignage/index2.php') }}?shop_cd={{ $shopCd ?? '' }}&display_cd={{ $previewDisplayCd }}', {type: 'iframe', title: 'プレビュー',width: {{ $previewWidth }}, height: {{ $previewHeight }}, windowmode:true, resize: true , modal: true,effect: 'normal'} ); return false;">プレビュー</a>
+		<x-ui.button size="sm" icon="monitor" class="cnt-preview" data-preview-src="{{ url('digitalsignage/index2.php') }}?shop_cd={{ $shopCd ?? '' }}&display_cd={{ $previewDisplayCd }}">プレビュー</x-ui.button>
 @endif
-</td>
-	</tr>
-
-
-	<tr>
-		<th>テロップ</th>
-		<td>{{ $program->telop_comment }}</td>
-	</tr>
-
-
-	<tr>
-		<th>出力セッティング</th>
-		<td>
-{{ $isPortrait ? '縦長ディスプレイ表示' : '横長ディスプレイ表示' }}
-	</td>
-	</tr>
-	<tr>
-		<th>システム選択</th>
-		<td>
+		</div>
+	</dd></div>
+	<div><dt>テロップ</dt><dd>{{ $program->telop_comment }}</dd></div>
+	<div><dt>出力セッティング</dt><dd>{{ $isPortrait ? '縦長ディスプレイ表示' : '横長ディスプレイ表示' }}</dd></div>
+	<div><dt>システム選択</dt><dd>
 @if ($program->disp_conf == '1')
 ユーザ設定「放映プログラム」
 @elseif ($program->disp_conf == '2')
 システム内蔵「出力画面」
 @endif
-	</td>
-	</tr>
-
+	</dd></div>
 
 @if ($program->disp_conf == '1')
 @if ($programMaterials->count() > 0)
+	<div><dt>放映ファイル一覧</dt><dd>
+	<x-ui.table>
+	<x-slot:head>
 	<tr>
-		<th>放映ファイル一覧</th>
-		<td>
-
-	<table class="tableBox">
-
-	<tr>
-	<th>ID</th>
-	<th>タイトル</th>
-	<th>内容</th>
-	<th>タイプ</th>
+	<th scope="col" class="is-num">ID</th>
+	<th scope="col">タイトル</th>
+	<th scope="col">内容</th>
+	<th scope="col">タイプ</th>
 	</tr>
+	</x-slot:head>
 @foreach ($programMaterials as $programMaterial)
 	<tr>
-	<td>{{ $programMaterial->cd }}</td>
+	<td class="is-num">{{ $programMaterial->cd }}</td>
 	<td>{{ $programMaterial->title }}</td>
-	<td>{{ $programMaterial->comment }}</td>
-	<td>{{ $programMaterial->filetype }}</td>
+	<td class="cnt-clip">{{ $programMaterial->comment }}</td>
+	<td><x-ui.badge>{{ $programMaterial->filetype }}</x-ui.badge></td>
 	</tr>
 @endforeach
-	</table>
+	</x-ui.table>
+	</dd></div>
 
-	</td>
-	</tr>
-
-	<tr>
-		<th>動作設定</th>
-		<td>
-
-
-■「画面にタッチした時」⇒
-{{ $program->act_flg == '' ? '動作なし' : '' }}
-{{ $program->act_flg == '1' ? 'クーポン選択・印刷' : '' }}
-<br />
-出力クーポン⇒
+	<div><dt>動作設定</dt><dd>
+	<div class="cnt-stack">
+	<div>
+		<strong>■「画面にタッチした時」⇒
+		{{ $program->act_flg == '' ? '動作なし' : '' }}
+		{{ $program->act_flg == '1' ? 'クーポン選択・印刷' : '' }}</strong>
+		<div>出力クーポン⇒
 @foreach ($coupons as $coupon)
 @if (in_array((string) $coupon->cd, $couponCds, true))
-{{ $coupon->title }}
+		{{ $coupon->title }}
 @endif
 @endforeach
-<br />
-
-■「フェリカをかざした時」<br />
-
-@if ($program->feli_act_flg == '1')動作⇒無条件<br />@endif
-@if ($program->feli_act_flg == '2')動作⇒新規会員登録時<br />@endif
-@if ($program->feli_act_flg == '3')動作⇒会員来店時<br />@endif
-
-
+		</div>
+	</div>
+	<div>
+		<strong>■「フェリカをかざした時」</strong>
+@if ($program->feli_act_flg == '1')<div>動作⇒無条件</div>@endif
+@if ($program->feli_act_flg == '2')<div>動作⇒新規会員登録時</div>@endif
+@if ($program->feli_act_flg == '3')<div>動作⇒会員来店時</div>@endif
 @if ($program->feli_tb_mycoupon_master_cds)
-出力クーポン⇒{{ $feliCoupon?->title }}<br />
+		<div>出力クーポン⇒{{ $feliCoupon?->title }}</div>
 @endif
-
-■「会員様がマイページよりクーポン印刷」<br />
-@if ($program->mypage_act_flg == '')動作⇒動作なし<br />@endif
-@if ($program->mypage_act_flg == '1')動作⇒クーポン印刷<br />@endif
-
-
+	</div>
+	<div>
+		<strong>■「会員様がマイページよりクーポン印刷」</strong>
+@if ($program->mypage_act_flg == '')<div>動作⇒動作なし</div>@endif
+@if ($program->mypage_act_flg == '1')<div>動作⇒クーポン印刷</div>@endif
 @if ($program->mypage_tb_mycoupon_master_cds && $mypageCoupon)
-出力クーポン⇒{{ $mypageCoupon->title }}<br />
+		<div>出力クーポン⇒{{ $mypageCoupon->title }}</div>
 @endif
-
-</td>
-	</tr>
+	</div>
+	</div>
+	</dd></div>
 @endif
 @elseif ($program->disp_conf == '2')
-	<tr>
-		<th>ディスプレイ出力</th>
-		<td>
-
-
-{{ $displaySystem?->name }}<br />
-
-出力クーポン⇒
-
+	<div><dt>ディスプレイ出力</dt><dd>
+	<div class="cnt-stack">
+	<div>{{ $displaySystem?->name }}</div>
+	<div>出力クーポン⇒
 @foreach ($coupons as $coupon)
 @if (in_array((string) $coupon->cd, $systemCouponCds, true))
-{{ $coupon->title }} <br />
+	<div>{{ $coupon->title }}</div>
 @endif
 @endforeach
-<br />
-
-</td>
-	</tr>
+	</div>
+	</div>
+	</dd></div>
 @endif
 
+	<div><dt>メモ</dt><dd>{{ $program->comment }}</dd></div>
+</dl>
 
-	<tr>
-		<th>メモ</th>
-		<td>{{ $program->comment }}</td>
-	</tr>
-
-
-
-</table>
-
-<div class="btnBox">
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-programs.index') }}">
+<x-slot:footer>
+<form method="post" name="form1" id="form1" class="form cnt-footer-start" action="{{ route('admin.terminales.signage-programs.index') }}">
 @csrf
 <input type="hidden" name="kensu" id="kensu" value="{{ request('kensu') }}" />
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="&lt;&lt;一覧へ戻る" />
+<x-ui.button variant="ghost" type="submit" name="enter" id="enter" icon="chevron-left" value="&lt;&lt;一覧へ戻る">一覧へ戻る</x-ui.button>
 </form>
-
-
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-programs.edit', $program->cd) }}">
-@csrf
-<input type="hidden" name="cd" id="cd" value="{{ $program->cd }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="編集する" />
-</form>
-
-
-
 <form method="post" name="form3" id="form2" class="form" action="{{ route('admin.terminales.signage-programs.destroy', $program->cd) }}" onsubmit="return delChk()">
 @csrf
 <input type="hidden" name="delete_flg" id="delete_flg" value="del">
@@ -251,20 +189,18 @@ function delChk () {
 <input type="hidden" name="kensu" id="kensu" value="{{ request('kensu') }}" />
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 <input type="hidden" name="shop_cd" id="shop_cd" value="{{ request('shop_cd') }}" />
-<input type="submit" name="delete" id="delete" class="btn" value="削除する">
+<x-ui.button variant="danger" type="submit" name="delete" id="delete" icon="trash" value="削除する">削除する</x-ui.button>
 </form>
+<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-programs.edit', $program->cd) }}">
+@csrf
+<input type="hidden" name="cd" id="cd" value="{{ $program->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="pencil" value="編集する">編集する</x-ui.button>
+</form>
+</x-slot:footer>
+</x-ui.card>
 
-
-
-
+@if ($previewDisplayCd ?? null)
+@include('admin.terminales.partials.preview-modal', ['width' => $previewWidth, 'height' => $previewHeight])
+@endif
 </div>
-</fieldset>
-
-
-
-<!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
 @endsection
