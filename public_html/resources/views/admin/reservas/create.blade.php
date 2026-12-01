@@ -50,7 +50,7 @@
 @endsection
 
 @section('js')
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 
 <script type="text/javascript" src="{{ asset('legacy/system/category9/yoyaku/js/search_kaiin.js') }}"></script>
 

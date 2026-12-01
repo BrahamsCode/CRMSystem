@@ -56,7 +56,7 @@
 
 @section('js')
 @if (! $isUpdate)
-<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/js/jquery.colorbox.js')) }}"></script>
 <script type="text/javascript" src="{{ asset('legacy/system/category1/inc/js/raiten_list.js') }}"></script>
 @endif
 
