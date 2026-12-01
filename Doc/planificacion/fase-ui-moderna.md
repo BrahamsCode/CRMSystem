@@ -2,6 +2,8 @@
 
 **Asignada por S0 el 2026-11-30.** Antony, después de ver :8081 en Chrome, dijo: «yo esperaba un css nuevo… que tenga un css muy moderno por favor». Cambia la regla de `CONVENCIONES.md` §0 «misma UI que el legacy». La BD y la función **no cambian**. Lo que cambia es la cara: CSS nuevo, layout nuevo y responsive.
 
+**UI anterior congelada (pedido de Antony, para mostrar la antigua y la moderna):** rama `l13/ui-legacy` y tag `ui-legacy-final`, ambas en 8786f5e: laravel13 justo antes de esta fase, con todas las funciones y la UI igual al legacy. No se toca: nadie hace commit ni merge en ella.
+
 ## Objetivo
 
 Que el panel del personal (las 414 vistas Blade) se vea como una aplicación web moderna de 2026, en escritorio y en móvil, **sin perder ninguna función** de las 475 verificadas en `Doc/FUNCIONALIDADES-LEGACY.md`.
