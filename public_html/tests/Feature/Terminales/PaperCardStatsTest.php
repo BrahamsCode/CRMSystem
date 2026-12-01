@@ -34,11 +34,11 @@ it('muestra el resumen, el gráfico por hora y los clientes con más accesos', f
         ->assertOk()
         ->assertSee('jquery-1.11.2.min.js', false)
         // 合計 5 · 男性 2 · 女性 1 · 性別未登録 1 (仮登録 también cuenta en el resumen, como el legacy) · 非会員 1
-        ->assertSeeInOrder(['<td class="right">5</td>', '<td class="right">2</td>', '<td class="right">1</td>', '<td class="right">1</td>', '<td class="right">1</td>'], false)
+        ->assertSeeInOrder(['合計</span>', '<span class="ui-stat__value">5', '男性</span>', '<span class="ui-stat__value">2', '女性</span>', '<span class="ui-stat__value">1', '性別未登録</span>', '<span class="ui-stat__value">1', '非会員</span>', '<span class="ui-stat__value">1'], false)
         // gráfico: el cliente 仮登録 cuenta como 非会員 (solo 本登録 vigentes), como el legacy
         ->assertSee('data: [0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0]', false)
         ->assertSee('data: [0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0]', false)
-        ->assertSeeInOrder(['<td>K101</td>', '<td>山田太郎</td>', '<td>2</td>', '<td>K102</td>'], false)
+        ->assertSeeInOrder(['<td>K101</td>', '<td>山田太郎</td>', '<td class="is-num">2</td>', '<td>K102</td>'], false)
         ->assertDontSee('<td>K103</td>', false)
         ->assertSee(route('admin.terminales.paper-cards.csv', ['cd' => 1]), false);
 

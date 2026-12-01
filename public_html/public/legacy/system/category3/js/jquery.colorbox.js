@@ -9,7 +9,7 @@
 	TRUE = true,
 	FALSE = false,
 	cboxPublic,
-	isIE = !$.support.opacity,
+	isIE = $.support.opacity === false, // CRM L13: con jQuery 3 $.support.opacity no existe (undefined) y el plugin se creía en IE (style.removeAttribute → TypeError al abrir)
 	isIE6 = isIE && !window.XMLHttpRequest,
 
 	//Event Strings (to increase compression)
@@ -109,7 +109,9 @@
 	// Convert % values to pixels
 	function setSize (size, dimension) {
 		dimension = dimension === 'x' ? document.documentElement.clientWidth : document.documentElement.clientHeight;
-		return (typeof size === 'string') ? (size.match(/%/) ? (dimension / 100) * parseInt(size, 10) : parseInt(size, 10)) : size;
+		var px = (typeof size === 'string') ? (size.match(/%/) ? (dimension / 100) * parseInt(size, 10) : parseInt(size, 10)) : size;
+		// CRM L13 (UI moderna): en móvil el cuadro no pasa del ancho/alto de la ventana (antes width:500 fijo → scroll horizontal)
+		return (typeof px === 'number' && !isNaN(px)) ? Math.min(px, dimension - 16) : px;
 	}
 
 	// Checks an href to see if it is a photo.
@@ -153,7 +155,7 @@
 			
 			process();//process settings functions
 			
-			$().bind("keydown.cbox_close", function (e) {
+			$(document).bind("keydown.cbox_close", function (e) {
 				if (e.keyCode === 27) {
 					e.preventDefault();
 					cboxPublic.close();
@@ -322,6 +324,8 @@
 			$loadingGraphic[0].style.height = $loadingOverlay[0].style.height = $content[0].style.height = $leftBorder[0].style.height = $rightBorder[0].style.height = that.style.height;
 		}
 		
+		// CRM L13: jQuery 1.3 mostraba (display:block) el elemento oculto al animar width/height; jQuery 3 no, y #colorbox se quedaba oculto
+		if ($cbox.is(":hidden")) { $cbox.show(); }
 		$cbox.dequeue().animate({height:mHeight, width:mWidth, top:posTop, left:posLeft}, {duration: animate_speed,
 			complete: function(){
 				modalDimensions(this);
@@ -404,7 +408,7 @@
 			var mWidth = width+loadedWidth+interfaceWidth,
 			mHeight = height+loadedHeight+interfaceHeight;
 			
-			$().unbind('keydown', cbox_key);
+			$(document).unbind('keydown', cbox_key);
 			cboxPublic.position(mWidth, mHeight, s, function(){
 				if (!open) { return; }
 				
@@ -430,7 +434,7 @@
 					$next.html(settings.next);
 					$prev.html(settings.previous);
 					
-					$().bind('keydown', cbox_key);
+					$(document).bind('keydown', cbox_key);
 					
 					if(settings.slideshow){
 						$slideshow.show();
@@ -634,7 +638,7 @@
 	cboxPublic.close = function () {
 		$.event.trigger(cbox_cleanup);
 		open = FALSE;
-		$().unbind('keydown', cbox_key).unbind("keydown.cbox_close");
+		$(document).unbind('keydown', cbox_key).unbind("keydown.cbox_close");
 		$window.unbind(cbox_resize+" "+cbox_ie6);
 		$overlay.css({cursor: 'auto'}).fadeOut('fast');
 		

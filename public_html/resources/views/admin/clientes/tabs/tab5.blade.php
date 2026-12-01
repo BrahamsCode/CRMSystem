@@ -107,9 +107,7 @@
 </table>
 
 
-<ul class="btnBox2">
 @include('admin.clientes.partials.page-control', ['paginator' => $karuteList, 'params' => $addParams])
-</ul>
 
 
 @else

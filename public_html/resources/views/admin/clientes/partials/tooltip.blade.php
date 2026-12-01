@@ -26,5 +26,5 @@
 @endphp
 <dl class="toolTip">
 <dt class="toolTipFig"><img src="{{ asset('legacy/system/img/icon_help.gif') }}" /></dt>
-<dd class="toolTipBody" style="background:#FFFFCF;">{!! $tooltipSentence[$n] ?? '' !!}</dd>
+<dd class="toolTipBody rounded-ctl bg-warning-soft p-2 text-sm">{!! $tooltipSentence[$n] ?? '' !!}</dd>
 </dl>

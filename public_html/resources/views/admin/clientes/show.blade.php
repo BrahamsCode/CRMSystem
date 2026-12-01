@@ -25,14 +25,6 @@
 @section('title', '顧客登録情報 - ' . app(\App\Services\Nucleo\LegacyUi::class)->siteName())
 
 @section('css')
-@if (str_contains(request()->userAgent() ?? '', 'Mac OS') && str_contains(request()->userAgent() ?? '', 'Safari'))
-{{-- IOS11対応 --}}
-<style>
-#popup_container {
-	position: absolute !important;
-}
-</style>
-@endif
 {{-- 2011.10.24 ohno 入力補助プラグイン追加 --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
 @endsection
@@ -241,8 +233,6 @@ function send_tab(tabNo, search_cate_cd) {
 
 @section('content')
 @php
-    // Estilo de pestaña no activa (igual que el legacy)
-    $noActiveStyle = ' style="background-color: #A2AEB3"';
     $rfc = $relatedFeaturesConfig ?? [];
     // Vista de la pestaña: '' → tab1 (detail_tab.php); 'custom' → custom; N → tabN si existe, si no tab1 (como el is_file del legacy)
     $tabView = $tab === 'custom' ? 'custom' : 'tab' . ($tab === '' ? '1' : $tab);
@@ -253,27 +243,32 @@ function send_tab(tabNo, search_cate_cd) {
     $pendingRoute = fn (string $name, mixed $params = []) => \Illuminate\Support\Facades\Route::has($name) ? route($name, $params) : '#';
     // Ventana emergente: se conserva al cambiar de pestaña y en los formularios
     $popupInput = ($popup ?? false) ? '<input type="hidden" name="wintype" value="no_headers" />' : '';
+
+    // Pestañas en el orden del legacy: [n de send_tab, search_cate_cd, texto, activa]. Sin @can: el legacy no filtra
+    // las pestañas por kengen, solo por módulo activo y related_features.
+    $tabs = [['', '', '顧客情報', $tab == '']];
+    if (($rfc[2] ?? '') == '' && ($packages['raiten'] ?? false)) $tabs[] = ['4', '', '来店履歴', $tab == '4'];
+    if ($packages['coupon'] ?? false) $tabs[] = ['6', '', 'マイクーポン', $tab == '6'];
+    if ($packages['album'] ?? false) $tabs[] = ['7', '', 'マイアルバム', $tab == '7'];
+    if (($rfc[1] ?? '') != '1' && ($packages['point'] ?? false)) $tabs[] = ['8', '', 'ポイント', $tab == '8'];
+    if (($rfc[2] ?? '') != '') $tabs[] = ['9', '', $karuteTabLabel, $tab == '9'];
+    if (($rfc[1] ?? '') != '2' && ($packages['stamp'] ?? false)) $tabs[] = ['10', '', 'スタンプ', $tab == '10'];
+    foreach ($searchCates as $searchCate) {
+        if (($rfc[2] ?? '') != '' && $rfc[2] == $searchCate->cd) continue;
+        $tabs[] = ['custom', (string) $searchCate->cd, $searchCate->name, $searchCate->cd == $searchCateCd];
+    }
+    if ($packages['kounyu'] ?? false) $tabs[] = ['11', '', '購買履歴', $tab == '11'];
+    if ($packages['yoyaku'] ?? false) $tabs[] = ['12', '', '予約状況', $tab == '12'];
+    $tabs[] = ['13', '', '紹介実績', $tab == '13'];
+    if (($appLayoutMode ?? 0) === 1) $tabs[] = ['14', '', '有料会員状況', $tab == '14'];
 @endphp
-<div class="contents">
-
-
-<div class="form">
-
-<div class="customerTabArea">
-{{-- Barra de pestañas. Sin @can: el legacy no filtra las pestañas por kengen, solo por módulo activo y related_features. --}}
-<p class="tabHeadline"{!! $tab != '' ? $noActiveStyle : '' !!}><a onclick="send_tab('',''); return false;">顧客情報</a></p>@if (($rfc[2] ?? '') == '' && ($packages['raiten'] ?? false))<p class="tabHeadline"{!! $tab != '4' ? $noActiveStyle : '' !!}><a onclick="send_tab('4',''); return false;">来店履歴</a></p>@endif
-@if ($packages['coupon'] ?? false)<p class="tabHeadline"{!! $tab != '6' ? $noActiveStyle : '' !!}><a onclick="send_tab('6',''); return false;">マイクーポン</a></p>@endif
-@if ($packages['album'] ?? false)<p class="tabHeadline"{!! $tab != '7' ? $noActiveStyle : '' !!}><a onclick="send_tab('7',''); return false;">マイアルバム</a></p>@endif
-@if (($rfc[1] ?? '') != '1' && ($packages['point'] ?? false))<p class="tabHeadline"{!! $tab != '8' ? $noActiveStyle : '' !!}><a onclick="send_tab('8',''); return false;">ポイント</a></p>@endif
-@if (($rfc[2] ?? '') != '')<p class="tabHeadline"{!! $tab != '9' ? $noActiveStyle : '' !!}><a onclick="send_tab('9',''); return false;">{{ $karuteTabLabel }}</a></p>@endif
-@if (($rfc[1] ?? '') != '2' && ($packages['stamp'] ?? false))<p class="tabHeadline"{!! $tab != '10' ? $noActiveStyle : '' !!}><a onclick="send_tab('10',''); return false;">スタンプ</a></p>@endif
-@foreach ($searchCates as $searchCate)
-@continue(($rfc[2] ?? '') != '' && $rfc[2] == $searchCate->cd)
-<p class="tabHeadline"{!! $searchCate->cd != $searchCateCd ? $noActiveStyle : '' !!}><a onclick="send_tab('custom','{{ $searchCate->cd }}'); return false;">{{ $searchCate->name }}</a></p>@endforeach
-@if ($packages['kounyu'] ?? false)<p class="tabHeadline"{!! $tab != '11' ? $noActiveStyle : '' !!}><a onclick="send_tab('11',''); return false;">購買履歴</a></p>@endif
-@if ($packages['yoyaku'] ?? false)<p class="tabHeadline"{!! $tab != '12' ? $noActiveStyle : '' !!}><a onclick="send_tab('12',''); return false;">予約状況</a></p>@endif
-<p class="tabHeadline"{!! $tab != '13' ? $noActiveStyle : '' !!}><a onclick="send_tab('13',''); return false;">紹介実績</a></p>@if (($appLayoutMode ?? 0) === 1)<p class="tabHeadline"{!! $tab != '14' ? $noActiveStyle : '' !!}><a onclick="send_tab('14',''); return false;">有料会員状況</a></p>@endif
-
+<div class="customerTabArea ui-tabs mb-4">
+{{-- send_tab() recarga la ficha con ?tab=N (como el legacy): botones con el estilo de x-ui.tabs, no paneles ocultos --}}
+<div class="ui-tabs__list" role="tablist">
+@foreach ($tabs as [$tabNo, $cateCd, $label, $active])
+<button type="button" class="ui-tabs__tab" role="tab" aria-selected="{{ $active ? 'true' : 'false' }}" onclick="send_tab('{{ $tabNo }}','{{ $cateCd }}'); return false;">{{ $label }}</button>
+@endforeach
+</div>
 
 {{-- El legacy enviaba este formulario por POST a sí mismo; aquí GET a la ficha (?kaiin_cd=&tab=&search_cate_cd=), sin efectos secundarios --}}
 <form method="get" class="displayNone" name="send_tab_form" id="send_tab_form" action="{{ route('admin.clientes.show', $customer->cd) }}">
@@ -284,52 +279,48 @@ function send_tab(tabNo, search_cate_cd) {
 </form>
 <!-- / div.customerTabArea END --></div>
 
-{{-- モジュールテンプレートを読み込む --}}
+{{-- モジュールテンプレートを読み込む. Las pestañas ya migradas traen sus x-ui.card; el resto va dentro de .contents (puente) --}}
+@if (in_array($tabView, ['tab1', 'tab2', 'tab3', 'tab4', 'tab8', 'tab12'], true))
 @include('admin.clientes.tabs.' . $tabView)
+@else
+<div class="contents">
+@include('admin.clientes.tabs.' . $tabView)
+</div>
+@endif
 
-<div class="btnBox">
-
-
-
+<div class="mt-4 flex flex-wrap items-center justify-center gap-3">
 @can('kengen', [1001, 3])
 @if ($customer->disp_flg != 9) {{-- 修正ボタン --}}
-<form method="get" name="form1" id="form1" class="form" action="{{ $pendingRoute('admin.clientes.edit', $customer->cd) }}">
-<input type="submit" name="enter" id="enter" class="btn btnStyleS" value="顧客情報を修正する" />
+<form method="get" name="form1" id="form1" action="{{ $pendingRoute('admin.clientes.edit', $customer->cd) }}">
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="pencil" value="顧客情報を修正する">顧客情報を修正する</x-ui.button>
 <input type="hidden" name="kaiin_cd" id="kaiin_cd" value="{{ $customer->cd }}" />
 </form>
 @endif
 @endcan
 
-
 @can('kengen', [1001, 4])
 @if ($customer->disp_flg != '1') {{-- 削除・復元ボタン --}}
-<form method="post" name="form2" id="form2" class="form" action="{{ route('admin.clientes.restore', $customer->cd) }}">
+<form method="post" name="form2" id="form2" action="{{ route('admin.clientes.restore', $customer->cd) }}">
 @csrf
 {!! $popupInput !!}
-<input type="button" name="delete" id="delete" class="btn btnStyleS" value="顧客情報を復元する" onclick="submitChk(document.form2);">
-<input type="hidden" name="delete_flg" id="delete_flg" class="btn" value="recover">
-<input type="hidden" name="customer_cd" id="customer_cd" class="btn" value="{{ $customer->cd }}">
+<x-ui.button name="delete" id="delete" value="顧客情報を復元する" onclick="submitChk(document.form2);">顧客情報を復元する</x-ui.button>
+<input type="hidden" name="delete_flg" id="delete_flg" value="recover">
+<input type="hidden" name="customer_cd" id="customer_cd" value="{{ $customer->cd }}">
 </form>
 @else
-<form method="post" name="form2" id="form2" class="form" action="{{ route('admin.clientes.destroy', $customer->cd) }}">
+<form method="post" name="form2" id="form2" action="{{ route('admin.clientes.destroy', $customer->cd) }}">
 @csrf
 @method('DELETE')
 {!! $popupInput !!}
-<input type="button" name="delete" id="delete" class="btn btnStyleS" value="顧客情報を削除する" onclick="submitChk(document.form2);">
-<input type="hidden" name="delete_flg" id="delete_flg" class="btn" value="del">
-<input type="hidden" name="customer_cd" id="customer_cd" class="btn" value="{{ $customer->cd }}">
+<x-ui.button variant="danger" name="delete" id="delete" icon="trash" value="顧客情報を削除する" onclick="submitChk(document.form2);">顧客情報を削除する</x-ui.button>
+<input type="hidden" name="delete_flg" id="delete_flg" value="del">
+<input type="hidden" name="customer_cd" id="customer_cd" value="{{ $customer->cd }}">
 </form>
 @endif
 @endcan
 
-</div>
-<!-- / .form --></div>
-
 @if ($popup ?? false)
-<div class="textCenter">
-<input type="button" name="close_window" class="btn btnStyle" value="閉じる" onclick="{{ ($isTablet ?? false) ? 'roid.windowClose()' : 'javascript:window.close();' }}" />
-</div>
+<x-ui.button variant="ghost" name="close_window" value="閉じる" onclick="{{ ($isTablet ?? false) ? 'roid.windowClose()' : 'javascript:window.close();' }}">閉じる</x-ui.button>
 @endif
-
-<!-- / .contents --></div>
+</div>
 @endsection

@@ -45,12 +45,13 @@ $(document).ready(function() {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■{{ $heading }}</p>
-
-
-<div class="center"><p><img src="{{ asset('legacy/system/img/loading.gif') }}" alt="{{ $message }}" />
-<br />{{ $message }}</p></div>
-
-<!-- / .contents --></div>
+<div class="cnt-page">
+<x-ui.page-header :title="$heading" />
+<x-ui.card>
+<div class="cnt-processing" role="status">
+<span class="cnt-spinner" aria-hidden="true"></span>
+<p>{{ $message }}</p>
+</div>
+</x-ui.card>
+</div>
 @endsection

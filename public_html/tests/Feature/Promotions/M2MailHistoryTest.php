@@ -45,7 +45,7 @@ beforeEach(function () {
 });
 
 it('lista los programados y abre su edición con la búsqueda guardada y los datos', function () {
-    $this->get(route('admin.promocion.mail.future'))->assertOk()->assertSee('■予約メール配信')->assertSee('予定')->assertDontSee('済み')
+    $this->get(route('admin.promocion.mail.future'))->assertOk()->assertSee('<h2 class="ui-card__title">予約メール配信</h2>', false)->assertSee('予定')->assertDontSee('済み')
         ->assertSee(route('admin.promocion.mail.edit') . '?mailmagcd=10', false);
 
     $this->get(route('admin.promocion.mail.edit', ['mailmagcd' => 11]))->assertRedirect(route('admin.promocion.mail.future'));

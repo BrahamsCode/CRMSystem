@@ -47,9 +47,10 @@ it('avisa si no hay 職種 y valida los obligatorios como el legacy', function (
         ->assertRedirect(route('admin.mypage.recruits.create'));
 
     $this->get(route('admin.mypage.recruits.create'))
-        ->assertSee('<td class="Ng">', false)
-        ->assertSee('<p class="m0">※必須項目です。</p>', false)
-        ->assertSee('<p class="m0">※職種を選択して下さい。</p>', false);
+        ->assertSee('id="boshu_headline" class="ui-input" value="" aria-invalid="true"', false) // antes <td class="Ng">
+        ->assertSee('id="boshu_headline-error" role="alert"', false)
+        ->assertSee('※必須項目です。')
+        ->assertSee('※職種を選択して下さい。');
     expect(Recruit::query()->count())->toBe(0);
 });
 
@@ -74,7 +75,7 @@ it('da de alta un 求人 con imagen, escribe el floormap y muestra 完了', func
 
     $this->get(route('admin.mypage.recruits.complete', ['cd' => $recruit->cd, 'register_type' => 'new', 'act' => 'up']))
         ->assertOk()
-        ->assertSee('■求人情報 修正')
+        ->assertSee('求人情報 修正')
         ->assertSee('続けて新規登録する')
         ->assertSee("接客<br />\n配膳", false)
         ->assertSee('ホール');
@@ -86,19 +87,19 @@ it('lista, muestra, modifica y borra un 求人 reescribiendo el floormap', funct
 
     $this->get(route('admin.mypage.recruits.index'))
         ->assertOk()
-        ->assertSee('<span class="attention">1件</span>', false)
+        ->assertSee('1件の該当結果がありました。')
         ->assertSee('旧見出し');
 
     $this->get(route('admin.mypage.recruits.show', ['cd' => 70]))
         ->assertOk()
-        ->assertSee('■求人情報 詳細')
+        ->assertSee('求人情報 詳細')
         ->assertSee('本店')
         ->assertSee('修正する')
         ->assertSee('削除する');
 
     $this->post(route('admin.mypage.recruits.edit', ['cd' => 70]), ['cd' => 70])
         ->assertOk()
-        ->assertSee('■求人情報 修正')
+        ->assertSee('求人情報 修正')
         ->assertSee('value="旧見出し"', false)
         ->assertSee('<option value="40"  selected="selected">ホール</option>', false);
 

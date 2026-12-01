@@ -156,7 +156,7 @@ $(document).ready(function(){
 			$("#form1").append("<input type=\"hidden\" name=\"pic_name\" id=\"pic_name\" value=\""+myTime+"\" />");
 
 			$('#gazou').load("{{ route('legacy.mypage.recommend-temp-picture') }}?ext=" + picExt + "&t="+myTime, function() {
-				$('#gazou').append('<a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像添付解除</a>');
+				$('#gazou').append('<button type="button" class="ui-btn ui-btn--danger ui-btn--sm" onclick="deletePic();">画像添付解除</button>');
 			});
 
 			$('#zip_search').click();
@@ -182,232 +182,179 @@ $(document).ready(function(){
     $linkType = ($recommendation->link_type ?? '') !== '' ? $recommendation->link_type : 'http://';
     $hidden = ($recommendation->hyouji_flg ?? null) === '9';
 @endphp
-<div class="contents" @if (! $formVisible) style="display: none;" @endif>
+<div class="cnt-page">
+<x-ui.page-header :title="$menuName . '管理'" />
+
 @if ($formVisible)
-
-<p class="h2Title">■{{ $menuName }}情報登録</p>
-
-
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recommendations.store') }}" onsubmit="return submitChk()">
 @csrf
+<x-ui.card :title="$menuName . '情報登録'" :description="$menuName . '情報管理'">
 
-
-<fieldset>
-<legend>{{ $menuName }}情報管理</legend>
-
-<table class="tableBox">
-
-<tr>
-<th>登録店舗</th>
-<td>
+<x-ui.field label="登録店舗" for="tb_shop_cd">
 @if ($showShopSelect)
-		<select name="tb_shop_cd">
+		<select name="tb_shop_cd" id="tb_shop_cd" class="ui-select">
 		@if ($recommendation?->tb_shop_cd)<option value="{{ $recommendation->tb_shop_cd }}"  >{{ $shops->firstWhere('cd', $recommendation->tb_shop_cd)?->kaishamei }}</option>@endif
 		<option value="">全店舗</option>
 		@foreach ($shops as $shop)
 <option value="{{ $shop->cd }}"  >{{ $shop->kaishamei }}</option>
 		@endforeach
 		</select>
-
 @else
-
-		{{ $sessionShopName }}
+		<p class="cnt-static">{{ $sessionShopName }}</p>
 		<input type="hidden" name="tb_shop_cd" id="tb_shop_cd" value="{{ $sessionShopCd }}" />
-
 @endif
-</td>
-</tr>
+</x-ui.field>
 
-<tr>
-	<th>表示フラグ</th>
-	<td>
-	<input type="radio" name="hyouji_flg" id="hyouji_flg1" class="checkBtn" value=""@if (! $hidden) checked="checked"@endif /><label for="hyouji_flg1">表示</label><br />
-	<input type="radio" name="hyouji_flg" id="hyouji_flg2" class="checkBtn" value="9"@if ($hidden) checked="checked"@endif /><label for="hyouji_flg2">非表示</label>
-	</td>
-</tr>
+<x-ui.field label="表示フラグ">
+<div class="cnt-options">
+<x-ui.radio name="hyouji_flg" id="hyouji_flg1" class="checkBtn" value="" label="表示" :checked="! $hidden" />
+<x-ui.radio name="hyouji_flg" id="hyouji_flg2" class="checkBtn" value="9" label="非表示" :checked="$hidden" />
+</div>
+</x-ui.field>
 
-<tr>
-<th>日付</th>
-<td>
-		<select name="news_year">
+<x-ui.field label="日付" for="news_year">
+<div class="cnt-date">
+		<select name="news_year" id="news_year" class="ui-select" aria-label="年">
 		@for ($i = min((int) date('Y'), $year); $i <= max((int) date('Y') + 1, $year); $i++)
 <option value="{{ $pad($i) }}"@if ($i == $year) selected @endif>{{ $pad($i) }}</option>
 		@endfor
-		</select>年
-
-		<select name="news_month">
+		</select><span>年</span>
+		<select name="news_month" class="ui-select" aria-label="月">
 		@for ($i = 1; $i <= 12; $i++)
 <option value="{{ $pad($i) }}"@if ($i == $month) selected @endif>{{ $pad($i) }}</option>
 		@endfor
-		</select>月
-
-		<select name="news_day">
+		</select><span>月</span>
+		<select name="news_day" class="ui-select" aria-label="日">
 		@for ($i = 1; $i <= 31; $i++)
 <option value="{{ $pad($i) }}"@if ($i == $day) selected @endif>{{ $pad($i) }}</option>
 		@endfor
-		</select>日
-</td>
-</tr>
+		</select><span>日</span>
+</div>
+</x-ui.field>
 
-<tr>
-	<th>タイトル</th>
-	<td><input type="text" name="title" class="writeArea" value="{!! $recommendation->title ?? '' !!}" /></td>
-</tr>
-<tr>
-	<th>リンク先</th>
-	<td>
+<x-ui.field label="タイトル" for="title">
+	<input type="text" name="title" id="title" class="ui-input" value="{!! $recommendation->title ?? '' !!}" />
+</x-ui.field>
 
+<x-ui.field label="リンク先" for="link" help="※タイトルがリンクになります。タイトルが無い場合はリンクが反映されません。">
 	<script type="text/javascript">
-
 	$(document).ready(function(){
-
 		$('#link_type').change(function(){
 			$('#link_type_text').html($(this).val());
 		});
-
 	});
-
 	</script>
-	リンクの形式&nbsp;
-	<select name="link_type" id="link_type">
+	<div class="cnt-inline">
+	<select name="link_type" id="link_type" class="ui-select" aria-label="リンクの形式">
 	<option value="http://"@if ($linkType === 'http://') selected="selected"@endif>URL</option>
 	<option value="tel:"@if ($linkType === 'tel:') selected="selected"@endif>電話番号</option>
 	<option value="mailto:"@if ($linkType === 'mailto:') selected="selected"@endif>メールアドレス</option>
 	</select>
-	<br />
-	<span id="link_type_text">{{ $linkType }}</span>&nbsp;<input type="text" name="link" class="writeArea" value="{!! $recommendation->link ?? '' !!}" style="ime-mode:disabled" /><br />
-	<span class="textS">※タイトルがリンクになります。タイトルが無い場合はリンクが反映されません。</span>
+	<span id="link_type_text" class="cnt-prefix">{{ $linkType }}</span>
+	<input type="text" name="link" id="link" class="ui-input" value="{!! $recommendation->link ?? '' !!}" inputmode="url" />
+	</div>
+</x-ui.field>
 
-	</td>
-</tr>
+<x-ui.field label="内容" for="news_naiyou" help="※表示される機種の画面幅は多種多様ですので、横幅に依存した文章にはご注意ください。">
+		<textarea name="news_naiyou" id="news_naiyou" class="ui-textarea" rows="6">
+{!! $recommendation->naiyou ?? '' !!}</textarea>
+</x-ui.field>
 
-<tr>
-<th>内容</th>
-<td>
-		<textarea name="news_naiyou" id="news_naiyou" class="writeArea" rows="6" style="width: 15em;">
-{!! $recommendation->naiyou ?? '' !!}</textarea><br />
-<span class="textS">※表示される機種の画面幅は多種多様ですので、横幅に依存した文章にはご注意ください。</span>
-</td>
-</tr>
-
-<tr>
-<th>画像</th>
-<td>
-	<div id="gazou">
+<x-ui.field label="画像">
+	<div id="gazou" class="cnt-thumb">
 	@if ($imageUrl !== null)
-	<img src="{{ $imageUrl }}" alt="お勧め" class="mB10" /><a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像添付解除</a>
+	<img src="{{ $imageUrl }}" alt="お勧め" /><button type="button" class="ui-btn ui-btn--danger ui-btn--sm" onclick="deletePic();">画像添付解除</button>
 	@endif
 	</div>
-	<p id="photo">&nbsp;</p><input type="hidden" name="pic_name" id="pic_name" value="" />
+	<span id="photo" class="ui-btn" role="button" tabindex="0">画像を選択する</span><input type="hidden" name="pic_name" id="pic_name" value="" />
 	@include('admin.mypage.partials.image-tooltip')
-	<br/><span class="textS">※アップロード画像サイズは横幅240ピクセルに最適化されます。</span>
-</td>
-</tr>
+	<p class="ui-field__help">※アップロード画像サイズは横幅240ピクセルに最適化されます。</p>
+</x-ui.field>
 
-<tr>
-  <th><label for="staff_name">画像用リンク</label></th>
-  <td>
-      <input type="text" name="pic_link" id="pic_link" value="{!! $recommendation->pic_link ?? '' !!}" class="writeArea">
-      <p>[ 注意事項 ]<br>※画像が設定されている場合のみ、入力された値が利用されます。</p>
-  </td>
-</tr>
+<x-ui.field label="画像用リンク" for="pic_link" help="[ 注意事項 ] ※画像が設定されている場合のみ、入力された値が利用されます。">
+	<input type="text" name="pic_link" id="pic_link" value="{!! $recommendation->pic_link ?? '' !!}" class="ui-input">
+</x-ui.field>
 @if ($applicationUseFlg)
-<tr>
-	<th>アプリへのプッシュ通知</th>
-	<td>
-		<label><input type="radio" name="push" value="1">ON</label>
-		<label><input type="radio" name="push" value="0" checked="checked">OFF</label>
-	</td>
-</tr>
+<x-ui.field label="アプリへのプッシュ通知">
+<div class="cnt-options">
+	<x-ui.radio name="push" value="1" label="ON" />
+	<x-ui.radio name="push" value="0" label="OFF" :checked="true" />
+</div>
+</x-ui.field>
 @else
 	<input type="hidden" name="push" value="0">
 @endif
-</table>
 
-</fieldset>
-
-
-
-<div class="btnBox">
+<x-slot:footer>
 @if ($editing)
-<input type="submit" name="enter" id="revise" value="この内容で修正する" />
 <input type="hidden" name="act" id="act" value="up" />
 <input type="hidden" name="cd" id="cd" value="{{ $recommendation?->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で修正する">この内容で修正する</x-ui.button>
 @else
-<input type="submit" name="enter" id="revise" value="この内容で登録する" />
 <input type="hidden" name="act" id="act" value="new" />
+<x-ui.button variant="primary" type="submit" name="enter" id="revise" value="この内容で登録する">この内容で登録する</x-ui.button>
 @endif
-</div>
-
+</x-slot:footer>
+</x-ui.card>
 </form>
 @endif
 
-
-
-<!-- / .contents --></div>
-
-<div class="contents">
 @if ($pager['total'] > 0)
-<p class="h2Title">■{{ $menuName }}情報一覧</p>
-
-<div class="form">
 <form name="update_hyouji_flg" method="post" action="{{ route('admin.mypage.recommendations.index') }}">
 @csrf
-	<table class="tableBox2">
+<x-ui.card :title="$menuName . '情報一覧'" flush>
+<x-ui.table>
+<x-slot:head>
 		<tr>
-			<th style="width: 4em;">No</th>
-			<th style="width: 4em;">日付</th>
-			<th style="width: 4em;">内容</th>
-			<th>登録店舗</th>
-			<th style="width: 4em;">表示</th>
-			<th style="width: 4em;">修正・削除</th>
+			<th scope="col" class="is-num">No</th>
+			<th scope="col">日付</th>
+			<th scope="col">内容</th>
+			<th scope="col">登録店舗</th>
+			<th scope="col">表示</th>
+			<th scope="col">修正・削除</th>
 		</tr>
+</x-slot:head>
 @foreach ($pager['items'] as $row)
 @php
     [$imagePath, $bigPath] = $service->listImage($row);
     $link = $service->articleLink($row->link_type, $row->link);
     $shopLabel = $service->shopLabel($row);
 @endphp
-		<tr @if ($loop->index % 2 != 0) class="tableBg"@endif>
-			<td align="top">{{ $row->cd }}</td>
-			<td align="top">{!! $row->disp_date !!}</td>
-			<td align="top">
-			<div style="overflow-y:scroll; width: 17em; max-height: 150px; border: 1px solid #999999; background: #FFFFFF;">
-			<table style="width: 100%;">
-			<tr>
-		@if ($imagePath !== null)<td valign="top" width="80" style="margin:0; padding: 0;"><a href="{{ $bigPath }}" target="_blank"><img src="{{ $imagePath }}?pcc={{ time() }}" width="75" align="left" /></a></td>@endif
-			<td valign="top" style="margin:0; padding: 0;">
-                <span class="textS"><font size="-1">{!! $row->disp_date !!}</font></span><br />
-		@if ($link !== '')<a href="{!! $link !!}" target="_blank">{!! $row->title !!}</a>@else{!! $row->title !!}@endif<br />
-			<span class="textS"><font size="-1">{!! nl2br($row->naiyou) !!}</font></span><br clear="all" /></td>
-			</tr>
-			</table>
-
+		<tr>
+			<td class="is-num">{{ $row->cd }}</td>
+			<td class="cnt-nowrap">{!! $row->disp_date !!}</td>
+			<td>
+			<div class="cnt-article">
+		@if ($imagePath !== null)<a href="{{ $bigPath }}" target="_blank" class="cnt-article__img"><img src="{{ $imagePath }}?pcc={{ time() }}" width="75" alt="" /></a>@endif
+			<div class="cnt-article__body">
+                <span class="cnt-muted">{!! $row->disp_date !!}</span>
+		<strong>@if ($link !== '')<a href="{!! $link !!}" target="_blank">{!! $row->title !!}</a>@else{!! $row->title !!}@endif</strong>
+			<span class="cnt-muted">{!! nl2br($row->naiyou) !!}</span></div>
 			</div></td>
-			<td align="top">{{ $shopLabel ?? '全店舗' }}</td>
-
-			<td align="center">
+			<td>{{ $shopLabel ?? '全店舗' }}</td>
+			<td>
 			@if ($canEdit)
-				<input type="checkbox" name="hyouji_flg_array[{{ $row->cd }}]"@if ($row->hyouji_flg !== '9') checked @endif />
+				<input type="checkbox" name="hyouji_flg_array[{{ $row->cd }}]" aria-label="表示 {{ $row->cd }}"@if ($row->hyouji_flg !== '9') checked @endif />
 				<input type="hidden" name="update_cd[]" value="{{ $row->cd }}" />
 			@else
-				{{ $row->hyouji_flg !== '9' ? ' 表示中' : '非表示' }}
+				@if ($row->hyouji_flg !== '9')<x-ui.badge variant="success">表示中</x-ui.badge>@else<x-ui.badge>非表示</x-ui.badge>@endif
 			@endif
 			</td>
-
-			<td align="top" class="textCenter" width="100">
-			@if ($canEdit)<a href="{{ route('admin.mypage.recommendations.index', ['cd' => $row->cd]) }}"><img src="{{ asset('legacy/system/img/btn_revise_off.gif') }}" width="40" height="20" alt="修正" /></a>@endif
-			@if ($canDelete)<a href="javascript:void(0)" onclick="submitChk2({{ $row->cd }}); return false;"><img src="{{ asset('legacy/system/img/btn_delete_off.gif') }}" width="40" height="20" alt="削除" /></a>@endif
+			<td>
+			<div class="cnt-actions">
+			@if ($canEdit)<x-ui.button size="sm" icon="pencil" :href="route('admin.mypage.recommendations.index', ['cd' => $row->cd])">修正</x-ui.button>@endif
+			@if ($canDelete)<x-ui.button size="sm" variant="danger" icon="trash" onclick="submitChk2({{ $row->cd }}); return false;">削除</x-ui.button>@endif
+			</div>
 			</td>
 		</tr>
 @endforeach
-	</table>
+</x-ui.table>
 @if ($canEdit)
-<div style="text-align:right;">
-<input type="submit" value="表示情報を更新"/>
-</div>
+<x-slot:footer>
+<x-ui.button variant="primary" type="submit" value="表示情報を更新">表示情報を更新</x-ui.button>
+</x-slot:footer>
 @endif
-
+</x-ui.card>
 
 <input type="hidden" name="kensu" id="kensu" value="{{ $pager['kensu'] }}" />
 <input type="hidden" name="page" id="page" value="{{ $pager['page'] }}" />
@@ -423,15 +370,9 @@ $(document).ready(function(){
 </form>
 @endif
 
-<!--/.form--></div>
-
-<ul class="btnBox2">
 @include('admin.mypage.partials.page-control', ['pageUrl' => route('admin.mypage.recommendations.index')])
-</ul>
 @else
-<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>データがありません。<br/><br/></p>
+<x-ui.card><x-ui.empty icon="inbox" title="データがありません。" /></x-ui.card>
 @endif
-
-
-<!-- / .contents --></div>
+</div>
 @endsection

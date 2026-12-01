@@ -2,6 +2,10 @@
 	プッシュ通知新規作成 / 修正 — legacy: system/category3/push/push_new.php + push_new.js
 	Variables: $formValues, $blocks ([['img', nombre, '1'|''], ['text', texto]]), $typeFlg, $cd, $searchUniqid,
 	  $recurring (auto|follow), $autoDescription, $tags, $survey, $toolName, $canCancel, $activeAc
+	UI moderna (paso 1): x-ui.card/alert/radio/button; CSS y JS por asset('legacy/…') (antes /system/… literal; sin popupwindow.css).
+	push_new.js sigue añadiendo filas a #sendForm .tableBox (estilo del puente). Se conservan #sendForm, #cd, #type_flg,
+	#textAddButton, #imgAddButton, #previewBtn, #testSendBtn, #sendBtn, #searchMemberWrapper, #easySearchWord, #result,
+	#preview_dialog, #show_dialog, .post_type, .point_toggle_target y los name del formulario.
 --}}
 @extends('layouts.legacy')
 
@@ -10,51 +14,37 @@
 @section('title', 'プッシュ通知 - ' . $siteName)
 
 @section('css')
-<link href="/system/css/popupwindow.css" rel="stylesheet" type="text/css" media="all" />
-<link href="/system/category3/css/colorbox.css" rel="stylesheet" type="text/css" media="all" />
-<link rel="stylesheet" type="text/css" href="/system/plugin/ui-datepicker/ui.datepicker.css" />
-<link rel="stylesheet" type="text/css" href="/system/plugin/myflexselect/myFlexSelect.css" />
+<link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
+<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.css') }}" />
+@include('admin.promocion.inc._estilos_envio')
 <style>
-label[for=post_type_1],
-label[for=post_type_2]{
-	position: relative;
-	top: -2px;
-	left: -15px;
-}
-.well_over{
-    overflow: scroll;
-    height: 393px;
-}
-.well {
-    min-height: 20px;
-    padding: 19px;
-    margin-bottom: 20px;
-    background-color: #fafafa;
-    border: 1px solid #e8e8e8;
-    border-radius: 0;
-    -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,0.05);
-    box-shadow: inset 0 1px 1px rgba(0,0,0,0.05);
-}
-.preview_title {
-	font-size: 26px;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 10px;
-    margin-top: 0px;
-}
-.well img{
-	width: 100%;
-}
+/* プッシュ通知 (UI moderna). Las filas de contenido las añade push_new.js a #sendForm .tableBox (estilo del puente) */
+#sendForm .tableBox { width: 100%; table-layout: fixed; }
+#sendForm .tableBox th { width: 190px; }
+#sendForm .tableBox textarea { width: 100% !important; max-width: 560px; height: 110px !important; }
+#sendForm .tableBox input[name^="pic_link"] { width: 100% !important; max-width: 480px; }
+#sendForm .tableBox td > input[type=button][value="削除"] { margin-top: 8px; }
+.push-radios { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.push-when { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.push-when .ui-select, .push-when .ui-input { width: auto; }
+.well_over { overflow: auto; height: 393px; }
+.well { padding: 19px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.preview_title { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--crm-line); font-size: 22px; font-weight: 700; }
+.well img { width: 100%; }
+#searchMemberDialog { padding: 4px; }
+#searchMemberDialog small { color: var(--crm-muted); }
 </style>
 @endsection
 
 @section('js')
-<script type="text/javascript" src="/system/category3/js/jquery.colorbox.js"></script>
-<script type="text/javascript" src="/system/plugin/ui-datepicker/ui.datepicker-ja.js"></script>
-<script type="text/javascript" src="/system/plugin/ui-datepicker/gcalendar-holidays.js"></script>
-<script type="text/javascript" src="/system/plugin/myflexselect/myFlexSelect.js"></script>
-<script type="text/javascript" src="/system/js/popupwindow-1.8.js"></script>
-<script type="text/javascript" src="/system/js/ajaxupload-3.5.js"></script>
-<script type="text/javascript" src="/system/category3/push/push_new.js"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/category3/js/jquery.colorbox.js')) }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/plugin/ui-datepicker/ui.datepicker-ja.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/plugin/ui-datepicker/gcalendar-holidays.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/plugin/myflexselect/myFlexSelect.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/popupwindow-1.8.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/js/ajaxupload-3.5.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/push/push_new.js') }}"></script>
 <script type="text/javascript">
 var max_pics = 1;
 var keep_pics_extension = 1; // 2015.11.24 マルティン 画像の拡張子を変換しない
@@ -246,7 +236,7 @@ $(document).ready(function() {
 		timeoutHandler = setTimeout(function() {
 			if($("#easySearchWord").val() == preSearchWord) return false;
 			preSearchWord = $("#easySearchWord").val();
-			$("#result").html('<p style="text-align:center;color:blue;">検索中</p>');
+			$("#result").html('<p class="py-4 text-center text-info">検索中</p>');
 			searchMember(preSearchWord);
 			timeoutHandler = null;
 		}, 500);
@@ -267,35 +257,35 @@ $(document).ready(function() {
 				if (resp.status == "ok") {
 					lastSearchedData = resp.data;
 					var html = '';
-					html += '<table class="tableBox2" style="overflow:auto;">';
-					html += '<tr style="line-height:15px;">';
-					html += '<th style="width:90px; line-height:15px;"><small>ID</small></th>';
-					html += '<th style="line-height:15px;"><small>名前</small></th>';
-					html += '<th style="width: 100px;">&nbsp;</th>';
-					html += '</tr>';
+					html += '<table class="ui-table">';
+					html += '<thead><tr>';
+					html += '<th scope="col">ID</th>';
+					html += '<th scope="col">名前</th>';
+					html += '<th scope="col"><span class="sr-only">確定</span></th>';
+					html += '</tr></thead><tbody>';
 
 					for ( i = 0; i < resp.data.length; i++ ) {
 						var rowData = resp.data[i];
-						var bgcolor = (i % 2 == 0) ? "#FFFFFF" : "#EEEEEE";
-						html += '<tr style="line-height:15px; background-color:' + bgcolor + '">';
-						html += '<td style="overflow:hidden;">' + escapeHtml(rowData.id || '') + '</td>';
-						html += '<td style="overflow:hidden;">';
-						if (rowData.name_kana && rowData.name_kana != '') html += '<small>' + escapeHtml(rowData.name_kana) + '</small><br />';
+						html += '<tr>';
+						html += '<td>' + escapeHtml(rowData.id || '') + '</td>';
+						html += '<td>';
+						if (rowData.name_kana && rowData.name_kana != '') html += '<small class="text-muted">' + escapeHtml(rowData.name_kana) + '</small><br />';
 						html += escapeHtml(rowData.name || '');
 						html += '</td>';
 						html += '<td>';
-						html += '<input type="button" class="testMemberBtn btnStyle" value="確定" idx="' + i + '" />';
-						html += '</tr>';
+						html += '<input type="button" class="testMemberBtn ui-btn ui-btn--primary ui-btn--sm" value="確定" idx="' + i + '" />';
+						html += '</td></tr>';
 					}
+					html += '</tbody></table>';
 
 					$("#result").html(html);
 				} else {
 					var error = resp.errorMsg || 'データがありません。';
-					$("#result").html('<p style="text-align:center;color:red;">' + error + '</p>');
+					$("#result").html('<p class="py-4 text-center text-danger">' + error + '</p>');
 				}
 			},
 			error: function() {
-				$("#result").html('<p style="text-align:center;color:red;">データがありません。</p>');
+				$("#result").html('<p class="py-4 text-center text-danger">データがありません。</p>');
 			}
 		});
 	}
@@ -375,7 +365,7 @@ $(document).ready(function() {
 });
 
 function setMailStatus(cd, st) {
-	$('<div id="confirmChange" style="padding:10px;">' + st + 'してもよろしいですか？</div>').dialog({
+	$('<div id="confirmChange" class="p-2">' + st + 'してもよろしいですか？</div>').dialog({
 		modal: true,
 		title: '確認',
 		buttons: {
@@ -422,124 +412,107 @@ $(function(){
 @section('content')
 <div id="searchMemberWrapper" style="display:none;">
 	<div id="searchMemberDialog" class="form">
-		<table class="tableBox" style="margin-bottom:0;">
-			<tr>
-			<td>
-				<input name="easySearchWord" id="easySearchWord" class="inputL" style="width: 98%; font-size: 20px;" type="text">
-				<br>
-				<small>※キーワードは ID 管理番号 名前 カナ 電話番号 メールアドレスから検索されます。</small>
-			</td>
-			</tr>
-		</table>
-		<div id="result" style="width:100%;height:290px;overflow:auto;"></div>
+		<x-ui.field label="テスト配信先の検索" for="easySearchWord" help="※キーワードは ID 管理番号 名前 カナ 電話番号 メールアドレスから検索されます。">
+			<input name="easySearchWord" id="easySearchWord" class="ui-input" type="text" autocomplete="off">
+		</x-ui.field>
+		<div id="result" class="mt-2" style="width:100%;height:270px;overflow:auto;"></div>
 	</div>
 </div>
 
-<div class="contents">
-<p class="h2Title">■プッシュ通知</p>
-
-@php($ro = ' type="text" readonly="readonly" style="background:#FFF; border: 1px solid #999; width: 8em; text-align: center;" onclick="this.select(0,this.value.length)"')
-	<p style="margin-bottom: 10px;">
+<x-ui.card title="プッシュ通知">
+	<x-ui.alert variant="info" class="mb-5">
+		<ul class="env-tags">
 @foreach ($tags as $tag)
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{' . $tag['word'] . '}' }}"{!! $ro !!} /></font> と入力された箇所には顧客の<font color="red">{{ $tag['label'] }}</font>が挿入されます。<br />
-@if (! empty($tag['note']))
-	　 {{ $tag['note'] }}<br />
-@endif
+			<li><input value="{{ '{' . $tag['word'] . '}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ {{ $tag['label'] }}" /> と入力された箇所には顧客の<strong class="text-danger">{{ $tag['label'] }}</strong>が挿入されます。@if (! empty($tag['note']))<br /><span class="text-muted">{{ $tag['note'] }}</span>@endif</li>
 @endforeach
-
-※ <font color="black" style="font-weight: bold;"><input value="{日後:●●}"{!! $ro !!} /></font> と入力された箇所には<font color="red">配信日からの●●日後の日付</font>が挿入されます。<br />
-※ 『●●』には半角数字をご入力ください。<br />
-
+			<li><input value="{日後:●●}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ 日後" /> と入力された箇所には<strong class="text-danger">配信日からの●●日後の日付</strong>が挿入されます。『●●』には半角数字をご入力ください。</li>
 @if ($survey !== null)
-	<br />
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{アンケートURL[' . $survey . ']}' }}"{!! $ro !!} /></font> と入力された箇所には<font color="red">お客様アンケートのURL</font>が挿入されます。<br />
+			<li><input value="{{ '{アンケートURL[' . $survey . ']}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ アンケートURL" /> と入力された箇所には<strong class="text-danger">お客様アンケートのURL</strong>が挿入されます。</li>
 @endif
-		<div style="margin:10px 0;">
-			※ 通知内容において以下のタグが入力された箇所には顧客の情報に置き換わります。<br>
-			※ タイトルには置換タグは用いないで下さい。<br>
-			※ 『画像用リンク』は対応する画像が設定されている場合のみ機能します。
-		</div>
-	</p>
+		</ul>
+		<p class="mt-2 text-[13px]">※ 通知内容において以下のタグが入力された箇所には顧客の情報に置き換わります。<br>※ タイトルには置換タグは用いないで下さい。<br>※ 『画像用リンク』は対応する画像が設定されている場合のみ機能します。</p>
+	</x-ui.alert>
 
 	<form id="sendForm" class="form" action="" method="post">
 		<table class="tableBox">
 
 			<tr>
-				<th style="min-width:120px;">配信条件</th>
+				<th>配信条件</th>
 				<td>{{ $formValues['searchDisplay'] }}</td>
 			</tr>
 
 			<tr>
-				<th style="min-width:120px;">配信時間</th>
+				<th>配信時間</th>
 				<td>
+				<div class="push-when">
 				@unless ($recurring)
 					@if ($typeFlg === '')
-					<input name="scheduled_flg" id="scheduled_flg0" type="radio" value="0" checked="checked"><label for="scheduled_flg0">即時配信する</label>&emsp;
-					<input name="scheduled_flg" id="scheduled_flg1" type="radio" value="1"><label for="scheduled_flg1">時間指定する</label>
+					<x-ui.radio name="scheduled_flg" id="scheduled_flg0" value="0" :checked="true">即時配信する</x-ui.radio>
+					<x-ui.radio name="scheduled_flg" id="scheduled_flg1" value="1">時間指定する</x-ui.radio>
 					@endif
-					<input type="text" name="send_date" value="{{ $formValues['sendDate'] }}" id="sendDate" readonly="readonly" style="width:80px;" />
+					<input type="text" name="send_date" value="{{ $formValues['sendDate'] }}" id="sendDate" readonly="readonly" class="ui-input" style="width:120px;" aria-label="配信日" />
 				@endunless
-					<select name="send_hour" id="send_hour" class="selectBox">
+					<select name="send_hour" id="send_hour" class="selectBox ui-select" aria-label="配信時">
 						@for ($i = 0; $i <= 23; $i++)
 						@php($v = sprintf('%02d', $i))
 							<option value="{{ $v }}"@if ((string) $formValues['sendHour'] === $v) selected="selected"@endif>{{ $v }}時</option>
 						@endfor
 					</select>
 
-					<select name="send_min" id="send_min" class="selectBox">
+					<select name="send_min" id="send_min" class="selectBox ui-select" aria-label="配信分">
 						@for ($i = 0; $i <= 55; $i += 5)
 						@php($v = sprintf('%02d', $i))
 							<option value="{{ $v }}"@if ((string) $formValues['sendMin'] === $v) selected="selected"@endif>{{ $v }}分</option>
 						@endfor
-					</select>&emsp;
+					</select>
 					@if ($typeFlg === 'auto')
-					&emsp;&emsp;{{ $autoDescription }}
+					<span class="text-muted">{{ $autoDescription }}</span>
 					@endif
+				</div>
 				</td>
 			</tr>
 
 			<tr>
-				<th style="min-width:120px;">通知タイプ<em>※</em></th>
+				<th>通知タイプ<em>※</em></th>
 				<td>
-					<input type="radio" id="post_type_1" class="post_type" name="post_type" value="1"@if ((int) $formValues['postType'] !== 2) checked="checked"@endif />
-					<label for="post_type_1">　通常プッシュ配信</label>
-
-					<input type="radio" id="post_type_2" class="post_type" name="post_type" value="2"@if ((int) $formValues['postType'] === 2) checked="checked"@endif />
-					<label for="post_type_2">　ポイントチケット配信</label>
+					<div class="push-radios">
+						<x-ui.radio id="post_type_1" class="post_type" name="post_type" value="1" :checked="(int) $formValues['postType'] !== 2">通常プッシュ配信</x-ui.radio>
+						<x-ui.radio id="post_type_2" class="post_type" name="post_type" value="2" :checked="(int) $formValues['postType'] === 2">ポイントチケット配信</x-ui.radio>
+					</div>
 				</td>
 			</tr>
 
 			<tr class="point_toggle_target">
-				<th style="min-width:120px;">付与ポイント数</th>
+				<th><label for="post_point">付与ポイント数</label></th>
 				<td>
-					<input type="number" id="post_point" name="post_point" value="{{ $formValues['postPoint'] }}" min="1" max="999999" class="inputS" />&emsp;
-					<span style="color:#ee0000;">※1～999999にしてください。</span>
+					<input type="number" id="post_point" name="post_point" value="{{ $formValues['postPoint'] }}" min="1" max="999999" class="ui-input" style="width:140px;" />
+					<span class="ml-2 text-[13px] text-danger">※1～999999にしてください。</span>
 				</td>
 			</tr>
 
 			<tr class="point_toggle_target">
-				<th style="min-width:120px;">ポイント獲得の有効期限</th>
+				<th><label for="{{ $recurring ? 'point_expiration_days' : 'datepicker' }}">ポイント獲得の有効期限</label></th>
 				<td>
 				@if ($recurring)
 					配信から
-					<input type="number" name="point_expiration_days" min="0" max="999" value="{{ $formValues['pointExpirationDays'] }}" id="point_expiration_days" class="inputS" />日後まで&emsp;
-					<span style="color:#ee0000;">※0～999にしてください。</span>
+					<input type="number" name="point_expiration_days" min="0" max="999" value="{{ $formValues['pointExpirationDays'] }}" id="point_expiration_days" class="ui-input" style="width:100px;" />日後まで
+					<span class="ml-2 text-[13px] text-danger">※0～999にしてください。</span>
 				@else
-					<input type="text" name="point_expiration_date" value="{{ $formValues['pointExpirationDate'] }}" id="datepicker" readonly="readonly" />
+					<input type="text" name="point_expiration_date" value="{{ $formValues['pointExpirationDate'] }}" id="datepicker" readonly="readonly" class="ui-input" style="width:140px;" />
 				@endif
 				</td>
 			</tr>
 
 			<tr>
-				<th style="min-width:120px;"><label for="title">通知タイトル<em>※</em></label></th>
-				<td><input type="text" name="title" id="title" class="writeArea" maxlength="100" value="{{ $formValues['title'] }}" /></td>
+				<th><label for="title">通知タイトル<em>※</em></label></th>
+				<td><input type="text" name="title" id="title" class="ui-input" maxlength="100" value="{{ $formValues['title'] }}" /></td>
 			</tr>
 		</table>
 
-		<ul class="button-list">
-			<li><input type="button" class="btn btn-success" id="textAddButton" value="テキスト追加"></li>
-			<li><input type="button" class="btn btn-primary" id="imgAddButton" value="画像追加"></li>
-		</ul>
+		<div class="mt-4 flex flex-wrap gap-2">
+			<x-ui.button id="textAddButton" value="テキスト追加" icon="plus">テキスト追加</x-ui.button>
+			<x-ui.button id="imgAddButton" value="画像追加" icon="plus">画像追加</x-ui.button>
+		</div>
 
 		<input type="hidden" id="cd" name="cd" value="{{ $cd }}" />
 		<input type="hidden" id="type_flg" name="type_flg" value="{{ $typeFlg }}" />
@@ -550,13 +523,13 @@ $(function(){
 
 		<input type="hidden" name="act" value="sendPush" />
 
-		<div style="text-align:center;margin-top:20px;padding:10px;">
+		<div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-5">
 @if ($canCancel)
-			<input type="button" id="delBtn" value="予定解除する" class="btn btnStyleM" onClick="setMailStatus({{ json_encode($cd) }}, '解除');" />
+			<x-ui.button variant="danger" id="delBtn" value="予定解除する" onClick="setMailStatus({{ json_encode($cd) }}, '解除');">予定解除する</x-ui.button>
 @endif
-			<input type="button" id="previewBtn" value="プレビュー" class="btn btnStyleM" onClick="return false;" />
-			<input type="button" id="testSendBtn" value="この内容でテスト配信する" class="btn btnStyleM" onClick="return false;" />
-			<input type="button" id="sendBtn" value="この内容で配信する" class="btn btnStyleM" onClick="return false;" />
+			<x-ui.button id="previewBtn" value="プレビュー" icon="monitor" onClick="return false;">プレビュー</x-ui.button>
+			<x-ui.button id="testSendBtn" value="この内容でテスト配信する" icon="user" onClick="return false;">この内容でテスト配信する</x-ui.button>
+			<x-ui.button variant="primary" id="sendBtn" value="この内容で配信する" icon="check" onClick="return false;">この内容で配信する</x-ui.button>
 		</div>
 		<div id="show_dialog" style="padding:10px;"></div>
 		<div id="preview_dialog" style="display:none">
@@ -567,8 +540,7 @@ $(function(){
 				</div>
 			</div>
 		</div>
-		<div id="pushInfo" style="text-align:center;padding:10px;"></div>
+		<div id="pushInfo" class="p-2 text-center"></div>
 	</form>
-
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

@@ -14,25 +14,25 @@
     $thisYear = now('Asia/Tokyo')->year;
     $minYear = (int) ($minYear ?? $thisYear);
 @endphp
-<fieldset class="MT10">
-<legend class="searchLegend"><img src="{{ asset('legacy/system/img/' . (in_array('kaikei', $hiddenSearchMenus) ? 'icon_plus' : 'icon_minus') . '.gif') }}" alt="" width="9" height="9" style="vertical-align: middle;" />会計</legend>
+<fieldset class="mb-5 min-w-0">
+@include('admin.clientes.partials.search_legend', ['menu' => 'kaikei', 'label' => '会計', 'hiddenSearchMenus' => $hiddenSearchMenus])
 <div class="searchDiv" menu="kaikei"@if (in_array('kaikei', $hiddenSearchMenus)) style="display:none;"@endif>
-<table class="tableBox9">
+<div class="grid gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
 
-	<tr>
-		<{{ $cellTag }}>
-			処理店舗<br />
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">処理店舗</span>
 			<select name="search_kaikei_shop_cd" id="search_kaikei_shop_cd">
 			<option value="">&nbsp;</option>
 			@foreach ($shops as $shop)
 <option value="{{ $shop['cd'] }}"@if ($v('search_kaikei_shop_cd') == $shop['cd']) selected @endif>{{ $shop['kaishamei'] }}</option>
 			@endforeach
 			</select>
-		</{{ $cellTag }}>
+		</div>
 
-		<{{ $cellTag }}>
-			<span>来店期間</span><br />
-			@foreach (['start' => 'から<br />', 'end' => 'まで'] as $edge => $suffix)
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">来店期間</span>
+			@foreach (['start' => 'から', 'end' => 'まで'] as $edge => $suffix)
+			<div class="mb-1 flex flex-wrap items-center gap-1">
 			<select name="search_kaikei_{{ $edge }}_year"><option value="" >&nbsp;</option>
 @for ($y = $thisYear; $y >= $minYear; $y--)
 <option value="{{ $y }}" @selected($v('search_kaikei_' . $edge . '_year') == $y)>{{ $y }}</option>
@@ -53,18 +53,18 @@
 @for ($h = 0; $h <= ($edge === 'start' ? 23 : 24); $h++)
 <option value="{{ sprintf('%02d', $h) }}"@if ((string) $v('search_kaikei_' . $edge . '_time') === sprintf('%02d', $h)) selected @endif>{{ sprintf('%02d', $h) }}</option>
 @endfor
-</select>&nbsp;時&nbsp;{!! $suffix !!}
+</select>&nbsp;時&nbsp;{{ $suffix }}
+			</div>
 			@endforeach
-		</{{ $cellTag }}>
+		</div>
 
-		<{{ $cellTag }}>
-			<span>平均会計金額</span><br />
-			<input type="text" name="search_kaikei_kingaku1" size="15" maxlength="15" value="{{ $v('search_kaikei_kingaku1') }}" style="ime-mode:disabled;" />&nbsp;～&nbsp;
-			<input type="text" name="search_kaikei_kingaku2" size="15" maxlength="15" value="{{ $v('search_kaikei_kingaku2') }}" style="ime-mode:disabled;" />&nbsp;円
+		<div class="min-w-0">
+			<span class="mb-1 block text-xs font-medium text-muted">平均会計金額</span>
+			<input type="text" name="search_kaikei_kingaku1" size="15" maxlength="15" value="{{ $v('search_kaikei_kingaku1') }}" />&nbsp;～&nbsp;
+			<input type="text" name="search_kaikei_kingaku2" size="15" maxlength="15" value="{{ $v('search_kaikei_kingaku2') }}" />&nbsp;円
 			<input type="hidden" name="search_kaikei_resource" value="{{ $kaikeiResource }}" />
-		</{{ $cellTag }}>
-	</tr>
-</table>
+		</div>
+</div>
 </div>
 </fieldset>
 @endif

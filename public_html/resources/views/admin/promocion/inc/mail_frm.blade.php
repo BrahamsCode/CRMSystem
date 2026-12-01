@@ -6,6 +6,10 @@
 	  $in (campos del formulario), $searchUniqid, $searchDisplay, $carry (ocultos que se arrastran),
 	  $tags (MailReplaceTags::forMailForm), $templateCategories, $templateMailType, $couponEnabled, $imageUrl, $nowYear,
 	  $registerType ('update' en la edición de un programado), $displayParameters (follow/auto)
+	UI moderna (paso 1): x-ui.card/alert/button/radio. El formulario sigue en .tableBox (puente) y se conservan mail_form,
+	#naiyou, #title, #photo, #gazou, #pic_name, #FORM_tlen, #mailTemplateCategorySelect, #mailTemplateSelect, #mailTemplateBody,
+	#coupon, #dialog, #btn_search, #cd_search, #title_search, #shop_cd, #result, #coupon_detail, #get_coupon_*, #reigai_btn,
+	#reigai_kaiin_cds, #reigai_kaiin_disp, #this_search_uniqid, delete_btn y los name de los campos.
 --}}
 @extends('layouts.legacy')
 
@@ -19,7 +23,6 @@
 	$plainImage = in_array($mailType, ['mail', 'follow', 'auto'], true);
 	$registerType = $registerType ?? null;
 	$displayParameters = $displayParameters ?? null;
-	$readonly = ' type="text" readonly="readonly" style="background:#FFF; border: 1px solid #999; width: 8em; text-align: center;" onclick="this.select(0,this.value.length)"';
 	$hiddenFields = function (array $fields) {
 		$html = '';
 		foreach ($fields as $key => $val) {
@@ -38,24 +41,35 @@
 @section('title', $toolName . '内容設定' . ' - ' . $siteName)
 
 @section('css')
-<style type="text/css"><!--
-#mailTemplateBody {
-	width: 15em;
-	padding: 8px;
-}
-#mailTemplateBody p {
-	margin: 0;
-	line-height: 1.2em;
-}
---></style>
 <link href="{{ asset('legacy/system/category3/css/colorbox.css') }}" rel="stylesheet" type="text/css" media="all" />
+@include('admin.promocion.inc._estilos_envio')
+<style>
+/* 内容設定 (UI moderna). El formulario sigue en .tableBox (puente): lo leen staff_entry.js y reigai_kaiin*.js por id */
+#mail_form .tableBox { width: 100%; table-layout: fixed; }
+#mail_form .tableBox .ui-select { max-width: 100%; }
+#mail_form .tableBox th { width: 190px; }
+.mf-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1100px) { .mf-editor { grid-template-columns: minmax(0, 1fr) auto 240px; } .mf-editor__insert { align-self: center; } }
+.mf-editor #naiyou { width: 100%; min-height: 360px; }
+.mf-editor__tpl { padding: 12px; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface-2); }
+.mf-editor__tpl-title { margin: 0 0 8px; color: var(--crm-muted); font-size: 12.5px; font-weight: 700; text-align: center; }
+#mailTemplateBody { height: 300px; margin-top: 10px; padding: 8px; overflow-y: auto; border: 1px solid var(--crm-line); border-radius: var(--crm-radius-ctl); background: var(--crm-surface); font-size: 13px; }
+#mailTemplateBody p { margin: 0; line-height: 1.2em; }
+.mf-notes { display: grid; gap: 2px; margin-top: 12px; color: var(--crm-muted); font-size: 13px; }
+.mf-notes strong { color: var(--crm-ink); }
+.mf-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mf-when .ui-select { width: auto; }
+.mf-unlink, #gazou a { margin-left: 5px; color: var(--crm-danger) !important; text-decoration: underline; cursor: pointer; }
+#gazou img { max-width: 100%; border-radius: var(--crm-radius-ctl); }
+.mf-dialog { padding: 6px 4px; }
+</style>
 @endsection
 
 @section('js')
 <script type="text/javascript">
 var search_uniqid = '{{ $searchUniqid }}';
 </script>
-<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}"></script>
+<script type="text/javascript" src="{{ asset('legacy/system/category3/js/jquery.colorbox.js') }}?v={{ filemtime(public_path('legacy/system/category3/js/jquery.colorbox.js')) }}"></script>
 @if (! $reminder)
 	@if (! $recurring)
 <script type="text/javascript" src="{{ asset('legacy/system/category3/js/reigai_kaiin.js') }}"></script>
@@ -229,148 +243,127 @@ function deletePic() {
 
 @if ($couponEnabled)
 <div style="display:none;">
-	<div id="dialog">
-	<table class="tableBox" style="margin-bottom: 0px;">
-	<tr>
-	<th>店舗</th>
-	<td colspan="3">
+	<div id="dialog" class="mf-dialog">
+		<div class="grid gap-3 sm:grid-cols-2">
+			<x-ui.field label="店舗" for="shop_cd" class="mb-0 sm:col-span-2">
 @if ($isMaster && $shops->count() > 1)
-	<select name="shop_cd" id="shop_cd">
-	<option value="">&nbsp;</option>
-	@foreach ($shops as $shop)
-	<option value="{{ $shop->cd }}" @selected($v('shop_cd') == $shop->cd)>{{ $shop->kaishamei }}</option>
-	@endforeach
-	</select>
+			<select name="shop_cd" id="shop_cd" class="ui-select">
+			<option value="">&nbsp;</option>
+			@foreach ($shops as $shop)
+			<option value="{{ $shop->cd }}" @selected($v('shop_cd') == $shop->cd)>{{ $shop->kaishamei }}</option>
+			@endforeach
+			</select>
 @else
-{{ $shops->firstWhere('cd', $staffShopCd)?->kaishamei }}
-<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $staffShopCd }}">
+			<p class="py-2 font-semibold">{{ $shops->firstWhere('cd', $staffShopCd)?->kaishamei }}</p>
+			<input type="hidden" name="shop_cd" id="shop_cd" value="{{ $staffShopCd }}">
 @endif
-	</td>
-	</tr>
-
-	<tr>
-	<th>タイトル</th>
-	<td><input type="text" name="title_search" id="title_search" /></td>
-
-	<th>コード</th>
-	<td><input type="text" name="cd_search" id="cd_search" /></td>
-	</tr>
-
-	</table>
-	<div class="btnBox"><input type="button" name="btn_search" id="btn_search" class="btnStyleS" value="検索" /></div>
-		<div id="result" style="width:100%;height:325px;overflow:auto;"></div>
+			</x-ui.field>
+			<x-ui.input name="title_search" id="title_search" label="タイトル" class="mb-0" />
+			<x-ui.input name="cd_search" id="cd_search" label="コード" class="mb-0" />
+		</div>
+		<div class="my-3 flex justify-end"><x-ui.button variant="primary" size="sm" name="btn_search" id="btn_search" value="検索" icon="search">検索</x-ui.button></div>
+		<div id="result" style="width:100%;height:300px;overflow:auto;"></div>
 	</div>
 </div>
 @endif
 
-<div class="contents">
-<p class="h2Title">■{{ $toolName }}内容設定</p>
-<p><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
+<x-ui.card :title="$toolName . '内容設定'">
+<p class="mb-4 text-[13.5px] text-muted"><span class="attention">※</span>マークがある項目は、必須項目です。（空白にはしないで下さい）</p>
 
-	  <form action="{{ $registerType === 'update' ? $routes['editConfirm'] : $routes['confirm'] }}" method="post" enctype="multipart/form-data" name="mail_form" id="mail_form" class="form" onsubmit="return Check_form()" style="margin-bottom: 300px;">
+	  <form action="{{ $registerType === 'update' ? $routes['editConfirm'] : $routes['confirm'] }}" method="post" enctype="multipart/form-data" name="mail_form" id="mail_form" class="form" onsubmit="return Check_form()">
 	  @csrf
 
 <table class="tableBox">
   <tr>
     <th><label for="title">{{ $toolName }}タイトル</label></th>
-    <td><input type="text" name="title" id="title" class="writeArea" maxlength="100" value="{{ $v('title') }}" /></td>
+    <td><input type="text" name="title" id="title" class="ui-input" maxlength="100" value="{{ $v('title') }}" /></td>
   </tr>
 
   <tr>
     <th><label for="naiyou">{{ $toolName }}内容<em>※</em></label></th>
     <td>
-	<p>
+	<x-ui.alert variant="info" class="mb-4">
+	<ul class="env-tags">
 	@foreach ($tags['tags'] as $tag)
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{' . $tag['word'] . '}' }}"{!! $readonly !!} /></font> と入力された箇所には顧客の<font color="red">{{ $tag['label'] }}</font>が挿入されます。<br />
-	@if (! empty($tag['note']))
-	　 {{ $tag['note'] }}<br />
-	@endif
+		<li><input value="{{ '{' . $tag['word'] . '}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ {{ $tag['label'] }}" /> と入力された箇所には顧客の<strong class="text-danger">{{ $tag['label'] }}</strong>が挿入されます。@if (! empty($tag['note']))<br /><span class="text-muted">{{ $tag['note'] }}</span>@endif</li>
 	@endforeach
-
-※ <font color="black" style="font-weight: bold;"><input value="{日後:●●}"{!! $readonly !!} /></font> と入力された箇所には<font color="red">配信日からの●●日後の日付</font>が挿入されます。<br />
-※ 『●●』には半角数字をご入力ください。<br />
-
+		<li><input value="{日後:●●}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ 日後" /> と入力された箇所には<strong class="text-danger">配信日からの●●日後の日付</strong>が挿入されます。『●●』には半角数字をご入力ください。</li>
 	@foreach ($tags['notes'] as $note)
-	{{ $note }}<br />
+		<li class="text-muted">{{ $note }}</li>
 	@endforeach
 	@foreach ($tags['extra'] as $tag)
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{' . $tag['word'] . '}' }}"{!! $readonly !!} /></font> と入力された箇所には顧客の<font color="red">{{ $tag['label'] }}</font>が挿入されます。<br />
+		<li><input value="{{ '{' . $tag['word'] . '}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ {{ $tag['label'] }}" /> と入力された箇所には顧客の<strong class="text-danger">{{ $tag['label'] }}</strong>が挿入されます。</li>
 	@endforeach
 	@if ($tags['survey'] !== null)
-	<br />
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{アンケートURL[' . $tags['survey'] . ']}' }}"{!! $readonly !!} /></font> と入力された箇所には<font color="red">お客様アンケートのURL</font>が挿入されます。<br />
+		<li><input value="{{ '{アンケートURL[' . $tags['survey'] . ']}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ アンケートURL" /> と入力された箇所には<strong class="text-danger">お客様アンケートのURL</strong>が挿入されます。</li>
 	@endif
 	@foreach ($tags['reservation'] as $tag)
-	※ <font color="black" style="font-weight: bold;"><input value="{{ '{' . $tag['word'] . '}' }}"{!! $readonly !!} /></font> と入力された箇所には<font color="red">{{ $tag['label'] }}</font>が挿入されます。<br />
+		<li><input value="{{ '{' . $tag['word'] . '}' }}" type="text" readonly="readonly" class="env-tag" onclick="this.select(0,this.value.length)" aria-label="置換タグ {{ $tag['label'] }}" /> と入力された箇所には<strong class="text-danger">{{ $tag['label'] }}</strong>が挿入されます。</li>
 	@endforeach
-	</p>
+	</ul>
+	</x-ui.alert>
 
-<table style="border:none;">
-<tr>
-<td style="border:none;">
-    <textarea name="naiyou" rows="20" id="naiyou" class="writeArea mB5" wrap="soft" onKeyup="textlength()">{{ $v('naiyou') }}</textarea>
-</td>
+	<div class="mf-editor">
+		<div class="mf-editor__main">
+			<textarea name="naiyou" rows="20" id="naiyou" class="ui-textarea" wrap="soft" onKeyup="textlength()">{{ $v('naiyou') }}</textarea>
+		</div>
 @if ($templateCategories->isNotEmpty())
-<td style="border:none;">
-<input type="button" onclick="insertMailBody();" value="　←挿入　" />
-</td>
-<td style="border:none;vertical-align:top;">
-<p style="background-color:#CCCCCC;margin:1px 0;color:#FFFFFF;text-align:center;">{{ $toolName }}テンプレート</p>
-<select id="mailTemplateCategorySelect" onchange="getTemplateTitleData(this.value, '{{ $templateMailType }}');" style="width:100%;">
-	<option value="">▼カテゴリーを選択</option>
+		<div class="mf-editor__insert"><x-ui.button size="sm" onclick="insertMailBody();" value="←挿入" icon="chevron-left">挿入</x-ui.button></div>
+		<div class="mf-editor__tpl">
+			<p class="mf-editor__tpl-title">{{ $toolName }}テンプレート</p>
+			<select id="mailTemplateCategorySelect" class="ui-select" onchange="getTemplateTitleData(this.value, '{{ $templateMailType }}');" aria-label="{{ $toolName }}テンプレート カテゴリー">
+				<option value="">▼カテゴリーを選択</option>
 @foreach ($templateCategories as $category)
-	<option value="{{ $category->cd }}">{{ $category->name }}</option>
+				<option value="{{ $category->cd }}">{{ $category->name }}</option>
 @endforeach
-</select><br />
-<select id="mailTemplateSelect" onchange="getTemplateBodyData(this.value);" style="display:none;width:100%;">
-</select>
-<div id="mailTemplateBody" style="border:1px solid #CCCCCC;height:322px;margin-top:10px;overflow-y:auto;">
-</div>
-</td>
+			</select>
+			<select id="mailTemplateSelect" class="ui-select mt-2" onchange="getTemplateBodyData(this.value);" style="display:none;" aria-label="{{ $toolName }}テンプレート">
+			</select>
+			<div id="mailTemplateBody"></div>
+		</div>
 @endif
-</tr>
-</table>
+	</div>
 
 @if (! $deco)
-	<br />
-現在の文字数&nbsp;<input type="text" id="FORM_tlen" name="FORM_tlen" size="5" class="inputS" readonly="readonly" /><br />
-<br />
-[ 注意事項 ]<br />
-※古い機種では半角で500文字を越えると表示できない場合があります。<br />
-※受信される機種の画面幅は多種多様ですので、<span style="color: #113366; font-weight: bold;">横幅に依存した文章にはご注意ください</span>。<br />
-※半角カタカナや機種依存文字などを使用すると、端末によっては文字化けを起こす事があります。
+	<p class="mt-3 flex items-center gap-2 text-[13.5px]"><label for="FORM_tlen">現在の文字数</label><input type="text" id="FORM_tlen" name="FORM_tlen" size="5" class="ui-input w-[90px] text-right" readonly="readonly" /></p>
+	<div class="mf-notes">
+	<p class="font-bold">[ 注意事項 ]</p>
+	<p>※古い機種では半角で500文字を越えると表示できない場合があります。</p>
+	<p>※受信される機種の画面幅は多種多様ですので、<strong>横幅に依存した文章にはご注意ください</strong>。</p>
+	<p>※半角カタカナや機種依存文字などを使用すると、端末によっては文字化けを起こす事があります。</p>
+	</div>
 @else
-<br />
-[ 注意事項 ]<br />
-※<span style="color: #FF0000; font-weight: bold;">外部のサイトから画像を読み込むとメルマガが飛ばない可能性</span>があります。<br />
-※受信される機種の画面幅は多種多様ですので、<span style="color: #113366; font-weight: bold;">横幅に依存した文章にはご注意ください</span>。<br />
-※一部スマートフォンなどでは、画像が表示されない事があります。<br />
-※一部の機種では、使用した画像などが全て表示されない場合があります。<br />
-※デコメール、HTMLメール機能を備えていない端末では正しく表示されない場合があります。<br />
-※<span style="color: #113366; font-weight: bold;">過去配信メールから、テキストコピーで文章を張り付けると本文改行されない</span>事がありますので、ご注意ください。<br />
-※ブログなどの文章をコピーして貼り付けると、メール配信時に文章が正しく表示されない事があります。<br />
-&emsp;そのため<span style="color: #113366; font-weight: bold;">入力は手入力で行うことを推奨</span>しています。
+	<div class="mf-notes">
+	<p class="font-bold">[ 注意事項 ]</p>
+	<p>※<strong class="text-danger">外部のサイトから画像を読み込むとメルマガが飛ばない可能性</strong>があります。</p>
+	<p>※受信される機種の画面幅は多種多様ですので、<strong>横幅に依存した文章にはご注意ください</strong>。</p>
+	<p>※一部スマートフォンなどでは、画像が表示されない事があります。</p>
+	<p>※一部の機種では、使用した画像などが全て表示されない場合があります。</p>
+	<p>※デコメール、HTMLメール機能を備えていない端末では正しく表示されない場合があります。</p>
+	<p>※<strong>過去配信メールから、テキストコピーで文章を張り付けると本文改行されない</strong>事がありますので、ご注意ください。</p>
+	<p>※ブログなどの文章をコピーして貼り付けると、メール配信時に文章が正しく表示されない事があります。<br />&emsp;そのため<strong>入力は手入力で行うことを推奨</strong>しています。</p>
+	</div>
 @endif
     </td>
   </tr>
 
 @if ($plainImage)
   <tr>
-    <th><label for="staff_name">画像</label></th>
+    <th>画像</th>
     <td>
 <div id="gazou">
 @if ($v('pic_name') !== '' && $v('pic_name') !== 'delete' && $imageUrl)
 <img src="{{ $imageUrl }}" alt="メルマガ写真" />
 <input type="hidden" name="pic_name" id="pic_name" value="{{ $v('pic_name') }}" />
 <br/>
-<a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像添付解除</a>
+<a class="mf-unlink" onclick="deletePic();">画像添付解除</a>
 @elseif ($v('coupon_cd') !== '')
 <img src="{{ asset('storage/system/category3/coupon/uploads/coupon/' . (int) $v('coupon_cd') . '.jpg') }}" alt="メルマガ写真" class="mB10" /><input type="hidden" name="coupon_cd" id="coupon_cd" value="{{ $v('coupon_cd') }}" />
 @elseif ($v('p_s_path') !== '')
 <img alt="メルマガ写真" src="{{ $v('p_s_path') }}" />
 <input type="hidden" name="p_s_path" id="p_s_path" value="{{ $v('p_s_path') }}" />
 <br/>
-<a style="margin-left: 5px; color: #EE0000; text-decoration: underline;" onclick="deletePic();">画像添付解除</a>
+<a class="mf-unlink" onclick="deletePic();">画像添付解除</a>
 @endif
 </div>
 
@@ -381,10 +374,10 @@ function deletePic() {
   </tr>
 
   <tr style="display:none">
-    <th><label for="staff_name">画像用<br>リンク</label></th>
+    <th><label for="pic_link">画像用<br>リンク</label></th>
     <td>
-        <input type="text" name="pic_link" id="pic_link" value="{{ $v('pic_link') }}" class="writeArea">
-        <p>[ 注意事項 ]<br>※画像が設定されている場合のみ、入力された値が利用されます。</p>
+        <input type="text" name="pic_link" id="pic_link" value="{{ $v('pic_link') }}" class="ui-input">
+        <p class="mt-1 text-[13px] text-muted">[ 注意事項 ]<br>※画像が設定されている場合のみ、入力された値が利用されます。</p>
     </td>
   </tr>
 @endif
@@ -398,24 +391,24 @@ function deletePic() {
 
 @if ($couponEnabled)
   <tr>
-    <th><label for="coupon_detail">添付クーポン</label></th>
+    <th><label for="coupon">添付クーポン</label></th>
 	<td><span id="coupon_detail">{{ $v('get_coupon_text') }}@if ($v('get_coupon_cd') !== '')&emsp;<a onclick="setCoupon();" style="margin-left: 5px; color: #EE0000; text-decoration: underline;">解除</a><br/>@endif</span>
-	<input type="button" name="coupon" id="coupon" class="btnStyleM" value="クーポン選択" />
+	<x-ui.button name="coupon" id="coupon" value="クーポン選択" icon="receipt">クーポン選択</x-ui.button>
 	<input type="hidden" id="get_coupon_cd" name="get_coupon_cd" value="{{ $v('get_coupon_cd') }}" />
 	<input type="hidden" id="get_coupon_text" name="get_coupon_text" value="{{ $v('get_coupon_text') }}" /></td>
   </tr>
 @elseif ($mailType === 'mycoupon' && ($coupon ?? null))
   <tr>
-    <th><label for="coupon_detail">添付クーポン</label></th>
-	<td><span style="font-weight:bold">{{ $coupon->title }}</span><br/>{!! nl2br(e(mb_strimwidth((string) $coupon->comment, 0, 100, '...'))) !!}</td>
+    <th>添付クーポン</th>
+	<td><span class="font-bold">{{ $coupon->title }}</span><br/>{!! nl2br(e(mb_strimwidth((string) $coupon->comment, 0, 100, '...'))) !!}</td>
   </tr>
 @endif
 
 @if (! $reminder)
   <tr>
-   <th>例外顧客</th>
+   <th><label for="reigai_btn">例外顧客</label></th>
    <td>
-    <input type="button" name="reigai_btn" id="reigai_btn" class="btnStyleM" value="顧客選択" />
+	<x-ui.button name="reigai_btn" id="reigai_btn" value="顧客選択" icon="user-x">顧客選択</x-ui.button>
 	<input type="hidden" id="reigai_kaiin_cds" name="reigai_kaiin_cds" value="{{ $v('reigai_kaiin_cds') }}" />
 	<div id="reigai_kaiin_disp">
 	</div>
@@ -427,7 +420,7 @@ function deletePic() {
     <th><label for="tourokusya">フッター表記店舗</label></th>
     <td>
 @if ($isMaster)
-		<select name="tourokusya">
+		<select name="tourokusya" id="tourokusya" class="ui-select w-auto max-w-full">
 		<option value="">▼店舗選択</option>
 		@foreach ($shops as $shop)
 		<option value="{{ $shop->cd }}" @selected((string) $v('tourokusya') === (string) $shop->cd)>{{ $shop->kaishamei }}</option>
@@ -441,33 +434,34 @@ function deletePic() {
   </tr>
   <tr>
     <th><label for="bikou">備考</label></th>
-    <td><textarea name="bikou" id="bikou" class="writeArea mceNoEditor" rows="3" onkeyup="resize_textarea(event)">{{ $v('bikou') }}</textarea></td>
+    <td><textarea name="bikou" id="bikou" class="ui-textarea mceNoEditor" rows="3" onkeyup="resize_textarea(event)">{{ $v('bikou') }}</textarea></td>
   </tr>
 
 @if (! array_key_exists('step2_jikan', $in))
   <tr>
-    <th><label for="send_flg1">配信時間</label></th>
+    <th>配信時間</th>
     <td>
+	<div class="mf-when">
 	@if (! $recurring)
 		@if ($registerType !== 'update')
-			<input name="send_flg" id="send_flg1" type="radio" value="1" @checked($v('send_flg') !== '0')><label for="send_flg1">即時配信する</label>
-			<input name="send_flg" id="send_flg2" type="radio" value="0" @checked($v('send_flg') === '0')><label for="send_flg2">時間指定する</label>
+			<x-ui.radio name="send_flg" id="send_flg1" value="1" :checked="$v('send_flg') !== '0'">即時配信する</x-ui.radio>
+			<x-ui.radio name="send_flg" id="send_flg2" value="0" :checked="$v('send_flg') === '0'">時間指定する</x-ui.radio>
 		@endif
 
-		<select name="nen" id="nen" class="selectBox">
+		<select name="nen" id="nen" class="selectBox ui-select" aria-label="年">
 			@for ($i = $nowYear; $i < $nowYear + 5; $i++)
 				<option value="{{ $i }}" @selected((string) $v('nen') === (string) $i)>{{ $i }}年</option>
 			@endfor
 		</select>
 
-		<select name="tuki" id="tuki" class="selectBox">
+		<select name="tuki" id="tuki" class="selectBox ui-select" aria-label="月">
 			@for ($i = 1; $i <= 12; $i++)
 				@php $d = sprintf('%02d', $i); @endphp
 				<option value="{{ $d }}" @selected($v('tuki') === $d)>{{ $d }}月</option>
 			@endfor
 		</select>
 
-		<select name="hi" id="hi" class="selectBox">
+		<select name="hi" id="hi" class="selectBox ui-select" aria-label="日">
 			@for ($i = 1; $i <= 31; $i++)
 				@php $d = sprintf('%02d', $i); @endphp
 				<option value="{{ $d }}" @selected($v('hi') === $d)>{{ $d }}日</option>
@@ -475,25 +469,25 @@ function deletePic() {
 		</select>
 	@endif
 
-	<select name="jikan" id="jikan" class="selectBox">
+	<select name="jikan" id="jikan" class="selectBox ui-select" aria-label="時">
 		@for ($i = 0; $i <= 23; $i++)
 			@php $d = sprintf('%02d', $i); @endphp
 			<option value="{{ $d }}" @selected($v('jikan') === $d)>{{ $d }}時</option>
 		@endfor
 	</select>
 
-	<select name="fun" id="fun" class="selectBox">
+	<select name="fun" id="fun" class="selectBox ui-select" aria-label="分">
 		@for ($i = 0; $i <= 55; $i += 5)
 			@php $d = sprintf('%02d', $i); @endphp
 			<option value="{{ $d }}" @selected($v('fun') === $d)>{{ $d }}分</option>
 		@endfor
-	</select>&emsp;{!! $displayParameters !!}
-
+	</select>@if ($displayParameters)<span class="text-muted">{!! $displayParameters !!}</span>@endif
+	</div>
     </td>
   </tr>
 @else
   <tr>
-    <th><label for="send_flg1">配信時間</label></th>
+    <th>配信時間</th>
     <td>{!! $displayParameters !!}
     </td>
   </tr>
@@ -501,13 +495,14 @@ function deletePic() {
 
 </table>
 
-<p>※{{ $toolName }}タイトルを空白にした場合は<span style="color: #113366; font-weight: bold;">「{{ $senderTitle }}からのお知らせ！」</span>が入ります。<br />
-@if (! $recurring)※時間指定に過去を設定することはできません。<br />@endif
-※「登録者」及び「備考」は任意の項目です。その情報はユーザーには送信されません。<br />
-@if ($registerType !== 'update')※<span style="color: #113366; font-weight: bold;">抽出条件の設定し直しを行う場合</span>は、次の「{{ $toolName }}配信確認画面」から「抽出し直す」を選択してください。@endif
-</p>
+<div class="mf-notes mt-4">
+<p>※{{ $toolName }}タイトルを空白にした場合は<strong>「{{ $senderTitle }}からのお知らせ！」</strong>が入ります。</p>
+@if (! $recurring)<p>※時間指定に過去を設定することはできません。</p>@endif
+<p>※「登録者」及び「備考」は任意の項目です。その情報はユーザーには送信されません。</p>
+@if ($registerType !== 'update')<p>※<strong>抽出条件の設定し直しを行う場合</strong>は、次の「{{ $toolName }}配信確認画面」から「抽出し直す」を選択してください。</p>@endif
+</div>
 
-<div class="btnBox">
+<div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-5">
 <input type="hidden" name="search_display" value="{{ $searchDisplay }}" />
 <input type="hidden" name="search_uniqid" value="{{ $searchUniqid }}" />
 <input type="hidden" name="mail_type" value="{{ $mailType }}" />
@@ -516,12 +511,12 @@ function deletePic() {
 @endif
 {!! $hiddenFields($carry) !!}
 @if ($registerType === 'update' && ($canCancel ?? false))
-<input type="button" name="dummy_btn" id="dummy_btn" class="btnStyleM" value="予定解除する" onClick="document.delete_btn.submit()">
+<x-ui.button variant="danger" name="dummy_btn" id="dummy_btn" value="予定解除する" onClick="document.delete_btn.submit()">予定解除する</x-ui.button>
 @endif
 @if ($displayParameters)
 <input type="hidden" name="display_parameters" value="{{ $displayParameters }}" />
 @endif
-<input type="submit" name="enter" id="enter" class="btn btnStyleM" value="{{ $toolName }}配信確認へ">
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" :value="$toolName . '配信確認へ'" iconRight="arrow-right">{{ $toolName }}配信確認へ</x-ui.button>
 </div>
 </form>
 
@@ -532,5 +527,5 @@ function deletePic() {
 </form>
 @endif
 
-<!-- / .contents --></div>
+</x-ui.card>
 @endsection

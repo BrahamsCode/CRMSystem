@@ -9,12 +9,12 @@
 
     ▲▼ como el legacy: ▲ salvo en la primera fila de la página, ▼ salvo en la última
     (el legacy comparaba $page y $maxpage sin definir). La columna 並び順 numera la fila en la página.
+    UI moderna (paso 1, S4): ▲▼ con partials/sort-arrows (enlaces a la misma URL de sort; antes href="#" + onclick);
+    .delcheck/delcd y #row_tr{cd} intactos. Sin ui_version 1: el import.css clásico no existe en el layout moderno.
 --}}
 @extends('layouts.legacy')
 
 @section('menu', 'terminales')
-{{-- Como la muestra legacy: esta pantalla carga su propio <head> con la UI clásica (import.css). Lo aplica el layout de S1 (QA diferencias-terminales.md) --}}
-@section('ui_version', '1')
 
 @section('title', '端末管理  - ' . ($siteName ?? ''))
 
@@ -45,7 +45,7 @@ $(function(){
 
 		if(flg){
 
-			$("#row_tr" + cd).html("<td colspan=\"8\" align=\"center\"><img src=\"{{ asset('legacy/system/img/loading.gif') }}\" width=\"100\" /></td>");
+			$("#row_tr" + cd).html("<td colspan=\"8\" class=\"cnt-loading\">…</td>");
 			$("#row_tr" + cd).load("{{ route('legacy.terminales.felica-del-terminal') }}",{
 				cd:cd
 			});
@@ -68,83 +68,54 @@ $(function(){
 <input type="hidden" name="page" id="page" value="1" />
 </form>
 
-
-<div class="contents">
-
-
-<p class="h2Title">■端末管理 </p>
+<div class="cnt-page">
+<x-ui.page-header title="端末管理" />
 
 @if ($terminals->total() > 0)
+<x-ui.card :description="$terminals->total() . '件の該当結果がありました。 ' . ($from + 1) . '件～' . ($from + $rowCount) . '件目'" flush>
+<x-slot:actions>
 @include('admin.terminales.partials.kensu-select', ['kensu' => $kensu])
-
-<p><span class="attention">{{ $terminals->total() }}件</span>の該当結果がありました。</p>
-
-
-<p><span class="attention">{{ $from + 1 }}件～{{ $from + $rowCount }}件目</span></p>
-
-
-<table class="tableBox2">
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <th></th>
-    <th>ID</th>
-    <th>店舗</th>
-    <th>タイプ</th>
-    <th>登録日</th>
-    <th>シリアル</th>
-    <th>並び順</th>
-    <th>削除</th>
+    <th scope="col" class="is-num"></th>
+    <th scope="col" class="is-num">ID</th>
+    <th scope="col">店舗</th>
+    <th scope="col">タイプ</th>
+    <th scope="col">登録日</th>
+    <th scope="col">シリアル</th>
+    <th scope="col">並び順</th>
+    <th scope="col">削除</th>
   </tr>
+</x-slot:head>
 @foreach ($terminals as $terminal)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg" id="row_tr{{ $terminal->cd }}">
-@else
   <tr id="row_tr{{ $terminal->cd }}">
-@endif
-<td>{{ $from + 1 + $loop->index }}</td>
-    <td align="center">{{ $terminal->cd }}</td>
-
-    <td align="center">
-
+    <td class="is-num">{{ $from + 1 + $loop->index }}</td>
+    <td class="is-num">{{ $terminal->cd }}</td>
+    <td>
 		{{ $terminal->kaishamei }}
 		<input type="hidden" name="shop_cd" id="shop_cd" value="{{ session('shop_cd') }}" />
-
-</td>
-
-    <td align="center">{{ $terminal->type }}</td>
-    <td align="center">{{ $terminal->legacyDate('touroku_date')?->format('Y/m/d h:i') }}</td>
-    <td align="center">{{ $terminal->type == 'ピットタッチスリム' ? $terminal->terminal_no : $terminal->mac_address }}</td>
-
-    <td align="center">
-<p style="float:left;margin:3px">{{ $loop->index + 1 }}</p>
-<ul style="paddng:0px;margin:0px;float:right;line-height:13px;font-size:12px">
-@if ($loop->index > 0)
-<li><a href="#" onclick="location.href='{{ route('admin.terminales.felica-terminals.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $terminal->cd, 'thisRow' => $terminal->rank, 'kind' => 'up']) }}'">▲</a></li>
-@else
-&nbsp;
-@endif
-
-@if ($loop->index < $rowCount - 1)
-<li><a href="#" onclick="location.href='{{ route('admin.terminales.felica-terminals.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $terminal->cd, 'thisRow' => $terminal->rank, 'kind' => 'down']) }}'">▼</a></li>
-@endif
-</ul>
-</td>
-    <td align="center">
-
-<input type="submit" delcd="{{ $terminal->cd }}" class="btn delcheck" value="削除する">
-</td>
+    </td>
+    <td>{{ $terminal->type }}</td>
+    <td class="cnt-nowrap">{{ $terminal->legacyDate('touroku_date')?->format('Y/m/d h:i') }}</td>
+    <td>{{ $terminal->type == 'ピットタッチスリム' ? $terminal->terminal_no : $terminal->mac_address }}</td>
+    <td>
+      @include('admin.terminales.partials.sort-arrows', [
+          'position' => $loop->index + 1,
+          'upUrl' => $loop->index > 0 ? route('admin.terminales.felica-terminals.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $terminal->cd, 'thisRow' => $terminal->rank, 'kind' => 'up']) : null,
+          'downUrl' => $loop->index < $rowCount - 1 ? route('admin.terminales.felica-terminals.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $terminal->cd, 'thisRow' => $terminal->rank, 'kind' => 'down']) : null,
+      ])
+    </td>
+    <td><x-ui.button variant="danger" size="sm" type="submit" delcd="{{ $terminal->cd }}" class="delcheck" value="削除する">削除する</x-ui.button></td>
   </tr>
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 
-
-<ul class="btnBox2">
 @include('admin.terminales.partials.pagination', ['paginator' => $terminals, 'baseUrl' => route('admin.terminales.felica-terminals.index')])
-</ul>
-
-
 @else
-見つかりませんでした
-
+<x-ui.card><x-ui.empty icon="inbox" title="見つかりませんでした" /></x-ui.card>
 @endif
-<!-- / .contents --></div>
+</div>
 @endsection

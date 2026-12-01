@@ -98,9 +98,7 @@ function deleteMyCoupon( cd ) {
 		</table>
 	</div> <!--form-->
 
-	<ul class="btnBox2">
 	@include('admin.clientes.partials.page-control', ['paginator' => $couponList, 'params' => $pageParams])
-	</ul>
 @else
 	<p style="text-align:center;font-size: 120%;color:#FF0000;font-weight:bold;"><br/><br/>現在{{ $listTitle }}クーポンがありません。<br/><br/></p>
 @endif

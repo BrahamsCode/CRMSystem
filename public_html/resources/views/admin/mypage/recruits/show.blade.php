@@ -55,207 +55,98 @@ function submitChk () {
     $multiline = fn (string $name) => nl2br(e($field($name)));
     $photo = function (int $n) use ($recruit, $service) {
         if ($recruit !== null && $recruit->{'pic_flg' . $n} === '1') {
-            return '<img src="' . e($service->imageUrl($recruit->cd, $n)) . '" alt="' . ($n === 1 ? '求人情報写真１' : '求人情報写真２') . '" class="mB10" />';
+            return '<img src="' . e($service->imageUrl($recruit->cd, $n)) . '" alt="' . ($n === 1 ? '求人情報写真１' : '求人情報写真２') . '" />';
         }
 
-        return '<img src="' . e(asset('legacy/system/img/no_photo.gif')) . '" alt="No Photo" class="mB10" />';
+        return '<img src="' . e(asset('legacy/system/img/no_photo.gif')) . '" alt="No Photo" />';
     };
 @endphp
-<div class="contents">
-<p class="h2Title">■求人情報 {{ $isDetail ? '詳細' : '修正' }}</p>
+<div class="cnt-page">
+<x-ui.page-header :title="'求人情報 ' . ($isDetail ? '詳細' : '修正')" />
 
-<div class="form">
-<fieldset>
-<legend>求人情報</legend>
-
-<table class="tableBox">
-
-	<tr>
-		<th>募集見出し</th>
-		<td>{{ $field('boshu_headline') }}</td>
-	</tr>
-
-	<tr>
-		<th>店舗</th>
-		<td>{{ $shopName ?? '全店舗' }}</td>
-	</tr>
-
-	<tr>
-		<th>募集職種</th>
-		<td>{{ $categoryName }}</td>
-	</tr>
-
-	<tr>
-		<th>仕事内容</th>
-		<td>{!! $multiline('shigoto_naiyou') !!}</td>
-	</tr>
-
-	<tr>
-		<th>雇用形態</th>
-		<td>{!! $multiline('koyou_keitai') !!}</td>
-	</tr>
-
-	<tr>
-		<th>応募資格</th>
-		<td>{!! $multiline('oubo_shikaku') !!}</td>
-	</tr>
-
-	<tr>
-		<th>勤務地</th>
-		<td>{!! $multiline('kinmu_chi') !!}</td>
-	</tr>
-
-	<tr>
-		<th>勤務時間</th>
-		<td>{!! $multiline('kinmu_jikan') !!}</td>
-	</tr>
-
-	<tr>
-		<th>給与</th>
-		<td>{!! $multiline('kyuyo') !!}</td>
-	</tr>
-
-	<tr>
-		<th>休日・休暇</th>
-		<td>{!! $multiline('kyuka') !!}</td>
-	</tr>
-
-	<tr>
-		<th>待遇・福利厚生</th>
-		<td>{!! $multiline('taigu') !!}</td>
-	</tr>
-
-	<tr>
-		<th>画像</th>
-		<td class="textCenter" valign="top">
+<x-ui.card title="求人情報">
+<dl class="cnt-dl">
+	<div><dt>募集見出し</dt><dd>{{ $field('boshu_headline') }}</dd></div>
+	<div><dt>店舗</dt><dd>{{ $shopName ?? '全店舗' }}</dd></div>
+	<div><dt>募集職種</dt><dd>{{ $categoryName }}</dd></div>
+	<div><dt>仕事内容</dt><dd>{!! $multiline('shigoto_naiyou') !!}</dd></div>
+	<div><dt>雇用形態</dt><dd>{!! $multiline('koyou_keitai') !!}</dd></div>
+	<div><dt>応募資格</dt><dd>{!! $multiline('oubo_shikaku') !!}</dd></div>
+	<div><dt>勤務地</dt><dd>{!! $multiline('kinmu_chi') !!}</dd></div>
+	<div><dt>勤務時間</dt><dd>{!! $multiline('kinmu_jikan') !!}</dd></div>
+	<div><dt>給与</dt><dd>{!! $multiline('kyuyo') !!}</dd></div>
+	<div><dt>休日・休暇</dt><dd>{!! $multiline('kyuka') !!}</dd></div>
+	<div><dt>待遇・福利厚生</dt><dd>{!! $multiline('taigu') !!}</dd></div>
+	<div><dt>画像</dt><dd>
+		<div class="cnt-gallery cnt-gallery--captions">
 		@if ($isDetail)
-		<div align="left">
-			{!! $photo(1) !!}
-			<p>画像１</p>
-			<br /><br />
-			{!! $photo(2) !!}
-			<p>画像２</p>
-		</div>
+			<figure>{!! $photo(1) !!}<figcaption>画像１</figcaption></figure>
+			<figure>{!! $photo(2) !!}<figcaption>画像２</figcaption></figure>
 		@else
-		<div align="center">
-			<div id="gazou">{!! $photo(1) !!}</div>
-			<p>画像１</p>
-		</div>
-		<div align="center">
-			<div id="gazou2">{!! $photo(2) !!}</div>
-			<p>画像２</p>
-		</div>
+			<figure><div id="gazou">{!! $photo(1) !!}</div><figcaption>画像１</figcaption></figure>
+			<figure><div id="gazou2">{!! $photo(2) !!}</div><figcaption>画像２</figcaption></figure>
 		@endif
-		</td>
-	</tr>
-</table>
-</fieldset>
+		</div>
+	</dd></div>
+</dl>
+</x-ui.card>
 
-<fieldset>
-<legend>会社概要</legend>
+<x-ui.card title="会社概要">
+<dl class="cnt-dl">
+	<div><dt>名称</dt><dd>{{ $field('kaisha_name') }}</dd></div>
+	<div><dt>所在地</dt><dd>{!! $multiline('add') !!}</dd></div>
+	<div><dt>電話番号</dt><dd>{{ $field('tel') }}</dd></div>
+	<div><dt>ファックス番号</dt><dd>{{ $field('fax') }}</dd></div>
+	<div><dt>事業内容</dt><dd>{!! $multiline('jigyou_naiyou') !!}</dd></div>
+</dl>
+</x-ui.card>
 
-<table class="tableBox">
+<x-ui.card title="応募について">
+<dl class="cnt-dl">
+	<div><dt>応募方法</dt><dd>{!! $multiline('oubo_houhou') !!}</dd></div>
+	<div><dt>面接地</dt><dd>{!! $multiline('mensetsuchi') !!}</dd></div>
+	<div><dt>担当</dt><dd>{{ $field('tantou') }}</dd></div>
+</dl>
+</x-ui.card>
 
-	<tr>
-		<th>名称</th>
-		<td>{{ $field('kaisha_name') }}</td>
-	</tr>
-
-	<tr>
-		<th>所在地</th>
-		<td>{!! $multiline('add') !!}</td>
-	</tr>
-
-	<tr>
-		<th>電話番号</th>
-		<td>{{ $field('tel') }}</td>
-	</tr>
-
-	<tr>
-		<th>ファックス番号</th>
-		<td>{{ $field('fax') }}</td>
-	</tr>
-
-	<tr>
-		<th>事業内容</th>
-		<td>{!! $multiline('jigyou_naiyou') !!}</td>
-	</tr>
-
-</table>
-</fieldset>
-
-<fieldset>
-<legend>応募について</legend>
-
-<table class="tableBox">
-
-	<tr>
-		<th>応募方法</th>
-		<td>{!! $multiline('oubo_houhou') !!}</td>
-	</tr>
-
-	<tr>
-		<th>面接地</th>
-		<td>{!! $multiline('mensetsuchi') !!}</td>
-	</tr>
-
-	<tr>
-		<th>担当</th>
-		<td>{{ $field('tantou') }}</td>
-	</tr>
-
-</table>
-
-</fieldset>
-
+<div class="cnt-buttons cnt-buttons--page">
 @if ($isDetail)
-<form method="post" name="reserve_list" id="reserve_list" class="form mT10" action="{{ route('admin.mypage.recruits.index') }}">
+<form method="post" name="reserve_list" id="reserve_list" class="form cnt-footer-start" action="{{ route('admin.mypage.recruits.index') }}">
 @csrf
-<input type="image" name="reserve_list_btn" id="reserve_list_btn" src="{{ asset('legacy/system/img/btn_back_list_off.gif') }}" value="戻る" />
+<x-ui.button variant="ghost" type="submit" name="reserve_list_btn" id="reserve_list_btn" icon="chevron-left" value="戻る">戻る</x-ui.button>
 </form>
-
-
-<div class="btnBox">
-
-@if ($canEdit && $recruit !== null)
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recruits.edit', ['cd' => $recruit->cd]) }}">
-@csrf
-<input type="hidden" name="cd" id="cd" value="{{ $recruit->cd }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="修正する" />
-</form>
-@endif
 
 @if ($canDelete && $recruit !== null)
 <form method="post" name="form2" id="form2" class="form" action="{{ route('admin.mypage.recruits.destroy') }}" onsubmit="return submitChk()">
 @csrf
 <input type="hidden" name="delete_flg" id="delete_flg" value="del">
 <input type="hidden" name="cd" id="cd" value="{{ $recruit->cd }}" />
-<input type="submit" name="delete" id="delete" class="btn" value="削除する">
+<x-ui.button variant="danger" type="submit" name="delete" id="delete" icon="trash" value="削除する">削除する</x-ui.button>
 </form>
 @endif
 
-</div>
+@if ($canEdit && $recruit !== null)
+<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recruits.edit', ['cd' => $recruit->cd]) }}">
+@csrf
+<input type="hidden" name="cd" id="cd" value="{{ $recruit->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="pencil" value="修正する">修正する</x-ui.button>
+</form>
+@endif
 @else
-<div class="btnBox">
+<form method="post" name="form1" id="form1" class="form cnt-footer-start" action="{{ route('admin.mypage.recruits.index') }}">
+@csrf
+<x-ui.button variant="ghost" type="submit" name="enter" id="enter" icon="chevron-left" value="一覧へ">一覧へ</x-ui.button>
+<input type="hidden" name="se_flg" id="se_flg" value="2" />
+<input type="hidden" name="act" id="act" value="up" />
+</form>
 
 @if ($registerType === 'new')
 <form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recruits.create') }}">
 @csrf
-<input type="submit" name="enter" id="enter" class="btn" value="続けて新規登録する" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="plus" value="続けて新規登録する">続けて新規登録する</x-ui.button>
 </form>
 @endif
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.mypage.recruits.index') }}">
-@csrf
-<input type="submit" name="enter" id="enter" class="btn" value="一覧へ" />
-<input type="hidden" name="se_flg" id="se_flg" value="2" />
-<input type="hidden" name="act" id="act" value="up" />
-</form>
+@endif
 </div>
-@endif
-
-
-<!-- / .form --></div>
-
-<!-- / .contents --></div>
+</div>
 @endsection

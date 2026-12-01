@@ -47,7 +47,6 @@ function kensuSet(parts){
     $maxPage = $displays->lastPage();
     $rowCount = $displays->count();
 @endphp
-@include('admin.terminales.partials.sub-navi', ['family' => 'displays'])
 
 <form method="post" name="form_search" id="form_search" class="displayNone" action="{{ route('admin.terminales.signage-displays.index') }}">
 @csrf
@@ -55,77 +54,51 @@ function kensuSet(parts){
 <input type="hidden" name="page" id="page" value="1" />
 </form>
 
-
-<div class="contents">
-
-
-<p class="h2Title">■ディスプレイ管理 </p>
+<div class="cnt-page">
+<x-ui.page-header title="ディスプレイ管理">
+<x-slot:actions>
+@include('admin.terminales.partials.sub-navi', ['family' => 'displays'])
+</x-slot:actions>
+</x-ui.page-header>
 
 @if ($rowCount > 0)
+<x-ui.card :description="$displays->total() . '件の該当結果がありました。'" flush>
+<x-slot:actions>
 @include('admin.terminales.partials.kensu-select', ['kensu' => $kensu])
-
-<p><span class="attention">{{ $displays->total() }}件</span>の該当結果がありました。</p>
-
-<table class="tableBox2">
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
   <tr>
-    <!--<th>ID</th>-->
-    <th>ID</th>
-    <th>端末名</th>
-    <th>メモ</th>
-    <th>放映プログラム</th>
-    <th>&nbsp;</th>
-    <th>並び</th>
+    <th scope="col" class="is-num">ID</th>
+    <th scope="col">端末名</th>
+    <th scope="col">メモ</th>
+    <th scope="col">放映プログラム</th>
+    <th scope="col"><span class="sr-only">詳細</span></th>
+    <th scope="col">並び</th>
   </tr>
-
+</x-slot:head>
 @foreach ($displays as $display)
-@if ($loop->index % 2 != 0)
-  <tr class="tableBg">
-@else
   <tr>
-@endif
-
-    <td>{{ $display->cd }}</td>
+    <td class="is-num">{{ $display->cd }}</td>
     <td>{{ $display->name }}</td>
-    <td>{{ $display->comment }}</td>
-
-
-
-    <td align="center">
-{{ $display->programName ?? '' }}<br />
-</td>
-
-
-    <td align="center">
-	<ul>
-	<li><a href="{{ route('admin.terminales.signage-displays.show', [$display->cd, 'page' => $page, 'kensu' => $kensu]) }}"><img src="{{ asset('legacy/system/img/icon_syosai.gif') }}" width="40" height="40" alt="詳細" /></a></li>
-	</ul>
-    </td>
-
-
+    <td class="cnt-clip">{{ $display->comment }}</td>
+    <td>{{ $display->programName ?? '' }}</td>
+    <td><x-ui.button size="sm" icon="search" :href="route('admin.terminales.signage-displays.show', [$display->cd, 'page' => $page, 'kensu' => $kensu])">詳細</x-ui.button></td>
     <td>
-<ul style="paddng:0px;margin:0px;float:right;line-height:13px;font-size:12px">
-@if ($loop->index > 0 || $page != 1)
-<li><a href="#" onclick="location.href='{{ route('admin.terminales.signage-displays.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $display->cd, 'thisRow' => $display->rank, 'kind' => 'up']) }}'">▲</a></li>
-@else
-&nbsp;
-@endif
-
-@if ($page != $maxPage || $loop->index < $rowCount - 1)
-<li><a href="#" onclick="location.href='{{ route('admin.terminales.signage-displays.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $display->cd, 'thisRow' => $display->rank, 'kind' => 'down']) }}'">▼</a></li>
-@endif
-</ul>
-</td>
+      @include('admin.terminales.partials.sort-arrows', [
+          'position' => null,
+          'upUrl' => ($loop->index > 0 || $page != 1) ? route('admin.terminales.signage-displays.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $display->cd, 'thisRow' => $display->rank, 'kind' => 'up']) : null,
+          'downUrl' => ($page != $maxPage || $loop->index < $rowCount - 1) ? route('admin.terminales.signage-displays.sort', ['page' => request('page'), 'kensu' => request('kensu'), 'thisCd' => $display->cd, 'thisRow' => $display->rank, 'kind' => 'down']) : null,
+      ])
+    </td>
   </tr>
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 
-<ul class="btnBox2">
 @include('admin.terminales.partials.pagination', ['paginator' => $displays, 'baseUrl' => route('admin.terminales.signage-displays.index')])
-</ul>
-
 @else
-ディスプレイ管理データはありません。
+<x-ui.card><x-ui.empty icon="inbox" title="ディスプレイ管理データはありません。" /></x-ui.card>
 @endif
-
-<!-- / .contents --></div>
+</div>
 @endsection

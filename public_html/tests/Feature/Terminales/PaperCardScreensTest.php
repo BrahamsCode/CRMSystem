@@ -40,7 +40,7 @@ it('lista las tarjetas vigentes con su QR, 集計 y paginación', function () {
         ->assertDontSee('削除済み')
         ->assertSee('data="http://localhost/ptag/CRM000000013"', false)
         ->assertSee(route('admin.terminales.paper-cards.aggregate', ['cd' => 13]), false)
-        ->assertSee('<li class="btn"><a href="'.route('admin.terminales.paper-cards.index').'?page=2&amp;kensu=10">次へ</a></li>', false);
+        ->assertSee('<a href="'.route('admin.terminales.paper-cards.index').'?page=2&amp;kensu=10" rel="next">次へ', false);
 
     $this->get(route('admin.terminales.paper-cards.create'))
         ->assertOk()

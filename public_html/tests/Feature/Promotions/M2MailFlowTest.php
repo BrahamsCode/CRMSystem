@@ -56,7 +56,7 @@ function m2Select($test, string $type = 'mail'): string
 }
 
 it('cuenta los destinatarios del filtro en 発行条件選択', function () {
-    $this->get(route('admin.promocion.mail.select'))->assertOk()->assertSee('■振分配信条件抽出')->assertDontSee('件見つかりました');
+    $this->get(route('admin.promocion.mail.select'))->assertOk()->assertSee('<h2 class="ui-card__title">振分配信条件抽出</h2>', false)->assertDontSee('件見つかりました');
 
     $this->post(route('admin.promocion.mail.select'), ['act' => 'up'])
         ->assertOk()
@@ -74,7 +74,7 @@ it('abre el 内容設定 con etiquetas, plantillas y la fecha actual; sin búsqu
     $uniqid = m2Select($this);
     $this->post(route('admin.promocion.mail.create'), ['search_uniqid' => $uniqid])
         ->assertOk()
-        ->assertSee('■メール内容設定')
+        ->assertSee('<h2 class="ui-card__title">メール内容設定</h2>', false)
         ->assertSee('value="{管理番号}"', false)
         ->assertSee('<option value="1">お知らせ</option>', false)
         ->assertSee('<option value="11" selected>11月</option>', false)

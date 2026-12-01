@@ -17,14 +17,11 @@
 @endphp
 <!--カスタマイズ情報table start-->
 
-<fieldset>
-<legend>{{ $category['name'] }}</legend>
-<table class="tableBox">
+<fieldset class="mb-6 min-w-0">
+<legend class="mb-3 font-heading text-base font-semibold text-ink">{{ $category['name'] }}</legend>
+<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 @foreach ($forms as $row => $form)
 @php
-    // カラム始まりは<tr>つける。
-    $openTr = $baseCnt > 1 ? ($cnt % $baseCnt == 1) : true;
-
     // ラベルの値を設定
     $formLabelName = match (true) {
         in_array($form['form_type'], ['起算日', '年', '年月', '年月日'], true) => 'form'.$form['cd'].'yyy',
@@ -32,40 +29,10 @@
         $form['form_type'] === 'チェックボックス' => 'form'.$form['cd'].'_0',
         default => 'form'.$form['cd'],
     };
-
-    // 繰り返しが最後の場合は残りの数だけtdにcolspanをつける。
-    $colspan = null;
-    if ($row == $formMax - 1 && $baseCnt) {
-        $colspansNow = ($row + 1) % $baseCnt * 2;
-        if ($colspansNow > 0) {
-            $colspan = 2 * $baseCnt - $colspansNow + 1;
-        }
-    }
-
-    // カラム数を見て、閉じるか閉じないか（legacy と同じ条件）
-    if ($baseCnt > 1) {
-        if ($formMax - $cnt > $baseCnt) {
-            $closeTr = $cnt % $baseCnt == 0;
-        } else {
-            $closeTr = $formMax + $baseCnt - $cnt == 0;
-        }
-    } else {
-        $closeTr = true;
-    }
-    $cnt++;
 @endphp
-@if ($openTr)<tr>@endif
-@if ($mode === 'input')
-	<th style="width:87px;"><label for="{{ $formLabelName }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label>
-
-</th>
-@else
-
-	<th style="width:87px;"><label for="bikou">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label>
-
-</th>
-@endif
-	<td @if ($colspan) colspan="{{ $colspan }}"@endif >
+	<div class="min-w-0">
+	<div class="mb-1 block text-xs font-medium text-muted"><label for="{{ $mode === 'input' ? $formLabelName : 'bikou' }}">{{ $form['name'] }}@if ($form['hissu'] == '1')<em>※</em>@endif</label></div>
+	<div>
 @include('admin.clientes.partials.custom_field', ['field' => $form, 'values' => $values, 'mode' => $mode, 'menuItems' => $menuItems ?? []])
 @if ($form['unit'] ?? '')
 @if ($form['form_type'] === '起算日')
@@ -80,17 +47,15 @@
 {{-- comment: texto configurado por el administrador; el legacy lo imprimía sin escapar (nl2br) --}}
 {!! nl2br((string) ($form['comment'] ?? '')) !!}
 @error('form'.$form['cd'])
-<br /><font color=red>{{ $message }}</font>
+<p class="ui-field__error" role="alert">{{ $message }}</p>
 @enderror
 @else
 <!--{!! nl2br((string) ($form['comment'] ?? '')) !!}-->
 @endif
-
-</td>
-@if ($closeTr)</tr>@endif
+	</div>
+	</div>
 @endforeach
-
-</table>
+</div>
 </fieldset>
 
 <!--カスタマイズ情報table end-->

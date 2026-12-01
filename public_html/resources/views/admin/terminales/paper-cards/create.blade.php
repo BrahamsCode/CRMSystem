@@ -3,6 +3,7 @@
     El alta va por AJAX a control.php (type=new); con «成功» vuelve al listado.
 
     Contrato de datos: $siteName (núcleo). Rutas: POST legacy.terminales.paper-card-control, GET admin.terminales.paper-cards.index.
+    UI moderna (paso 1, S4): mismos #title, #url, #touroku_btn y #result. Se añade «戻る» al listado.
     Diferencia: el legacy armaba el cuerpo a mano ("id=…&title="+title+"&url="+url) sin codificar, y una URL con
     «&» o «#» se cortaba; aquí se envía como objeto (jQuery lo codifica).
 --}}
@@ -55,40 +56,24 @@ $(document).ready(function(){
 @endsection
 
 @section('content')
-<div class="contents">
+<div class="cnt-page">
+<x-ui.page-header title="カード登録" />
 
 <div id="result"></div>
 
 <form action="#" method="post" name="touroku_form">
-
-<div class="h2Title h2TitleLeft MB10 OFH">カード登録</div>
-<div class="h3Title h2TitleLeft MB10 OFH">カード登録フォーム</div>
-
-<table class="tableBox">
-	<tr>
-		<th class="WD80">管理用名称</th>
-		<td>
-			<input type="text" name="title" id="title" class="FS20 WD140" value="" />
-		</td>
-	</tr>
-	<tr>
-		<th>URL</th>
-		<td>
-			<input type="text" name="url" id="url" class="FS20 WDFL" value="" />
-		</td>
-	</tr>
-</table>
-
-<div class="center btnBox">
-	<input type="button" id="touroku_btn" class="MT10 FS20 btnStyle" value="登録" />
-</div>
-
-<div>
-	※URLはhttp://から入力してください。
-</div>
-
+<x-ui.card title="カード登録フォーム">
+<x-ui.field label="管理用名称" for="title">
+	<input type="text" name="title" id="title" class="ui-input" value="" />
+</x-ui.field>
+<x-ui.field label="URL" for="url" help="※URLはhttp://から入力してください。">
+	<input type="text" name="url" id="url" class="ui-input" value="" inputmode="url" />
+</x-ui.field>
+<x-slot:footer>
+	<x-ui.button variant="ghost" :href="route('admin.terminales.paper-cards.index')">戻る</x-ui.button>
+	<x-ui.button variant="primary" id="touroku_btn" value="登録">登録</x-ui.button>
+</x-slot:footer>
+</x-ui.card>
 </form>
-
-
-<!-- / .contents --></div>
+</div>
 @endsection

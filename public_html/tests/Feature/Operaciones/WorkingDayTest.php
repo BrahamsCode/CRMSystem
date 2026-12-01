@@ -40,7 +40,7 @@ it('勤怠一覧 (calendario): mes, tiendas, enlace a la lista del día y 営業
     $this->get('/admin/operaciones/working/calendar?year=2026&mon=2')
         ->assertOk()
         ->assertSee('<title>勤怠一覧 - shop</title>', false)
-        ->assertSee('<span class="text3L bold">2026年2月</span>', false)
+        ->assertSee('sm:w-auto">2026年2月</span>', false) // título del mes (UI moderna: clases de Tailwind)
         ->assertSee('&lt;&lt;&nbsp;2026年1月へ', false)
         ->assertSee('2026年3月へ&nbsp;&gt;&gt;', false)
         ->assertSee('<option value="2">支店</option>', false) // master: todas las tiendas
@@ -59,7 +59,7 @@ it('勤怠一覧 (calendario): mes, tiendas, enlace a la lista del día y 営業
     expect($row->cd)->toBe(40)->and($row->syukkin_time_3)->toBe('0')->and($row->syukkin_time_4)->toBe('1');
 
     $this->get('/admin/operaciones/working/calendar?year=2026&mon=2')
-        ->assertSee('<td class="holidaySet">', false)
+        ->assertSee('<div class="op-cal__cell holidaySet" role="cell">', false) // UI moderna: celda de la rejilla
         ->assertSee('営業日数：27／28');
 
     // Marcador del legacy
@@ -88,7 +88,7 @@ it('work_list: horas redondeadas, 勤務時間, 休憩回数 y paginación del l
         ->assertSee('09:07(09:15)')
         ->assertSee('19:20(19:15)')
         ->assertSee('10.0　時間')
-        ->assertSee('<td id="gaisyutu_cnt2">2(60分)</td>', false)
+        ->assertSee('<td id="gaisyutu_cnt2" class="whitespace-nowrap">2(60分)</td>', false)
         // 早出 8:40 → 8:45; 退社 → 18:00 - 8:45 = 9.25 h
         ->assertSee('08:40(08:45)')
         ->assertSee('18:05(18:00)')
@@ -98,8 +98,9 @@ it('work_list: horas redondeadas, 勤務時間, 休憩回数 y paginación del l
 
     $this->get('/admin/operaciones/working/day?shop_cd=1&dd=2026/2/10&kensu=2&page=2')
         ->assertSee('3件～3件目/3件中')
-        ->assertSee('<li class="now"><b>2</b></li>', false)
-        ->assertSee('alt="戻る"', false);
+        ->assertSee('<span aria-current="page">2</span>', false) // UI moderna: aspecto de x-ui.pager, mismas páginas
+        ->assertSee('rel="prev"', false)
+        ->assertSee('戻る</a>', false);
 
     $this->get('/system/category5/working/work_list.php?shop_cd=1&dd=2026/2/10')
         ->assertRedirect('/admin/operaciones/working/day?shop_cd=1&dd=2026%2F2%2F10');
@@ -112,20 +113,20 @@ it('work_list2 y ng_work_list: su propio cálculo y formato', function () {
     // work_list2: fin = 9:00 + 8 h; 遅刻 + 残業 → salida - inicio redondeado = 10.08
     $this->get('/admin/operaciones/working/day2?shop_cd=1&dd=2026/2/10')
         ->assertOk()
-        ->assertSee('<th>労働時間</th>', false)
+        ->assertSee('<th scope="col">労働時間</th>', false)
         ->assertSee('10.08')
         ->assertSee('8.25')
         ->assertSee('1件～20件目/3件中')
         // el class del <select> va dentro de una cadena JS con comillas dobles: escapadas (regresión: SyntaxError)
-        ->assertSee('syukkinForm = "<select name=\"user_syukkin_hour\" id=\"user_syukkin_hour\" class=\"selectBox\">";', false)
+        ->assertSee('syukkinForm = "<select name=\"user_syukkin_hour\" id=\"user_syukkin_hour\" class=\"selectBox ui-select w-auto\">";', false)
         ->assertSee(json_encode(route('legacy.operaciones.working-change')), false);
 
     // ng_work_list: 労働時間 en HH:MM y la entrada con su redondeo
     $this->get('/admin/operaciones/working/ng?shop_cd=1&dd=2026/2/10')
         ->assertOk()
         ->assertSee('<td>08:15</td>', false)
-        ->assertSee('<td>08:40(08:45)</td>', false)
-        ->assertSee('<td>18:05</td>', false);
+        ->assertSee('<td class="whitespace-nowrap">08:40(08:45)</td>', false)
+        ->assertSee('<td class="whitespace-nowrap">18:05</td>', false);
 });
 
 it('work_list_update: guarda el día con el corte de las 5:00 y vuelve a la lista', function () {

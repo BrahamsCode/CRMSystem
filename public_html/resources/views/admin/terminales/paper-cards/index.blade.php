@@ -9,6 +9,9 @@
       $host      string  host del servidor ($_SERVER['SERVER_NAME'] del legacy) para http://<host>/ptag/<id>
       $siteName  string  (núcleo) nombre del sitio
 
+    UI moderna (paso 1, S4): diálogos jQuery UI #toolTip y #qrDialog como antes (estilo del puente); .qr, .pop,
+    .qrCodeDownload y sus atributos (data, linkadd, uri, data-id, cd) intactos.
+
     Rutas:
       GET|POST admin.terminales.paper-cards.index      (form_search; ?qrCodeDownloadData=&fileName= descarga el QR)
       GET      admin.terminales.paper-cards.create
@@ -57,8 +60,8 @@ function tooltipIni () {
 		closeOnEscape: false,
 		modal: true,
 		title: 'Infomation',
-		width: 600,
-		height: 350,
+		width: Math.min(600, $(window).width() - 32),
+		height: 'auto',
 		buttons: {
 			'閉じる': function() {
 				$(this).dialog('close');
@@ -183,8 +186,8 @@ $(document).ready(function(){
 			closeOnEscape: false,
 			modal: true,
 			title: 'Infomation',
-			width: 600,
-			height: 330,
+			width: Math.min(600, $(window).width() - 32),
+			height: 'auto',
 			buttons: {
 				'閉じる': function() {
 					$('#qrDialog').dialog('close');
@@ -195,7 +198,7 @@ $(document).ready(function(){
 		dialogOpen(this);
 	});
 
-	$('.qrCodeDownload').live('click', function() {
+	$(document).on('click', '.qrCodeDownload', function() {
 
 		location.href = paperCardListUrl + '?qrCodeDownloadData=' + encodeURIComponent($(this).attr('data-obj')) + '&fileName=' + encodeURIComponent($(this).attr('data-id'));
 
@@ -207,11 +210,10 @@ function dialogOpen(elm, id){
 	data = $(elm).attr('data');
 	var id = $(elm).attr('data-id');
 	src = paperCardQrUrl + '?d=' + encodeURIComponent(data) + '&t=J';
-	html = '<a href="'+data+'" target="_blank"><img width="140" height="140" src="'+src+'" />';
-	html += '<br />'+$(elm).attr('linkadd')+'</a>';
-	html += '<p class="center"><a href="'+$(elm).attr('uri')+'" target="_blank">'+$(elm).attr('uri')+'</a></p>';
-	html += '<br />';
-	html += '<p class="center"><button type="button" class="btnStyle qrCodeDownload" data-obj="' + data + '" data-id="' + id + '">ダウンロード</button></p>';
+	html = '<div class="cnt-qr"><a href="'+data+'" target="_blank"><img width="140" height="140" src="'+src+'" alt="QR" />';
+	html += '<span>'+$(elm).attr('linkadd')+'</span></a>';
+	html += '<p><a href="'+$(elm).attr('uri')+'" target="_blank">'+$(elm).attr('uri')+'</a></p>';
+	html += '<p><button type="button" class="ui-btn ui-btn--primary qrCodeDownload" data-obj="' + data + '" data-id="' + id + '">ダウンロード</button></p></div>';
 
 	$("#qrDialog").html(html);
 	$("#qrDialog").dialog('open');
@@ -229,95 +231,65 @@ function dialogOpen(elm, id){
 <input type="hidden" name="page" id="page" value="1" />
 </form>
 
-<div class="contents">
-
-
-<div class="h2Title h2TitleLeft MB10 OFH">ペーパーサイネージ</div>
-<div class="h3Title h2TitleLeft MB10 OFH">登録映像一覧</div>
-
-<div class="OFH">
-	<div class="fLeft">
-		<a class="btnStyle FS20" href="{{ route('admin.terminales.paper-cards.create') }}">新規追加</a>
-	</div>
-
+<div class="cnt-page">
+<x-ui.page-header title="ペーパーサイネージ">
+<x-slot:actions>
 @if ($cards->total() > 0)
-	<div class="fRight">
-		@include('admin.terminales.partials.kensu-select', ['kensu' => $kensu])
-		<p><span class="attention">{{ $cards->firstItem() }}件～{{ $cards->lastItem() }}件目/{{ $cards->total() }}件中</span>	</p>
-	</div>
+	<x-ui.button icon="download" :href="route('admin.terminales.paper-cards.csv')">集計データCSV出力</x-ui.button>
 @endif
-</div>
+	<x-ui.button variant="primary" icon="plus" :href="route('admin.terminales.paper-cards.create')">新規追加</x-ui.button>
+</x-slot:actions>
+</x-ui.page-header>
 
 @if ($cards->total() > 0)
-
-
-
-<div class="form CB">
-
-<table class="tableBox TLFix">
+<x-ui.card title="登録映像一覧" :description="$cards->firstItem() . '件～' . $cards->lastItem() . '件目/' . $cards->total() . '件中'" flush>
+<x-slot:actions>
+@include('admin.terminales.partials.kensu-select', ['kensu' => $kensu])
+</x-slot:actions>
+<x-ui.table>
+<x-slot:head>
 	<tr>
-		<th style="width: 30px;"></th>
-		<th style="width: 90px;">ID</th>
-		<th>管理用名称</th>
-		<th style="width: 60px;">稼働区分</th>
-		<th style="width: 50px;">QR</th>
-		<th style="width: 50px;">集計</th>
-		<th style="width: 50px;"></th>
+		<th scope="col" class="is-num"></th>
+		<th scope="col">ID</th>
+		<th scope="col">管理用名称</th>
+		<th scope="col">稼働区分</th>
+		<th scope="col">QR</th>
+		<th scope="col">集計</th>
+		<th scope="col"><span class="sr-only">詳細</span></th>
 	</tr>
+</x-slot:head>
 @foreach ($cards as $card)
-	@if ($loop->index % 2 != 0)
-	<tr class="tableBg">
-	@else
 	<tr>
-	@endif
-		<td>{{ $card->cd }}</td>
-		<td>{{ $card->id }}</td>
+		<td class="is-num">{{ $card->cd }}</td>
+		<td class="cnt-nowrap">{{ $card->id }}</td>
 		<td>{{ $card->title }}</td>
 		<td>
-		{{ $card->isRunning() ? '稼働' : '停止' }}
+		@if ($card->isRunning())<x-ui.badge variant="success">稼働</x-ui.badge>@else<x-ui.badge>停止</x-ui.badge>@endif
 		</td>
-		<td class="center">
+		<td>
 			{{-- url se guarda con htmlspecialchars(ENT_QUOTES) (control.php). El legacy la imprimía tal cual y dialogOpen()
 			     la metía decodificada en .html() (XSS): escapada otra vez, el diálogo muestra el mismo texto --}}
-			<input type="button" class="qr btnStyle" value="QR"
+			<button type="button" class="qr ui-btn ui-btn--sm" value="QR"
 				data="http://{{ $host }}/ptag/{{ $card->id }}"
 				linkadd="{{ $host }}/ptag/{{ $card->id }}"
 				uri="{{ $card->url }}" data-id="{{ $card->id }}"
-			/>
+			>QR</button>
 		</td>
-		<td class="center">
-			<a class="btnStyle" href="{{ route('admin.terminales.paper-cards.aggregate', ['cd' => $card->cd]) }}">集計</a>
+		<td>
+			<x-ui.button size="sm" :href="route('admin.terminales.paper-cards.aggregate', ['cd' => $card->cd])">集計</x-ui.button>
 		</td>
-		<td class="center"><input type="button" class="pop btnStyle" value="詳細" cd="{{ $card->cd }}" /></td>
+		<td><button type="button" class="pop ui-btn ui-btn--sm" value="詳細" cd="{{ $card->cd }}">詳細</button></td>
 	</tr>
 @endforeach
-</table>
+</x-ui.table>
+</x-ui.card>
 
-</div>
-
-<ul class="btnBox2">
 @include('admin.terminales.paper-cards.partials.pagination', ['paginator' => $cards, 'baseUrl' => route('admin.terminales.paper-cards.index')])
-</ul>
-
-<div>
-	<a class="btnStyle" href="{{ route('admin.terminales.paper-cards.csv') }}">集計データCSV出力</a>
-</div>
-
-
-
 @else
-<div class="form CB">
-該当するデータがみつかりません。
-</div>
+<x-ui.card><x-ui.empty icon="inbox" title="該当するデータがみつかりません。" /></x-ui.card>
 @endif
 
 <div id="toolTip"></div>
-
-
-
-
-
-<div id="qrDialog" style="text-align: center;"></div>
-
-<!-- / .contents --></div>
+<div id="qrDialog"></div>
+</div>
 @endsection

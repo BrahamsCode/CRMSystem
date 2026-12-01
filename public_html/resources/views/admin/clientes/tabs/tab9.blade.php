@@ -318,9 +318,7 @@
 		<!-- / div.form END -->
 		</div>
 
-		<ul class="btnBox2">
 		@include('admin.clientes.partials.page-control', ['paginator' => $timeline, 'params' => ['tab' => '9', 'kaiin_cd' => $customer->cd]])
-		</ul>
 @endif
 	<!-- / div.innerTabRight END --></div>
 	<!-- / div.innerBody END --></div>

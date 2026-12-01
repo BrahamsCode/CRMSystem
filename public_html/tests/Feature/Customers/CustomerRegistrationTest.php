@@ -43,7 +43,7 @@ it('muestra el alta con el 会員番号 de createID y la contraseña de 4 cifras
 
     $response = $this->get(route('admin.clientes.create'))
         ->assertOk()
-        ->assertSee('■顧客新規登録', false)
+        ->assertSee('顧客新規登録', false)
         ->assertSee('この内容で確認する')
         ->assertSee('個人・法人')
         ->assertSee('value="1100002"', false);
@@ -70,13 +70,13 @@ it('repinta el formulario con los errores del legacy al confirmar', function () 
 
     $this->post(route('admin.clientes.confirm'), clientesAltaPost(['zip' => '123', 'add_kana' => 'ちよだ', 'login_pass' => '', 'tel' => '03-ABC']))
         ->assertOk()
-        ->assertSee('■顧客新規登録', false)
+        ->assertSee('顧客新規登録', false)
         ->assertSee('※既に使用されているメールアドレスです。')
         ->assertSee('※は半角数字7文字で入力して下さい。')
         ->assertSee('※全角カタカナで入力して下さい。')
         ->assertSee('※半角数字で入力して下さい。')
         ->assertSee('※必須入力項目です。')
-        ->assertSee('<br /><font color=red>※必須項目です。</font>', false)
+        ->assertSee('<p class="ui-field__error" role="alert">※必須項目です。</p>', false)
         ->assertSee('class="Ng"', false)
         ->assertDontSee('この内容で登録する');
 });
@@ -86,7 +86,7 @@ it('confirma con los datos normalizados como el legacy', function () {
 
     $this->post(route('admin.clientes.confirm'), clientesAltaPost(['form60' => ' 読書 ']))
         ->assertOk()
-        ->assertSee('■顧客新規登録 確認', false)
+        ->assertSee('顧客新規登録 確認', false)
         ->assertSee('ヤマダ ハナコ')
         ->assertSee('0312345678')
         ->assertSee('1990/04/08')
@@ -99,7 +99,7 @@ it('confirma con los datos normalizados como el legacy', function () {
 it('書き直す vuelve al formulario con lo enviado', function () {
     $this->post(route('admin.clientes.rewrite'), clientesAltaPost(['name' => '山田 花子', 'modoru' => '書き直す', 'searchKaiin_cd' => '7', 'searchKaiin_name' => '【1100007】  紹介 太郎']))
         ->assertOk()
-        ->assertSee('■顧客新規登録', false)
+        ->assertSee('顧客新規登録', false)
         ->assertSee('value="山田 花子"', false)
         ->assertSee('setMember(', false);
 });
@@ -171,7 +171,7 @@ it('edita el cliente y actualiza su campo personalizado sin duplicarlo', functio
 
     $this->get(route('admin.clientes.edit', 900))
         ->assertOk()
-        ->assertSee('■顧客登録情報 修正', false)
+        ->assertSee('顧客登録情報 修正', false)
         ->assertSee('value="鈴木 一郎"', false)
         ->assertSee('value="釣り"', false)
         ->assertSee('value="1980"', false);
@@ -180,7 +180,7 @@ it('edita el cliente y actualiza su campo personalizado sin duplicarlo', functio
         // replace_tel también en la edición (customer_new_confirm.php): sin -, ー, * ni / (el CTI busca el número tal cual)
         'kojin_mobile' => '080-2222ー3333', 'tel' => '06*1234/5678', 'fax' => '06-1234-0000']);
     $this->post(route('admin.clientes.confirm'), $post)
-        ->assertOk()->assertSee('■顧客登録情報 修正 確認', false)->assertSee(route('admin.clientes.update', 900), false);
+        ->assertOk()->assertSee('顧客登録情報 修正 確認', false)->assertSee(route('admin.clientes.update', 900), false);
 
     $this->put(route('admin.clientes.update', 900), $post)->assertRedirect();
 

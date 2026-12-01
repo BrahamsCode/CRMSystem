@@ -48,79 +48,40 @@ function delChk () {
 @endsection
 
 @section('content')
-<div class="contents">
-<p class="h2Title">■放映ファイル管理 </p>
+<div class="cnt-page">
+<x-ui.page-header title="放映ファイル管理" />
 
-<div class="form">
-
-<fieldset>
-<legend>放映ファイル管理</legend>
-
-<table class="tableBox">
-
-	<tr>
-		<th>カテゴリ</th>
-		<td>{{ $material->categorize_value_0 }}</td>
-	</tr>
-
-	<tr>
-		<th>タイトル</th>
-		<td>{{ $material->title }}</td>
-	</tr>
-
-	<tr>
-		<th>コメント</th>
-		<td>{{ $material->comment }}</td>
-	</tr>
-
-
-	<tr>
-		<th>ファイルタイプ</th>
-		<td>{{ $material->filetype }}</td>
-	</tr>
-
-	<tr>
-		<th>ファイル</th>
-		<td>
-
+<x-ui.card title="放映ファイル管理">
+<dl class="cnt-dl">
+	<div><dt>カテゴリ</dt><dd>{{ $material->categorize_value_0 }}</dd></div>
+	<div><dt>タイトル</dt><dd>{{ $material->title }}</dd></div>
+	<div><dt>コメント</dt><dd>{{ $material->comment }}</dd></div>
+	<div><dt>ファイルタイプ</dt><dd>{{ $material->filetype }}</dd></div>
+	<div><dt>ファイル</dt><dd>
 @if ($material->filetype == '画像ファイル')
+<div class="cnt-gallery">
 @for ($x = 0; $x < 5; $x++)
 @if (($picFlags[$x] ?? null) == '1')
-<img src="{{ asset($picFolder . '/' . $x . 's' . ($picExtensions[$x] ?? '')) }}?t={{ time() }}" alt="{{ $picTexts[$x] ?? '' }}" title="{{ $x + 1 }}" class="mB10" style="margin:5px" />
+<img src="{{ asset($picFolder . '/' . $x . 's' . ($picExtensions[$x] ?? '')) }}?t={{ time() }}" alt="{{ $picTexts[$x] ?? '' }}" title="{{ $x + 1 }}" />
 @endif
 @endfor
+</div>
 @endif
-
 
 @if ($material->filetype == 'SWFファイル' && ($picFlags[0] ?? null) == '1')
 {{-- El legacy incrustaba <object>/<embed> de "<cd>/20<ext>": Flash no se reproduce --}}
 @include('admin.terminales.partials.swf-placeholder', ['fileName' => '20' . ($picExtensions[0] ?? '')])
 @endif
 
-
 {{-- FLV: pic_up.php guarda el flag del hueco 10 en la posición 0 de pic_flg (implode sin claves);
      el legacy miraba la posición 10 y nunca mostraba el texto. Se mira la 0. --}}
 @if ($material->filetype == 'FLVファイル' && ($picFlags[0] ?? null) == '1')
 プレイヤー設置予定
 @endif
-</td>
-	</tr>
+	</dd></div>
+</dl>
 
-</table>
-</fieldset>
-
-
-
-<div class="btnBox">
-
-<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-materials.edit', $material->cd) }}">
-@csrf
-<input type="hidden" name="cd" id="cd" value="{{ $material->cd }}" />
-<input type="submit" name="enter" id="enter" class="btn" value="編集する" />
-</form>
-
-
-
+<x-slot:footer>
 <form method="post" name="form3" id="form2" class="form" action="{{ route('admin.terminales.signage-materials.destroy', $material->cd) }}" onsubmit="return delChk()">
 @csrf
 <input type="hidden" name="delete_flg" id="delete_flg" value="del">
@@ -129,17 +90,14 @@ function delChk () {
 <input type="hidden" name="page" id="page" value="{{ request('page') }}" />
 <input type="hidden" name="display_cd" id="display_cd" value="{{ request('display_cd') }}" />
 <input type="hidden" name="shop_cd" id="shop_cd" value="{{ request('shop_cd') }}" />
-<input type="submit" name="delete" id="delete" class="btn" value="削除する">
+<x-ui.button variant="danger" type="submit" name="delete" id="delete" icon="trash" value="削除する">削除する</x-ui.button>
 </form>
-
-
-
+<form method="post" name="form1" id="form1" class="form" action="{{ route('admin.terminales.signage-materials.edit', $material->cd) }}">
+@csrf
+<input type="hidden" name="cd" id="cd" value="{{ $material->cd }}" />
+<x-ui.button variant="primary" type="submit" name="enter" id="enter" icon="pencil" value="編集する">編集する</x-ui.button>
+</form>
+</x-slot:footer>
+</x-ui.card>
 </div>
-
-
-<!-- / .form --></div>
-
-
-
-<!-- / .contents --></div>
 @endsection
